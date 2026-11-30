@@ -102,7 +102,7 @@ function setup(map) { const b = asset(0x71C + map); if (!b) return null; let p =
     while (!peek(1)) { if (++g > 5000 || p >= b.length) return { nodes, props, list, broken: true };
       if (peek(0)) words(3); else if (peek(2)) words(3); else if (peek(3)) { let cnt = -1, other = false; if (peek(0xA)) cnt = b[p++]; else if (peek(6)) { cnt = b[p++]; other = true; }
         if (cnt >= 0 && peek(other ? 7 : 0xB)) for (let i = 0; i < cnt; i++, p += 20) { const q = b.subarray(p, p + 20), w = q.readUInt16BE(6), yw = q.readUInt32BE(12), u = q.readUInt32BE(16);
-          nodes.push({ pos: [q.readInt16BE(0), q.readInt16BE(2), q.readInt16BE(4)], sel: w >> 7, cat: (w >> 1) & 63, bit0: w & 1, actor: q.readUInt16BE(8), marker: q[10], yaw: yw >>> 23, scale: yw & 0x7FFFFF, u31: u >>> 20, u19: (u >>> 8) & 0xFFF, p7: (u >>> 7) & 1, cube: [x, y, z] }); }
+          nodes.push({ pos: [q.readInt16BE(0), q.readInt16BE(2), q.readInt16BE(4)], sel: w >> 7, cat: (w >> 1) & 63, bit0: w & 1, actor: q.readUInt16BE(8), marker: q[10], yaw: yw >>> 23, scale: yw & 0x7FFFFF, u31: u >>> 20, u19: (u >>> 8) & 0xFFF, p7: (u >>> 7) & 1, cube: [x, y, z], other, raw: q.toString('hex') }); }
         if (peek(8)) { const c2 = b[p++]; if (peek(9)) { for (let i = 0; i < c2; i++, p += 12) { const q = b.subarray(p, p + 12), f = q[11];   // Prop (prop.h): ModelProp or SpriteProp
           const pos = [q.readInt16BE(4), q.readInt16BE(6), q.readInt16BE(8)];
           if (f & 1) continue;   // actor prop: not in setup files

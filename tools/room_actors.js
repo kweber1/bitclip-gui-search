@@ -12,6 +12,12 @@ const actors = [], models = {}, anims = {}; const want = new Set();
 for (const n of S.nodes) { if (n.cat !== 6) continue; const t = (TAB[n.actor] || [])[0]; const e = { id: n.actor, name: t ? t.actor.replace(/^ACTOR_[0-9A-F]+_/, '').replace(/_/g, ' ').toLowerCase() : 'actor 0x' + n.actor.toString(16), info: t ? t.info : null, marker: t && t.marker != null ? t.marker : null, flags: t ? t.flags || 0 : 0, update: t ? t.update : null, file: t ? t.file : null,
     pos: n.pos, yaw: n.yaw, scale: n.scale ? n.scale / 100 : 1, secondary: n.u31, selector: n.sel, model: t && t.model > 0 ? t.model : null, anims: t ? t.anims : [], start: t ? parseInt(t.startAnim) || 0 : 0 };
   actors.push(e); if (e.model) want.add(e.model); }
+// paths (engine/spline.js, the game's glspline): an actor that spawns on a path (and has an update2)
+// follows it (path index and place in e.path); the animations its path's key nodes start are loaded too
+const SPL = require(path.join(ROOT, 'engine', 'spline.js')); const paths = SPL.build(S.nodes);
+for (const e of actors) { const t = (TAB[e.id] || [])[0]; e.update2 = t ? t.update2 : null; if (!e.update2 || e.update2 === 'NULL') continue;   // marker->unk2C_2 runs update2 only
+  const at = SPL.attach(paths, S.nodes, { u31: e.secondary, pos: e.pos }); if (!at) continue; e.path = at;
+  e.pathAnims = [...new Set(paths[at.path].keys.filter(k => !(k.wC & 1) && ((k.w8 >>> 10) & 1)).map(k => SPL.ANIM[k.w8 >>> 22]).filter(x => x > 0))]; }
 const EXTRA_MODELS = { 0x124: [0x378], 0x8: [0x2D2], 0x2AD: [0x428], 0x299: [0x446] };   // (+ the Boss Boom Boxes the controller spawns)   // models of things an actor throws or spawns (Sir Slush: snowball)
 for (const e of actors) for (const id of EXTRA_MODELS[e.id] || []) want.add(id);
 for (const id of want) { const m = A.model(id); if (m) models[id] = m; }
@@ -19,7 +25,7 @@ const EXTRA = { 0x2AA: [0x289], 0x137: [0xFA, 0xFB, 0xDB, 0x288, 0x112, 0x113], 
 const props = [], sprites = {}; for (const e of actors) if (e.model && !models[e.model]) { const sp = A.sprite(e.model); if (sp) { sprites[e.model] = sp; e.sprite = e.model; } }   // actors drawn as a sprite (Mumbo tokens, ...)
 for (const e of actors) { if (e.model && !models[e.model]) e.model = null; const a = e.anims[e.start] || e.anims[1]; e.anim = a && a[0] ? a[0] : null; e.animDur = a ? a[1] : 1;
   if (e.anim && !(e.anim in anims)) { const x = A.anim(e.anim); if (x) anims[e.anim] = x; else e.anim = null; }
-  if (e.model) for (const id of e.anims.map(q => q[0]).concat(EXTRA[e.id] || [])) if (id && !(id in anims)) { const x = A.anim(id); if (x) anims[id] = x; } }   // every animation it can play (the simulated enemies switch between them)
+  if (e.model) for (const id of e.anims.map(q => q[0]).concat(EXTRA[e.id] || [], e.pathAnims || [])) if (id && !(id in anims)) { const x = A.anim(id); if (x) anims[id] = x; } }   // every animation it can play (the simulated enemies switch between them)
 for (const e of actors) if (!e.model && EXTRA_MODELS[e.id]) for (const id of EXTRA[e.id] || []) if (!(id in anims)) { const x = A.anim(id); if (x) anims[id] = x; }   // a controller without a model: its spawned actors' animations
 for (const e of actors) if (!e.anim && EXTRA[e.id] && !EXTRA_MODELS[e.id]) { e.anim = EXTRA[e.id][0]; e.animDur = 2.5; }
 // map actors: things the room's own code runs rather than the setup file (src/<level>/ma/*.c)
@@ -45,6 +51,7 @@ const territories = (() => { const ns = S.nodes.map((n, i) => [n, i]).filter(([n
 // models are only in the US 1.0 ROM's asset table (see room_model.js): read from the NTSC ROM in config.json when there is one.
 let mapHit = null; try { const MM = JSON.parse(fs.readFileSync(path.join(ROOT, 'research', 'actors', 'map_models.json'), 'utf8'))[map]; const c = JSON.parse(fs.readFileSync(path.join(ROOT, 'config.json'), 'utf8'));
   for (const r of [RP, c.NTSC && c.NTSC.rom, c.PAL && c.PAL.rom].filter(Boolean)) { if (!MM || !fs.existsSync(r)) continue; const m = BA.open(r).model(MM.opa); if (m) { mapHit = m.hit || null; break; } } } catch (e) { }
-fs.writeFileSync(path.join(od, '0x' + h + '.json'), JSON.stringify({ map, actors, models, anims, special, territories, mapHit, props, sprites }));
+fs.writeFileSync(path.join(od, '0x' + h + '.json'), JSON.stringify({ map, actors, models, anims, special, territories, mapHit, props, sprites, paths }));
 console.log('room 0x' + h + ': ' + actors.length + ' actors (' + actors.filter(a => a.model).length + ' with a model), ' + Object.keys(models).length + ' models, ' + Object.keys(anims).length + ' animations, ' + props.length + ' props (' + Object.keys(sprites).length + ' sprites) -> data/actors/0x' + h + '.json');
 const c = {}; for (const a of actors) c[a.name] = (c[a.name] || 0) + 1; console.log(Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 25).map(([k, v]) => v + ' ' + k).join(', '));
+console.log(paths.length + ' paths; on a path: ' + (actors.filter(a => a.path).map(a => a.name).join(', ') || 'none'));
