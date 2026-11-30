@@ -30,7 +30,10 @@ class Humanoid extends Subaddie {
   die() { this.setStateDir(ST.DIE, 0); this.anim.once = true; this.collidable = false; }             // chGrublin_die / chGruntling_die
   // func_802DAFBC: move, and turn away from what it ran into
   stepMove() { let t = this.anim.t + 0.0333; if (t >= 1) t -= 1; const f = this.move(0x11); if (this.u38_31 === 0 && this.u38_0) this.u38_0 = false; if (f === 0 || this.u38_0) return false;
-    if (f & 4) { /* another baddie: not simulated */ }
+    if (f & 4) { const q = this.env.bumpProp || this.pos; const sp34 = Subaddie.yawTo(q[0], q[2], this.pos[0], this.pos[2]);   // ran into another of its kind
+      if (this.env.globalTimer - (this.lgt | 0) === 0x1E && F(sp34 - this.yawIdeal) < 15 && F(sp34 - this.yawIdeal) > -15) { const p = this.ahead(this.yaw, this.speed); this.pos[0] = p[0]; this.pos[2] = p[2]; }   // func_802DAF2C
+      else this.randYaw(Math.trunc(sp34), 0, 0xF);
+      this.u38_31 = 0x1E; this.u38_0 = true; this.lgt = this.env.globalTimer; }
     else if (f & 8) { this.newSpeed(); this.u38_31 = 90; this.setStateDir(ST.IDLE2, F(t)); this.randYaw(this.yawIdeal, 0xB3, 0xB4); this.u38_0 = true; }
     else { this.newSpeed(); this.u38_31 = 90; this.setStateDir(ST.IDLE8, F(t)); this.randYaw(this.yawIdeal, 120, 180); }
     return true; }

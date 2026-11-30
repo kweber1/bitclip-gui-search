@@ -15,10 +15,10 @@ const { Humanoid } = require('./humanoid.js'); const { Crab } = require('./crab.
 function classFor(id) { if (Humanoid.TYPES[id]) return Humanoid; if (Crab.TYPES[id]) return Crab; if (id === 0x5) return Termite; if (id === 0x1CC) return GrilleChompa; if (Sawblade.isSaw(id)) return Sawblade; if (id === 0x4 || id === 0xE) return Bigbutt; if (id === 0x12) return Beehive; return null; }
 // walking enemies (humanoid.js): each update, in the game's order (the last spawned first), with the shared random generator
 function attachBaddies(world, R, o) { const list = []; const mapLine = (st, en, n, filt) => { let r = world._cl_line(world.opa, st, en, n, filt); if (world.xlu) { const x = world._cl_line(world.xlu, st, en, n, filt); r = x || r; } return r; };
-  const W = { mapLine, moving_sphere: (a, b, r, n, steps, filt) => world.moving_sphere(a, b, r, n, steps, filt) };
+  const W = { mapLine, moving_sphere: (a, b, r, n, steps, filt) => world.moving_sphere(a, b, r, n, steps, filt), line: (a, b, n, filt) => world.line(a, b, n, filt), sphere: (c, r, n, filt) => world.sphere(c, r, n, filt) };
   const env = { map: o.map, terr: R.territories || [], rand: o.rand || world.rng, player: [0, -1e6, 0], dt: F(0.04), globalTimer: o.globalTimer | 0, world: W, lookAt: false, iframes: 0 };
   for (const a of R.actors || []) { const K = classFor(a.id); if (!K) continue; const m = a.model && R.models[a.model]; const rad = m && m.vhdr ? F(m.vhdr[9] * 0.5 * (a.scale || 1)) : 50;   // marker size: half the model's extent (approximation of func_8033229C)
-    const hh = new K({ id: a.id, pos: a.pos, yaw: a.yaw, anims: a.anims, start: parseInt(a.start) || 1, radius: rad, scale: a.scale }, env); hh.roomIndex = R.actors.indexOf(a); hh.markerId = a.marker; if (a.flags & 1) hh.spawnTerr(a.pos); else { hh.t25 = 0; hh.t18 = 0; } hh.dieOnAny = !!(a.flags & 0x10000); hh.scale = F(a.scale || 1); if (m && m.vhdr) hh.mdl = { hit: m.hit || null, center: m.vhdr.slice(6, 9), norm: m.vhdr[9] };
+    const hh = new K({ id: a.id, pos: a.pos, yaw: a.yaw, anims: a.anims, start: parseInt(a.start) || 1, radius: rad, scale: a.scale }, env); hh.roomIndex = R.actors.indexOf(a); hh.markerId = a.marker; if (a.flags & 1) hh.spawnTerr(a.pos); else { hh.t25 = 0; hh.t18 = 0; } hh.dieOnAny = !!(a.flags & 0x10000); hh.scale = F(a.scale || 1); if (m && m.vhdr) hh.mdl = { hit: m.hit || null, center: m.vhdr.slice(6, 9), norm: m.vhdr[9] }; if (m && m.vhdr) { const sc = F(a.scale || 1); hh.radius = F(Math.trunc(m.vhdr[9]) * sc); hh.cy = Math.trunc(F(m.vhdr[7] * sc)); }   // func_8033229C: local_norm (whole units) x scale; marker centre height (s16)
     if (m && m.skel && m.skel.bones && m.skel.bones.length && (a.flags & 0x20)) hh.bones = () => { const A = R.anims[hh.anim.id]; return A ? KA.boneMatrices(m.skel, KA.boneList(A, hh.anim.t)) : null; };   // ACTOR_FLAG_UNKNOWN_5: hitboxes follow the bones
     list.push(hh);
     if (K === Sawblade && m && m.col) { const cl = BK.load_model(m.col, 'sawblade'); const pr = { name: 'sawblade', kind: 'actor', cl, pos: hh.pos, rot: [0, 0, 0], sc: F(1), cube: null, order: 0 };   // its collision turns with it
@@ -29,6 +29,9 @@ function attachBaddies(world, R, o) { const list = []; const mapLine = (st, en, 
       if (best) { used.add(best); idx.set(h, best.index); if (h.fromGame) h.fromGame(best); } else { h.dead = true; h.absent = true; } }   // not in the savestate: not spawned (far away) or gone
     list.sort((a, b) => (idx.has(b) ? idx.get(b) : -1) - (idx.has(a) ? idx.get(a) : -1)); env.fromState = used.size;
     return { list, env }; }
+  // func_8032C9C0 / func_8032C850: an actor's sphere (half its size, at its centre) touching another live actor with the same marker
+  env.bump = (h, old) => { const c = [Math.trunc(h.pos[0]), Math.trunc(h.pos[1]) + (h.cy | 0), Math.trunc(h.pos[2])]; const r = F(h.radius / 2);
+    for (const g of list) { if (g === h || g.dead || g.collidable === false || g.markerId !== h.markerId) continue; if (BKC.touches(g, c, r)) { env.bumpProp = g.pos.map(v => Math.trunc(v)); h.pos = old.slice(); return true; } } return false; };
   return { list: list.reverse(), env }; }
 // touching Banjo (approximation of the marker collision): his two touch spheres (38 and 80 above his feet, radius 28 and 32, ba/marker.c)
 // against the enemy's sphere. A charging enemy that is facing him turns away (func_802DB440) and Banjo is hurt (BS_OW) unless he is in

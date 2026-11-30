@@ -1,11 +1,11 @@
 // subaddie.js -- Claude 2026-11-30: what every simple enemy shares in the game (src/core2/code_9E370.c "subaddie" and code_A4D00.c movement):
 // state + animation from the ActorInfo animation list, the random-chance state changes and random yaw picks (through the game's random
 // generator, in the game's order), turning (func_80328DCC), distance tests, "animation is at" tests, and the movement steps of
-// func_8032CA80 (forward along yaw, fall onto the map floor; walls: one moving-sphere test, simplified; territories: gccube.c lists from the setup, tools/room_actors.js).
+// func_8032CA80 (forward along yaw, fall onto the map floor, walls (func_8032BD88), bumping another actor of the same kind; territories: gccube.c lists from the setup, tools/room_actors.js).
 // Subclasses (humanoid.js, crab.js, termite.js) port each actor's own update function.
 (function (root) {
-const F = Math.fround;
-let ACOSF = null; try { if (typeof require !== 'undefined') ACOSF = require('../bkcol.js').ml_acosf; } catch (e) { }
+const F = Math.fround; const BAD_DTOR = 3.141592654 / 180.0;
+let ACOSF = null, SIN = null; try { if (typeof require !== 'undefined') { const bk = require('../bkcol.js'); ACOSF = bk.ml_acosf; SIN = { lib_sinf: bk.lib_sinf, lib_cosf: bk.lib_cosf }; } } catch (e) { }
 function yawTo(x1, z1, x2, z2) { const dx = F(x2 - x1), dz = F(z2 - z1); const h = F(Math.sqrt(F(F(dz * dz) + F(dx * dx)))); if (!h) return 0;   // func_8025715C
   const s = F(F(100 * dx) / F(100 * h)); const t = ACOSF ? ACOSF(s) : F(Math.asin(Math.max(-1, Math.min(1, s))) * 180 / Math.PI);   // ml_acosf is a sine table
   if (dx >= 0) return dz < 0 ? F(180 - t) : t; return dz < 0 ? F(t + 180) : F(360 - t); }
@@ -24,7 +24,7 @@ class Subaddie {
   spawnTerr(p) { const L = this.env.terr || []; this.t25 = 0; this.t18 = 0;   // actor_new with ACTOR_FLAG_UNKNOWN_0: func_80306DDC + func_80307258
     for (let i = 0; i < L.length && !this.t25; i++) for (const c of L[i].c) if (c[1] - 150 < p[1] && p[1] < c[1] + 150 && (p[0] - c[0]) ** 2 + (p[2] - c[2]) ** 2 < c[3] * c[3]) { this.t25 = i + 1; break; }
     if (this.t25) this.t18 = this.terrIndex(p.map(F), this.t25 - 1, 0) + 1; }
-  ahead(yaw, dist) { const a = F((yaw - 90) * Math.PI / 180); return [F(this.pos[0] + F(dist * Math.cos(a))), this.pos[1], F(this.pos[2] - F(dist * Math.sin(a)))]; }   // func_80328478
+  ahead(yaw, dist) { const a = F(F(yaw - 90) * BAD_DTOR); const c = SIN ? SIN.lib_cosf(a) : F(Math.cos(a)), sn = SIN ? SIN.lib_sinf(a) : F(Math.sin(a)); return [F(this.pos[0] + F(F(0 * sn) + F(dist * c))), this.pos[1], F(this.pos[2] + F(F(0 * c) - F(dist * sn)))]; }   // func_80328478
   terrAhead(yaw, dist) { return !this.t25 || this.terrIndex(this.ahead(yaw, dist), this.t25 - 1, this.t18 - 1) !== -1; }     // func_80329078
   playerInTerr() { return !this.t25 || this.terrIndex(this.env.player, this.t25 - 1, this.t18 - 1) !== -1; }                 // func_803292E0
   setAnimForState(s, start) { const A = this.anims[s]; if (A && A[0]) { this.anim.id = A[0]; this.anim.dur = A[1]; this.anim.stopped = false; this.anim.dir = 1; if (start) this.anim.t = 0; } else this.anim.stopped = true; }   // __subaddie_set_state (direction forwards)
@@ -46,15 +46,46 @@ class Subaddie {
   atAnim(x) { const f2 = this.anim.t, s = this.soundT; if (f2 === s) return false; if (this.anim.dir !== 0) return s < f2 ? (s <= x && x < f2) : (s <= x || x < f2); return f2 < s ? (x <= s && f2 < x) : (x <= s || f2 < x); }   // actor_animationIsAt
   // func_8032CA80: returns the bits of the steps that hit something (0x8 walls, 0x20 territory, 0x4 another actor)
   move(row) { const R = ROWS[row] || ROWS[0]; const old = this.pos.slice(); let flags = 0; const W = this.env.world;
-    if (R[0]) { const a = F((this.yaw - 90) * Math.PI / 180); this.pos[0] = F(this.pos[0] + F(this.speed * Math.cos(a))); this.pos[2] = F(this.pos[2] - F(this.speed * Math.sin(a))); }
-    if (R[1] && W) { const h = F(this.radius / 3); const s = [this.pos[0], F(this.pos[1] + h), this.pos[2]], e = [this.pos[0], F(this.pos[1] + this.u170), this.pos[2]], n = [0, 0, 0];
-      const dt = this.env.dt; this.u170 = (-h < F(dt * F(this.u170 * 40))) ? F(dt * F(this.u170 * 40)) : F(-h);
+    if (R[0]) { const a = F(F(this.yaw - 90) * BAD_DTOR); const c = SIN ? SIN.lib_cosf(a) : F(Math.cos(a)), sn = SIN ? SIN.lib_sinf(a) : F(Math.sin(a));   // func_8032C404 (ml_vec3f_yaw_rotate_copy)
+      this.pos[0] = F(this.pos[0] + F(F(0 * sn) + F(this.speed * c))); this.pos[2] = F(this.pos[2] + F(F(0 * c) - F(this.speed * sn))); }
+    if (R[1] && W) { const h = F(this.radius / 3); const s = [this.pos[0], F(this.pos[1] + h), this.pos[2]], e = [this.pos[0], F(this.pos[1] + this.u170), this.pos[2]], n = [0, 0, 0];   // func_8032C4AC
+      const dt = this.env.dt; const v = F(dt * (this.u170 * 40)); this.u170 = (-h < v) ? v : F(-h);
       const t = W.mapLine ? W.mapLine(s, e, n, 0x5E0000) : null; if (t) { this.u170 = F(-10); this.pos[0] = e[0]; this.pos[1] = e[1]; this.pos[2] = e[2]; } else this.pos[1] = F(Math.max(-100000, this.pos[1] + this.u170)); }
+    if (R[2] && this.env.bump) { if (this.env.bump(this, old)) flags |= 4; }                                       // func_8032C9C0: another actor of the same kind
     const wallsHere = !this.t25 || !!((this.env.terr[this.t25 - 1] || { c: [] }).c[this.t18 - 1] || [])[4];   // func_8032C280 (func_80307390)
-    if (R[3] && wallsHere && W && W.moving_sphere) { const r = this.radius, p1 = [old[0], F(old[1] + r), old[2]], p2 = [this.pos[0], F(this.pos[1] + r), this.pos[2]], n = [0, 0, 0];
-      const t = W.moving_sphere(p1, p2, r, n, 3, 0x5E0000); if (t && Math.abs(n[1]) < 0.7) { this.pos[0] = p2[0]; this.pos[2] = p2[2]; flags |= 8; } }
+    if (R[3] && wallsHere && W && W.moving_sphere) { if (this.wallStep(old, !!R[1])) flags |= 8; }
     if (R[5] && this.t25) { const k = this.terrIndex(this.pos, this.t25 - 1, this.t18 - 1); if (k === -1) { this.pos = old.slice(); flags |= 0x20; } else this.t18 = k + 1; }   // func_8032C79C: stay inside the territory
     return flags; }
+  // func_8032BD88: the walls. A sphere (radius 0.6 x the actor's size, at its middle height) is pushed out of anything it overlaps at the
+  // start, then slid from the start to the new place through up to three passes (line probe, moving sphere, func_802451A4 turns the
+  // move along the wall). Three hits in a row: it stays where it was. Returns whether it hit a wall it was walking into (< 20 degrees off).
+  wallStep(start, floorStep) { const W = this.env.world, filt = 0x5E0000; const r0 = this.radius; const st = start.slice();
+    const rr = floorStep ? F(r0 * 0.6) : F(r0 * 0.5), hh = floorStep ? Math.max(this.cy || 0, F(rr * 1.25)) : (this.cy || 0);
+    const back = [F(st[0] - this.pos[0]), F(st[1] - this.pos[1]), F(st[2] - this.pos[2])];
+    { const c = [st[0], F(st[1] + hh), st[2]], n = [0, 0, 0]; if (W.sphere && W.sphere(c, rr, n, filt)) {   // func_80244F00
+        for (let k = 0; k < 3; k++) st[k] = F(st[k] + F(1.3 * n[k]));
+        if (floorStep) { const a = st.slice(), b = st.slice(); a[1] = F(a[1] + 100); b[1] = F(b[1] - 500); const n2 = [0, 0, 0]; const t = W.line(a, b, n2, filt); if (t && (!(n2[1] < 0) || (t.flags & 0x10000)) && st[1] < b[1]) st[1] = b[1]; } } }   // func_80244CD0
+    const lim = F(F(rr * 2) - 4), lim2 = F(lim * lim); const P = []; let i = 0, last = null;
+    for (; i < 3; i++) { const cur = {}; P.push(cur); if (i) { cur.t = P[i - 1].t.slice(); cur.s = P[i - 1].s.slice(); } else { cur.t = this.pos.slice(); cur.s = st.slice(); }
+      const d = [0, 1, 2].map(k => F(cur.s[k] - cur.t[k])); if (lim2 < F(F(F(d[0] * d[0]) + F(d[1] * d[1])) + F(d[2] * d[2]))) {   // func_80244E54 / func_80244D94: a line ahead, radius - 1 past the end
+        const y0 = cur.t[1]; const a = [cur.s[0], F(cur.s[1] + hh), cur.s[2]], b = [cur.t[0], F(cur.t[1] + hh), cur.t[2]]; const dv = [F(b[0] - a[0]), F(b[1] - a[1]), F(b[2] - a[2])]; const L = F(Math.sqrt(F(F(F(dv[0] * dv[0]) + F(dv[1] * dv[1])) + F(dv[2] * dv[2]))));
+        const ext = L ? dv.map(v => F(v * F(F(rr - 1) / L))) : dv.slice(); const e = [F(b[0] + ext[0]), F(b[1] + ext[1]), F(b[2] + ext[2])]; const n = [0, 0, 0];
+        const t = W.line(a, e, n, filt); if (t) { cur.t = [F(e[0] - ext[0]), F(F(e[1] - ext[1]) - hh), F(e[2] - ext[2])]; if (n[1] >= 0 && n[1] < 0.02) cur.t[1] = y0; } }
+      cur.a = [cur.s[0], F(cur.s[1] + hh), cur.s[2]]; cur.b = [cur.t[0], F(cur.t[1] + hh), cur.t[2]]; cur.n = [0, 0, 0];
+      cur.hit = W.moving_sphere(cur.a, cur.b, rr, cur.n, 3, filt); if (!cur.hit) break; last = cur;
+      if (i === 2 && cur.hit === P[0].hit && P[1].hit !== cur.hit) { const v = [F(cur.n[0] + P[1].n[0]), F(cur.n[1] + P[1].n[1]), F(cur.n[2] + P[1].n[2])]; const l = F(Math.sqrt(F(F(F(v[0] * v[0]) + F(v[1] * v[1])) + F(v[2] * v[2])))); cur.n = l ? v.map(x => F(x * F(1 / l))) : v; }
+      if (cur.n[0] || cur.n[1] || cur.n[2]) this.slideAlong(cur.s, cur.t, cur.a, cur.b, cur.n, i === 0); }
+    if (i === 3) { this.pos = st.slice(); }
+    else if (last) { this.pos = last.t.slice(); const L = F(Math.sqrt(F(F(F(back[0] * back[0]) + F(back[1] * back[1])) + F(back[2] * back[2]))));
+      if (L !== 0 && F(F(F(F(last.n[0] * back[0]) + F(last.n[1] * back[1])) + F(last.n[2] * back[2])) / L) < 0.93969262) last = null; }
+    return !!last; }
+  // func_802451A4: turn the remaining move along the wall (the side is kept from the first pass, D_8027EF30)
+  slideAlong(s, t, a, b, n) { const first = arguments[5]; const m = [F(t[0] - s[0]), F(t[1] - s[1]), F(t[2] - s[2])], q = [F(b[0] - a[0]), F(b[1] - a[1]), F(b[2] - a[2])], d = [F(m[0] - q[0]), F(m[1] - q[1]), F(m[2] - q[2])];
+    const l2 = F(F(F(d[0] * d[0]) + F(d[1] * d[1])) + F(d[2] * d[2])); const dn = l2 !== 0 ? d.map(v => F(v * F(1 / Math.sqrt(l2)))) : d.slice();
+    const rot = (v, yaw) => { const y = F(yaw * BAD_DTOR); const c = SIN ? SIN.lib_cosf(y) : F(Math.cos(y)), sn = SIN ? SIN.lib_sinf(y) : F(Math.sin(y)); return [F(F(v[2] * sn) + F(v[0] * c)), v[1], F(F(v[2] * c) - F(v[0] * sn))]; };
+    const side = rot(dn, 90); const dot = (u, v) => F(F(F(u[0] * v[0]) + F(u[1] * v[1])) + F(u[2] * v[2])); const k = dot(n, dn);
+    if (first) this.env.wallSide = dot(n, side); const sg = (this.env.wallSide || 0) < 0 ? -1 : 1;
+    const w = rot(n, F((sg * k) * 45.0)); let ph = F(-dot(w, d)); if (ph < 5) ph = F(5); for (let j = 0; j < 3; j++) t[j] = F(t[j] + F(ph * w[j])); }
   // the game's actor loop (func_803268B4): AI when Banjo is within the ActorInfo activity distance, then the animation timer
   // the game's actor loop (func_803268B4): the AI runs on an actor's first update, and after that only while Banjo is within its activity
   // distance (ActorInfo unk18) and "active" (func_8028F098: not being hurt, talking, dying, jiggy / note-door dances); the animation always runs
