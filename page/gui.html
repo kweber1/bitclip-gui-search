@@ -95,7 +95,7 @@ details summary { cursor:pointer; color:var(--mut); } .seq { display:inline-flex
  <div class="note ntsconly hide">NTSC: launches from the stop under water onward were confirmed on the NTSC emulator. The swim from the ledge to the stop uses the same inputs as PAL at NTSC timing and is not confirmed yet, so treat an NTSC setup as unfinished until it is checked on an emulator. New ledge moves and the BizHawk check are PAL only for now.</div>
  <div id="wsp">
   <div class="card" id="ownspot"><h2>Your own spot: type the coordinates and camera</h2>
-      <p class="hint">Stand still in Talon Trot on the ledge and read the practice ROM: position, facing and the camera angle (camera RY). No emulator needed, and it works for PAL and NTSC. The camera is taken as settled at that angle.</p>
+      <p class="hint">Stand still on the ledge (normal standing, not Talon Trot) and read the practice ROM: position, facing and the camera angle (camera RY). No emulator needed, PAL and NTSC. When you add the spot, the tool plays every usual ledge move from it in the simulator (punches, jumps, barges, crouch-faces, sideways barges) and lists below where each one ends, so you can search any of them. Your own move lists work too ("Build a new move list").</p>
       <div class="row"><label class="lab">Name</label><input type="text" id="osname" placeholder="e.g. left of the eye" style="width:240px"></div>
       <div class="row"><label class="lab">Banjo</label><span>x</span><input type="number" id="osx" step="any" style="width:118px"><span>y</span><input type="number" id="osy" step="any" style="width:108px"><span>z</span><input type="number" id="osz" step="any" style="width:118px"><span>facing</span><input type="number" id="osf" step="any" style="width:108px"></div>
       <div class="row"><label class="lab">Camera angle</label><input type="number" id="osc" step="any" style="width:118px"><button class="btn go" id="osadd">Add this spot</button><span id="osmsg"></span></div>
@@ -124,7 +124,7 @@ details summary { cursor:pointer; color:var(--mut); } .seq { display:inline-flex
     <div class="row"><label class="lab">Swim stick</label><label class="chk"><input type="checkbox" class="stk" value="U" checked>Up</label><label class="chk"><input type="checkbox" class="stk" value="UR" checked>Up-Right</label><label class="chk"><input type="checkbox" class="stk" value="UL" checked>Up-Left</label></div>
     <div class="row"><label class="lab">Speed</label><div class="seg" id="speed"><button data-v="1" class="on">Fast</button><button data-v="0">Full</button></div><span class="mut" id="speedhint"></span></div>
     <div class="sum" id="summary"></div>
-    <div class="row"><button class="btn go" id="go">Add to the queue</button><span id="gomsg"></span></div>
+    <div class="row"><button class="btn go" id="go">Add to the queue</button><button class="btn" id="goall" title="One search per move that ends standing on the ledge, with the settings above">Queue every move of this spot</button><span id="gomsg"></span></div>
   </div>
  </div>
 </section>
@@ -603,6 +603,7 @@ document.addEventListener('click', async e => { const t = e.target.closest('butt
   if (t.dataset.cam) { const v = t.dataset.cam; for (const c of $$('.cam')) { const g = CAT.groups.find(x => x.id === c.value); c.checked = v === 'all' ? true : v === 'none' ? false : g.presses <= +v; } return renderSummary(); }
   if (t.closest('#twdir')) { TWDIR = t.dataset.v; for (const b of $$('#twdir button')) b.classList.toggle('on', b === t); return renderSummary(); }
   if (t.closest('#speed')) { FAST = t.dataset.v === '1'; for (const b of $$('#speed button')) b.classList.toggle('on', b === t); return renderSummary(); }
+  if (t.id === 'goall') { const L = (CAT.spots[SEL.spot] || []).filter(m => m.standing && !m.far); let n = 0, err = ''; for (const m of L) { try { await api('/api/run', Object.assign(spec(), { combo: m.combo })); n++; } catch (er) { err = er.message; } } $('#gomsg').innerHTML = '<span class="good">Added ' + n + ' searches.</span> See the Queue tab.' + (err && !n ? ' <span class="err">' + esc(err) + '</span>' : ''); poll(); return; }
   if (t.id === 'go') { try { await api('/api/run', spec()); $('#gomsg').innerHTML = '<span class="good">Added.</span> See the Queue tab.'; poll(); } catch (er) { $('#gomsg').innerHTML = '<span class="err">' + esc(er.message) + '</span>'; } return; }
   if (t.dataset.stop) { try { await api('/api/stop', { id: t.dataset.stop }); } catch (er) {} return poll(); }
   if (t.dataset.conf !== undefined) { const r = ROWS[+t.dataset.conf]; try { await api('/api/run', { type: 'confirm', spot: r.spot, combo: r.combo, items: [{ group: r.group, variant: r.tw + r.sw }] }); $('#cmsg').innerHTML = '<span class="good">Added to the queue.</span>'; poll(); } catch (er) { $('#cmsg').innerHTML = '<span class="err">' + esc(er.message) + '</span>'; } return; }

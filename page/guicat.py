@@ -94,9 +94,16 @@ def known_code(combo):
     if combo in K: return K[combo]
     m = re.match(r'^F(UL|UR|DL|DR|D|L|R)$', combo)
     return 'f' + m.group(1).lower() + 'A-' if m else None
-def start_info(spot, combo, reg=None):
-    """Where a start's files are. code = the tag after the spot in folder names (work\\wssim-<spot><code><camera>)."""
+def is_typed(spot): return bool(spots_load().get(spot, {}).get('typed'))
+LEDGE = J(os.path.dirname(HERE), 'wss640', 'sim', 'ledge.js')   # the ledge-move simulator (typed spots: no emulator)
+def start_info(spot, combo, reg=None, ver='PAL'):
+    """Where a start's files are. code = the tag after the spot in folder names (work\\wssim-<spot><code><camera>).
+    A typed spot's start files are made by the simulator (wss640\\sim\\ledge.js), one per game version."""
     code = known_code(combo); known = code is not None
+    if is_typed(spot):
+        if not known: code = 'm' + combo.lower().replace('_', '') + '-'
+        csv = 'cup' + spot + code.rstrip('-') + ('' if ver == 'PAL' else 'n')
+        return dict(spot=spot, combo=combo, code=code, tag=spot + code, csv=J(START, csv + '.csv'), csvname=csv, state='', wait1=0, known=known, typed=True)
     if known:
         csv = {'134': 'cup134', '143': 'cup143m'}.get(spot, 'cup' + spot + 's') if combo == '' else 'cup' + spot + code.rstrip('-')
         wait1 = 1 if code.endswith('A-') else 0

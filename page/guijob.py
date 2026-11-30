@@ -51,10 +51,18 @@ def ensure_state(spot, combo, si):
     log('ends at x %.2f, y %.2f, z %.2f, facing %.2f, state %s (%.0f s)' % (float(row[1]), float(row[2]), float(row[3]), float(row[4]), row[5], time.time() - t))
     if row[5] != '1': raise RuntimeError('this move list does not end standing on the ledge (state %s: he falls in the water), so there is nothing to search' % row[5])
     if not os.path.exists(si['state']): raise RuntimeError('missing savestate ' + si['state'])
-def ensure_start(spot, combo):
-    """The simulator's start file (the state after the Talon Trot entry). Made once per start from a short BizHawk trace."""
-    reg = C.reg_load(); si = C.start_info(spot, combo, reg)
+def ensure_start(spot, combo, ver='PAL'):
+    """The simulator's start file (the state after the Talon Trot entry). A typed spot: made by the ledge-move simulator, per game version.
+    A savestate spot: made once per start from a short BizHawk trace."""
+    reg = C.reg_load(); si = C.start_info(spot, combo, reg, ver)
     if os.path.exists(si['csv']) and si['wait1'] is not None: return si
+    if si.get('typed'):
+        e = C.spots_load()[spot]; os.makedirs(C.START, exist_ok=True)
+        r = subprocess.run([NODE, C.LEDGE, ver.lower(), J(C.START, 'cup134.csv'), si['csv']] + [repr(float(x)) for x in e['pos'] + [e['facing'], e['cam']]] + [combo], capture_output=True, text=True, timeout=300, creationflags=NOWIN)
+        try: q = json.loads(r.stdout.strip().splitlines()[-1])
+        except Exception: raise RuntimeError('the move simulator failed: ' + (r.stderr or r.stdout)[-300:])
+        if not os.path.exists(si['csv']): raise RuntimeError('with these moves he does not end standing on the ledge in Talon Trot (%s: ends at %.2f, %.2f, %.2f, state 0x%X), so there is nothing to search' % (C.combo_words(combo), q['x'], q['y'], q['z'], q['state']))
+        log('start made in the simulator (%s): after the moves he stands at %.3f, %.3f, %.3f facing %.3f' % (ver, q['x'], q['y'], q['z'], q['facing'])); return si
     ensure_state(spot, combo, si)
     import cfgfix
     O = J(C.CUP, 'simtrace', si['csvname']); os.makedirs(O, exist_ok=True); open(J(O, 'list0.txt'), 'w').write('N 0 U\n'); cfg = J(O, 'cfg0.json'); shutil.copy(C.spot_cfg(spot), cfg); cfgfix.unique_saveram(cfg)
@@ -88,7 +96,7 @@ def gpu_stage(O, name, fast, ver='PAL'):
 def search(job):
     ver = job.get('version', 'PAL'); SIMV = C.SIM if (ver == 'PAL' or C.LEGACY) else J(C.H, 'sim', 'ntsc'); CUPV = C.CUP if ver == 'PAL' else J(C.CUP, 'ntsc')
     if not C.LEGACY and not os.path.exists(J(SIMV, 'data', 'map0x76.gz.wasm')): raise RuntimeError('the room file is missing: run  python wss640\\wss.py fetch  once')
-    si = ensure_start(job['spot'], job['combo']); T0 = time.time()
+    si = ensure_start(job['spot'], job['combo'], ver); T0 = time.time()
     V = (['N 0 %s' % sk for sk in job['sticks']] if job.get('noTwirl') else []) + ['%s %d %s' % (job['twirlDir'], f, sk) for sk in job['sticks'] for f in range(job['twirlFrom'], job['twirlTo'] + 1) if f % 2 == 1]
     log('%d dives per camera set (%s), start %s, tag %s' % (len(V), 'fast' if job['fast'] else 'full', si['csvname'], si['tag'])); G = job['groups']; total = 0
     for i, g in enumerate(G):

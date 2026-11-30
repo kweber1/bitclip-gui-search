@@ -149,7 +149,7 @@ def catalog(q={}):
         combos = [c for c in order if c in mv] + sorted(c for c in mv if c not in order and c not in skip)
         L = []
         for c in combos:
-            e = mv[c]; si = C.start_info(sp, c, reg); k = (sp, si['code']); b = best.get(k, [0, 0])
+            e = mv[c]; si = C.start_info(sp, c, reg, ver); k = (sp, si['code']); b = best.get(k, [0, 0])
             L.append(dict(combo=c, words=C.combo_words(c), x=e['x'], y=e['y'], z=e['z'], facing=e['facing'], standing=e['state'] == '1', far=bool(base) and abs(e['x'] - base['x']) > 150,
                           groups=len(ng.get(k, ())), best=b[0], count=b[1], ready=os.path.exists(si['csv'])))
         spots[sp] = L
@@ -256,8 +256,26 @@ def lib_del(body):
         d = lib_load(); k = body.get('kind')
         if k in d: d[k] = [x for x in d[k] if x.get('name') != body.get('name')]; lib_save(d)
     return d
+LEDGE_LIST = ['', 'P', 'P_P', 'J', 'JH', 'B', 'BH'] + ['F' + d for d in ('U', 'UR', 'R', 'DR', 'D', 'DL', 'L', 'UL')] + ['G' + d for d in ('U', 'UR', 'R', 'DR', 'D', 'DL', 'L', 'UL')] + ['GH' + d for d in ('U', 'UR', 'R', 'DR', 'D', 'DL', 'L', 'UL')] + ['J_P', 'P_J', 'FUL_P', 'FUR_P', 'FL_P', 'FR_P']
+def ledge_run(e, combo, ver='PAL', out='-'):
+    """One move list from a typed spot in the simulator. Returns ledge.js's JSON (where he ends, standing or not)."""
+    if not os.path.exists(J(C.BKUNI, 'wss640', 'sim', ver.lower(), 'data', 'map0x76.gz.wasm')): raise ValueError('the room file is missing: run  python wss640\\wss.py fetch  once')
+    r = subprocess.run([NODE, C.LEDGE, ver.lower(), J(C.START, 'cup134.csv'), out] + [repr(float(x)) for x in e['pos'] + [e['facing'], e['cam']]] + [combo], capture_output=True, text=True, timeout=300, creationflags=NOWIN if WIN else 0)
+    try: return json.loads(r.stdout.strip().splitlines()[-1])
+    except Exception: raise ValueError('the move simulator failed: ' + (r.stderr or r.stdout)[-300:])
+def ledge_catalog(sid, e):
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(8) as ex: R = list(ex.map(lambda c: (c, ledge_run(e, c)), LEDGE_LIST))
+    O = J(C.CUP, 'moves-' + sid); os.makedirs(O, exist_ok=True); L = []
+    for c, r in R:
+        if c == '':
+            if not r.get('standing'): raise ValueError('Banjo does not stand still at these values in the simulator (he is at %.2f, %.2f, %.2f in state 0x%X). Check the numbers: they must be a spot on the ledge where he stands.' % (r['x'], r['y'], r['z'], r['state']))
+            e['pos'] = [r['x'], r['y'], r['z']]; continue
+        L.append('%s,%.6f,%.6f,%.6f,%.4f,%X,0,0,0,%.4f,0,0,sim,%.4f\n' % (c, r['x'], r['y'], r['z'], r['facing'], 1 if r.get('standing') and r.get('trotOK') else r['state'] if r['state'] != 1 else 0x4C, e['facing'], r['cam']))
+    b0 = R[0][1]; L.insert(0, 'FU,%.6f,%.6f,%.6f,%.4f,1,0,0,0,%.4f,0,0,sim,%.4f\n' % (b0['x'], b0['y'], b0['z'], b0['facing'], e['facing'], b0['cam']))   # the list's base row (as the emulator lists have)
+    open(J(O, 'result-sim.csv'), 'w').write(''.join(L))
 def spot_add(body):
-    """Your own spot for the water launch search. Either typed values (Banjo standing still in Talon Trot on the ledge: x, y, z, facing, and the camera angle),
+    """Your own spot for the water launch search. Either typed values (Banjo standing still on the ledge, not in Talon Trot: x, y, z, facing, and the camera angle),
     which need no emulator, or a PAL savestate standing on the ledge (played once in BizHawk; ledge moves can then be added)."""
     name = str(body.get('name', '')).strip()[:40]; st = str(body.get('state', '')).strip().strip('"')
     if not name: raise ValueError('give the spot a name')
@@ -281,11 +299,8 @@ def spot_add(body):
         d = C.spots_load(); n = 1
         while 'u%d' % n in d: n += 1
         sid = 'u%d' % n
-        if e.get('typed'):   # the simulator's start file is written straight away from the typed values (wss640\\sim\\mkstart.js)
-            os.makedirs(C.START, exist_ok=True); out = J(C.START, 'cup%ss.csv' % sid); tpl = J(C.START, 'cup134.csv')
-            r = subprocess.run([NODE, J(C.H, 'sim', 'mkstart.js') if not C.LEGACY else J(BKUNI, 'wss640', 'sim', 'mkstart.js'), tpl, out] + [repr(x) for x in e['pos'] + [e['facing'], e['cam']]], capture_output=True, text=True, timeout=60, creationflags=NOWIN if WIN else 0)
-            if not os.path.exists(out): raise ValueError('could not make the start file: ' + (r.stderr or r.stdout)[-300:])
-            reg = C.reg_load(); reg.setdefault(sid, {})[''] = dict(code='s', csv='cup%ss' % sid, wait1=0, made=time.strftime('%Y-%m-%d %H:%M')); C.reg_save(reg)
+        if e.get('typed'):   # every usual ledge move is played in the simulator now, so the Start list shows where each one ends (wss640\\sim\\ledge.js)
+            ledge_catalog(sid, e)
         d[sid] = e; C.spots_save(d); _scans.clear()
     return dict(id=sid, spot=e)
 def spot_del(body):
