@@ -151,7 +151,7 @@ details summary { cursor:pointer; color:var(--mut); } .seq { display:inline-flex
   <div class="card"><h2>Earlier NTSC results (command-line search, spot 134)</h2>
     <p class="hint">From the stop onward only. These came from the long command-line search and use its own camera-set names. Release and push are windows in updates of 1/30 s. Launches faster than about 5290 hit the height limit and reset Banjo.</p>
     <div class="row"><label class="lab">Push at least</label><select id="nmp"><option value="2" selected>2/30</option><option value="3">3/30</option></select><span id="ncnt" class="mut"></span></div>
-    <div class="tw"><table><thead><tr><th>Release</th><th>Push per release update</th><th>Search</th><th>Twirl / dive</th><th>Swim rows</th><th>Creep</th><th>Pull</th><th>Pull window</th><th>Waits (updates)</th><th>Exit speed</th><th>From</th></tr></thead><tbody id="nrows"></tbody></table></div></div>
+    <div class="tw"><table><thead><tr><th>Release</th><th>Push per release update</th><th>Search</th><th>Twirl / dive</th><th>Swim rows</th><th>Creep</th><th>Pull</th><th>Pull window</th><th>Waits (updates)</th><th>Exit speed</th><th>From</th><th>3D</th></tr></thead><tbody id="nrows"></tbody></table></div></div>
  </div>
 </section>
 <section id="tab-clips" class="hide">
@@ -488,9 +488,10 @@ function useStart(x) { setVer(x.version); $('#proom').value = x.map; const P = x
   $('#pmsg').textContent = x.state ? 'Loaded with its savestate: routes from it can be checked in BizHawk.' : 'Loaded (typed position).'; }
 function useTarget(x) { setVer(x.version); $('#proom').value = x.map; $('#ptx').value = x.x ?? ''; $('#pty').value = x.y ?? ''; $('#ptz').value = x.z ?? ''; setGoal(x.goal === 'clip' ? 'clip' : 'reach'); $('#ptname').value = x.name; }
 let WNSPOT = '134', WNFAST = true;
+let NROWS = [];
 async function loadN() { let r; try { r = await api('/api/resultsn?mp=' + $('#nmp').value); } catch (e) { $('#ncnt').textContent = e.message; return; }
   $('#ncnt').textContent = r.total ? r.total.toLocaleString() + ' setups' + (r.total > r.rows.length ? ' (showing the best ' + r.rows.length + ')' : '') : 'No NTSC results yet.';
-  $('#nrows').innerHTML = r.rows.map(x => `<tr><td class="big">${x.n}/30</td><td>${x.push.map(p => p + '/30').join(', ')}</td><td>${esc(x.dir)}</td><td>${esc(x.tw)}</td><td>R${x.R0}–${x.R1}</td><td>${STICK[x.creep] || x.creep}</td><td>${STICK[x.pull] || x.pull}, ${x.k} after the slide</td><td>${x.pullw ? '<b>' + Math.min(...x.pullw) + '/30</b> <span class="mut">(' + x.pullw.join(', ') + ')</span>' : '<span class="mut">–</span>'}</td><td>${x.W.join(', ')}</td><td>${x.vy0}–${x.vy1}${x.vy1 > 5290 ? ' <span class="tag bad">may reset</span>' : ''}</td><td class="mut">${x.src}</td></tr>`).join(''); }
+  $('#nrows').innerHTML = r.rows.map(x => `<tr><td class="big">${x.n}/30</td><td>${x.push.map(p => p + '/30').join(', ')}</td><td>${esc(x.dir)}</td><td>${esc(x.tw)}</td><td>R${x.R0}–${x.R1}</td><td>${STICK[x.creep] || x.creep}</td><td>${STICK[x.pull] || x.pull}, ${x.k} after the slide</td><td>${x.pullw ? '<b>' + Math.min(...x.pullw) + '/30</b> <span class="mut">(' + x.pullw.join(', ') + ')</span>' : '<span class="mut">–</span>'}</td><td>${x.W.join(', ')}</td><td>${x.vy0}–${x.vy1}${x.vy1 > 5290 ? ' <span class="tag bad">may reset</span>' : ''}</td><td class="mut">${x.src}</td><td><button class="btn go" data-wsn="${r.rows.indexOf(x)}" style="padding:4px 12px">Watch</button></td></tr>`).join(''); NROWS = r.rows; }
 async function loadN810() { let r; try { r = await api('/api/results810n'); } catch (e) { $('#n8cnt').textContent = e.message; return; }
   $('#n8cnt').textContent = r.runs.length ? r.total + ' confirmed route' + (r.total === 1 ? '' : 's') + ' in ' + r.runs.length + ' search' + (r.runs.length === 1 ? '' : 'es') + '.' : 'No searches yet.';
   N8ROWS = r.rows; $('#n8rows').innerHTML = r.rows.map((x, i) => `<tr><td class="big">${x.moves || ''}</td><td>${x.cols.map(esc).join(' <span class="mut">|</span> ')}</td><td class="mut">${esc(x.run)} <button class="btn go" data-w8n="${i}">Watch</button> <button class="btn" data-pdfn="${i}">PDF</button></td></tr>`).join(''); }
@@ -675,6 +676,11 @@ document.addEventListener('click', async e => { const t = e.target.closest('butt
   if (['v3first', 'v3prev', 'v3next', 'v3last'].includes(t.id)) { if (!V3.trace) return; V3.playing = false; $('#v3play').textContent = 'Play'; V3.i = t.id === 'v3first' ? 0 : t.id === 'v3last' ? V3.trace.length - 1 : Math.max(0, Math.min(V3.trace.length - 1, V3.i + (t.id === 'v3next' ? 1 : -1))); return v3draw(); }
   if (t.dataset.watch !== undefined) return watchRoute(+t.dataset.watch);
   if (t.dataset.wsw !== undefined) return watchWs(+t.dataset.wsw);
+  if (t.dataset.wsn !== undefined) { const x = NROWS[+t.dataset.wsn], w = (x.W[0] || '0').split('-').map(Number), W = Math.round((w[0] + (w[1] ?? w[0])) / 2); const old = t.textContent; t.textContent = 'Working…'; let d;
+    try { d = await api('/api/wsreplayn?dir=' + encodeURIComponent(x.dir) + '&tw=' + x.tw + '&R=' + x.R0 + '&W=' + W + '&ps=' + x.creep + '&pl=' + x.pull + '&k=' + x.k); } catch (er) { t.textContent = old; alert(er.message); return; } t.textContent = old;
+    $('nav button[data-tab=view]').click(); $('#vroom').value = 118; await v3room(118, 'NTSC'); const L = d.launch;
+    v3setTrace(d.trace, d.stateNames || {}, { rate: 30, phases: d.phases, title: 'Water launch, NTSC: ' + x.dir + ', twirl ' + x.tw + ', release R' + x.R0 + ', wait ' + W + '. ' + (L ? (L.real ? 'Launches with vertical speed ' + Math.round(L.vy) : 'Leaves the water too slowly') : 'No launch: ' + (d.note || '')), marks: [] });
+    const sw = d.trace.findIndex(f => f[7] >= 1); V3.i = Math.max(0, sw - 25); V3.playing = true; $('#v3play').textContent = 'Pause'; return; }
   if (t.dataset.w8 !== undefined) { const r = C8ROWS[+t.dataset.w8]; let d; try { d = await api('/api/replay810', { run: r.run, start: r.start, route: r.route, cx: r.cx, cz: r.cz, facing: r.facing }); } catch (er) { alert(er.message); return; } if (d.error) { alert(d.error); return; }
     $('nav button[data-tab=view]').click(); $('#vroom').value = 147; await v3room(147, 'PAL'); v3floor(d.trace);
     v3setTrace(d.trace, d.stateNames, { rate: 25, phases: d.phases, title: '810 note door, PAL: from ' + r.start + ', ' + r.steps + ' moves' + (d.same ? '' : ' (the replay ended off the crack: tell Claude)'), marks: [[r.cx, d.trace[d.trace.length - 1][1], r.cz, [0.95, 0.3, 0.25]]] }); V3.i = 0; V3.playing = true; $('#v3play').textContent = 'Pause'; return; }

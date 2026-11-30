@@ -386,6 +386,24 @@ def ws_replay(q):
         json.dump(job, open(jf, 'w')); r = subprocess.run([NODE, J(BKUNI, 'wss640', 'sim', 'replay.js'), jf, of], capture_output=True, text=True, timeout=300, cwd=J(BKUNI, 'wss640', 'sim'), creationflags=NOWIN if WIN else 0)
         if not os.path.exists(of): raise ValueError('the replay failed: ' + (r.stdout + r.stderr).strip()[-300:])
     return open(of, 'rb').read()
+def ws_replayn(q):
+    """One NTSC water launch setup of wss.py (the recorded-swim search, work\\ntsc<spot>-<set>) played for the 3D viewer."""
+    g = lambda k, d='': q.get(k, [d])[0]
+    m = re.match(r'^ntsc(\d+)\w*?-(\w+?)(-flip)?$', g('dir')); t = re.match(r'^([LRN])(\d+)(UL|UR)?$', g('tw'))
+    if not m or not t or g('ps') not in STK or g('pl') not in STK: raise ValueError('bad setup')
+    import importlib.util; sp = importlib.util.spec_from_file_location('wss', J(BKUNI, 'wss640', 'wss.py')); W = importlib.util.module_from_spec(sp); sp.loader.exec_module(W)
+    st = next((x for x in W.SETS if x[0] == m.group(2)), None)
+    if not st: raise ValueError('unknown camera set ' + m.group(2))
+    opt = dict(st[2]);
+    if st[1] == 'D': opt['dive'] = [-80, 80] if t.group(3) == 'UL' else [80, 80]
+    start = J(BKUNI, 'wss640', 'sim', 'ntsc', 'start', 's%s.csv' % m.group(1))
+    if not os.path.exists(start): raise ValueError('no start file for spot ' + m.group(1))
+    job = dict(ver='ntsc', mode='live', start=start, d=t.group(1), F=int(t.group(2)), live=opt, R=int(g('R')), W=int(g('W')), creep=STK[g('ps')], k=int(g('k')), pull=STK[g('pl')], flip=1 if m.group(3) else 0)
+    od = J(C.GUI, 'replay'); os.makedirs(od, exist_ok=True); key = hashlib.md5(json.dumps(job, sort_keys=True).encode()).hexdigest()[:16]; jf = J(od, key + '.job.json'); of = J(od, key + '.json')
+    if not os.path.exists(of):
+        json.dump(job, open(jf, 'w')); r = subprocess.run([NODE, J(BKUNI, 'wss640', 'sim', 'replay.js'), jf, of], capture_output=True, text=True, timeout=300, cwd=J(BKUNI, 'wss640', 'sim'), creationflags=NOWIN if WIN else 0)
+        if not os.path.exists(of): raise ValueError('the replay failed: ' + (r.stdout + r.stderr).strip()[-300:])
+    return open(of, 'rb').read()
 def roommap(q):
     """Top-down picture data of one room for the map (roommap.js, kept in data\\mapview-0xNN.json)."""
     mp = int(q.get('map', ['0'])[0]); ver = 'NTSC' if q.get('ver', ['PAL'])[0] == 'NTSC' else 'PAL'; f = J(BKUNI, 'data', 'mapview-0x%02X%s.json' % (mp, '-ntsc' if ver == 'NTSC' else ''))
@@ -629,6 +647,7 @@ class Hd(BaseHTTPRequestHandler):
             if u.path == '/api/roommap': return self.send(200, roommap(q))
             if u.path == '/api/clips': return self.send(200, clips(q))
             if u.path == '/api/wsreplay': return self.send(200, ws_replay(q))
+            if u.path == '/api/wsreplayn': return self.send(200, ws_replayn(q))
             if u.path == '/api/status': return self.send(200, status())
             return self.send(404, {'error': 'not found'})
         except ValueError as e: return self.send(400, {'error': str(e)})
