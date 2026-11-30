@@ -1,0 +1,770 @@
+{
+"1": {
+"name": "MAP_1_SM_SPIRAL_MOUNTAIN",
+"opa": 5327,
+"xlu": 5328,
+"scale": 1.0
+},
+"2": {
+"name": "MAP_2_MM_MUMBOS_MOUNTAIN",
+"opa": 5290,
+"xlu": 5291,
+"scale": 1.0
+},
+"5": {
+"name": "MAP_5_TTC_BLUBBERS_SHIP",
+"opa": 5231,
+"xlu": 5232,
+"scale": 1.0
+},
+"6": {
+"name": "MAP_6_TTC_NIPPERS_SHELL",
+"opa": 5229,
+"xlu": 5230,
+"scale": 1.0
+},
+"7": {
+"name": "MAP_7_TTC_TREASURE_TROVE_COVE",
+"opa": 5227,
+"xlu": 5228,
+"scale": 1.0
+},
+"143": {
+"name": "MAP_8F_TTC_SHARKFOOD_ISLAND",
+"opa": 5235,
+"xlu": 0,
+"scale": 1.0
+},
+"10": {
+"name": "MAP_A_TTC_SANDCASTLE",
+"opa": 5233,
+"xlu": 5234,
+"scale": 1.0
+},
+"11": {
+"name": "MAP_B_CC_CLANKERS_CAVERN",
+"opa": 5357,
+"xlu": 5358,
+"scale": 1.0
+},
+"12": {
+"name": "MAP_C_MM_TICKERS_TOWER",
+"opa": 5292,
+"xlu": 5293,
+"scale": 1.0
+},
+"13": {
+"name": "MAP_D_BGS_BUBBLEGLOOP_SWAMP",
+"opa": 5329,
+"xlu": 5330,
+"scale": 1.0
+},
+"14": {
+"name": "MAP_E_MM_MUMBOS_SKULL",
+"opa": 5294,
+"xlu": 0,
+"scale": 1.0
+},
+"16": {
+"name": "MAP_10_BGS_MR_VILE",
+"opa": 5331,
+"xlu": 0,
+"scale": 1.0
+},
+"17": {
+"name": "MAP_11_BGS_TIPTUP",
+"opa": 5332,
+"xlu": 5333,
+"scale": 1.0
+},
+"18": {
+"name": "MAP_12_GV_GOBIS_VALLEY",
+"opa": 5236,
+"xlu": 5237,
+"scale": 1.0
+},
+"146": {
+"name": "MAP_92_GV_SNS_CHAMBER",
+"opa": 5246,
+"xlu": 0,
+"scale": 1.0
+},
+"19": {
+"name": "MAP_13_GV_MEMORY_GAME",
+"opa": 5238,
+"xlu": 0,
+"scale": 1.0
+},
+"20": {
+"name": "MAP_14_GV_SANDYBUTTS_MAZE",
+"opa": 5240,
+"xlu": 5241,
+"scale": 1.0
+},
+"21": {
+"name": "MAP_15_GV_WATER_PYRAMID",
+"opa": 5242,
+"xlu": 5243,
+"scale": 1.0
+},
+"22": {
+"name": "MAP_16_GV_RUBEES_CHAMBER",
+"opa": 5244,
+"xlu": 0,
+"scale": 1.0
+},
+"26": {
+"name": "MAP_1A_GV_INSIDE_JINXY",
+"opa": 5245,
+"xlu": 0,
+"scale": 1.0
+},
+"27": {
+"name": "MAP_1B_MMM_MAD_MONSTER_MANSION",
+"opa": 5247,
+"xlu": 5248,
+"scale": 1.0
+},
+"28": {
+"name": "MAP_1C_MMM_CHURCH",
+"opa": 5254,
+"xlu": 5255,
+"scale": 1.0
+},
+"29": {
+"name": "MAP_1D_MMM_CELLAR",
+"opa": 5250,
+"xlu": 5275,
+"scale": 1.0
+},
+"30": {
+"name": "MAP_1E_CS_START_NINTENDO",
+"opa": 5277,
+"xlu": 5281,
+"scale": 1.0
+},
+"31": {
+"name": "MAP_1F_CS_START_RAREWARE",
+"opa": 5278,
+"xlu": 5280,
+"scale": 1.0
+},
+"32": {
+"name": "MAP_20_CS_END_NOT_100",
+"opa": 5289,
+"xlu": 5285,
+"scale": 1.0
+},
+"33": {
+"name": "MAP_21_CC_WITCH_SWITCH_ROOM",
+"opa": 5359,
+"xlu": 0,
+"scale": 1.0
+},
+"34": {
+"name": "MAP_22_CC_INSIDE_CLANKER",
+"opa": 5360,
+"xlu": 5361,
+"scale": 1.0
+},
+"35": {
+"name": "MAP_23_CC_GOLDFEATHER_ROOM",
+"opa": 5362,
+"xlu": 0,
+"scale": 1.0
+},
+"36": {
+"name": "MAP_24_MMM_TUMBLARS_SHED",
+"opa": 5256,
+"xlu": 0,
+"scale": 1.0
+},
+"37": {
+"name": "MAP_25_MMM_WELL",
+"opa": 5269,
+"xlu": 5270,
+"scale": 1.0
+},
+"38": {
+"name": "MAP_26_MMM_NAPPERS_ROOM",
+"opa": 5253,
+"xlu": 5274,
+"scale": 1.0
+},
+"39": {
+"name": "MAP_27_FP_FREEZEEZY_PEAK",
+"opa": 5320,
+"xlu": 5321,
+"scale": 1.0
+},
+"40": {
+"name": "MAP_28_MMM_EGG_ROOM",
+"opa": 5257,
+"xlu": 5258,
+"scale": 1.0
+},
+"41": {
+"name": "MAP_29_MMM_NOTE_ROOM",
+"opa": 5259,
+"xlu": 5260,
+"scale": 1.0
+},
+"42": {
+"name": "MAP_2A_MMM_FEATHER_ROOM",
+"opa": 5261,
+"xlu": 5262,
+"scale": 1.0
+},
+"43": {
+"name": "MAP_2B_MMM_SECRET_CHURCH_ROOM",
+"opa": 5251,
+"xlu": 5252,
+"scale": 1.0
+},
+"44": {
+"name": "MAP_2C_MMM_BATHROOM",
+"opa": 5263,
+"xlu": 5264,
+"scale": 1.0
+},
+"45": {
+"name": "MAP_2D_MMM_BEDROOM",
+"opa": 5265,
+"xlu": 5266,
+"scale": 1.0
+},
+"46": {
+"name": "MAP_2E_MMM_HONEYCOMB_ROOM",
+"opa": 5267,
+"xlu": 5268,
+"scale": 1.0
+},
+"47": {
+"name": "MAP_2F_MMM_WATERDRAIN_BARREL",
+"opa": 5249,
+"xlu": 5271,
+"scale": 1.0
+},
+"48": {
+"name": "MAP_30_MMM_MUMBOS_SKULL",
+"opa": 5294,
+"xlu": 0,
+"scale": 1.0
+},
+"141": {
+"name": "MAP_8D_MMM_INSIDE_LOGGO",
+"opa": 5272,
+"xlu": 5273,
+"scale": 1.0
+},
+"49": {
+"name": "MAP_31_RBB_RUSTY_BUCKET_BAY",
+"opa": 5296,
+"xlu": 5297,
+"scale": 1.0
+},
+"139": {
+"name": "MAP_8B_RBB_ANCHOR_ROOM",
+"opa": 5317,
+"xlu": 5318,
+"scale": 1.0
+},
+"52": {
+"name": "MAP_34_RBB_ENGINE_ROOM",
+"opa": 5298,
+"xlu": 5299,
+"scale": 1.0
+},
+"53": {
+"name": "MAP_35_RBB_WAREHOUSE",
+"opa": 5300,
+"xlu": 5301,
+"scale": 1.0
+},
+"54": {
+"name": "MAP_36_RBB_BOATHOUSE",
+"opa": 5302,
+"xlu": 5303,
+"scale": 1.0
+},
+"55": {
+"name": "MAP_37_RBB_CONTAINER_1",
+"opa": 5304,
+"xlu": 0,
+"scale": 1.0
+},
+"56": {
+"name": "MAP_38_RBB_CONTAINER_3",
+"opa": 5306,
+"xlu": 0,
+"scale": 1.0
+},
+"57": {
+"name": "MAP_39_RBB_CREW_CABIN",
+"opa": 5309,
+"xlu": 0,
+"scale": 1.0
+},
+"58": {
+"name": "MAP_3A_RBB_BOSS_BOOM_BOX",
+"opa": 5310,
+"xlu": 5311,
+"scale": 1.0
+},
+"59": {
+"name": "MAP_3B_RBB_STORAGE_ROOM",
+"opa": 5313,
+"xlu": 5314,
+"scale": 1.0
+},
+"60": {
+"name": "MAP_3C_RBB_KITCHEN",
+"opa": 5315,
+"xlu": 5316,
+"scale": 1.0
+},
+"61": {
+"name": "MAP_3D_RBB_NAVIGATION_ROOM",
+"opa": 5312,
+"xlu": 5319,
+"scale": 1.0
+},
+"62": {
+"name": "MAP_3E_RBB_CONTAINER_2",
+"opa": 5305,
+"xlu": 0,
+"scale": 1.0
+},
+"63": {
+"name": "MAP_3F_RBB_CAPTAINS_CABIN",
+"opa": 5307,
+"xlu": 5308,
+"scale": 1.0
+},
+"64": {
+"name": "MAP_40_CCW_HUB",
+"opa": 5336,
+"xlu": 5347,
+"scale": 1.0
+},
+"65": {
+"name": "MAP_41_FP_BOGGYS_IGLOO",
+"opa": 5322,
+"xlu": 5326,
+"scale": 1.0
+},
+"127": {
+"name": "MAP_7F_FP_WOZZAS_CAVE",
+"opa": 5324,
+"xlu": 5325,
+"scale": 1.0
+},
+"67": {
+"name": "MAP_43_CCW_SPRING",
+"opa": 5337,
+"xlu": 5348,
+"scale": 1.0
+},
+"68": {
+"name": "MAP_44_CCW_SUMMER",
+"opa": 5338,
+"xlu": 5349,
+"scale": 1.0
+},
+"69": {
+"name": "MAP_45_CCW_AUTUMN",
+"opa": 5339,
+"xlu": 5350,
+"scale": 1.0
+},
+"70": {
+"name": "MAP_46_CCW_WINTER",
+"opa": 5340,
+"xlu": 5351,
+"scale": 1.0
+},
+"71": {
+"name": "MAP_47_BGS_MUMBOS_SKULL",
+"opa": 5294,
+"xlu": 0,
+"scale": 1.0
+},
+"72": {
+"name": "MAP_48_FP_MUMBOS_SKULL",
+"opa": 5294,
+"xlu": 0,
+"scale": 1.0
+},
+"74": {
+"name": "MAP_4A_CCW_SPRING_MUMBOS_SKULL",
+"opa": 5294,
+"xlu": 0,
+"scale": 1.0
+},
+"75": {
+"name": "MAP_4B_CCW_SUMMER_MUMBOS_SKULL",
+"opa": 5294,
+"xlu": 0,
+"scale": 1.0
+},
+"76": {
+"name": "MAP_4C_CCW_AUTUMN_MUMBOS_SKULL",
+"opa": 5294,
+"xlu": 0,
+"scale": 1.0
+},
+"77": {
+"name": "MAP_4D_CCW_WINTER_MUMBOS_SKULL",
+"opa": 5294,
+"xlu": 0,
+"scale": 1.0
+},
+"83": {
+"name": "MAP_53_FP_CHRISTMAS_TREE",
+"opa": 5323,
+"xlu": 0,
+"scale": 1.0
+},
+"90": {
+"name": "MAP_5A_CCW_SUMMER_ZUBBA_HIVE",
+"opa": 5341,
+"xlu": 0,
+"scale": 1.0
+},
+"91": {
+"name": "MAP_5B_CCW_SPRING_ZUBBA_HIVE",
+"opa": 5341,
+"xlu": 0,
+"scale": 1.0
+},
+"92": {
+"name": "MAP_5C_CCW_AUTUMN_ZUBBA_HIVE",
+"opa": 5341,
+"xlu": 0,
+"scale": 1.0
+},
+"94": {
+"name": "MAP_5E_CCW_SPRING_NABNUTS_HOUSE",
+"opa": 5342,
+"xlu": 0,
+"scale": 1.0
+},
+"95": {
+"name": "MAP_5F_CCW_SUMMER_NABNUTS_HOUSE",
+"opa": 5342,
+"xlu": 0,
+"scale": 1.0
+},
+"96": {
+"name": "MAP_60_CCW_AUTUMN_NABNUTS_HOUSE",
+"opa": 5342,
+"xlu": 0,
+"scale": 1.0
+},
+"97": {
+"name": "MAP_61_CCW_WINTER_NABNUTS_HOUSE",
+"opa": 5342,
+"xlu": 0,
+"scale": 1.0
+},
+"98": {
+"name": "MAP_62_CCW_WINTER_HONEYCOMB_ROOM",
+"opa": 5344,
+"xlu": 0,
+"scale": 1.0
+},
+"99": {
+"name": "MAP_63_CCW_AUTUMN_NABNUTS_WATER_SUPPLY",
+"opa": 5345,
+"xlu": 5346,
+"scale": 1.0
+},
+"100": {
+"name": "MAP_64_CCW_WINTER_NABNUTS_WATER_SUPPLY",
+"opa": 5345,
+"xlu": 5346,
+"scale": 1.0
+},
+"101": {
+"name": "MAP_65_CCW_SPRING_WHIPCRACK_ROOM",
+"opa": 5343,
+"xlu": 0,
+"scale": 1.0
+},
+"102": {
+"name": "MAP_66_CCW_SUMMER_WHIPCRACK_ROOM",
+"opa": 5343,
+"xlu": 0,
+"scale": 1.0
+},
+"103": {
+"name": "MAP_67_CCW_AUTUMN_WHIPCRACK_ROOM",
+"opa": 5343,
+"xlu": 0,
+"scale": 1.0
+},
+"104": {
+"name": "MAP_68_CCW_WINTER_WHIPCRACK_ROOM",
+"opa": 5343,
+"xlu": 0,
+"scale": 1.0
+},
+"105": {
+"name": "MAP_69_GL_MM_LOBBY",
+"opa": 5363,
+"xlu": 5387,
+"scale": 1.0
+},
+"106": {
+"name": "MAP_6A_GL_TTC_AND_CC_PUZZLE",
+"opa": 5364,
+"xlu": 5388,
+"scale": 1.0
+},
+"107": {
+"name": "MAP_6B_GL_180_NOTE_DOOR",
+"opa": 5365,
+"xlu": 5392,
+"scale": 1.0
+},
+"108": {
+"name": "MAP_6C_GL_RED_CAULDRON_ROOM",
+"opa": 5366,
+"xlu": 5389,
+"scale": 1.0
+},
+"109": {
+"name": "MAP_6D_GL_TTC_LOBBY",
+"opa": 5367,
+"xlu": 5394,
+"scale": 1.0
+},
+"110": {
+"name": "MAP_6E_GL_GV_LOBBY",
+"opa": 5368,
+"xlu": 5288,
+"scale": 1.0
+},
+"111": {
+"name": "MAP_6F_GL_FP_LOBBY",
+"opa": 5369,
+"xlu": 5370,
+"scale": 1.0
+},
+"116": {
+"name": "MAP_74_GL_GV_PUZZLE",
+"opa": 5373,
+"xlu": 0,
+"scale": 1.0
+},
+"112": {
+"name": "MAP_70_GL_CC_LOBBY",
+"opa": 5371,
+"xlu": 5383,
+"scale": 1.0
+},
+"117": {
+"name": "MAP_75_GL_MMM_LOBBY",
+"opa": 5374,
+"xlu": 0,
+"scale": 1.0
+},
+"122": {
+"name": "MAP_7A_GL_CRYPT",
+"opa": 5375,
+"xlu": 0,
+"scale": 1.0
+},
+"113": {
+"name": "MAP_71_GL_STATUE_ROOM",
+"opa": 5376,
+"xlu": 5390,
+"scale": 1.0
+},
+"114": {
+"name": "MAP_72_GL_BGS_LOBBY",
+"opa": 5377,
+"xlu": 5393,
+"scale": 1.0
+},
+"118": {
+"name": "MAP_76_GL_640_NOTE_DOOR",
+"opa": 5378,
+"xlu": 5384,
+"scale": 1.0
+},
+"119": {
+"name": "MAP_77_GL_RBB_LOBBY",
+"opa": 5379,
+"xlu": 5385,
+"scale": 1.0
+},
+"120": {
+"name": "MAP_78_GL_RBB_AND_MMM_PUZZLE",
+"opa": 5380,
+"xlu": 5386,
+"scale": 1.0
+},
+"121": {
+"name": "MAP_79_GL_CCW_LOBBY",
+"opa": 5381,
+"xlu": 0,
+"scale": 1.0
+},
+"128": {
+"name": "MAP_80_GL_FF_ENTRANCE",
+"opa": 5382,
+"xlu": 5396,
+"scale": 1.0
+},
+"147": {
+"name": "MAP_93_GL_DINGPOT",
+"opa": 5391,
+"xlu": 5395,
+"scale": 1.0
+},
+"144": {
+"name": "MAP_90_GL_BATTLEMENTS",
+"opa": 5372,
+"xlu": 5397,
+"scale": 1.0
+},
+"123": {
+"name": "MAP_7B_CS_INTRO_GL_DINGPOT_1",
+"opa": 5391,
+"xlu": 0,
+"scale": 1.6666666
+},
+"124": {
+"name": "MAP_7C_CS_INTRO_BANJOS_HOUSE_1",
+"opa": 5282,
+"xlu": 0,
+"scale": 1.6666666
+},
+"125": {
+"name": "MAP_7D_CS_SPIRAL_MOUNTAIN_1",
+"opa": 5327,
+"xlu": 5328,
+"scale": 1.0
+},
+"126": {
+"name": "MAP_7E_CS_SPIRAL_MOUNTAIN_2",
+"opa": 5327,
+"xlu": 5328,
+"scale": 1.0
+},
+"129": {
+"name": "MAP_81_CS_INTRO_GL_DINGPOT_2",
+"opa": 5391,
+"xlu": 0,
+"scale": 1.6666666
+},
+"130": {
+"name": "MAP_82_CS_ENTERING_GL_MACHINE_ROOM",
+"opa": 5391,
+"xlu": 0,
+"scale": 1.0
+},
+"131": {
+"name": "MAP_83_CS_GAME_OVER_MACHINE_ROOM",
+"opa": 5391,
+"xlu": 0,
+"scale": 1.0
+},
+"132": {
+"name": "MAP_84_CS_UNUSED_MACHINE_ROOM",
+"opa": 5391,
+"xlu": 0,
+"scale": 1.0
+},
+"133": {
+"name": "MAP_85_CS_SPIRAL_MOUNTAIN_3",
+"opa": 5327,
+"xlu": 5328,
+"scale": 1.0
+},
+"134": {
+"name": "MAP_86_CS_SPIRAL_MOUNTAIN_4",
+"opa": 5327,
+"xlu": 5328,
+"scale": 1.0
+},
+"135": {
+"name": "MAP_87_CS_SPIRAL_MOUNTAIN_5",
+"opa": 5286,
+"xlu": 0,
+"scale": 1.0
+},
+"136": {
+"name": "MAP_88_CS_SPIRAL_MOUNTAIN_6",
+"opa": 5327,
+"xlu": 5328,
+"scale": 1.0
+},
+"148": {
+"name": "MAP_94_CS_INTRO_SPIRAL_7",
+"opa": 5327,
+"xlu": 5328,
+"scale": 1.0
+},
+"152": {
+"name": "MAP_98_CS_END_SPIRAL_MOUNTAIN_1",
+"opa": 5279,
+"xlu": 5283,
+"scale": 1.0
+},
+"153": {
+"name": "MAP_99_CS_END_SPIRAL_MOUNTAIN_2",
+"opa": 5279,
+"xlu": 5283,
+"scale": 1.0
+},
+"149": {
+"name": "MAP_95_CS_END_ALL_100",
+"opa": 5289,
+"xlu": 5285,
+"scale": 1.0
+},
+"137": {
+"name": "MAP_89_CS_INTRO_BANJOS_HOUSE_2",
+"opa": 5282,
+"xlu": 5284,
+"scale": 1.6666666
+},
+"138": {
+"name": "MAP_8A_CS_INTRO_BANJOS_HOUSE_3",
+"opa": 5282,
+"xlu": 5284,
+"scale": 1.6666666
+},
+"150": {
+"name": "MAP_96_CS_END_BEACH_1",
+"opa": 5289,
+"xlu": 5285,
+"scale": 1.0
+},
+"151": {
+"name": "MAP_97_CS_END_BEACH_2",
+"opa": 5289,
+"xlu": 5285,
+"scale": 1.0
+},
+"145": {
+"name": "MAP_91_FILE_SELECT",
+"opa": 5282,
+"xlu": 5284,
+"scale": 1.6666666
+},
+"140": {
+"name": "MAP_8C_SM_BANJOS_HOUSE",
+"opa": 5282,
+"xlu": 5284,
+"scale": 1.0
+},
+"142": {
+"name": "MAP_8E_GL_FURNACE_FUN",
+"opa": 5352,
+"xlu": 0,
+"scale": 1.0
+}
+}

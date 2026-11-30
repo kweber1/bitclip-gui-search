@@ -420,6 +420,13 @@ def room_actors(q):
         r = subprocess.run([NODE, J(BKUNI, 'tools', 'room_actors.js'), '0x%X' % mp] + ([rom] if rom else []), capture_output=True, text=True, timeout=300, cwd=BKUNI, creationflags=NOWIN if WIN else 0)
         if not os.path.exists(f): return {'error': (r.stdout + r.stderr).strip()[-200:]}
     return open(f, 'rb').read()
+def room_model(q):
+    """A room's real look (map models with textures), read once from the user's ROM (tools/room_model.js -> data/roommodel/0xNN.json)."""
+    mp = int(q.get('map', ['0'])[0]); f = J(BKUNI, 'data', 'roommodel', '0x%02X.json' % mp)
+    if not os.path.exists(f):
+        r = subprocess.run([NODE, J(BKUNI, 'tools', 'room_model.js'), '0x%X' % mp], capture_output=True, text=True, timeout=300, cwd=BKUNI, creationflags=NOWIN if WIN else 0)
+        if not os.path.exists(f): return {'error': (r.stdout + r.stderr).strip()[-300:]}
+    return open(f, 'rb').read()
 def roommap(q):
     """Top-down picture data of one room for the map (roommap.js, kept in data\\mapview-0xNN.json)."""
     mp = int(q.get('map', ['0'])[0]); ver = 'NTSC' if q.get('ver', ['PAL'])[0] == 'NTSC' else 'PAL'; f = J(BKUNI, 'data', 'mapview-0x%02X%s.json' % (mp, '-ntsc' if ver == 'NTSC' else ''))
@@ -653,6 +660,7 @@ class Hd(BaseHTTPRequestHandler):
         u = urlparse(self.path); q = parse_qs(u.query)
         try:
             if u.path in ('/', '/index.html'): return self.send(200, open(J(HERE, 'gui.html'), 'rb').read(), 'text/html; charset=utf-8')
+            if u.path in ('/engine/bkrand.js', '/engine/actors/clanker.js'): return self.send(200, open(J(BKUNI, *u.path.strip('/').split('/')), 'rb').read(), 'text/javascript; charset=utf-8')   # engine code the page runs too
             if u.path == '/api/ping': return self.send(200, {'ok': True, 'app': 'gpugui', 'legacy': True, 'layout': 'full' if C.LEGACY else 'standalone'})
             if u.path == '/api/catalog': return self.send(200, catalog(q))
             if u.path == '/api/results': return self.send(200, results(q))
@@ -666,6 +674,7 @@ class Hd(BaseHTTPRequestHandler):
             if u.path == '/api/clips': return self.send(200, clips(q))
             if u.path == '/api/banjo': return self.send(200, banjo_model())
             if u.path == '/api/roomactors': return self.send(200, room_actors(q))
+            if u.path == '/api/roommodel': return self.send(200, room_model(q))
             if u.path == '/api/wsreplay': return self.send(200, ws_replay(q))
             if u.path == '/api/wsreplayn': return self.send(200, ws_replayn(q))
             if u.path == '/api/status': return self.send(200, status())

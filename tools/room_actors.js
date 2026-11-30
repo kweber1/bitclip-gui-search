@@ -14,7 +14,10 @@ for (const n of S.nodes) { if (n.cat !== 6) continue; const t = (TAB[n.actor] ||
   actors.push(e); if (e.model) want.add(e.model); }
 for (const id of want) { const m = A.model(id); if (m) models[id] = m; }
 for (const e of actors) { if (e.model && !models[e.model]) e.model = null; const a = e.anims[e.start] || e.anims[1]; e.anim = a && a[0] ? a[0] : null; e.animDur = a ? a[1] : 1; if (e.anim && !(e.anim in anims)) { const x = A.anim(e.anim); if (x) anims[e.anim] = x; else e.anim = null; } }
+// map actors: things the room's own code runs rather than the setup file (src/<level>/ma/*.c)
+const special = []; if (map === 0x0B) { const C = require(path.join(ROOT, 'engine', 'actors', 'clanker.js')).Clanker; const m = A.model(C.MODEL); const meet = S.nodes.find(n => n.actor === 0x3B);
+  if (m) { models[C.MODEL] = m; for (const id of C.ANIMS) { const x = A.anim(id); if (x) anims[id] = x; } special.push({ kind: 'clanker', model: C.MODEL, meet: meet ? meet.pos : null }); } }
 const od = path.join(ROOT, 'data', 'actors'); fs.mkdirSync(od, { recursive: true }); const h = map.toString(16).toUpperCase().padStart(2, '0');
-fs.writeFileSync(path.join(od, '0x' + h + '.json'), JSON.stringify({ map, actors, models, anims }));
+fs.writeFileSync(path.join(od, '0x' + h + '.json'), JSON.stringify({ map, actors, models, anims, special }));
 console.log('room 0x' + h + ': ' + actors.length + ' actors (' + actors.filter(a => a.model).length + ' with a model), ' + Object.keys(models).length + ' models, ' + Object.keys(anims).length + ' animations -> data/actors/0x' + h + '.json');
 const c = {}; for (const a of actors) c[a.name] = (c[a.name] || 0) + 1; console.log(Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 25).map(([k, v]) => v + ' ' + k).join(', '));

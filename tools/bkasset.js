@@ -25,7 +25,7 @@ function decodeTex(t) { const n = t.w * t.h, out = Buffer.alloc(n * 4), d = TEXD
 const texData = TEX.map(t => ({ w: t.w, h: t.h, rgba: decodeTex(t).toString('base64') }));
 const texAt = addr => TEX.findIndex(t => t.off + t.pix === addr || t.off === addr);
 // geo walk + F3DEX display lists
-const outV = [], vKey = new Map(), groups = new Map(), conds = [], condKey = new Map();
+const outV = [], vKey = new Map(), groups = new Map(), conds = [], condKey = new Map(); const refs = [];
 const condId = c => { const k = c.map(x => x.join(':')).join(','); if (!condKey.has(k)) { condKey.set(k, conds.length); conds.push(c); } return condKey.get(k); };
 const st = { tex: -1, on: 0, sS: 0xFFFF, sT: 0xFFFF, geom: 0, cms: 0, cmt: 0, img: 0, prim: [255, 255, 255, 255], env: [255, 255, 255, 255] }; const cache = new Array(64).fill(null);
 function vert(vi, mtx) { const k = vi + ':' + mtx; if (vKey.has(k)) return vKey.get(k); const b = VTX + 16 * vi; const lit = !!(st.geom & 0x20000);
@@ -58,17 +58,18 @@ function walk(a, mtx, cond) { for (;;) { if (++guard > 100000) return; const c =
     else if (c === 6) walk(a + i32(a + 8), mtx, cond);
     else if (c === 0) { const bo = i16(a + 8); if (bo) walk(a + bo, mtx, cond); }
     else if (c === 1) { const b1 = i16(a + 34), b2 = i32(a + 36); if (b1) walk(a + b1, mtx, cond); if (b2) walk(a + b2, mtx, cond); }
-    else if (c === 8) { const bo = i32(a + 28); if (bo) walk(a + bo, mtx, cond); }
+    else if (c === 8) { const bo = i32(a + 28); if (bo && f32(a + 12) <= 0) walk(a + bo, mtx, cond); }   // LOD: the nearest detail level only (min distance 0)
     else if (c === 0xD) { const bo = i16(a + 20); if (bo) walk(a + bo, mtx, cond); }
     else if (c === 0xE) { const bo = i16(a + 16); if (bo) walk(a + bo, mtx, cond); }
     else if (c === 0xF) { const bo = i16(a + 8); if (bo) walk(a + bo, mtx, cond); }
+    else if (c === 0xA) refs.push({ index: i16(a + 8), mtx: i16(a + 10), point: [f32(a + 12), f32(a + 16), f32(a + 20)] });
     else if (c === 0xC) { const n = i16(a + 8), ix = i16(a + 10); for (let k = 0; k < n; k++) walk(a + i32(a + 12 + 4 * k), mtx, cond.concat([[ix, k + 1]])); }
     if (!nx) return; a += nx; } }
 walk(GEO, -1, []);
   // skeleton
 const skel = { scale: ANL ? f32(ANL) : 1, bones: [] }; if (ANL) for (let i = 0; i < i16(ANL + 4); i++) { const e = ANL + 8 + 16 * i; skel.bones.push({ pivot: [f32(e), f32(e + 4), f32(e + 8)], bone: i16(e + 12), parent: i16(e + 14) }); }
   if (!ANL) skel.bones = [];
-  return { textures: texData, verts: outV, groups: [...groups.values()], conds, skel, tris: [...groups.values()].reduce((s, g) => s + g.idx.length / 3, 0), headerTris: u16(0x30) }; }
+  return { textures: texData, verts: outV, groups: [...groups.values()], conds, skel, refs, tris: [...groups.values()].reduce((s, g) => s + g.idx.length / 3, 0), headerTris: u16(0x30) }; }
 function anim(id) { const b = asset(id); if (!b || b.length < 8) return null; try { const first = b.readInt16BE(0), last = b.readInt16BE(2), n = b.readInt16BE(4); let p = 8; const el = [];
     for (let k = 0; k < n; k++) { const h = b.readUInt16BE(p), cnt = b.readInt16BE(p + 2); p += 4; const keys = []; for (let j = 0; j < cnt; j++, p += 4) { const f = b.readUInt16BE(p); keys.push([f >> 15, (f >> 14) & 1, f & 0x3FFF, b.readInt16BE(p + 2)]); } el.push([h >> 4, h & 15, keys]); }
     if (p > b.length) return null; return { first, last, el }; } catch (e) { return null; } }
