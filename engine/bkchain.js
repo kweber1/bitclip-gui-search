@@ -87,9 +87,9 @@ const CHAIN = {
     inputs: (p, c) => { const s = c.dir(p.d); const r = [{ trainers: true }]; for (let i = 0; i < 20; i++) r.push({}); for (let i = 0; i < p.n; i++) r.push({ sx: s.sx, sy: s.sy }); return r; },
     desc: p => `step onto the turbo trainers, run ${p.d.toFixed(1)}° ${p.n} updates (turbo trot)` },
   // flight from a flight pad: A with the stick toward d (the take-off faces it), then steer toward d (stick X turns 3 degrees an update;
-  // resolved while the move plays, see steerIn) for n updates flapping (A) every 20, then nose down (stick up) until he lands
+  // resolved while the move plays, see steerIn) for n updates flapping (A, 2 updates) every 20, then nose down (stick up) until he lands
   fly: { label: 'Fly (on a flight pad), then land', vary: (o, d) => (o.flyN || [20, 60, 120]).map(n => ({ n, d })),
-    inputs: (p, c) => { const s = c.dir(p.d); const r = [{ A: true, sx: s.sx, sy: s.sy }]; for (let i = 0; i < 50; i++) r.push({ steer: p.d }); for (let i = 0; i < p.n; i++) r.push({ steer: p.d, A: i % 20 === 0 }); for (let i = 0; i < 240; i++) r.push({ steer: p.d, dive: true }); return r; },
+    inputs: (p, c) => { const s = c.dir(p.d); const r = [{ A: true, sx: s.sx, sy: s.sy }]; for (let i = 0; i < 50; i++) r.push({ steer: p.d }); for (let i = 0; i < p.n; i++) r.push({ steer: p.d, A: i % 20 < 2 });   /* A held 2 updates: one press, still seen when an update reads the pad a frame late */ for (let i = 0; i < 240; i++) r.push({ steer: p.d, dive: true }); return r; },
     desc: p => `take off (A), fly ${p.d.toFixed(1)}° ${p.n} updates (flap every 20), nose down until he lands` },
   boots: { label: 'Put on wading boots (standing on them)', vary: () => [{}], inputs: () => { const r = [{ boots: true }]; for (let i = 0; i < 40; i++) r.push({}); return r; }, desc: () => 'step onto the wading boots' },
   camL: { label: 'Camera: C-Left', vary: () => [{}], inputs: () => { const r = [{ Cl: true }]; for (let i = 0; i < 45; i++) r.push({}); return r; }, desc: () => 'C-Left (camera turns), wait' },

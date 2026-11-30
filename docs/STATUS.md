@@ -18,7 +18,7 @@
 | The game taking control: talking, tutorials, first-visit scenes, collecting a jiggy | the route diverges from that update on |
 | Enemies and damage | ported from the game's code; the Mumbo's Mountain ones checked in BizHawk (see "Room actors" below) |
 | Things that move after the savestate (they are frozen where they were), characters that push Banjo | a route that touches them is wrong |
-| Taking off from a flight pad in the move chain | Route search does not offer it (flight and pole climbing are in the navigator, `"nav": true`); transformations, wading boots, turbo trainers: see "Moves added 2026-11-30" |
+| Pole climbing in the move chain | Route search does not offer it (it is in the navigator, `"nav": true`); flight from a pad, transformations, wading boots, turbo trainers: see "Moves added 2026-11-30" |
 | Parts of the room that are moving at the moment of the savestate, or start moving later (a door opening) | they stay where the savestate has them |
 | Pad edges | "on a pad" is decided by two points of Banjo's animated body, which is not simulated: within about 4 units of a pad's rim the answer can differ. Routes that press A there are dropped |
 | Room changes (load zones) | routes stay in one room |
@@ -71,6 +71,13 @@ The first update after loading a savestate uses the pad the game had latched whe
   (`check/inputs/q-flap`, `q-ratatat`, `q-bbust`, `q-wonder`, `q-eggsF/B`, the boots states). A savestate start standing as a
   transformation (termite, pumpkin, crocodile, walrus, bee), in wading boots or in wonderwing now keeps that state, and every move
   waits for that form's own idle (before, such starts were turned into Banjo standing, and no move ever "stood still" in a form).
+- **Route search: fly** (only standing on a flight pad): A with the stick toward a facing (the take-off faces it), then the stick steers
+  toward that facing (filled in while the move plays: stick X turns 3 degrees an update), n updates (20 / 60 / 120, `flyN`) with a flap
+  (A held 2 updates) every 20, then nose down (stick up) until he lands. The inputs the route lists are the ones played. Checked in
+  BizHawk (TTC, flight pad savestate): take-off, steering, dive and landing without flaps 356 of 356 updates exact (player, camera,
+  floor). With flaps the trace differs from the first flap after an emulator lag update: the checker gives the simulator the A press on
+  two updates where the game read it as one (the known pad-pairing limit of the checker under emulator lag, see the 2026-11-25 flight
+  test), so flaps next to a lag update are not vouched for.
 
 ## Room actors (2026-11-30, ported from the decompilation; Mumbo's Mountain checked in BizHawk)
 Route searches (`pathjob.js`, any room) run the room's actors every update from `data/actors/0xNN.json` (made from the ROM by
