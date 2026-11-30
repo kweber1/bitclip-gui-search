@@ -100,7 +100,7 @@ function navSearch(o, CH, BS, BM) {
     const all = C.settleIns.concat(...parts); const P = found.P; const d = box ? 0 : flat(P.pos);
     results.push({ path: pts, kind: 'reach', holds: 0, move: box ? 'Entered the room-change zone' : 'Reached the spot', desc: box ? `enters the room-change zone at (${P.pos.map(v => v.toFixed(2)).join(', ')})` : `stands ${d.toFixed(2)} from the target, facing ${P.yaw.toFixed(3)}°`, key: 'nav', chain: merged, rows: [], start: o.start, moves: merged.length, updates: all.length, allInputs: all, holdAt: P.pos.slice(), standYaw: P.yaw, fromCrack: d, endState: P.state }); }
   if (o.onProgress) o.onProgress(1, 'navigator done');
-  return { field: FLD ? { cols: FLD.cols, rays: FLD.rays, ms: FLD.ms, startDist: FLD.at(P0.pos) } : null, results, closest: found ? (box ? 0 : results[0].fromCrack) : closest, tried: expanded, spots: seen.size, sims, exhausted: !heap.length && !found, known: null, seconds: (Date.now() - t0) / 1000 };
+  return { traceOf: C.traceOf, field: FLD ? { cols: FLD.cols, rays: FLD.rays, ms: FLD.ms, startDist: FLD.at(P0.pos) } : null, results, closest: found ? (box ? 0 : results[0].fromCrack) : closest, tried: expanded, spots: seen.size, sims, exhausted: !heap.length && !found, known: null, seconds: (Date.now() - t0) / 1000 };
 }
 const api = { navSearch };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.BKNAV = api;

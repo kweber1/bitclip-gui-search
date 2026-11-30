@@ -357,9 +357,10 @@ def path_results(q):
         except Exception: continue
         e = dict(id=i, map=r.get('map'), version=r.get('version'), camera=r.get('camera'), found=r.get('found'), closest=r.get('closest'), spots=r.get('spots'), seconds=r.get('seconds'), goal=r['job'].get('goal'), target=r['job'].get('target'), start=r.get('start'), fromState=bool(r['job'].get('start', {}).get('state')))
         if jid:
+            e['stateNames'] = r.get('stateNames'); e['job'] = dict(target=r['job'].get('target'))
             e['routes'] = []
             for x in r.get('routes', []):
-                y = {k: x.get(k) for k in ('n', 'kind', 'moves', 'updates', 'steps', 'final', 'desc', 'end', 'facing', 'dist', 'checkable', 'path')}; cf = J(BKUNI, 'check', 'out', '%s-r%d.txt' % (i, x['n']))
+                y = {k: x.get(k) for k in ('n', 'kind', 'moves', 'updates', 'steps', 'final', 'desc', 'end', 'facing', 'dist', 'checkable', 'path', 'trace')}; cf = J(BKUNI, 'check', 'out', '%s-r%d.txt' % (i, x['n']))
                 if os.path.exists(cf): y['check'] = open(cf, encoding='utf-8', errors='replace').read()[:1500]
                 e['routes'].append(y)
         out.append(e)

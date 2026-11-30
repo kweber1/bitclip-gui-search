@@ -201,6 +201,8 @@ function setup(o) {
   // a start that is still moving (landing, sliding): first let Banjo come to rest with no input (those updates are part of the route)
   let settleIns = []; let P0 = P0raw;
   if (o.start.air || (o.start.vel && (o.start.vel[0] || o.start.vel[2]))) {   /* sideways speed only: standing still the game keeps a downward speed of -1 */ const Q = BS.clone(P0raw); const n = play(Q, [], 200); if (n != null) { settleIns = Array.from({ length: n }, () => ({})); P0 = Q; } }
+  // every update of a finished route, for the page's viewer: [x, y, z, facing, state, vertical speed, frames]. ins = the route's whole input list (allInputs).
+  const traceOf = (ins) => { const P = BS.clone(P0raw); const T = [[P.pos[0], P.pos[1], P.pos[2], P.yaw, P.state, P.vel[1], 0]]; for (const u of ins) { if (u.cam != null) P.cam = F(u.cam); P.step(u, u.frames || 2); T.push([P.pos[0], P.pos[1], P.pos[2], P.yaw, P.state, P.vel[1], u.frames || 2]); } return T; };
   const replay = (ins) => { const P = BS.clone(P0); for (const u of ins) { if (u.cam != null) P.cam = F(u.cam); P.step(u, u.frames || 2); } return P; };
   // every move variant from standing state P (camera camv); fine = also the fine variants. children: {vi, n, key, pos, yaw, cam, H, ins?, desc?, Q?, rows?}
   function expand(P, counts, keep, camv, fine) { const out = []; let sims = 0; const uwP = DIVE_STATES.has(P.state); const cv = dynCam ? P.cam : F(camv ?? 0); const ctxC = (follow || dynCam) ? ctxFor(cv) : null;
@@ -247,7 +249,7 @@ function setup(o) {
           moves: node.steps.length + 1, updates: allInputs.length, frames: allInputs.reduce((a, u) => a + (u.fp ? 86 + 2 * Math.abs(u.fp) : (u.frames || 2)), 0),  // a first-person twirl: C-Up, 50, 2|m| of stick, 4, C-Up, 30 frames
           score: (clip ? 1000 : 0) + holds * 10 - node.steps.length - Math.hypot(hp[0] - T.x, hp[2] - T.z) * 0.01 }); } }
     return { res, tried, sims, closest, candidates: FL.length }; }
-  return { o, opt, cam, cam0, camOn, cfOn, follow, T, variants, finals, CG, sd, sdR, faceOK, reachMode, reachTol, P0, settleIns, replay, expand, finalsAt, H, L };
+  return { o, opt, cam, cam0, camOn, cfOn, follow, T, variants, finals, CG, sd, sdR, faceOK, reachMode, reachTol, P0, settleIns, replay, traceOf, expand, finalsAt, H, L };
 }
 
 // ---- a pool of worker threads (chainworker.js), each with its own copy of the room and of setup(); run() goes to any free
@@ -368,7 +370,7 @@ async function chainSearch(o) {
   } finally { if (pool) pool.terminate(); }
   kreport();
   prog(1, `Done: ${seen.size.toLocaleString()} standing spots reached in ${round} round${round > 1 ? 's' : ''}, ${reachMode ? '' : `${tried.toLocaleString()} final moves played, `}${results.length} found${closest < 1e8 ? ` · closest ${closest.toExponential(1)} from the ${reachMode ? 'target' : 'spot'}` : ''}${exhausted ? ' · every reachable spot was searched' : ''} · ${((Date.now() - t0) / 1000).toFixed(0)} s${thr}${kstat.info ? ' · ' + kstat.info : ''}`);
-  return { results, closest, tried, spots: seen.size, sims, exhausted, known: kstat };
+  return { results, closest, tried, spots: seen.size, sims, exhausted, known: kstat, traceOf: C.traceOf };
 }
 
 const api = { chainSearch, setup, makeChainPool, keyOf, CHAIN, CHAIN_UI, play };
