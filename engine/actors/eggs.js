@@ -21,18 +21,36 @@ function line15(W, a, b, n) {   // func_80244D94: the line made 15 longer; on a 
   const d = [F(b[0] - a[0]), F(b[1] - a[1]), F(b[2] - a[2])]; const l = F(Math.sqrt(F(F(F(d[0] * d[0]) + F(d[1] * d[1])) + F(d[2] * d[2])))); if (!l) return null;
   const e = d.map(v => F(F(v / l) * 15)); const s = [F(b[0] + e[0]), F(b[1] + e[1]), F(b[2] + e[2])];
   const t = W && W.line ? W.line(a, s, n, FILT) : null; if (!t) return null; for (let k = 0; k < 3; k++) b[k] = F(s[k] - e[k]); return t; }
+let PART_ = null; const PARTF = () => { if (!PART_) { try { PART_ = typeof require !== 'undefined' ? require('../bkpart.js') : root.BKPART; } catch (e) { PART_ = null; } } return PART_; };
 class Eggs {
   constructor(env) { this.env = env; this.list = []; }
   fire(q) { const env = this.env, r = env.rand; const kind = q.kind, pos = q.pos.map(F), yaw = F(q.yaw);   // q: Banjo's place when the egg came out (bkmove_misc.js eggQ)
     if (kind === 'head') { const a = [pos[0], F(pos[1] + 80), pos[2]]; const o = yawVec(yaw, 70); const p = [F(a[0] + o[0]), F(a[1] + o[1]), F(a[2] + o[2])]; line15(env.world, a, p, [0, 0, 0]);
-      const v = yawVec(F(yaw + 4), 800); this.list.push({ kind: 1, pos: p, vel: [v[0], 0, v[2]], g: [0, 0], age: 0, trail: 0, size: 20 }); }
+      const v = yawVec(F(yaw + 4), 800); const e = { kind: 1, pos: p, vel: [v[0], 0, v[2]], g: [0, 0], age: 0, trail: 0, size: 20 }; this.list.push(e); return e; }
     else { let y = F(yaw + 180); y = y >= 360 ? F(y - 360) : y; const o = yawVec(y, -18); const p = [F(pos[0] + o[0]), F(F(pos[1] + o[1]) + 60), F(pos[2] + o[2])];
-      const t = F(F(r.f() * 6) - 3); const v = yawVec(F(y + t), 200); v[1] = F(F(r.f() * 20) + 700); this.list.push({ kind: 4, pos: p, vel: v, g: [F(-2200), F(-22000)], age: 0, trail: 0, size: 20 }); } }
+      const t = F(F(r.f() * 6) - 3); const v = yawVec(F(y + t), 200); v[1] = F(F(r.f() * 20) + 700); const e = { kind: 4, pos: p, vel: v, g: [F(-2200), F(-22000)], age: 0, trail: 0, size: 20 }; this.list.push(e); return e; } }
   move(e, dt) { const W = this.env.world;   // func_80344F48 + modes 1 / 4
     e.vel[1] = F(e.vel[1] + F(e.g[0] * dt)); if (e.vel[1] < F(dt * e.g[1])) e.vel[1] = F(dt * e.g[1]);
     const to = [F(e.pos[0] + F(e.vel[0] * dt)), F(e.pos[1] + F(e.vel[1] * dt)), F(e.pos[2] + F(e.vel[2] * dt))]; const n = [0, 0, 0];
-    if (line15(W, e.pos, to, n)) { if (e.kind === 1) e.vel = [0, 0, 0]; else { const v = e.vel.map(x => F(-x)); const d = F(F(F(v[0] * n[0]) + F(v[1] * n[1])) + F(v[2] * n[2])); e.vel = [0, 1, 2].map(k => F(F(n[k] * F(2 * d)) - v[k])); e.vel[1] = Math.max(e.vel[1], 250); } }   // func_80257DB0
+    if (line15(W, e.pos, to, n)) { if (e.kind === 1) e.vel = [0, 0, 0]; else { e.bounced = true; const v = e.vel.map(x => F(-x)); const d = F(F(F(v[0] * n[0]) + F(v[1] * n[1])) + F(v[2] * n[2])); e.vel = [0, 1, 2].map(k => F(F(n[k] * F(2 * d)) - v[k])); e.vel[1] = Math.max(e.vel[1], 250); } }   // func_80257DB0
     e.pos = to; }
+  // one egg's update as fxegg_head_update / fxegg_ass_update run it (engine/bkfx.js types 1 / 4): the trail sparkles (common particles 0xB at the
+  // egg's place before this move, 3 randf2 + randf, then the sparkle's own numbers), the hits, then the move (commonParticle_update)
+  step(e, list, P, M, dt0) { const env = this.env, dt = dt0 != null ? F(dt0) : env.dt, r = env.rand; e.prev = e.pos.slice();
+    let t = F(e.trail - dt); const st = mapF(e.age, 0, e.kind === 1 ? 2 : 3, F(0.0333), F(0.1));
+    while (t <= 0) { t = F(t + st); const q = [F(e.pos[0] + r.f2(-8.0, 8.0)), F(e.pos[1] + r.f2(-8.0, 8.0)), F(e.pos[2] + r.f2(-8.0, 8.0))]; r.f();
+      if (M) M.add(0xB, p => { p.pos = q; p.life = F(0.15); }); else { r.f(); r.f(); r.f(); } }
+    e.trail = t; let gone = false, shatter = false; const cp = e.prev; const c = [Math.trunc(cp[0]), Math.trunc(cp[1]) + 30, Math.trunc(cp[2])];
+    for (const h of list) { if (h.dead || h.collidable === false || !h.mdl) continue; if (!BKC.touches(h, c, 30)) continue; const row = BKC.TABLE[h.markerId]; if (!row) continue;   // func_803531C8
+      const v = row[8] | row[0]; if (v) { if (typeof process !== 'undefined' && process.env.EGG_TRACE) console.log('    egg hit gt ' + env.globalTimer + ' ' + (h.name || h.id) + ' state ' + h.state + ' marker ' + h.markerId.toString(16) + ' egg ' + c + ' actor ' + h.pos.map(Math.round) + ' bundle ' + !!h.isBundle + ' drawn ' + JSON.stringify(h._drawn) + ' anim ' + h.anim.id.toString(16) + ':' + h.anim.t); BKC.hit(h, P, BKC.dec(v), e.prev); gone = true; shatter = !(h.model === 0x29D || (h.T && h.T.model === 0x29D)); break; } }   // fxegg_collide: the hit counts -> eggshell pieces
+    if (!gone && e.kind === 1 && !e.vel[0] && !e.vel[1] && !e.vel[2]) { gone = true; shatter = true; }   // fxegg_head_update: stopped by the room on its last move
+    if (!gone && e.kind !== 1 && e.age > 0.6 && P && P.pos) { const dx = F(P.pos[0] - e.pos[0]), dz = F(P.pos[2] - e.pos[2]);   // fxegg_isCollidingWithPlayer: Banjo picks it up again
+      if (P.pos[1] < e.pos[1] && e.pos[1] < F(P.pos[1] + 100.0) && F(F(dx * dx) + F(dz * dz)) < 4900.0) gone = true; }
+    if (!gone) { e.size = Math.min(e.size + (e.kind === 1 ? 4 : 8), 50); e.age = F(e.age + dt);
+      if (e.kind === 1) { if (2.0 < e.age) gone = true; } else if (2.8 < e.age && (e.bounced || e.age > 3.5)) { gone = true; shatter = true; } }
+    if (gone && shatter && M && M.env && M.env.pem && PARTF()) PARTF().eggShatter(M.env.pem, e.pos);   // fxegg_shatter: eggShatter_new (5 pieces)
+    if (!gone) this.move(e, dt);   // commonParticle_update: the projectile's move after its type's update
+    if (gone) this.list = this.list.filter(x => x !== e); return !gone; }
   update(list, P) { const env = this.env, dt = env.dt, r = env.rand; const keep = [];
     for (const e of this.list) { e.prev = e.pos.slice(); this.move(e, dt);
       let t = F(e.trail - dt); const step = mapF(e.age, 0, e.kind === 1 ? 2 : 3, F(0.0333), F(0.1)); while (t <= 0) { t = F(t + step); for (let k = 0; k < 3; k++) r.f(); r.f(); for (let k = 0; k < 3; k++) r.f(); } e.trail = t;   // the trail sparkles (func_80354030 -> func_803540B4)

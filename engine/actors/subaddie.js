@@ -50,7 +50,9 @@ class Subaddie {
     const h = F(this.radius * 0.66666666); a[1] = F(a[1] + h); b[1] = F(b[1] + h); const filt = this.u154 != null ? this.u154 : 0x5E0000;
     let hit; if (B[0] & 8) { hit = W.mapMovingSphere ? W.mapMovingSphere(a, b, h, n, 3, filt) : null; if (!hit && W.mapLine) { hit = W.mapLine(a, b, n, filt); if (hit) for (let k = 0; k < 3; k++) b[k] = F(b[k] + n[k]); } }
     else { hit = W.moving_sphere ? W.moving_sphere(a, b, h, n, 3, filt) : null; if (!hit && W.line) { hit = W.line(a, b, n, filt); if (hit) for (let k = 0; k < 3; k++) b[k] = F(b[k] + n[k]); } }
-    this.bundle.u2D = 0;   // (the honeycomb model's extra push is for honeycombs only)
+    if (hit && this.bundle.u2D && this.modelAsset === 0x363) { const k = F(h / (1 << this.bundle.u6)); for (let i = 0; i < 3; i++) b[i] = F(b[i] + F(n[i] * k));   // a honeycomb: pushed off the hit by
+      if (this.bundle.u6 === 5) this.bundle.u2D = 0; else hit = false; }   // 1/(2^unk6) of the sphere (unk6 stays 1 for its model): no bounce
+    else this.bundle.u2D = 0;
     a[1] = F(a[1] - h); b[1] = F(b[1] - h); return !!hit; }
   // bundle_update (runs after the actor's update and after its marker took its position)
   bundleUpdate() { const b = this.bundle; if (!b) return; const B = BUNDLES[b.idx]; const dt = this.env.dt;

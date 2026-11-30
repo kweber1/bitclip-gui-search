@@ -6,10 +6,11 @@
 const F = Math.fround;
 const { Subaddie } = typeof require !== 'undefined' ? require('./subaddie.js') : root; const FXM = typeof require !== 'undefined' ? require('../bkfx.js') : root.BKFX;
 class Honeycomb extends Subaddie {
-  constructor(a, env) { super(a, env); this.name = a.id === 0x47 ? 'empty honeycomb' : 'honeycomb'; this.inited = false; this.spin = F(200); }
+  constructor(a, env) { super(a, env); this.name = a.id === 0x47 ? 'empty honeycomb' : 'honeycomb'; this.modelAsset = a.id === 0x50 ? 0x363 : 0;   /* ASSET_363_MODEL_HONEYCOMB (bundle_update's push) */ this.inited = false; this.spin = F(200); }
   fromGame(g) { super.fromGame(g); this.inited = true; if (g.lifetime === 200 || g.lifetime === -200) this.spin = F(g.lifetime); }   // lifetime_value holds the turn rate
   onTouchPlayer() { this.dead = true; this.collidable = false; } ow() { this.onTouchPlayer(); } die() { this.onTouchPlayer(); }
-  steps() { if (!this.inited) { this.spin = this.rand.f() < 0.5 ? F(200) : F(-200); this.inited = true; }
+  steps() { if (typeof process !== 'undefined' && process.env.HC_TRACE) console.log('    hc gt ' + this.env.globalTimer + ' pos ' + this.pos.map(v => v.toFixed(2)) + ' b ' + (this.bundle ? [this.bundle.st, this.bundle.vx, this.bundle.vy, this.bundle.vz].map(v => +(+v).toFixed(1)) : '-'));
+    if (!this.inited) { this.spin = this.rand.f() < 0.5 ? F(200) : F(-200); this.inited = true; }
     let y = F(this.yaw + F(this.env.dt * this.spin)); if (y >= 360) y = F(y - 360); if (y < 0) y = F(y + 360); this.yaw = this.yawIdeal = y;
     for (let i = 0; i < 4; i++) if (this.rand.f() < 0.03 && this._dr && this._dr.drawn && this.env.fx) FXM.shine(this.env.fx, this, i + 5); }   // a sparkle (common particle 8) on model point i + 5 when drawn last frame (marker unk14_21)
 }

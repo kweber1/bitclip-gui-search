@@ -654,10 +654,10 @@ END[S.SKID] = function () { this.setYaw(fsub(this.yaw, 180)); };
 INIT[S.CROUCH] = function () {
   this.anim.reset(); this.anim.id = 1; this.anim.dur = F(0.5); this.anim.type = ONCE; this.anim.setStart(0); this.anim.go();
   this.yawState = 3; this.yawB = [F(350), F(14)]; this.yawMode = 7; this.yawThresh = F(8); this.ptype = PHYS.LOCKED;
-  this.setTimer(0, 0.7); this.setTimer(1, 0.2); this.v.h0 = this.hvel(); { const y = yaw_of(this.vel); if (y !== null) this.tyaw = mlNormalizeAngle(y); } // bscrouch_init: target yaw = velocity direction whenever it has one (the 140 check is only the sound)
+  this.setTimer(0, 0.7); this.setTimer(1, 0.2); this.v.h0 = this.hvel(); if (this.fxEvent && 140.0 < this.v.h0) this.fxEvent({ k: 'rnd' });   /* basfx_80299AAC */ { const y = yaw_of(this.vel); if (y !== null) this.tyaw = mlNormalizeAngle(y); } // bscrouch_init: target yaw = velocity direction whenever it has one (the 140 check is only the sound)
 };
 UPDATE[S.CROUCH] = function () {
-  this.decTimer(0); this.decTimer(1); this.thv = ml_map_f(this.timers[0], 0, 0.3, 0, this.v.h0);
+  this.decTimer(0); this.decTimer(1); this.thv = ml_map_f(this.timers[0], 0, 0.3, 0, this.v.h0); if (this.fxEvent) { if (220.0 < this.thv) this.fxEvent({ k: 'dust3', yaw: this.tyaw }); if (160.0 < this.thv) this.fxEvent({ k: 'rnd' }); }   /* func_802929F8: a dust puff (left, right, ahead in turn); basfx_80299AAC */
   let n = 0; if (this.isSliding()) n = S.SLIDE; if (this.shouldFall()) n = S.FALL;
   if (this.released('Z')) { n = S.IDLE; if (this.pressed('B')) n = S.CLAW; if (this.pressed('A')) n = this.jumpType(); }
   else { if (this.pressed('Cl')) n = S.TROT_ENTER; if (this.pressed('Cr') && this.abil.wonderwing && this.feathers > 0) n = S.WW_ENTER; if (this.pressed('A')) n = S.BFLIP; if (this.pressed('B')) n = S.BBARGE; }
@@ -769,8 +769,10 @@ INIT[S.SLIDE] = function () {
   this.anim.play(0x5A, 1, STOPPED); this.v.front = true;
   if (this.isSliding()) { const yp = yaw_pitch_of(this.floorN()); if (yp) { const t = mlNormalizeAngle(fsub(this.yaw, yp[0])); if (t < 90 || 270 < t) this.v.front = false; } }
   this.setUpdateTypes(1, 3, PHYS.LOCKED); this.tyaw = mlNormalizeAngle(this.ideal); this.setHVel(this.ideal, this.thv); this.thv = 0; this.v.t = F(1);
+  if (this.fxEvent) this.fxEvent({ k: 'rnd' });   // basfx_80299AAC: the slide sound's pitch (randf)
 };
 UPDATE[S.SLIDE] = function () {
+  if (this.fxEvent) this.fxEvent({ k: 'rnd' });   // basfx_80299AAC
   let n = 0; this.v.t = ml_max_f(fsub(this.v.t, this.dt), 0);
   if (this.isSliding()) { const yp = yaw_pitch_of(this.floorN()); if (yp) { this.setIdeal(this.v.front ? fadd(yp[0], 180) : yp[0]); this.thv = ml_map_f(yp[1], 20, 60, 550, 700); this.tyaw = mlNormalizeAngle(yp[0]); } else this.thv = F(500); }
   else n = S.IDLE;

@@ -72,6 +72,17 @@ function read(stateFile, romFile) { const rom = romInfo(romFile); const { core, 
     csvRow: [0, 0, 0, 'state', u(A.updCount), u(A.gtimer), ...[A.pos, A.pos + 4, A.pos + 8, A.vel, A.vel + 4, A.vel + 8, A.yaw, A.yawIdeal, A.state, A.camYaw].map(a => hx(a, 4)), hx(A.camState, 1), ...Object.values(A.blocks).map(([a, n]) => hx(a, n))].join(',') });
   else out.note = 'RAM read; the address table for ' + rom.version + ' is not filled in yet';
   { const ra = /PAL/.test(String(out.version)) ? 0x386AC0 : /NTSC|US/.test(String(out.version)) ? 0x3860E0 : 0; if (ra && ra + 12 <= ram.length) out.rng = [ram.readInt32BE(ra), ram.readInt32BE(ra + 4), ram.readInt32BE(ra + 8)]; }   /* Claude 2026-11-24: the game's random number generator (core2/rand.c), see engine/bkrand.js */
+  try { out.portraits = portraits(ram, romFile); } catch (e) { out.portraits = null; }   /* Claude 2026-11-30: the text boxes' portraits (their voices and mouth frames) */
+  return out; }
+// ---- the text boxes' portraits (core2/gc/zoombox.c D_8036C6C0, 0x2C bytes each: sprite, offsets, five voice sounds {sfx, sample rate,
+// pitch}), found in RAM by Gruntilda's three voices (the first entry), with each sprite's frame count (gczoombox: the mouth) from the ROM.
+// ROM data: it is read from the user's savestate / ROM when a room is loaded, not kept in the repository.
+function portraits(ram, romFile) { const pat = Buffer.from('00EC4E203F8CCCCD00ED4E203F8CCCCD00EE4E203F8CCCCD', 'hex'); const at = ram.indexOf(pat); if (at < 4) return null;
+  const base = at - 4; let A = null; try { A = require('./tools/bkasset.js').open(romFile); } catch (e) { A = null; } const fc = new Map(); const out = [];
+  for (let i = 0; i < 0x80; i++) { const b = base + 0x2C * i; if (b + 0x2C > ram.length) break; const spr = ram.readInt16BE(b); if (spr <= 0 || spr > 0x1000) break;
+    if (!fc.has(spr)) { let n = 0; try { const x = A && A.asset(spr); n = x && x.length >= 2 ? x.readInt16BE(0) : 0; } catch (e) { n = 0; } fc.set(spr, n); }
+    const sfx = []; for (let k = 0; k < 5; k++) { const q = b + 4 + 8 * k; sfx.push([ram.readInt16BE(q), ram.readInt16BE(q + 2), ram.readFloatBE(q + 4)]); }
+    out.push({ sprite: spr, x: ram.readInt8(b + 2), y: ram.readInt8(b + 3), frames: fc.get(spr), sfx }); }
   return out; }
 // ---- objects with collision, as they are in the savestate (code_A5BC0.c func_803311D4 and its sphere versions): for every cube of the room, in
 // the game's order, the props the collision code looks at: model props (setup-file scenery with a collision list, when the model is loaded) and

@@ -21,7 +21,7 @@
 // glow, smoke, sparkles, explosions) -- the fight's moves do not depend on random numbers, so this only matters for other actors.
 (function (root) {
 const F = Math.fround;
-const { Subaddie } = typeof require !== 'undefined' ? require('./subaddie.js') : root;
+const { Subaddie, yawTo } = typeof require !== 'undefined' ? require('./subaddie.js') : root;
 const PART = typeof require !== 'undefined' ? require('../bkpart.js') : root.BKPART;
 const DTOR = 3.141592654 / 180.0;
 let SIN = null; try { if (typeof require !== 'undefined') { const bk = require('../bkcol.js'); SIN = { s: bk.lib_sinf, c: bk.lib_cosf }; } } catch (e) { }
@@ -126,7 +126,11 @@ class FinalBoss extends Subaddie {
     if (n === 8) { L.u28 = F((-this.spd * this.spd) / (2.0 * 1150)); L.u2C = F((100 - L.u1C) / 1150); }
     if (n === 9) { this.anim.once = true; this.anim.t = t; }
     if (n === 0xA) this.rf2(0.95, 1.05);
-    if (n === 0xD) { this.rf2(0.95, 1.05); if (L.hits >= 4) { this.say(0x1101, 5, 4, () => { if (this.L.phase === 1) this.p1State(0xC); }); L.u9 = 1; } } }   // + the honeycomb (func_80388110: the text; when it closes, the spell)
+    if (n === 0xD) { this.rf2(0.95, 1.05); if (L.hits >= 4) { this.dropHealth(); this.say(0x1101, 5, 4, () => { if (this.L.phase === 1) this.p1State(0xC); }); L.u9 = 1; } } }   // + the honeycomb (func_80388110: the text; when it closes, the spell)
+  // __chfinalboss_dropHealth (through the spawn queue, after the draw): a honeycomb bundle (BUNDLE_14) from her place, thrown away from
+  // the middle of the arena (bundle_setYaw(yaw to 0,0,0))
+  dropHealth() { const env = this.env; if (!env.spawnQueue || !env.spawnActor) return; env.spawnQueue(() => { const g = env.bundleG || (env.bundleG = { yaw: 0, rv: 1, c4c: 400 });
+    g.yaw = F(Math.trunc(yawTo(this.pos[0], this.pos[2], 0, 0)));   /* subaddie_getYawToPosition: s32 */ const h = env.spawnActor(0x50, this.pos, 0); if (h && h.bundleSpawn) h.bundleSpawn(0x14); }); }
   p2State(n) { const L = this.L; L.phase = 2; this.setStateDir(n, F(0.0001), 1); this.anim.once = false;   // chfinalboss_phase2_setState
     if (n === 0xE) { L.u5 = L.hits + 8; this.tgt = this.wp[L.u5].slice(); }
     if (n === 0x14) L.uA = 0; }

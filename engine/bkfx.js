@@ -24,7 +24,7 @@ class CommonParticles {
   _r(tag) { const R = this.env.rand; if (!R) return 0; const t = R.tag; R.tag = tag; const v = R.f(); R.tag = t; return v; }
   _r2(tag, a, b) { const R = this.env.rand; if (!R) return 0; const t = R.tag; R.tag = tag; const v = R.f2(a, b); R.tag = t; return v; }
   _C() { return this.env.cubeC || null; }
-  _place(p, pos) { const C = this._C(); if (!C) return; const k = VW.cubeKey(C, pos); if (k !== p.key) { p.key = k; this._r('cube'); } }   // func_8032F64C -> func_8032F470
+  _place(p, pos) { const C = this._C(); if (!C) return; const k = VW.cubeKey(C, pos); if (k !== p.key) { p.key = k; if (typeof process !== 'undefined' && process.env.CUBE_TRACE) console.log('    cube fx type ' + p.type + ' ' + pos.map(Math.round)); this._r('cube'); } }   // func_8032F64C -> func_8032F470
   // commonParticle_new(type) + the caller's setup; returns the particle or null when all 40 are in use
   add(type, setup, pre) { const i = this.slot.indexOf(null); if (i < 0) return null; const C = this._C();
     const p = { type, key: C ? VW.cubeKey(C, [0, 0, 0]) : null, pos: [0, 0, 0], vel: [0, 0, 0], motion: 0, steps: 1, step: 0, remain: 0, stopped: false };
@@ -35,13 +35,19 @@ class CommonParticles {
     for (let i = 0; i < LIMIT; i++) { const p = this.slot[i]; if (!p) continue; const T = TYPES[p.type];
       if (T && T.update && T.update(this, p, dt) === false) { this.slot[i] = null; continue; }
       if (p.motion === 2) p.pos = [0, 1, 2].map(k => F(p.pos[k] + F(p.vel[k] * dt)));
+      else if (p.motion === 5) { p.vel[1] = F(p.vel[1] + F(p.g[0] * dt)); if (p.vel[1] < F(dt * p.g[1])) p.vel[1] = F(dt * p.g[1]); p.pos = [0, 1, 2].map(k => F(p.pos[k] + F(p.vel[k] * dt))); }   // code_BDCC0.c func_80344F48
       spriteStep(p, dt); this._place(p, p.pos); } }
-  save() { return this.slot.map(p => p ? Object.assign(JSON.parse(JSON.stringify(Object.assign({}, p, { owner: null }))), { owner: p.owner || null }) : null); }   // (the owner actor is kept by reference)
-  restore(s) { this.slot = s ? s.map(p => p ? Object.assign(JSON.parse(JSON.stringify(Object.assign({}, p, { owner: null }))), { owner: p.owner || null }) : null) : new Array(LIMIT).fill(null); }
+  save() { return this.slot.map(p => p ? Object.assign(JSON.parse(JSON.stringify(Object.assign({}, p, { owner: null, egg: null }))), { owner: p.owner || null, egg: p.egg ? JSON.parse(JSON.stringify(p.egg)) : null }) : null); }   // (the owner actor is kept by reference)
+  restore(s) { this.slot = s ? s.map(p => p ? Object.assign(JSON.parse(JSON.stringify(Object.assign({}, p, { owner: null, egg: null }))), { owner: p.owner || null, egg: p.egg ? JSON.parse(JSON.stringify(p.egg)) : null }) : null) : new Array(LIMIT).fill(null); if (this.env.eggs) this.env.eggs.list = this.slot.filter(p => p && p.egg).map(p => p.egg); }
 }
 // anim/sprite.c: ONCE playback (steps of `dur` 30ths of a second)
 function spriteLoop(p, steps) { p.steps = steps; p.step = 0; p.stopped = false; p.remain = F(0 + F(1 * (1.0 / 30.0) * 1)); }
 function spriteStep(p, dt) { if (p.stopped) return; p.remain = F(p.remain - dt); while (p.remain <= 0.0) { p.step++; if (p.steps <= p.step) { p.step--; p.stopped = true; } p.remain = F(p.remain + F(1 * (1.0 / 30.0) * 1)); } }
+// Banjo's eggs (types 1 / 4, code_CC1E0.c fxegg_*): engine/actors/eggs.js moves them, hits actors and makes the trail; here they are
+// common particles (their marker's numbers, their place in the slots and the update order)
+function egg(M, q) { const E = M.env.eggs; if (!E) return null; return M.add(q.kind === 'head' ? 1 : 4, null, p => { p.q = q; }); }
+const EGG = { init(M, p) { const e = M.env.eggs.fire(p.q); p.egg = e; p.pos = e ? e.pos.slice() : [0, 0, 0]; p.motion = 0; p.stopped = true; delete p.q; },
+  update(M, p, dt) { const E = M.env.eggs, c = M.env.eggCtx || { all: [], P: null }; if (!p.egg || !E.step(p.egg, c.all, c.P, M, dt)) return false; p.pos = p.egg.pos.slice(); } };
 const TYPES = {
   7: { init(M, p) { M._r('fx'); M._r('fx'); M._r('fx'); M._r('fx');   // func_80352DE4: colour x3 (func_80352D9C), rotation
          p.pos = M.env.playerPos ? M.env.playerPos.slice() : [0, 0, 0]; p.vel = [0, F(40), 0]; p.motion = 2; spriteLoop(p, 20); },
@@ -52,6 +58,10 @@ const TYPES = {
        update(M, p) { p.n--; if (p.n < 0) return false;   // jiggyShine_update: 21 updates; the first 5 at the actor's model point (as last drawn)
          let b = p.pos; if (p.n >= 0x10) { const o = p.owner; const q = o && o.refPoint ? o.refPoint(p.ref) : null; b = q ? q.map(F) : (o ? o.pos.map(F) : p.pos); }
          p.v = p.v.map((x, k) => F(x + p.acc[k])); p.off = p.off.map((x, k) => F(x + p.v[k])); p.pos = b.map((x, k) => F(x + p.off[k])); } },
+  1: EGG, 4: EGG,
+  // code_CD0A0.c type 0xB (an egg's trail sparkle): its velocity 3 x randf2(-100, 100), gravity -600 (fall at most 22000 x dt), gone after its life
+  0xB: { init(M, p) { p.vel = [M._r2('fx', -100.0, 100.0), M._r2('fx', -100.0, 100.0), M._r2('fx', -100.0, 100.0)]; p.motion = 5; p.g = [F(-600), F(-22000)]; p.t = 0; p.stopped = true; },
+         update(M, p, dt) { const t = F(p.t + dt); p.t = t; if (p.life < t) return false; } },
   0x11: { init(M, p) { M._r('fx'); p.t = 0; p.life = F(0.45); p.motion = 3; p.stopped = true; },   // func_8035261C: size 60..80 (randf); the sparkle stays put
           update(M, p, dt) { p.t = F(p.t + dt); if (p.life < p.t) return false; } },   // func_803526DC: gone after 0.45 s
 };
@@ -59,6 +69,11 @@ const TYPES = {
 function shine(M, owner, ref) { return M.add(8, null, p => { p.owner = owner; p.ref = ref; }); }
 // code_CB610.c func_803525A0: a white sparkle (common particle 0x11) at pos (Mumbo tokens)
 function sparkle(M, pos) { return M.add(0x11, p => { p.pos = pos.map(F); }); }
+// code_B850.c func_802929F8 (the crouch slowing from a run): a puff 40 left, 40 right, then 30 ahead of Banjo along the target yaw, in turn
+// (D_80363790, a global counter: from 0 here), 10 up, rising 40 / s (func_80292864)
+function func_802929F8(M, ppos, yaw) { const c = M.env.dust3N | 0; M.env.dust3N = c + 1 >= 3 ? 0 : c + 1;
+  const a = c === 0 ? F(yaw - 20.0) : c === 1 ? F(yaw + 20.0) : F(yaw), d = c === 2 ? 30.0 : 40.0; const y = F(a * BAD_DTOR);
+  return dust(M, [F(ppos[0] + F(BK.lib_sinf(y) * d)), F(ppos[1] + 10.0), F(ppos[2] + F(BK.lib_cosf(y) * d))], [0, F(40), 0]); }
 // func_80352CF4: a dust puff at pos moving with vel (after commonParticle_new(7))
 function dust(M, pos, vel /* , size from, size to: no random numbers */) { return M.add(7, p => { p.pos = pos.map(F); p.vel = vel.map(F); }); }
 // func_802927E0(yaw, speed): dust at Banjo + 10 up, moving along yaw at speed x 0.51, 40 up
@@ -106,7 +121,7 @@ function waterSplash(M, q) { if (!q.u59) return; const PE = M.env.pem, PT = PART
 // run Banjo's queued effects (engine/bkmove_fx.js) in order
 function runQueue(M, Q, surface_type) { for (const e of Q) { M.env.playerPos = e.pos;
   if (e.k === 'swimIdle') swimIdle(M, e); else if (e.k === 'paddle') paddle(M, e); else if (e.k === 'waterSplash') waterSplash(M, e); else
-  if (e.k === 'step') footstep(M, e, surface_type); else if (e.k === 'land') landing(M, e, surface_type); else if (e.k === 'dust') func_802927E0(M, e.pos, e.yaw, e.speed); } }
-const api = { CommonParticles, func_802927E0, dust, sparkle, shine, footstep, landing, runQueue, TYPES };
+  if (e.k === 'step') footstep(M, e, surface_type); else if (e.k === 'land') landing(M, e, surface_type); else if (e.k === 'dust') func_802927E0(M, e.pos, e.yaw, e.speed); else if (e.k === 'rnd') M._r('basfx'); else if (e.k === 'dust3') func_802929F8(M, e.pos, e.yaw); } }
+const api = { CommonParticles, func_802927E0, dust, sparkle, shine, egg, footstep, landing, runQueue, TYPES };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.BKFX = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

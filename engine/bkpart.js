@@ -87,13 +87,22 @@ class Emitters {
   update(dt, V) { dt = F(dt); this.sfxT = F(Math.max(0.0, this.sfxT - dt));
     for (let i = 0; i < this.list.length; i++) { const e = this.list[i]; e.update(dt, V); e.dead = e.auto_free && e.done === true && e.list.length === 0; }
     for (let i = 0; i < this.list.length;) if (this.list[i].dead) this._free(this.list[i]); else i++; }
+  // a standalone emitter (particleEmitter_new, kept by its owner and updated by it, not by partEmitMgr): made without the random numbers
+  // of its set-up (the game made it when the map loaded)
+  own(name, cap, setup) { if (!this.owned) this.owned = new Map(); let e = this.owned.get(name); if (e) return e; const R = this.env.rand; this.env.rand = null;
+    try { e = new Emitter(cap, this); e.auto_free = false; if (setup) setup(e); } finally { this.env.rand = R; } this.owned.set(name, e); return e; }
   count() { let n = 0; for (const e of this.list) n += e.list.length; return n; }
-  save() { const idx = e => this.list.indexOf(e); return { sfxT: this.sfxT, list: this.list.map(e => e.save()), pem: [...this.pem].map(([k, s]) => [k, s.cap, s.e ? idx(s.e) : -1, s.t]) }; }
+  save() { const idx = e => this.list.indexOf(e); return { sfxT: this.sfxT, list: this.list.map(e => e.save()), pem: [...this.pem].map(([k, s]) => [k, s.cap, s.e ? idx(s.e) : -1, s.t]), own: this.owned ? [...this.owned].map(([k, e]) => [k, e.save()]) : [] }; }
   restore(s) { if (!s) { this.list = []; this.pem = new Map(); this.sfxT = 0; return; } this.sfxT = s.sfxT;
     this.list = s.list.map(x => { const e = new Emitter(x.cap, this); Object.assign(e, x, { M: this }); e.list = JSON.parse(JSON.stringify(x.list)); return e; });
-    this.pem = new Map(s.pem.map(([k, cap, i, t]) => [k, { cap, e: i >= 0 ? this.list[i] : null, t }])); }
+    this.pem = new Map(s.pem.map(([k, cap, i, t]) => [k, { cap, e: i >= 0 ? this.list[i] : null, t }]));
+    if (s.own) for (const [k, x] of s.own) { const e = this.owned && this.owned.get(k); if (e) { Object.assign(e, x, { M: this }); e.list = JSON.parse(JSON.stringify(x.list)); } } }
 }
 // ---- the emitters' set-ups ----
+// eggshatter.c: the eggshell pieces (one emitter of 20, made with Banjo; eggShatter_update in his update): 5 at a broken egg
+function eggShatterEmitter(M) { return M.own('eggshatter', 20, e => { e.bounce = F(0.6); e.bounces = 0; e.scale0 = [F(0.8), F(1.0)]; e.ang = [400, 400, 400, 800, 800, 800].map(F);
+  e.interval = [0, F(0.01)]; e.life = [F(1.5), F(1.5)]; e.vel = [-200, 200, -200, 200, 400, 200].map(F); e.acc = [0, -800, 0, 0, -800, 0].map(F); e.spawn = [-10, -10, -10, 10, 10, 10].map(F); }); }
+function eggShatter(M, pos) { const e = eggShatterEmitter(M); e.pos = pos.map(F); e.emitN(5); return e; }
 // fx/ripple.c: a ripple only where there is water (the map's water triangles 20 above / below), or always when onWater
 const RIPPLE = [[0.7, 0.9, 0.5, 0.1, 0.1, 0.4, 0.6], [0.8, 1.2, 0.5, 0.1, 0.1, 0.9, 1.8], [0.8, 1.0, 0.5, 0.1, 0.1, 0.6, 1.0], [0.7, 0.7, 0.5, 0.4, 0.4, 1.8, 1.9], [1.5, 1.5, 0.5, 0.1, 0.1, 12.0, 12.0]];
 function ripple(M, type, pos, onWater) { const p = pos.map(F);
@@ -120,6 +129,6 @@ function dustEmit(M, type, pos, vel, life, yv, s0, s1) { const e = M.get('dust' 
   e.scale0 = [F(s0 / 175.0), F(s0 / 175.0)]; e.scale1 = [F((s0 + s1) / 175.0), F((s0 + s1) / 175.0)];
   if (type === 0) e.rate = [F(15.0 / life), F(15.0 / life)]; else e.frames = [0, 0xC];
   e.emitN(1); return e; }
-const api = { Emitter, Emitters, mapLine, ripple, bubbles, splash, dustEmit };
+const api = { Emitter, Emitters, mapLine, ripple, bubbles, splash, dustEmit, eggShatter, eggShatterEmitter };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.BKPART = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

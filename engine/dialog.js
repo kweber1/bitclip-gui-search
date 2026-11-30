@@ -1,13 +1,14 @@
 // dialog.js -- Claude 2026-11-30: the game's text boxes (src/core2/gc/dialog.c gcdialog_*, src/core2/gc/zoombox.c gczoombox_*) for their
 // timing: when a text opens, how long each line takes to print and scroll, and on which update the box has closed and the caller's
-// callback runs (an actor waiting for its text: Gruntilda's end of phase 1 ...). Nothing is drawn; the portrait's mouth animation and its
-// voice sounds are left out (they draw random numbers in the game: gczoombox_draw / func_80315C90 -- not counted here).
+// callback runs (an actor waiting for its text: Gruntilda's end of phase 1 ...). Nothing is drawn, but the portrait's random numbers are
+// made: its first voice (gczoombox_new), the mouth pattern of each line (func_8031594C) and, in the draw, the mouth / blinks / voice
+// sounds (gczoombox_draw -> func_80316764 -> func_80315C90), given ctx.R and the portrait table ctx.P.
 // Texts: data/dialog/<US|PAL>.json from tools/dialog_texts.js, keyed by the decompilation's (US) text numbers.
 // Order in the game's update (gsworld_update): actors, Banjo, eggs, ..., then func_80310D2C (queued texts / dialog_update + both boxes).
 // Input per update: { A, B, Z } as the controller's face / side button state for this update (A, B: pressed this update; Z: held),
 // frames = the update's video frames (time_getDeltaReal_frames), dt = time_getDelta.
 (function (root) {
-const F = Math.fround;
+const F = Math.fround; const DTR = typeof process !== 'undefined' && process.env && process.env.DIALOG_TRACE;
 const AC = typeof require !== 'undefined' ? require('./bkmove.js') : root.BKMOVE;
 const ONCE = AC.ONCE, STOPPED = AC.STOPPED;
 const SLIDE = [70, 35, 18, 9, 4, 2, 1];   // D_8036D924
@@ -20,14 +21,58 @@ const punct = (c, b) => b ? (c === 1 || c === 0x34 || c === 0x40 || c === 0x42) 
 const u8 = v => v & 0xFF, s8 = v => (v << 24) >> 24, s16 = v => (v << 16) >> 16;
 
 class Zoombox {   // gczoombox_new(y, portrait, arg2, top, callback)
-  constructor(y, portrait, arg2, top, cb) {
-    this.cb = cb; this.state = 0xB; this.portrait = portrait; this.u134 = 0; this.strCnt = 0; this.cur = 0; this.u139 = arg2; this.u13A = 0x20; this.raw = [];
+  constructor(y, portrait, arg2, top, cb, ctx) {
+    this.ctx = ctx || {}; this.cb = cb; this.state = 0xB; this.portrait = portrait; this.u134 = 0; this.strCnt = 0; this.cur = 0; this.u139 = arg2; this.u13A = 0x20; this.raw = [];
     this.u15E = 0; this.u15D = 0; this.f19 = 0; this.u15C = 0; this.u160 = null; this.u160off = 0; this.u166 = 0; this.u164 = y; this.f24 = top ? 1 : 0;
     this.u181 = 0; this.u18A = 0; this.u180 = 0; this.u18C = F(0); this.u194 = F(0.999); this.u198 = F(1); this.u183 = 0; this.u16C = 0; this.u16E = 0;
     this.f31 = this.f30 = this.f29 = this.f28 = this.f27 = this.f26 = this.f25 = this.f23 = this.f17 = this.f16 = this.f14 = this.f13 = 0; this.f11 = 1;
     this.row0 = []; this.row1 = []; this.line = [];
     this.anim = new AC.AnimCtrl(); this.anim.reset(); this.anim.id = 0x138; this.anim.go();   // ASSET_138_ANIM_ZOOMBOX
-    this.setTiming(15, 5, 2, 0.4, 0, 0); }
+    this.setTiming(15, 5, 2, 0.4, 0, 0);
+    // the portrait's voice and mouth (gczoombox_new: __gczoombox_load_sprite / __gczoombox_load_sfx); the mouth patterns (unk90 / unkB0: one
+    // byte array, the first overflowing into the second as in the struct)
+    this.M = new Array(0x60).fill(0); this.u185 = 0; this.u186 = 0; this.u187 = 0; this.u189 = 0; this.f28 = 0; this.f22 = 0; this.f21 = 0;
+    this.u108 = [0, 0, 0, 0, 0]; this.u110 = [0, 0, 0, 0, 0].map(F); this.u124 = [0, 0, 0, 0, 0]; this.sfxCount = 0; this.prevSfx = 0;
+    this.fc = this.frameCount(portrait); this.loadSfx(portrait); }
+  info(p) { const T = this.ctx.P; return T && T[p] ? T[p] : null; }
+  frameCount(p) { const e = this.info(p); return e ? e.frames & 0xFF : 0; }
+  rnd() { const R = this.ctx.R; if (R) R.tag = 'dialog'; return R; }
+  freeSfx() { if (this.u110[0] !== -1) for (let i = 0; i < 5; i++) if (this.u108[i]) this.sfxCount = u8(this.sfxCount - 1); this.u108 = [0, 0, 0, 0, 0]; }   // func_80315200
+  loadSfx(p) { if (this.u139 === 2 || this.u139 === 1) return; const e = this.info(p); if (!e) return;   // __gczoombox_load_sfx
+    if (e.sfx[0][2] === -1) { this.u108[0] = e.sfx[0][0]; this.u110[0] = F(-1); return; }
+    for (let i = 0; i < 5; i++) if (e.sfx[i][1]) { this.u108[i] = 1; this.u124[i] = e.sfx[i][1]; this.u110[i] = F(e.sfx[i][2]); this.sfxCount = u8(this.sfxCount + 1); }
+    const R = this.rnd(); if (R) this.prevSfx = u8(R.i2(0, this.sfxCount)); if (DTR) console.log('    zb loadSfx ' + p + ' n ' + this.sfxCount); }
+  // func_8031594C: the mouth's pattern for a new line (randf: the game mode is normal, so the main generator)
+  mouth(n) { const R = this.rnd(); if (!R) return; if (DTR) console.log('    zb mouth ' + n + ' fc ' + this.fc); const M = this.M, B = 0x20, fc = this.fc; const f22 = this.portrait === 0x5F ? 0.4 : 0.8; let s1 = 0;
+    const put = (i, v) => { if (i < M.length) M[i] = v & 0xFF; };
+    for (let s2 = 0; s2 <= n; s2++) { if (s1) { if (R.f() < 0.5) { put(s1, R.f() < f22 ? 1 : 0); s1++; } } else { put(s1, 1); s1++; } }
+    put(s1, 0); s1++; this.u185 = u8(s1); s1 = 0;
+    for (let s5 = 0; s5 < this.u185; s5++) { if (M[s5] === 1) { if (M[s5 + 1] === 1) { if (M[s5 + 2] === 1) put(B + s1, R.f() < 0.3 ? 1 : 2); else put(B + s1, R.f() < 0.5 ? 2 : Math.trunc((fc - 4) / 2)); }
+        else put(B + s1, fc - 6); s1++; }
+      put(B + s1, 0); s1++; }
+    this.u189 = u8(s1); this.u187 = 0; }
+  b0(i) { return this.M[0x20 + i] | 0; }
+  // func_80315C90: a voice sound (which one, its pitch and its sample rate)
+  voice(a1) { if (DTR) console.log('    zb voice ' + a1 + ' n ' + this.sfxCount + ' prev ' + this.prevSfx); if (!this.sfxCount || !this.f11) return; if (this.u110[0] === -1) return; const R = this.rnd(); if (!R) return; let cur = 0;
+    if (this.sfxCount !== 1) { let n = 0; do { cur = R.i2(0, this.sfxCount); } while ((cur === this.prevSfx || !this.u124[cur]) && ++n < 1000); }
+    this.prevSfx = u8(cur); const s1 = a1 ? 15000 : 6000, s2 = a1 ? 11000 : 0, f2 = a1 ? F(-0.1) : F(0.2), f18 = a1 ? F(-0.4) : F(0);
+    let p14 = this.u110[cur];
+    if (p14 < -1.0) { let v; do { v = R.i2(-12, 0); } while (v === -11 || v === -9 || v === -7 || v === -6 || v === -4 || v === -2 || v === -1); }
+    else { let lo = F(p14 - f2) < 0.1 ? 0.1 : F(p14 - f2); lo = lo >= 2.0 ? 1.99 : lo; let hi = F(p14 - f18) < 2.0 ? F(p14 - f18) : 2.0; hi = 0.1 < hi ? hi : 0.1; R.f2(F(lo), F(hi)); }
+    const r = this.u124[cur]; R.i2(Math.max(0, r - s1), Math.max(0, r - s2)); }
+  // gczoombox_draw -> func_80316764 (the game mode is normal: arg1 = talking), after the update, in the draw
+  draw(inp, gt) { if (DTR) console.log('    zb draw st ' + this.state + ' f28 ' + this.f28 + ' f23 ' + this.f23 + ' u186 ' + this.u186 + ' u187 ' + this.u187 + '/' + this.u189); if (!(this.f28 && this.state)) return; if (this.u139 === 1) return;   /* (a quiz box's looping portrait: no random numbers) */
+    const a1 = this.u139 === 2 ? 0 : this.f23, A = !!inp.A, Z = !!inp.Z, fc = this.fc; const R = this.rnd();
+    if (a1 && this.f12 && A) { if (this.u110[0] === -1) this.voice(1); else { this.u186 = s8((this.u186 + 1) % 4); if (this.u186 === 0) this.voice(1); } }
+    else if (this.f22) { if (this.f21) { this.u186 = s8(this.u186 - 1); if (fc - 4 >= this.u186) { this.f21 = 0; this.f22 = 0; this.u186 = 0; } } else { this.u186 = s8(this.u186 + 1); if (this.u186 >= fc) { this.f21 = 1; this.u186 = s8(this.u186 - 1); } } }
+    else if (a1) { if (!this.f12 || !Z || !(gt & 1)) {
+        if (this.u110[0] === -1) this.voice(1); else if (this.sfxCount) { if (this.u186 === 0 && this.u186 < this.b0(this.u187)) this.voice(0); }
+        this.f22 = 0; this.f21 = 0;
+        if (this.u186 === this.b0(this.u187)) { this.u187 = u8(this.u187 + 1); if (this.u187 >= this.u189) { this.u187 = 0; this.f23 = 0; if (R && R.f() < 0.4) { this.f22 = 1; this.u186 = s8(fc - 4); } } }
+        else if (this.u186 < this.b0(this.u187)) this.u186 = s8(this.u186 + 1); else this.u186 = s8(this.u186 - 1); }
+      else return; }
+    else { if (this.u186 > 0) this.u186 = s8(this.u186 - 1); else if (R && R.f() < 0.01) { this.f22 = 1; this.u186 = s8(fc - 4); } }
+    if (this.u186 < 0) this.u186 = 0; if (this.u186 >= fc) this.u186 = s8(fc - 1); }
   setTiming(cps, wait, scroll, animDur, canSpeed, primary) { this.u182 = u8(wait); this.u184 = u8(scroll); this.u190 = F(1.0 / cps); this.anim.dur = F(animDur); this.f12 = canSpeed ? 1 : 0; this.f10 = primary ? 1 : 0; }   // gczoombox_func_803184C8
   call(st) { if (this.u134 !== st) { if (this.cb) this.cb(this.portrait, st); this.u134 = st; } }   // func_80316E84
   setStrings(list) { if ((this.u13A & 4) || !list || !list.length) return false; this.cur = 0; this.strCnt = list.length; this.raw = list.slice(0, MAX_STR); this.u13A |= 4; return true; }   // gczoombox_setStrings
@@ -41,7 +86,7 @@ class Zoombox {   // gczoombox_new(y, portrait, arg2, top, callback)
   slideIn() { this.state = 8; this.u13A &= ~1 & 0xFF; }   // func_80316E08
   slideOut() { this.state = 9; this.u13A &= ~0x10 & 0xFF; }   // func_80316E60
   loadSprite(p) { if (p === this.portrait || (this.state !== 6 && this.state !== 0xA && this.state !== 0xB && this.state !== 9)) return false;   // gczoombox_loadSprite
-    if (this.state !== 0xB && this.state !== 9) { this.f14 = 1; this.f13 = 1; } this.portrait = p; return true; }
+    if (this.state !== 0xB && this.state !== 9) { this.f14 = 1; this.f13 = 1; } this.fc = this.frameCount(p); this.freeSfx(); this.loadSfx(p); this.portrait = p; return true; }
   update(inp, frames, dt) {   // gczoombox_update
     const A = !!inp.A, Z = !!inp.Z;
     switch (this.state) {
@@ -54,7 +99,7 @@ class Zoombox {   // gczoombox_new(y, portrait, arg2, top, callback)
         if (!this.u15D) this.cur++;
         if (this.u15D || this.cur < this.strCnt) { this.f25 = 0; this.f31 = 0; } else { this.f25 = 1; this.f31 = 1; }
         if (this.f27) { this.f26 = 1; this.f30 = 1; this.f29 = 0; } else this.f26 = 0;
-        this.state = 2; this.u180 = 0; this.u15E = 0; this.u18C = F(0); if (this.f19) this.u15E += 2; this.f23 = 1; this.setRowY(); break; }
+        this.mouth(this.u15C); this.state = 2; this.u180 = 0; this.u15E = 0; this.u18C = F(0); if (this.f19) this.u15E += 2; this.f23 = 1; this.setRowY(); break; }
       case 2: {
         let t = this.u190; if (this.f19) t = F(t * 1.5); if (A && this.f12) t = F(t * 0.5); else if (Z && this.f12) t = F(t * 2.0);
         this.u18C = F(this.u18C + dt);
@@ -85,9 +130,10 @@ class Zoombox {   // gczoombox_new(y, portrait, arg2, top, callback)
         if (!this.f16) { this.call(4); if (this.u13A & 0x10) this.slideOut(); else if (this.u13A & 2) this.openAnim(); } break;
       case 7: this.raw = []; this.state = 0; this.strCnt = 0; this.call(6); break;   // func_80315C1C
       case 8:
+        if (this.u18A === 0) this.f28 = 1;
         if (this.u18A === 6) { this.call(1); if (this.u13A & 2) this.openAnim(); else if (this.u13A & 0x10) this.slideOut(); } else this.u18A++; break;
       case 9:
-        if (this.u18A === 0) { this.call(5); if (this.u13A & 0x20) this.state = 7; else if (this.u13A & 1) this.slideIn(); } else this.u18A--; break;
+        if (this.u18A === 0) { this.f28 = 0; this.call(5); if (this.u13A & 0x20) this.state = 7; else if (this.u13A & 1) this.slideIn(); } else this.u18A--; break;
       case 0xB: if (this.u13A & 1) this.slideIn(); break; } }
   closeNow() {   // func_803188B4
     if (this.state === 0 || this.state === 7 || this.state === 9) return false; if (this.state === 6 && this.u134 === 4) return false;
@@ -95,7 +141,7 @@ class Zoombox {   // gczoombox_new(y, portrait, arg2, top, callback)
 }
 
 class Dialog {   // g_Dialog
-  constructor(texts) { this.texts = texts || {}; this.reset(); }
+  constructor(texts, ctx) { this.texts = texts || {}; this.ctx = ctx || {}; this.reset(); }   // ctx: { R: the random number generator, P: the portrait table (bkstate.js portraits) }
   reset() { this.lists = [[], []]; this.zb = [null, null]; this.idx = [0, 0]; this.cmd = [-1, -1]; this.keep = [0, 0]; this.done5 = [0, 0]; this.state = 0; this.flags = 0;
     this.c31 = this.c29 = this.c27 = this.c25 = 0; this.n15 = 0; this.active = 0; this.max6 = true; this.confirmed = -1; this.queue = []; this.text = -1; this.caller = null; this.callback = null; this.trigger = null; this.calls = []; }
   has() { return this.text !== -1; }
@@ -112,7 +158,7 @@ class Dialog {   // g_Dialog
     this.c29 = 0; this.c31 = this.c25 = 0; this.c27 = 0; this.n15 = 0;
     for (let i = 0; i < 2; i++) { const L = this.lists[i]; let j = 0; while (j < L.length && L[j].cmd < -4) j++;
       this.cmd[i] = L.length ? L[0].cmd : -1; this.idx[i] = 0; this.done5[i] = 0; const c = L[j] ? L[j].cmd : -4;
-      if (c >= 0) { if (!this.keep[i]) this.zb[i] = new Zoombox(i ? 0 : 0xA0, c + 0xC, 0, i === 1, (p, s) => this.onBox(p, s)); else this.c31++; this.n15++; }
+      if (c >= 0) { if (!this.keep[i]) this.zb[i] = new Zoombox(i ? 0 : 0xA0, c + 0xC, 0, i === 1, (p, s) => this.onBox(p, s), this.ctx); else this.c31++; this.n15++; }
       else if (c < -2) { if (this.keep[i]) { this.zb[i].close(); this.n15++; } else this.zb[i] = null; this.keep[i] = 0; }
       else if (this.keep[i]) { this.n15++; this.c31++; } }
     this.text = text; this.flags = flags; this.active = this.cmd[0] < 0 ? 0 : 1; this.max6 = true; this.confirmed = -1; this.caller = caller || null; this.callback = callback || null; this.trigger = trigger || null;
@@ -169,12 +215,14 @@ class Dialog {   // g_Dialog
     if (!this.has() && this.queue.length) { const q = this.queue.shift(); this.load(q.text, q.flags, q.caller, q.callback, q.trigger); }
     else this.step();
     const C = this.calls; this.calls = []; for (const f of C) f(); }
+  // gcdialog_draw: both boxes' gczoombox_draw (after the world's draw)
+  draw(gt) { for (let i = 0; i < 2; i++) if (this.zb[i]) this.zb[i].draw(this.input || {}, gt | 0); }
   // save / restore for the route search: plain copies; the callbacks stay the same functions (they act on actors restored in place)
-  snap() { const o = {}; for (const k of Object.keys(this)) { if (k === 'texts' || k === 'calls' || k === 'input') continue; const v = this[k]; o[k] = k === 'zb' ? v.map(z => z ? zcopy(z) : null) : k === 'lists' ? v : k === 'queue' ? v.map(q => Object.assign({}, q)) : Array.isArray(v) ? v.slice() : v; } return o; }
+  snap() { const o = {}; for (const k of Object.keys(this)) { if (k === 'texts' || k === 'calls' || k === 'input' || k === 'ctx') continue; const v = this[k]; o[k] = k === 'zb' ? v.map(z => z ? zcopy(z) : null) : k === 'lists' ? v : k === 'queue' ? v.map(q => Object.assign({}, q)) : Array.isArray(v) ? v.slice() : v; } return o; }
   restoreSnap(o) { for (const k of Object.keys(o)) { const v = o[k]; this[k] = k === 'zb' ? v.map(z => z ? zcopy(z) : null) : k === 'lists' ? v : k === 'queue' ? v.map(q => Object.assign({}, q)) : Array.isArray(v) ? v.slice() : v; }
     for (const z of this.zb) if (z) z.cb = (p, st) => this.onBox(p, st); this.calls = []; }
 }
-function zcopy(z) { const c = Object.assign(Object.create(Zoombox.prototype), z); c.anim = Object.assign(Object.create(Object.getPrototypeOf(z.anim)), z.anim); c.raw = z.raw.slice(); return c; }
+function zcopy(z) { const c = Object.assign(Object.create(Zoombox.prototype), z); c.anim = Object.assign(Object.create(Object.getPrototypeOf(z.anim)), z.anim); c.raw = z.raw.slice(); c.M = z.M.slice(); c.u108 = z.u108.slice(); c.u110 = z.u110.slice(); c.u124 = z.u124.slice(); return c; }
 const api = { Dialog, Zoombox };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.BKDIALOG = api;
 })(typeof self !== 'undefined' ? self : this);
