@@ -266,7 +266,7 @@ function eggState(id, anim, fire, again, restart, exitAt, key) {
     let n = 0; const a = this.anim; const hasEggs = this.eggs > 0;
     if (this.pressed(key) && this.canEgg()) { if (hasEggs) this.v.q = Math.min(this.v.q + 1, 3); }
     if (hasEggs) {
-      if (a.isAt(fire)) { this.eggs--; this.eggsFired = (this.eggsFired || 0) + 1; }
+      if (a.isAt(fire)) { this.eggs--; this.eggsFired = (this.eggsFired || 0) + 1; this.eggQ = (this.eggQ || []).concat([{ kind: id === S.EGG_HEAD ? 'head' : 'ass', pos: this.pos.slice(), yaw: this.yaw }]); }   // the egg itself: engine/actors/eggs.js
       if (a.isAt(again) && this.v.n < this.v.q) { a.setStart(restart); a.go(); this.v.n++; }
     }
     if (a.stopped()) n = this.held('Z') ? S.CROUCH : S.IDLE; else if (exitAt < a.anim) n = this.crouchNext(0);

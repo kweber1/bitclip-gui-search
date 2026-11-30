@@ -103,6 +103,6 @@ function pickups(B, P) { const L = B.env.pickups; if (!P || !L || !L.length || P
   for (let si = 0; si < 2; si++) { const r = SPHERES[si][1]; const c = pts ? [0, 1, 2].map(k => pp[k] + Math.trunc(pts[si][k] - P.pos[k])) : [pp[0], pp[1] + SPHERES[si][0], pp[2]];
     for (const q of L) { if (q.gone) continue; const dx = F(q.pos[0] - c[0]), dy = F(F(q.pos[1] - c[1]) + q.r), dz = F(q.pos[2] - c[2]), R = F(q.r + r);
       if (F(F(F(dx * dx) + F(dy * dy)) + F(dz * dz)) < F(R * R)) q.gone = true; } } }
-const api = { contacts, pickups, touches, hitbox, dec, HB, TABLE, SPHERES };
+const api = { contacts, pickups, touches, hitbox, dec, hit, HB, TABLE, SPHERES };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.BKCollide = api;
 })(typeof self !== 'undefined' ? self : this);
