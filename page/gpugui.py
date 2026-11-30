@@ -352,7 +352,7 @@ def fbits(v):
     return struct.unpack('>I', struct.pack('>f', float(v)))[0]
 
 # ------------------------------------------------------------------ pathing (bkuni\pathjob.js: routes of whole moves on the exact engine)
-PATH_MOVES = ['walk', 'pause', 'turn', 'fptwirl', 'punch', 'cancel', 'punchZ', 'jump', 'bflip', 'roll', 'barge', 'bargeZ', 'bargeB', 'face', 'cface', 'creep', 'trot', 'trotjump', 'shock', 'flap', 'peck', 'buster', 'slide', 'ww', 'eggs', 'boots', 'camL', 'camR', 'camZ', 'camB']
+PATH_MOVES = ['walk', 'pause', 'turn', 'fptwirl', 'punch', 'cancel', 'punchZ', 'jump', 'bflip', 'roll', 'barge', 'bargeZ', 'bargeB', 'face', 'cface', 'creep', 'trot', 'trotjump', 'shock', 'flap', 'peck', 'buster', 'slide', 'ww', 'eggs', 'boots', 'trainers', 'camL', 'camR', 'camZ', 'camB']
 def rooms():
     try: return json.load(open(J(BKUNI, 'data', 'rooms.json'), encoding='utf-8'))
     except Exception: return []

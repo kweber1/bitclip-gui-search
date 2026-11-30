@@ -80,7 +80,7 @@ P.step = function (inp = {}, frames = 2) {
   if (inp.eggs !== undefined) this.eggs = inp.eggs;
   if (inp.camPos) this.camPos = inp.camPos.map(F);
   if (inp.boots) { this.bootsFlag = true; this.llTime = F(typeof inp.boots === 'number' ? inp.boots : this.bootsTime); } // baMarker: func_802A6388(time)
-  if (inp.jiggy) this.jiggyFlag = true; if (inp.notedoor) this.notedoorFlag = true; if (inp.trainers) this.trainersFlag = true;
+  if (inp.jiggy) this.jiggyFlag = true; if (inp.notedoor) this.notedoorFlag = true; if (inp.trainers) { this.trainersFlag = true; this.trainersTime = F(typeof inp.trainers === 'number' ? inp.trainers : 10); }   // the trainers actor's time = its setup yaw (chtrainers_getDuration)
   if (inp.carry === false) this.carrying = false;
   if (inp.lookat === false) this.lookat = false;
   const r = step0.call(this, inp, frames);
@@ -418,7 +418,17 @@ INIT[S.CROUCH] = function () { crouchInit0.call(this); if (this.prevState === S.
 UPDATE[S.ROLL] = function () { let n = this._cap(up[S.ROLL]); const f = this.flagNext(0); if (f) { n = f; this._wt = null; } this.setState(n); };
 // trot stand / walk (bs/bTrot.c): func_8029CA94 last (turbo trainers, boots, jiggy, note door)
 for (const id of [S.TROT_IDLE, S.TROT_WALK]) UPDATE[id] = function () { let n = this._cap(up[id]); const f = this.flagNext(0); if (f) { n = f; this._wt = null; } this.setState(n); };
-const trotEnterInit0 = INIT[S.TROT_ENTER]; INIT[S.TROT_ENTER] = function () { this.trainersFlag = false; trotEnterInit0.call(this); };
+const trotEnterInit0 = INIT[S.TROT_ENTER]; INIT[S.TROT_ENTER] = function () { if (this.trainersFlag) this.stT[3] = this.stP[3] = this.trainersTime ?? F(10); this.trainersFlag = false; trotEnterInit0.call(this); };
+// turbo trainers (bs/bTrot.c, 2026-11-30): while state timer 3 runs the trot's target speed goes 80..1000 (not 30..700), letting go of Z does
+// not end the trot (func_802A8C60), B with no stick ends the turbo (func_802A8850); leaving the trot ends it (func_802A8BB0). Touching
+// trainers while already trotting restarts the timer (func_802A8AD8). Not checked in BizHawk yet.
+P.isTurbo = function () { return this.stT[3] !== 0; };   // (bkmove_forms.js keeps a number in this.turbo for the croc)
+P.trotTarget = function () { const t = this.isTurbo(); this.thv = this.stick.zone ? ml_interpolate_f(this.stick.zp, t ? 80 : 30, t ? 1000 : 700) : 0; };
+const relZ0 = P.released; P.released = function (k) { if (k === 'Z' && TROT_SET.has(this.state) && this.isTurbo()) return false; return relZ0.call(this, k); };
+for (const id of [S.TROT_IDLE, S.TROT_WALK, S.TROT_JUMP, S.TROT_FALL, S.TROT_SLIDE]) { const u0 = UPDATE[id]; UPDATE[id] = function () {
+  if (this.trainersFlag) { this.trainersFlag = false; this.stT[3] = this.stP[3] = this.trainersTime ?? F(10); }
+  if (this.pressed("B") && this.isTurbo() && this.thv === 0) this.stT[3] = 0; u0.call(this); }; }
+const trotEndT = P.trotEnd; P.trotEnd = function () { if (!TROT_SET.has(this.nextState)) { this.stT[3] = 0; } trotEndT.call(this); };
 // flip landing (func_8029C9C0): first-person look after the barge check, before slide
 const afterLand0 = P._afterLand;
 P._afterLand = function (n) { n = afterLand0.call(this, n); if (!this.isSliding() && this.shouldLook()) n = this.lookState(); return n; };

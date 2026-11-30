@@ -18,7 +18,7 @@
 | The game taking control: talking, tutorials, first-visit scenes, collecting a jiggy | the route diverges from that update on |
 | Enemies and damage | ported from the game's code; the Mumbo's Mountain ones checked in BizHawk (see "Room actors" below) |
 | Things that move after the savestate (they are frozen where they were), characters that push Banjo | a route that touches them is wrong |
-| Turbo trainers; taking off from a flight pad in the move chain | Route search does not offer them (flight and pole climbing are in the navigator, `"nav": true`); transformations and wading boots: see "Moves added 2026-11-30" |
+| Taking off from a flight pad in the move chain | Route search does not offer it (flight and pole climbing are in the navigator, `"nav": true`); transformations, wading boots, turbo trainers: see "Moves added 2026-11-30" |
 | Parts of the room that are moving at the moment of the savestate, or start moving later (a door opening) | they stay where the savestate has them |
 | Pad edges | "on a pad" is decided by two points of Banjo's animated body, which is not simulated: within about 4 units of a pad's rim the answer can differ. Routes that press A there are dropped |
 | Room changes (load zones) | routes stay in one room |
@@ -52,7 +52,8 @@ The first update after loading a savestate uses the pad the game had latched whe
 - **810 searches, every move in the move table.** NTSC (`ntsc810`): first moves punch + Z, barge-release and the long barge (B held,
   Z let go; the console-tested `lb`), each at normal speed or all in lag (`scan/moves810.js`); twirls in lag (90 x dt = 4.5 degrees a
   step, `TWL=1`, tokens `tl+N`). Checked: the rebuilt search still finds the known 13-move route from the 168 start (and with lag
-  twirls finds the same routes with `tl-36` for `tw-54`). PAL (`research/pal810/s35/s37.cu`): every move also all in lag (DT 0.06; the
+  twirls finds 8 routes, all confirmed by the exact-camera replay, e.g. `tl-36` in place of `tw-54`; that search took 1054 s against
+  167 s without lag twirls). PAL (`research/pal810/s35/s37.cu`): every move also all in lag (DT 0.06; the
   move tables were read from the exact engine with `paltables.js` and the model's displacement matches the engine to the last digit for
   all 12 moves), twirls in lag (5.4 degrees a step). A default build (no lag moves) is unchanged (same nodes and table on a test run).
   Not yet checked in BizHawk with real lag: lag is assumed for every update of a lag move (see AGENTS.md: emulator lag is not the console's).
@@ -60,8 +61,10 @@ The first update after loading a savestate uses the pad the game had latched whe
   searches and their Watch button failed. `firstmove.js` now starts from the given height (a start on the ledge) and keeps routes that
   drop off a ledge (only wall contact or a ledge hold is rejected).
 - **Route search:** new moves jump + feathery flap, jump + rat-a-tat rap, jump + beak buster, run + crouch slide, wonderwing (needs
-  gold feathers: new "Items" field), firing eggs (eggs count field), putting on wading boots (only offered within 60 of a boots pickup
-  of the room's setup: the touch distance is not exact). All of them run on engine states that were checked in BizHawk before
+  gold feathers: new "Items" field), firing eggs (eggs count field), putting on wading boots and turbo trainers (only offered within
+  60 of a pickup of the room's setup: the touch distance is not exact; the time is the pickup's setup yaw, as in the game). Turbo
+  trainers are new in the engine (`bkmove_misc.js`: trot target speed 80-1000 instead of 30-700 while state timer 3 runs, Z does not
+  end the trot, B with no stick ends the turbo; from bs/bTrot.c): not checked in BizHawk yet. All of them run on engine states that were checked in BizHawk before
   (`check/inputs/q-flap`, `q-ratatat`, `q-bbust`, `q-wonder`, `q-eggsF/B`, the boots states). A savestate start standing as a
   transformation (termite, pumpkin, crocodile, walrus, bee), in wading boots or in wonderwing now keeps that state, and every move
   waits for that form's own idle (before, such starts were turned into Banjo standing, and no move ever "stood still" in a form).
