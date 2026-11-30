@@ -16,7 +16,7 @@
 | What | Effect |
 |---|---|
 | The game taking control: talking, tutorials, first-visit scenes, collecting a jiggy | the route diverges from that update on |
-| Enemies and damage | ported from the game's code, not yet checked in BizHawk (see "Room actors" below) |
+| Enemies and damage | ported from the game's code; the Mumbo's Mountain ones checked in BizHawk (see "Room actors" below) |
 | Things that move after the savestate (they are frozen where they were), characters that push Banjo | a route that touches them is wrong |
 | Flight, climbing, poles, transformations, wading boots / turbo trainers | those moves are not offered (flight pads are detected, taking off is not offered) |
 | Parts of the room that are moving at the moment of the savestate, or start moving later (a door opening) | they stay where the savestate has them |
@@ -48,7 +48,7 @@ The first update after loading a savestate uses the pad the game had latched whe
 - Still not simulated: beak bomb camera, most things that move or break, the enemies not listed under "Room actors", scripted scenes, transformations, boots, carry-over between rooms, 11 rooms entered through a character or object.
 - Checker: when the emulator lags, the pad the game read can be ambiguous; the checker now tries both and looks one update ahead. One hand-made flight test still pairs wrongly after several lag frames.
 
-## Room actors (2026-11-30, ported from the decompilation, not yet checked in BizHawk)
+## Room actors (2026-11-30, ported from the decompilation; Mumbo's Mountain checked in BizHawk)
 Route searches (`pathjob.js`, any room) run the room's actors every update from `data/actors/0xNN.json` (made from the ROM by
 `tools/room_actors.js` on first use). Random numbers come from the start's seed (`engine/bkrand.js`), drawn in the game's order.
 | Actor | File | What it does |
@@ -61,12 +61,41 @@ Route searches (`pathjob.js`, any room) run the room's actors every update from 
 | Beehive | `beehive.js` | breaks when hit |
 | Clanker | `clanker.js` | rises / sinks, bites, his back and tail are solid and move |
 | Clanker's sawblades (rooms 0x21, 0x23) | `sawblade.js` | spin at their exact rates; their collision turns with them |
+| Whipcracks, Clanker's whipcracks | `whipcrack.js` | lash out within 700, stop beyond 800; hitboxes follow the arm |
+| Teehees (and the purple one) | `teehee.js` | bob, notice, chase, drift back |
+| Portrait Chompas | `portraitchompa.js` | hidden in the painting; wake, wait, bite |
+| Caterpillars | `caterpillar.js` | crawl to random points in their territory; picked up within 50 |
+| Bee swarms | `beeswarm.js` | wait in the hive until it breaks; chase, sting (rebound 0xD) every 0.5 s; Wonderwing kills bees; each bee drawn |
+| Snarebears | `snarebear.js` | snap within 680; the head turns toward Banjo (and its hitboxes with it) |
+| Chump fish | `chumpfish.js` | swim (yaw and pitch) under the surface inside the room's water volume; dash and bite a swimming Banjo |
+| Limbos, Mum-mums | `humanoid.js` | humanoid baddies that fall apart / curl up for 3-6 s when hit |
+| Shrapnel | `shrapnel.js` | bob on the water, chase within 600, blow up on contact |
+| Cluckers | `clucker.js` | snap from the ground (two short, one long) |
+| Croctus | `croctus.js` | the shown one opens and closes its mouth on its cycle |
+| Flibbits (red) | `flibbit.js` | hop at Banjo inside their territory, sit after touching him, fly off when killed |
+| Slappas | `slappa.js` | rise from the sand, chase, slap, lie flat, sink |
+| Scarab beetles, Buzzbombs | `scarab.js` | eased hops in their territory, dives at Banjo, knock him back |
+| Bats | `bat.js` | drop from the roost, chase with roll and climb, roam home |
+| Grimlets | `grimlet.js` | head follows Banjo, the neck stretches to bite (bone overrides) |
+| Boom boxes | `boombox.js` | hop at Banjo (shared hop reservations), fuse, blow up |
+| Flotsam | `flotsam.js` | bounce at Banjo inside their territory |
+| Clams | `clam.js` | hop at Banjo or the room's eggs and feathers |
+| Lockups | `lockup.js` | open and shut on their cycle |
+| Ice cubes | `icecube.js` | fade in, slide spinning at Banjo, slide home |
+| Sir Slush and his snowballs | `snowman.js` | throws from his hand point at where Banjo will be; snowballs burst on the ground, sink in water |
+| Snacker | `snacker.js` | spawned while Banjo swims (TTC, RBB): fades in, charges, bites, eats, leaves |
+| Napper | `napper.js` | asleep until a creaking board; looks for Banjo in front of him |
+| Conga and his oranges | `conga.js` | throws oranges at the ground near Banjo; at Banjo up the tree after egg hits |
+| Jinjos | `jinjo.js` | wave at random, hop round to face Banjo; collected on touch |
+| Loggo, Motzhand, fire, drips | `mmmprops.js`, `fx.js` | idle animations and their random draws; fire hurts on touch |
 Touching (`engine/actors/collide.js`): Banjo's two touch spheres against each model's hitboxes (boxes, cylinders, spheres, following the
 bones for animated actors) or its centre sphere; the game's collision table picks what happens for Banjo's active move (claw, roll,
 barge, beak buster, peck, fast fall, wonderwing, plain contact): knockback or bounce (real recoil) and damage for Banjo, health and the
-actor's touch / ow / die script. Approximations: Banjo's touch spheres sit at fixed heights (the game uses two points of his animated
-model); actors' walls are one moving-sphere test; territories (where an actor may walk) are not read, so they are open everywhere;
-actors do not bump into each other; random numbers drawn by particles and by other spawned actors (honeycombs, steam) are not counted.
+actor's touch / ow / die script. Territories, the three-pass wall slide (func_8032BD88), bumping into one of its own kind, Banjo's two model touch points, the room
+model's volumes (water), the skeletal animation player and the draw code's bone overrides (head turns, neck stretch) are in.
+Thrown things (snowballs, oranges) and Snacker are children of the actor that makes them. Approximations: random numbers drawn by
+particles and by actors that are not simulated (and by things only drawn on screen) are not counted, so random decisions do not
+follow the game's draws (see below); actors that need the camera or "on screen" take it as true; texts and cutscenes do not run.
 
 ### First BizHawk check of the actors (2026-11-30, `check/bk_actors.lua` + `check/actors_check.js`)
 From a PAL savestate in Mumbo's Mountain (Banjo idle, 150 updates), every actor started as the savestate has it (`bkstate.js` now reads the
@@ -87,3 +116,10 @@ falling, timers, animation) follows the game's code.
   is 1 degree off on some updates (where Banjo's model point lands differs by under half a unit, so the whole-degree facing rounds
   the other way); it still reaches Banjo on the same update, 2 units from the game's place, hits him, and waits in its attack while
   he is knocked back, like the game. Banjo's knockback matched to 0.2 units.
+
+### Third round (2026-11-30): the other enemies, and what BizHawk says
+- `check/actors_check.js` with the same Mumbo's Mountain savestate (`work/mm-bull2.State`, 200 updates): grublins, termites, beehives and
+  Conga match on every update; Bigbutt is exact for 73 updates (notice, snort, charge, slide, hit Banjo, wait while he is hurt) up to its
+  first random turn; the four Jinjos match until their first random wave (updates 6-40). Both stops are random decisions, as expected.
+- The newer ports (all rooms above) are checked in the simulator only (`/tmp/smoke`-style runs: each enemy with Banjo nearby goes through
+  its states, moves and hits him); no BizHawk savestates near them yet.
