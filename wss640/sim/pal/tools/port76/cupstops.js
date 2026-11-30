@@ -42,7 +42,7 @@ function runVariant(st, d, Fn, SK, cam, rd) {
       if (seen && outN >= 10) break; if (!seen && R >= 320) break; } }
   return { states: out, meta, PB, info };
 }
-module.exports = { runVariant };
+module.exports = { runVariant, fullRow };
 if (require.main === module) {
   const [tr, od, cam, rd, vs, part] = process.argv.slice(2); SIM.worlds(); const st = SIM.startFromTrace(tr); fs.mkdirSync(od, { recursive: true });
   let V = fs.existsSync(vs) ? fs.readFileSync(vs, 'utf8').split('\n') : vs.split(','); V = V.map(v => v.trim()).filter(Boolean);

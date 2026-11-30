@@ -6,7 +6,7 @@
 # Start: python start_page.py in the tool folder (or double-click "Open the tool page.pyw")
 # Files: work\gui\queue.json (queue + history), work\gui\jobs\<id>.json / .log (one job), work\gui\starts.json (starts made by the page),
 #        work\gui\server.log.  Jobs are run by guijob.py.  No console windows are opened (CREATE_NO_WINDOW everywhere).
-import os, sys, json, re, time, threading, subprocess
+import os, sys, json, re, time, threading, subprocess, hashlib
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
@@ -339,6 +339,22 @@ def clips(q):
         r = subprocess.run([NODE, J(BKUNI, 'clips.js'), str(mp), ver], capture_output=True, text=True, timeout=600, cwd=BKUNI, creationflags=NOWIN if WIN else 0)
         if not os.path.exists(f): raise ValueError('no clip data for this room: ' + (r.stdout + r.stderr).strip()[-200:])
     return json.load(open(f, encoding='utf-8'))
+STK = {'U': [0, 80], 'UR': [80, 80], 'UL': [-80, 80], 'D': [0, -80], 'DR': [80, -80], 'DL': [-80, -80], 'L': [-80, 0], 'R': [80, 0]}
+def ws_replay(q):
+    """One water launch setup played in the simulator from the ledge to the launch, for the 3D viewer (wss640\\sim\\replay.js)."""
+    g = lambda k, d='': q.get(k, [d])[0]; ver = qver(q); S = scan(ver); d = parse_dir(g('dir'), S['codes'])
+    if not d: raise ValueError('unknown result folder')
+    if not re.match(r'^[LRN]\d+$', g('tw')) or g('sw') not in ('', 'U', 'UL', 'UR') or g('ps') not in STK or g('pl') not in STK: raise ValueError('bad setup')
+    si = C.start_info(d['spot'], d['combo'], ver=ver)
+    if not os.path.exists(si['csv']): raise ValueError('the start file of this spot is not on this computer (%s); run a search of the spot here first' % os.path.basename(si['csv']))
+    gp = C.GNAME[d['group']]; job = dict(ver=ver.lower(), mode='cup', start=si['csv'], d=g('tw')[0], F=int(g('tw')[1:]), SK=g('sw') or 'UR', cam=gp[1], rd=int(gp[2]), R=int(g('R')), W=int(g('W')), creep=STK[g('ps')], k=int(g('k')), pull=STK[g('pl')], flip=1 if d['flip'] else 0)
+    od = J(C.GUI, 'replay'); os.makedirs(od, exist_ok=True); key = hashlib.md5(json.dumps(job, sort_keys=True).encode()).hexdigest()[:16]; jf = J(od, key + '.job.json'); of = J(od, key + '.json')
+    rf = J(BKUNI, 'wss640', 'sim', ver.lower(), 'data', 'map0x76.gz.wasm')
+    if not os.path.exists(rf): subprocess.run([PY, J(BKUNI, 'wss640', 'wss.py'), 'fetch'], capture_output=True, timeout=300, cwd=J(BKUNI, 'wss640'), creationflags=NOWIN if WIN else 0)
+    if not os.path.exists(of):
+        json.dump(job, open(jf, 'w')); r = subprocess.run([NODE, J(BKUNI, 'wss640', 'sim', 'replay.js'), jf, of], capture_output=True, text=True, timeout=300, cwd=J(BKUNI, 'wss640', 'sim'), creationflags=NOWIN if WIN else 0)
+        if not os.path.exists(of): raise ValueError('the replay failed: ' + (r.stdout + r.stderr).strip()[-300:])
+    return open(of, 'rb').read()
 def roommap(q):
     """Top-down picture data of one room for the map (roommap.js, kept in data\\mapview-0xNN.json)."""
     mp = int(q.get('map', ['0'])[0]); ver = 'NTSC' if q.get('ver', ['PAL'])[0] == 'NTSC' else 'PAL'; f = J(BKUNI, 'data', 'mapview-0x%02X%s.json' % (mp, '-ntsc' if ver == 'NTSC' else ''))
@@ -581,6 +597,7 @@ class Hd(BaseHTTPRequestHandler):
             if u.path == '/api/pathresults': return self.send(200, path_results(q))
             if u.path == '/api/roommap': return self.send(200, roommap(q))
             if u.path == '/api/clips': return self.send(200, clips(q))
+            if u.path == '/api/wsreplay': return self.send(200, ws_replay(q))
             if u.path == '/api/status': return self.send(200, status())
             return self.send(404, {'error': 'not found'})
         except ValueError as e: return self.send(400, {'error': str(e)})
