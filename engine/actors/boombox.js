@@ -49,5 +49,6 @@ class BoomBox extends Subaddie {
   save() { const s = super.save(); s.sk = this.sk.save(); return s; }
   restore(s) { const k = s.sk; super.restore(Object.assign({}, s, { sk: undefined })); this.sk = new Skel(); this.sk.restore(k); }
 }
+BoomBox.reserve = reserve;   // shared with the Boss Boom Box (bossboombox.js)
 if (typeof module !== 'undefined' && module.exports) module.exports = { BoomBox }; else root.BoomBox = BoomBox;
 })(typeof self !== 'undefined' ? self : this);

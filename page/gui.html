@@ -674,7 +674,8 @@ function acDraw(vp) { const R = V3.actors; if (!R || !$('#v3actors').checked) re
   // enemies the route search simulated (engine/actors/humanoid.js): where the replay recorded them this update
   const row = V3.trace ? V3.trace[Math.min(V3.i, V3.trace.length - 1)] : null, live = {}; if (row && row[7] && row[7].b) for (const b of row[7].b) live[b[0]] = b;
   const gone = new Set(row && row[7] && row[7].x || []);
-  R.actors.forEach((a, k) => { const d = a.model && R.models[a.model]; if (!d || gone.has(k) || (!row && a.id === 0x381)) return; const G = mdGL(a.model, d); let M = null; const L = live[k]; let pos = a.pos, yaw = a.yaw; if (!L && SPIN[a.id]) yaw = (a.yaw + t * SPIN[a.id]) % 360;
+  R.actors.forEach((a, k) => { const LK = live[k]; if (LK && Array.isArray(LK[9]) && LK[9].length && LK[9][0][4] === 'mdl') acKids(vp, R, LK);   // things an actor spawned (the Boss Boom Boxes), each with its own model and animation
+    const d = a.model && R.models[a.model]; if (!d || gone.has(k) || (!row && a.id === 0x381)) return; const G = mdGL(a.model, d); let M = null; const L = live[k]; let pos = a.pos, yaw = a.yaw; if (!L && SPIN[a.id]) yaw = (a.yaw + t * SPIN[a.id]) % 360;
     if (L) { pos = [L[1], L[2], L[3]]; yaw = L[4]; const A = R.anims[L[5]] || (a.anim && R.anims[a.anim]); if (A && d.skel.bones.length) M = mdPose(d, A, L[6], null, L[11] || null); }
     else { const A = a.anim && R.anims[a.anim]; if (A && d.skel.bones.length) { const p = t / (a.animDur || 1); M = mdPose(d, A, p - Math.floor(p)); } }
     let roll = L && L[8] != null ? L[8] : 0; const sw = SAW(a.id); if (sw !== null) { if (L && L[8] != null) roll = L[8]; else { pos = sawPos(a.pos); roll = ((a.yaw + sw * t) % 360 + 360) % 360; yaw = 0; } }   // Clanker's sawblades (src/CC/ch/sawblade.c)
@@ -682,6 +683,8 @@ function acDraw(vp) { const R = V3.actors; if (!R || !$('#v3actors').checked) re
     if (L && Array.isArray(L[9]) && L[9].length && L[9][0][4] === 'ball') { const bm = R.models[0x378]; if (bm) { const BG = mdGL(0x378, bm); for (const b of L[9]) mdDraw(vp, bm, BG, null, [pos[0] + b[0], pos[1] + b[1], pos[2] + b[2]], b[3], 1, () => 1, 0); } }   // Sir Slush's snowballs
     if (a.id === 0x34D) { const bees = L && L[9] ? L[9] : beeRest(a); for (const b of bees) mdDraw(vp, d, G, null, [pos[0] + b[0], pos[1] + b[1], pos[2] + b[2]], b[3] - 90, 0.25, () => 1, 0); return; }   // a bee swarm: each bee at a quarter size (chBeeSwarm_draw)
     const rule = ACSEL[a.id]; mdDraw(vp, d, G, M, pos, yaw, a.scale, rule ? ix => rule(a, ix) : () => 1, roll, L && L[10] ? L[10] : 0); }); }
+function acKids(vp, R, L) { for (const b of L[9]) { const m = R.models[b[5]]; if (!m) continue; const G = mdGL(b[5], m); const A = b[7] && R.anims[b[7]]; const M = A && m.skel.bones.length ? mdPose(m, A, b[8]) : null; const S = b[9];
+    mdDraw(vp, m, G, M, [L[1] + b[0], L[2] + b[1], L[3] + b[2]], b[3], b[6], S ? ix => (S[ix] != null ? S[ix] : 0) : () => 1, 0); } }   // an appendage not set is not drawn (modelRender_geoCmd_SELECTOR)   // [dx, dy, dz, yaw, 'mdl', model, scale, anim, t, appendage choices]
 function beeRest(a) { if (!a._bees) { let r = 12345; const q = () => ((r = (r * 1103515245 + 12345) & 0x7FFFFFFF) / 0x7FFFFFFF) * 300 - 150; a._bees = Array.from({ length: a.selector || 10 }, () => [q(), q() + 250, q(), 0]); } return a._bees; }   // no replay: the bees spread round the swarm (250 above it, as it starts)
 const SAWRATE = [-80, -160, -240, 80, 160, 240, -80, -160, -240, 80, 160, 240];
 function SAW(id) { return id >= 0x3D && id <= 0x42 ? SAWRATE[id - 0x3D] : id >= 0x290 && id <= 0x295 ? SAWRATE[id - 0x28A] : null; }

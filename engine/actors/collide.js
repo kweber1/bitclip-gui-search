@@ -93,7 +93,9 @@ function resolve(B, P, h, part) {
 function hit(h, P, p) {   // code_9E370.c func_8032B5C0 (its own test of Banjo's invincibility is the caller's)
   let ns = p.ns, hits = p.hits; if (!h.health) h.health = [0x63, 0x63, 0x63];
   if (ns === 0) { if (hits <= 0) hits = 1; }
-  if (hits) { h.health[ns] = Math.max(0, h.health[ns] - Math.trunc(100 / hits));
+  let b7 = p.b7; if (hits) { h.health[ns] = Math.max(0, h.health[ns] - Math.trunc(100 / hits)); if (h.health[ns] && hits >= 2) b7 = Math.trunc(b7 / 2); }
+  if (b7 && h.env) h.env.d564 = b7;   // D_8036E564 (func_80326218): the last hit's value, read by the Boss Boom Box's push back
+  if (hits) {
     if (h.health[ns] === 0 || (ns !== 0 && h.dieOnAny)) { if (h.health[ns] !== 0) ns -= 1; if (ns !== 2) h.health[ns] = 0x63; h.collide(ns, P); } } }
 // notes, eggs and feathers lying in the room (setup sprite props): picked up when one of Banjo's two spheres reaches the prop's sphere,
 // which sits its radius above the prop (code_A5BC0.c func_803322F0, sprite branch). env.pickups: [{ i, pos, r, gone }].
