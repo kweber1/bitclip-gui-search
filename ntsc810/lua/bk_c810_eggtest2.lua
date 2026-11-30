@@ -1,0 +1,52 @@
+-- Claude 2026-11-28: EGG TEST by the 810 door: do rear eggs laid at a spot/facing come back and get collected? Head copied from bk_c810_auto18lag.lua.
+-- Claude 2026-11-25: BizHawk NTSC 1.0 check of the s38 'seg' route from the user's state use-2 (twirls + right-away punch cancels).
+-- Start: position bits written + the console's full camera block (DIAGNOSTIC placement); then real inputs only.
+-- Twirl: C-Up, wait 40 VI, look up (stick up 30 VI), then up + left/right until the facing target equals the planned bits, release,
+-- C-Up out. Each step of a lag-free twirl is 3 degrees; a lag update makes 4.5 (reported). Punch cancel: B 2 VI, A 6 VI, wait 100 VI.
+local DIR0=(debug.getinfo(1,"S").source:match("^@(.*[/\\])") or "")
+local OUT=DIR0.."..\\research\\ntsc\\s38check\\"
+local D='RDRAM'
+local function u(a) return memory.read_u32_be(a%0x800000,D) end
+local function f(a) return memory.readfloat(a%0x800000,true,D) end
+local POS=0x37C5A0; local VEL=0x37C4B8; local YAW=0x37C690; local STATE=0x37D164; local CAMY=0x280EC4
+local PC={POS,POS+0x10,POS-0x378,POS-0x388}
+pcall(client.speedmode,6400); pcall(client.SetSoundOn,false); pcall(client.invisibleemulation,true)
+if movie.isloaded() then movie.stop() end
+local TAG=os.getenv('C810_TAG') or 'x'
+local sf=assert(io.open(OUT..'c810-auto-'..TAG..'.txt','w'))
+local function W(fmt,...) sf:write(string.format(fmt,...)..'\n'); sf:flush() end
+local function stk(b,x,y) joypad.setanalog({['X Axis']=x or 0,['Y Axis']=y or 0},1); joypad.set(b or {},1); emu.frameadvance() end
+local function NB(n,b) for i=1,n do stk(b) end end
+local function setxzb(xb,zb) for _,a in ipairs(PC) do memory.write_u32_be(a,xb,D); memory.write_u32_be(a+8,zb,D) end
+  memory.writefloat(VEL,0,true,D); memory.writefloat(VEL+4,0,true,D); memory.writefloat(VEL+8,0,true,D) end
+local CA={0,1059481190,0,0,1106247680,0,0,16777216,0,1059481190,0,0,1106247680,0,0,16777216,0,1059481190,0,0,1106247680,0,0,16777216,0,1059481190,0,0,1106247680,0,0,16777216,2,65536,1113427968,1172148224,0,0,0,0,0,0,1135542272,1135542272,1135542272,1135542272,1135542272,1135542272,67108864,0,3292381184,3278700544,1149435904,0,1076979840,1119647171,0,0,0,0,2151046172,0,0,0,0,0,1134433924,1138247622,3279964652,0,1134433924,1138247622,3279964652,0,1135232649,1126076971,0,1124204544,1120403456,1121714176,1127481344,1094713344,1092616192,1123024896,1123024896,1146388480,1147207680,1136361472,3198166016,0,3269287539,0,1114510503,0,3269287545,0,1114510509,0,3071069388,915197132,0,1076887552,1094713344,0,0,0,0,1071644672,1081081856,285278209,0,0,3204555843,3200240753,3211615212,0,3204555843,1052757105,3211615212,0,1057072195,1052757105,3211615212,0,1057072195,3200240753,3211615212,0,0,3200240753,3211615212,0,0,0,0,0,0,0,0,0,0,0,0,0,2151046526,0,0,0,1137785696,0,0,0,0,0,0,0,0,0,0,0,1135726430,1138247622,3283258695,0,1135726430,1138247622,3283258695,1148846080,1148846080,0,1076887552,1094713344,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,16777216,0,0,0,0,0,0,0,0,0,0,0,1119647171,0,3290684762,1114839137,1149386428,3290748082,1115341008,1149399908,3281954182,1122242568,1150046822,1059779773,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4294967295,0,0,0,0,0,0,0,0,0,0,720896,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1135726430,1138247622,3283258695,1135290155,1127930790,0,1137169376,1135050752,1091505056,0,1128364308,0,1135726430,1138247622,3283258695,1135290155,1127930790,0,0,67108864}
+local CB={133376,550,600,150,850,900,375,1100,1150,675}
+savestate.load(DIR0..'..\\research\\ntsc\\us10-start.State'); NB(30)
+memory.write_u32_be(0x37C3A0,0xFFFFFFFF,D); NB(10)
+setxzb(0xC28C0000,0x44160000); NB(1800)
+setxzb(1115611680,1142516335); memory.write_u32_be(YAW,1134564376,D); memory.write_u32_be(YAW+4,1134564376,D); NB(600)
+local CA18={0,1059481190,0,0,1106247680,0,0,16777216,0,1059481190,0,0,1106247680,0,0,16777216,0,1059481190,0,0,1106247680,0,0,16777216,0,1059481190,0,0,1106247680,0,0,16777216,2,65536,1113518080,1172238336,0,0,0,0,0,0,1135542272,1135542272,1135542272,1135542272,1135542272,1135542272,33554432,0,3292381184,3278700544,1149435904,0,1076979840,1119647171,0,0,0,0,2151046172,0,0,0,0,0,1135597135,1138247622,3282828700,0,1135597135,1138247622,3282828700,0,1135233534,1126384861,0,1124204544,1120403456,1121714176,1127481344,1094713344,1092616192,1123024896,1123024896,1146388480,1147207680,1136361472,1123289368,0,3264772047,0,1119270903,0,3264772053,0,1119270909,0,3069601314,0,0,1076887552,1094713344,0,0,0,0,1071644672,1081081856,285278209,0,0,3204555843,3200240753,3211615212,0,3204555843,1052757105,3211615212,0,1057072195,1052757105,3211615212,0,1057072195,3200240753,3211615212,0,0,3200240753,3211615212,0,0,0,0,0,0,0,0,0,0,0,0,0,2151046526,0,0,0,1136945402,0,0,0,0,0,0,0,0,0,0,0,1135726430,1138247622,3283258695,0,1135726430,1138247622,3283258695,1148846080,1148846080,0,1076887552,1094713344,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,16777216,0,0,0,0,0,0,0,0,0,0,0,1119647171,0,3290684762,1114839137,1149386428,3290748082,1115341008,1149399908,3281954182,1122242568,1150046822,1059779773,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4294967295,0,0,0,0,0,0,0,0,0,0,720896,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1135726430,1138247622,3283258695,1135290155,1127930790,0,1137169376,1135050752,1091505056,0,1128364308,0,1135726430,1138247622,3283258695,1135290155,1127930790,0,0,67108864}
+local CB18={133376,550,600,150,850,900,375,1100,1150,675}
+for i=1,#CA18 do memory.write_u32_be(0x37D840+(i-1)*4,CA18[i],D) end
+for i=1,#CB18 do memory.write_u32_be(0x37C060+(i-1)*4,CB18[i],D) end
+memory.write_u32_be(CAMY,CA18[(0x37D96C-0x37D840)/4+1],D); NB(60)
+do local ns=os.getenv('C810_NEWSTART')   -- another start: 'xbits zbits yawbits' written from state 18, then the camera settles by itself
+  if ns then local a={}; for t in ns:gmatch('%S+') do a[#a+1]=tonumber(t) end; setxzb(a[1],a[2]); if a[4] then for _,pa in ipairs(PC) do memory.write_u32_be(pa+4,a[4],D) end end; memory.write_u32_be(YAW,a[3],D); memory.write_u32_be(YAW+4,a[3],D); NB(900)
+    local cs=tonumber(os.getenv('C810_CAMSETBITS') or ''); if cs then W('camera yaw before set: %.6f bits %d',f(CAMY),u(CAMY)); memory.write_u32_be(CAMY,cs,D); NB(30) end end end   -- 4th value: height bits; C810_CAMSETBITS: camera yaw read from the console (2026-11-27)
+
+local spack,sunpack=string.pack,string.unpack
+local function bits(x) return (sunpack('<I4',spack('<f',x))) end
+local function f32(x) return (sunpack('<f',spack('<f',x))) end
+local EGG=0x385F64; local LAGF=false
+event.onmemoryexecute(function() if LAGF then memory.writefloat(0x384480,f32(0.05),true,D); memory.write_u32_be(0x384484,3,D) end end,0x8033DD9C,'egg_dt')
+local CASES={{'before moves 3-4: start spot, facing 34.8',-63.055725,671.684387,34.841980},{'before moves 7-8: facing 131.2',-59.065025,677.417297,131.166016},
+  {'before moves 10-13: facing 149.2',-53.863380,672.869080,149.166016},{'after move 11: facing 149.2',-50.329666,666.949158,149.166016},{'before the clip: facing 149.2',-46.795952,661.029236,149.166016}}
+local S0=memorysavestate.savecorestate()
+for _,lag in ipairs({false,true}) do for _,c in ipairs(CASES) do memorysavestate.loadcorestate(S0); LAGF=false
+  setxzb(bits(c[2]),bits(c[3])); memory.write_u32_be(YAW,bits(c[4]),D); memory.write_u32_be(YAW+4,bits(c[4]),D); NB(240)
+  memory.write_u32_be(EGG,50,D); NB(4); local e0=memory.read_s32_be(EGG,D); LAGF=lag
+  NB(26,{Z=true}); for g=1,2 do for i=1,3 do NB(3,{Z=true,['C Down']=true}); NB(3,{Z=true}) end; NB(42,{Z=true}) end
+  local e1=memory.read_s32_be(EGG,D); local last=e1; local ev={}
+  for t=1,600 do stk({}); local e=memory.read_s32_be(EGG,D); if e~=last then ev[#ev+1]=string.format('%d:%+d',t,e-last); last=e end end
+  W('EGG|%s|%s|start %d|after laying %d (laid %d)|10 s later %d|picked up %d|events %s|pos %.3f %.3f facing %.3f',lag and 'forced 3-frame lag' or 'normal speed',c[1],e0,e1,e0-e1,last,last-e1,table.concat(ev,' '),f(POS),f(POS+8),f(YAW)) end end
+W('DONE'); sf:close(); client.exit()

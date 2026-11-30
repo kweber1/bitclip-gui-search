@@ -1,0 +1,5 @@
+mode 3 map 0x93 pos -256.1744 0.0000 271.5344 yaw 312.4530 yawI 312.4530 state 1 abil 0 camyaw 135.6243
+updates 20; timer guesses moved: 0x275658 +0, 0x275478 +0, 0x275668 +0, 0x275648 +0, 0x2757C8 +0; dtvi 0x384484=2 0x384E64-0x9D0=1088421888
+tracker ptr 801AEF50 inwater 0 grounded 1 cam(0x37D96C) 135.7654 camstate 11 yawU 360.000 yawB 700.000 7.500 map32(-0x9D0)=0 map32(-0x9E0)=93
+pad 0x285914: 8000 50 226
+ok

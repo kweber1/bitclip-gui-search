@@ -1,0 +1,2 @@
+const H=require('./holdscan.js'); const F=Math.fround; const x=F(-41.0508385), z=F(660.750916); const hs=H.heights(x,z); console.log('heights',hs.length,hs[0]*0.004,hs[hs.length-1]*0.004);
+for(const k of [101,102,103,104]){ let c=[],hmax=0; for(const q of hs){ const r=H.run(x,z,q===0?0:q*0.004,k); if(r.clip) c.push((q*0.004).toFixed(3)+r.type); if(r.holds>hmax) hmax=r.holds; } console.log('A',process.env.AHOLD||'held','N',k-100,'clip heights',c.length,c.slice(0,6).join(' '),'most holds',hmax); }

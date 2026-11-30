@@ -1,0 +1,3 @@
+const S=require('./sim810.js'); const BM=S.BM; const w=S.mkWorld(); const F=Math.fround;
+const p=new BM.Player(w,{map:0x93,pos:[F(424.828125),235,F(149.620895)],yaw:F(332.492950),version:'NTSC',cam:0}); for(let i=0;i<4;i++){ const r=p.step({},3); if(i==3) console.log('settled',p.pos.map(v=>v.toFixed(4)).join(' ')); }
+for(let c=0;c<2;c++){ console.log('--- cancel',c+1); for(let i=0;i<22;i++){ const r=p.step(i===0?{B:true}:i<=3?{A:true}:{},3); console.log(i,(r.stateName||r.state),r.tag,'hits',JSON.stringify(r.hits),'pos',r.pos.map(v=>v.toFixed(4)).join(' '),'vel',r.vel.map(v=>v.toFixed(2)).join(' ')); } for(let i=0;i<40;i++) p.step({},3); }

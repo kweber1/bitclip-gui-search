@@ -1,0 +1,14 @@
+config.json
+states/
+jobs/
+logs/
+work/
+check/out/
+data/map0x*.wasm
+data/clips-*.json
+__pycache__/
+*.bak-*
+*.old
+*.exe
+*.State
+*.z64

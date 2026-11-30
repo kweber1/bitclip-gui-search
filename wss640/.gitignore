@@ -1,0 +1,7 @@
+sim/*/data/
+work/
+gpu/*.exe
+gpu/*.exp
+gpu/*.lib
+gpu/*.log
+__pycache__/

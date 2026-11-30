@@ -1,0 +1,66 @@
+# Banjo-Kazooie universal search tool
+
+A tool you run on your own computer to find and check routes in Banjo-Kazooie on an exact copy of the game's movement, collision and camera code. You bring your own ROM and emulator. No ROM, savestate or game code is stored here; the only game-derived files are small collision extracts for two rooms (listed under "What is in this repository").
+
+**Status (2026-11-30):** PAL and NTSC (US 1.0) work. Xbox is not done. `docs/STATUS.md` says what is exact and what is not.
+
+**New here, or an AI agent picking this up?** Read `AGENTS.md` first: it says what each part is, how to run it, how results are confirmed, and what is known not to work.
+
+## What is in this repository
+
+| Folder | What it is | Needs | Guide |
+|---|---|---|---|
+| (top level), `engine/`, `page/`, `check/`, `state/` | The universal tool: simulator, Pathing, Clips, checker, the page | Node, Python, BizHawk for checks | this file, `docs/STATUS.md` |
+| `wss640/` | GPU search for the water switch skip in the 640 note door room (map 0x76), PAL and NTSC, with a fast and a full mode | NVIDIA GPU, CUDA 11.8, Visual Studio 2022 | `wss640/README.md` |
+| `ntsc810/` | The 810 note door clip work for NTSC (map 0x93): crack finder, GPU clip scan, route search, emulator checks | same, plus a C compiler for the route search | `ntsc810/README.md` |
+| `lag/` | PAL console lag model (how long a frame takes to draw) | Node, Python | `lag/README.md` |
+
+Game-derived files kept here so the searches run without extra steps: `wss640/gpu/room.bin` (collision of map 0x76 packed for the GPU), `ntsc810/scan/col93.txt`, `door.txt`, `doorcl.txt` (collision of map 0x93 and its note door), and `engine/meshes.json`. They hold the same geometry as the room files already published by the Bit-Clip Lab.
+
+## What it does
+
+| Part | What you give it | What you get |
+|---|---|---|
+| **Start from your emulator** | a BizHawk savestate (`.State`, or a `.bk2` movie that starts from one) and your ROM | everything the simulator needs from that moment: Banjo, the camera, the room's camera zones and rails, the objects in the room, learned moves |
+| **Start anywhere** (`state/mkstate.py`) | any savestate, a room, optionally a position and facing | a new savestate with Banjo standing there |
+| **Pathing** | a start, a target (position, and facing if you want), the moves allowed and how many of each | routes made of whole moves. The goal is "be at the target" or "end with a clip move there". Land, water surface, diving, shock pads, camera buttons |
+| **Clips** | a room | the published clip data for that room (hold / clip spots, punch-cancel spots, totals) |
+| **Checker** | a savestate and an input list (or a route from Pathing) | the emulator plays it; every game update is compared with the simulator bit for bit (Banjo, camera, floor height) |
+
+The page puts this behind buttons at `http://127.0.0.1:8640`.
+
+## Needs
+- Node.js 20 or newer (the engine and the searches).
+- Python 3.9 or newer (the page server and the emulator runs).
+- BizHawk 2.11 with the N64 core (only for making starts and for checks).
+- Your own Banjo-Kazooie ROM in `.z64` format (PAL or US 1.0).
+
+## Set up
+1. Download this folder.
+2. `python bksetup.py` and answer the questions (where BizHawk, Node and your ROM are). Settings go to `config.json`.
+3. `python start_page.py` (or double-click `Open the tool page.pyw`). The page opens in your browser. `python start_page.py stop` stops it.
+
+Room files are fetched the first time a room is used (from the published Bit-Clip Lab data) and kept in `data/`.
+
+## Using it without the page
+```
+node bkstate.js <savestate> <rom.z64>                      what the savestate holds
+node pathjob.js jobs/<job>.json                            run a Pathing job (see docs/STATUS.md for the job fields)
+python check/run_check.py <name> <savestate> <inputs.txt> data/map0xNN.gz.wasm [PAL|NTSC] [end x,y,z]
+python state/mkstate.py <out.State> - <room> <way in> [x,y,z] [facing] [1 = all moves] [PAL|NTSC]
+```
+Input lists are text: one line per stretch, `<frames> <buttons joined by + or -> <stick x> <stick y>`, for example `4 Z+B 0 0`.
+
+## How exact is it
+The simulator is checked against the emulator update by update. In a walk / jump / roll / trot / swim test through 82 rooms, 30 rooms matched on every update, and in 26 of those the camera matched on every update too. Where it differs, the cause is almost always something the simulator does not have yet: the game taking control (talking, first-visit scenes), enemies, and things that move. Emulator lag is not simulated. Details in `docs/STATUS.md`.
+
+## Folders
+- `engine/` movement, collision, camera and the chain search (from the Bit-Clip Lab, extended).
+- `check/` the checker: `bk_check.lua` (trace), `check.js` (compare), `run_check.py`, `survey.py`, `inputs/`.
+- `page/` the page and its small web server. `state/` the start maker. `tools/` helpers. `vendor/` fzstd (MIT), for zstd savestates on older Node.
+- `data/` room list, ways into each room, fetched room files.
+- `wss640/` the 640 water switch skip GPU search. `ntsc810/` the NTSC 810 note door tools. `lag/` the PAL lag model.
+- `jobs/`, `states/`, `logs/`, `work/` are created as you use it.
+
+## Credits
+Game code knowledge comes from the banjo-kazooie decompilation project (n64decomp/banjo-kazooie). Room and clip data come from the Bit-Clip Lab.

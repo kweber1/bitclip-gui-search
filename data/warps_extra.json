@@ -1,0 +1,3 @@
+{"note": "room changes that are not trigger boxes in the room files. auto = it happens by itself (a cutscene room that ends in the next room). Claude 2026-11-24",
+ "maps": {"130": [{"auto": true, "toMap": 105, "toExit": 18, "fn": "cutscene 0x82 ends in the MM lobby (code_956B0.c cutscenetrigger_check)"}]},
+ "entries": {"105": [18]}}

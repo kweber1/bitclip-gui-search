@@ -1,0 +1,412 @@
+# -*- coding: utf-8 -*-
+# Claude 2026-11-19: the GPU search page for the 640 water switch skip (C-Up dive from the red-eye ledge).
+# Also: 810 door clip routes (work\s35 s37 search). A small web server on this PC only (http://127.0.0.1:8640). The page lets you pick a start (spot + untimed ledge moves), the camera
+# presses / twirls / swim sticks to try, queue the search (simulator stops -> swim76 v6 on the GPU -> rankings) and read every result
+# in x/25 windows. One job runs at a time, and a job waits while any other search (swim76.exe, cupsim.py, batch*.py ...) is running.
+# Start: double-click E:\banjo\Open GPU search page.pyw   (or: python launch_gpugui.py from mods\sc64-crack-brute)
+# Files: work\gui\queue.json (queue + history), work\gui\jobs\<id>.json / .log (one job), work\gui\starts.json (starts made by the page),
+#        work\gui\server.log.  Jobs are run by guijob.py.  No console windows are opened (CREATE_NO_WINDOW everywhere).
+import os, sys, json, re, time, threading, subprocess
+from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
+from urllib.parse import urlparse, parse_qs
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+import guicat as C
+J = os.path.join; WIN = os.name == 'nt'; NOWIN = 0x08000000; PORT = int(os.environ.get('GPUGUI_PORT', '8640'))
+PY = sys.executable.replace('pythonw.exe', 'python.exe') if sys.executable else 'python'
+LOCK = threading.RLock()
+BKUNI = C.BKUNI; UJOBS = J(BKUNI, 'jobs')
+def _node():   # node.exe: from the tool's config.json (python bksetup.py), else the usual place, else whatever is on the PATH
+    try:
+        n = json.load(open(J(BKUNI, 'config.json'), encoding='utf-8')).get('node')
+        if n and os.path.isfile(n): return n
+    except Exception: pass
+    d = r'C:\Program Files\nodejs\node.exe'
+    return d if WIN and os.path.isfile(d) else 'node'
+NODE = _node()
+
+# ------------------------------------------------------------------ results (rank-mp1/2/3.txt of every search folder)
+DIRRE = re.compile(r'^ws(sim|conf|cup|full)-(134|143)(.*)$')
+ROWRE = re.compile(r'^(\d+)/25 rel (\S+) ([LRN])(\d+)(UL|UR|U) R(\d+)-(\d+) (\S+) (\S+) k(\d+) push \[([\d, ]+)\] W \[(.*?)\] vy (\d+)-(\d+)')
+GLONG = sorted(C.GNAME, key=len, reverse=True)
+def parse_dir(name, codes):
+    m = DIRRE.match(name)
+    if not m: return None
+    kind, spot, rest = m.groups(); flip = rest.endswith('-flip')
+    if flip: rest = rest[:-5]
+    for g in GLONG:
+        if rest.endswith(g):
+            code = rest[:-len(g)]
+            if code not in codes and code + '-' in codes: code += '-'
+            if code in codes: return dict(kind=kind, spot=spot, code=code or 's', combo=codes[code], group=g, flip=flip)
+    return None
+_fcache = {}   # rank file -> (mtime, rows)
+def read_rank(path, codes):
+    try: mt = os.path.getmtime(path)
+    except OSError: return []
+    c = _fcache.get(path)
+    if c and c[0] == mt: return c[1]
+    rows = []
+    try:
+        for l in open(path, encoding='utf-8', errors='replace'):
+            m = ROWRE.match(l)
+            if not m: continue
+            d = parse_dir(m.group(2), codes)
+            if not d: continue
+            push = [int(x) for x in m.group(11).split(',')]
+            rows.append(dict(n=int(m.group(1)), dir=m.group(2), spot=d['spot'], combo=d['combo'], code=d['code'], group=d['group'], flip=d['flip'], kind=d['kind'],
+                             tw=m.group(3) + m.group(4), sw=m.group(5), R0=int(m.group(6)), R1=int(m.group(7)), ps=m.group(8), pl=m.group(9), k=int(m.group(10)),
+                             push=push, W=re.findall(r"'([\d-]+)'", m.group(12)), vy0=int(m.group(13)), vy1=int(m.group(14))))
+    except OSError: pass
+    _fcache[path] = (mt, rows); return rows
+_scan = {'t': 0, 'dirs': [], 'conf': {}}
+def scan():
+    """Search folders under work\\ (listed again at most every 5 s)."""
+    with LOCK:
+        if time.time() - _scan['t'] < 5: return _scan
+        codes = C.all_codes(); dirs = []; conf = {}
+        try: names = os.listdir(C.WORK)
+        except OSError: names = []
+        for nm in names:
+            d = parse_dir(nm, codes)
+            if not d: continue
+            d['name'] = nm; dirs.append(d)
+            if d['kind'] == 'conf':   # variants that were dumped in BizHawk
+                try: vs = [v for v in os.listdir(J(C.WORK, nm)) if re.match(r'^[LRN]\d+U[LR]?$', v)]
+                except OSError: vs = []
+                conf.setdefault((d['spot'], d['code'], d['group']), set()).update(vs)
+        _scan.update(t=time.time(), dirs=dirs, conf=conf, codes=codes); return _scan
+def all_rows(mp):
+    S = scan(); rows = []
+    for d in S['dirs']:
+        if d['flip']: continue
+        rows += read_rank(J(C.WORK, d['name'], 'rank-mp%d.txt' % mp), S['codes'])
+    # one row per setup: a simulator row is replaced by the BizHawk rows of the same variant when that variant was dumped in BizHawk
+    out = []
+    for r in rows:
+        if r['kind'] in ('sim', 'full') and r['tw'] + r['sw'] in S['conf'].get((r['spot'], r['code'], r['group']), ()): continue
+        out.append(r)
+    return out
+def results(q):
+    mp = min(3, max(1, int(q.get('mp', ['2'])[0]))); minrel = int(q.get('minrel', ['1'])[0]); timer = q.get('timer', ['any'])[0]; spot = q.get('spot', [''])[0]
+    combo = q.get('combo', [None])[0]; maxcam = int(q.get('maxcam', ['9'])[0]); src = q.get('src', ['any'])[0]; limit = min(1000, int(q.get('limit', ['200'])[0]))
+    rows = []; hist = {}
+    for r in all_rows(mp):
+        if spot and r['spot'] != spot: continue
+        if combo is not None and r['combo'] != combo: continue
+        if timer == 'normal' and r['flip'] or timer == 'flipped' and not r['flip']: continue
+        if C.GNAME[r['group']][4] > maxcam: continue
+        if src == 'bizhawk' and r['kind'] not in ('conf', 'cup'): continue
+        hist[r['n']] = hist.get(r['n'], 0) + 1
+        if r['n'] >= minrel: rows.append(r)
+    seen = set(); uniq = []
+    for r in sorted(rows, key=lambda r: (-r['n'], -min(r['push']), -sum(r['push']), C.GNAME[r['group']][4], r['spot'], r['code'], r['R0'])):
+        key = (r['spot'], r['code'], r['group'], r['flip'], r['tw'], r['sw'], r['R0'], r['ps'], r['pl'], r['k'], r['kind'] in ('conf', 'cup'))
+        if key in seen: continue
+        seen.add(key); uniq.append(r)
+    return dict(total=len(uniq), rows=uniq[:limit], hist=hist, mp=mp)
+
+# ------------------------------------------------------------------ catalog (spots, moves, cameras, what was searched)
+def catalog():
+    S = scan(); reg = C.reg_load(); best = {}; ng = {}
+    for d in S['dirs']:
+        if not d['flip'] and d['kind'] in ('sim', 'cup', 'full') and os.path.exists(J(C.WORK, d['name'], 'rank-mp2.txt')): ng.setdefault((d['spot'], d['code']), set()).add(d['group'])
+    for r in all_rows(2):
+        b = best.setdefault((r['spot'], r['code']), [0, 0]); b[1] += 1; b[0] = max(b[0], r['n'])
+    spots = {}
+    for sp in C.SPOTS:
+        mv = {}; O = J(C.CUP, 'moves-' + sp)
+        try: fs = sorted(f for f in os.listdir(O) if f.startswith('result-') and f.endswith('.csv'))
+        except OSError: fs = []
+        for f in fs:
+            for l in open(J(O, f), encoding='utf-8', errors='replace'):
+                t = l.strip().split(',')
+                if len(t) >= 12 and C.combo_ok(t[0]):
+                    try: mv[t[0]] = dict(x=float(t[1]), y=float(t[2]), z=float(t[3]), facing=float(t[4]), state=t[5])
+                    except ValueError: pass
+        base = mv.get('FU') or mv.get('J') or {}
+        order = ['', 'P', 'P_P', 'B', 'BH', 'FUL_P', 'GHUR', 'FUR', 'FR', 'FDR', 'FD', 'FDL', 'FL', 'FUL']; skip = {'FU', 'FU_P', 'FU_P_P'}
+        if base: mv[''] = dict(base, state='1')
+        combos = [c for c in order if c in mv] + sorted(c for c in mv if c not in order and c not in skip)
+        L = []
+        for c in combos:
+            e = mv[c]; si = C.start_info(sp, c, reg); k = (sp, si['code']); b = best.get(k, [0, 0])
+            L.append(dict(combo=c, words=C.combo_words(c), x=e['x'], y=e['y'], z=e['z'], facing=e['facing'], standing=e['state'] == '1', far=bool(base) and abs(e['x'] - base['x']) > 150,
+                          groups=len(ng.get(k, ())), best=b[0], count=b[1], ready=os.path.exists(si['csv'])))
+        spots[sp] = L
+    return dict(spots=spots, groups=[dict(id=g[0], words=g[3], presses=g[4]) for g in C.GROUPS], dirs=C.DIRS, windows=WIN, root=C.ROOT)
+
+
+# ------------------------------------------------------------------ 810 door clip routes (work\s35: s37 meet-in-the-middle search, PAL)
+S35 = J(C.WORK, 's35')
+def results810(q):
+    run = q.get('run', [''])[0]; runs = []; rows = []
+    try: fs = sorted(f for f in os.listdir(S35) if f.endswith('-hits.txt'))
+    except OSError: fs = []
+    for f in fs:
+        tag = f[:-9]; p = J(S35, f)
+        try: L = open(p, encoding='utf-8', errors='replace').read().splitlines(); mt = os.path.getmtime(p)
+        except OSError: continue
+        n = 0
+        for i, l in enumerate(L):
+            m = re.match(r'^(\d+) steps \|\s*(.*)$', l)
+            if not m or i + 1 >= len(L): continue
+            r = re.match(r'^\s*(\S+) \| (.*?) -> crack (\S+) (\S+) facing (\S+)', L[i + 1])
+            if not r: continue
+            n += 1
+            if not run or run == tag: rows.append(dict(run=tag, steps=int(m.group(1)), pre=m.group(2).strip('[] '), start=r.group(1), route=r.group(2), cx=float(r.group(3)), cz=float(r.group(4)), facing=float(r.group(5))))
+        if n: runs.append(dict(tag=tag, n=n, when=mt))
+    rows.sort(key=lambda r: (r['steps'], r['run'])); return dict(runs=sorted(runs, key=lambda r: -r['when']), total=len(rows), rows=rows[:400])
+def fbits(v):
+    import struct
+    return struct.unpack('>I', struct.pack('>f', float(v)))[0]
+
+# ------------------------------------------------------------------ pathing (bkuni\pathjob.js: routes of whole moves on the exact engine)
+PATH_MOVES = ['walk', 'pause', 'turn', 'fptwirl', 'punch', 'cancel', 'punchZ', 'jump', 'bflip', 'roll', 'barge', 'bargeZ', 'bargeB', 'face', 'cface', 'creep', 'trot', 'trotjump', 'shock', 'camL', 'camR', 'camZ', 'camB']
+def rooms():
+    try: return json.load(open(J(BKUNI, 'data', 'rooms.json'), encoding='utf-8'))
+    except Exception: return []
+def read_state(body):
+    st, rom = str(body.get('state', '')).strip().strip('"'), str(body.get('rom', '')).strip().strip('"')
+    if not os.path.isfile(st): raise ValueError('savestate file not found: ' + st)
+    if not os.path.isfile(rom): raise ValueError('ROM file not found: ' + rom)
+    r = subprocess.run([NODE, J(BKUNI, 'bkstate.js'), st, rom, '--json'], capture_output=True, text=True, timeout=120, creationflags=NOWIN if WIN else 0)
+    try: return json.loads(r.stdout.strip().splitlines()[-1])
+    except Exception: raise ValueError('could not read the savestate: ' + (r.stderr or r.stdout)[-300:])
+def clips(q):
+    """Clip data of one room for the Clips panel (cut down once by bkuni\\clips.js, kept in data\\clips-0xNN.json)."""
+    mp = int(q.get('map', ['0'])[0]); ver = 'NTSC' if q.get('ver', ['PAL'])[0] == 'NTSC' else 'PAL'; f = J(BKUNI, 'data', 'clips-0x%02X%s.json' % (mp, '-ntsc' if ver == 'NTSC' else ''))
+    if not os.path.exists(f):
+        r = subprocess.run([NODE, J(BKUNI, 'clips.js'), str(mp), ver], capture_output=True, text=True, timeout=600, cwd=BKUNI, creationflags=NOWIN if WIN else 0)
+        if not os.path.exists(f): raise ValueError('no clip data for this room: ' + (r.stdout + r.stderr).strip()[-200:])
+    return json.load(open(f, encoding='utf-8'))
+def path_results(q):
+    jid = q.get('id', [''])[0]; out = []
+    try: fs = sorted((f for f in os.listdir(UJOBS) if f.endswith('.result.json')), reverse=True)
+    except OSError: fs = []
+    for f in fs[:40]:
+        i = f[:-12]
+        if jid and i != jid: continue
+        try: r = json.load(open(J(UJOBS, f), encoding='utf-8'))
+        except Exception: continue
+        e = dict(id=i, map=r.get('map'), version=r.get('version'), camera=r.get('camera'), found=r.get('found'), closest=r.get('closest'), spots=r.get('spots'), seconds=r.get('seconds'), goal=r['job'].get('goal'), target=r['job'].get('target'), start=r.get('start'), fromState=bool(r['job'].get('start', {}).get('state')))
+        if jid:
+            e['routes'] = []
+            for x in r.get('routes', []):
+                y = {k: x.get(k) for k in ('n', 'kind', 'moves', 'updates', 'steps', 'final', 'desc', 'end', 'facing', 'dist', 'checkable')}; cf = J(BKUNI, 'check', 'out', '%s-r%d.txt' % (i, x['n']))
+                if os.path.exists(cf): y['check'] = open(cf, encoding='utf-8', errors='replace').read()[:1500]
+                e['routes'].append(y)
+        out.append(e)
+    return dict(jobs=out)
+
+# ------------------------------------------------------------------ queue
+QF = J(C.GUI, 'queue.json'); Q = {'jobs': []}; PROC = {}; BUSY = {'t': 0, 'who': []}
+def q_save():
+    os.makedirs(C.GUI, exist_ok=True); tmp = QF + '.tmp'; json.dump(Q, open(tmp, 'w', encoding='utf-8'), indent=1); os.replace(tmp, QF)
+def q_load():
+    try: Q.update(json.load(open(QF, encoding='utf-8')))
+    except Exception: pass
+    for j in Q['jobs']:
+        if j['status'] in ('running', 'waiting'): j['status'] = 'interrupted'; j['note'] = 'The page was closed while this job was running.'
+    Q['jobs'] = Q['jobs'][-60:]
+OTHER = re.compile(r'(s3\d_run|trot810\w*|cupsim|spotrun|batch\d+|cupconfirm|cuppunch\w*|cupall|cupgpu\d*|bench76\w*|v6check|gem76\w*|gap76\w*|wdist76|wmin76|notwirl76|speedq76)\.py', re.I)
+def others_running(maxage=10):
+    """Other searches on this PC (not started by the page): swim76.exe or one of the search scripts. Windows only."""
+    if not WIN: return []
+    if time.time() - BUSY['t'] < maxage: return BUSY['who']
+    who = []
+    try:
+        ps = "Get-CimInstance Win32_Process | Where-Object { $_.Name -match '^(python|pythonw|swim76|s3[0-9]\\w*|trot810\\w*|a810\\w*)\\.exe$' } | ForEach-Object { $_.Name + '|' + $_.CommandLine }"
+        r = subprocess.run(['powershell', '-NoProfile', '-NonInteractive', '-Command', ps], capture_output=True, text=True, timeout=30, creationflags=NOWIN)
+        for l in r.stdout.splitlines():
+            nm, _, cmd = l.partition('|')
+            if 'guijob.py' in cmd: continue
+            if not nm.lower().startswith('python'): who.append(nm + ' (a GPU search)')
+            else:
+                m = OTHER.search(cmd)
+                if m: who.append(m.group(0))
+    except Exception as e: who = []; log('busy check failed: %r' % e)
+    BUSY.update(t=time.time(), who=sorted(set(who))); return BUSY['who']
+def title(s):
+    if s['type'] == 'path':
+        nm = next((r['name'] for r in rooms() if r['map'] == s['map']), 'room 0x%X' % s['map'])
+        return 'Pathing: %s (%s) — %s (%.1f, %.1f), up to %d moves, %d s' % (nm, s['version'], 'route + clip move at' if s['goal'] == 'clip' else 'route to', s['target']['x'], s['target']['z'], s['depth'], s['seconds'])
+    if s['type'] == 'pathcheck': return 'BizHawk check: pathing %s, route %d' % (s['pathId'], s['route'])
+    if s['type'] == 'clip810':
+        T = {'verified': 'the 10 verified clip cracks', 'redline': 'the 11,999 red-line cracks', 'every': 'every crack (103,402)'}
+        return '810 clip route: from %s to %s — up to %d + %d moves, %d min limit' % ({'popb': 'PopB', 'popa': 'PopA', 'custom': 'a custom start'}[s['start']], T[s['targets']], s['dmax'], s['rmax'], s['minutes'])
+    st = 'spot %s, %s' % (s['spot'], C.combo_words(s['combo']).lower())
+    if s['type'] == 'search':
+        tw = ('twirl %s %d–%d' % ({'L': 'Left', 'R': 'Right'}[s['twirlDir']], s['twirlFrom'], s['twirlTo'])) + (' + no twirl' if s.get('noTwirl') else '')
+        return 'Search: %s — %d camera set%s, %s, swim %s, %s' % (st, len(s['groups']), '' if len(s['groups']) == 1 else 's', tw, '/'.join(s['sticks']), 'fast' if s['fast'] else 'full')
+    if s['type'] == 'confirm': return 'BizHawk check: %s — %s' % (st, ', '.join('%s %s' % (C.GNAME[i['group']][3], i['variant']) for i in s['items']))
+    return 'Test move: ' + st
+def check_spec(s):
+    if not C.LEGACY and s.get('type') not in ('path', 'pathcheck'): raise ValueError('this copy of the tool has no 640 / 810 search programs (only Clips, Pathing and the BizHawk checks)')
+    if s.get('type') == 'path':
+        try:
+            mp = int(s['map']); T = s['target']; tgt = dict(x=float(T['x']), z=float(T['z']))
+            if T.get('y') not in (None, ''): tgt['y'] = float(T['y'])
+            st = s['start']
+            if st.get('state'):
+                start = dict(state=str(st['state']).strip().strip('"'), rom=str(st['rom']).strip().strip('"'))
+                if not os.path.isfile(start['state']) or not os.path.isfile(start['rom']): raise ValueError('savestate or ROM file not found')
+            else: start = dict(pos=[float(v) for v in st['pos']], yaw=float(st['yaw']), cam=float(st['cam']))
+        except (KeyError, TypeError): raise ValueError('pathing needs a room, a start and a target')
+        mv = {k: bool(s.get('moves', {}).get(k)) for k in PATH_MOVES}
+        if not any(mv.values()): raise ValueError('tick at least one move')
+        mu = {k: int(v) for k, v in (s.get('maxUse') or {}).items() if k in PATH_MOVES and str(v).strip() != '' and int(v) >= 0}
+        out = dict(type='path', version='NTSC' if s.get('version') == 'NTSC' else 'PAL', map=mp, start=start, target=tgt, goal='clip' if s.get('goal') == 'clip' else 'reach', reachTol=float(s.get('reachTol', 1)),
+                   moves=mv, maxUse=mu, depth=max(1, min(8, int(s.get('depth', 3)))), beam=max(10, min(2000, int(s.get('beam', 120)))), seconds=max(10, min(7200, int(s.get('seconds', 120)))), objective='time' if s.get('objective') == 'time' else 'moves', dive=bool(s.get('dive')))
+        if s.get('reachFacing') not in (None, ''): out.update(reachFacing=float(s['reachFacing']), reachFacingTol=float(s.get('reachFacingTol', 1)))
+        return out
+    if s.get('type') == 'pathcheck':
+        pid = str(s.get('pathId', '')); n = int(s.get('route', 0)); rf = J(UJOBS, pid + '.result.json')
+        if not re.match(r'^[\w-]+$', pid) or not os.path.exists(rf): raise ValueError('no such pathing job')
+        if not os.path.exists(J(UJOBS, '%s.route%d.txt' % (pid, n))): raise ValueError('this route has no input file (only the first 5 routes, and no first-person twirls yet)')
+        if not json.load(open(rf, encoding='utf-8'))['job']['start'].get('state'): raise ValueError('a BizHawk check needs a start that came from a savestate')
+        return dict(type='pathcheck', pathId=pid, route=n)
+    if s.get('type') == 'clip810':
+        if s.get('start') not in ('popb', 'popa', 'custom') or s.get('targets') not in ('verified', 'redline', 'every'): raise ValueError('pick a start and a target list')
+        out = dict(type='clip810', start=s['start'], targets=s['targets'], dmax=int(s.get('dmax', 4)), rmax=int(s.get('rmax', 2)), minutes=int(s.get('minutes', 30)))
+        if not (0 <= out['dmax'] <= 6 and 1 <= out['rmax'] <= 2 and 1 <= out['minutes'] <= 600): raise ValueError('moves 0-6, table 1-2, time 1-600 minutes')
+        if s['start'] == 'custom':
+            try: v = [float(s[k]) for k in ('x', 'z', 'facing', 'cam')]
+            except Exception: raise ValueError('custom start needs x, z, facing and camera angle')
+            out.update(x=v[0], z=v[1], facing=v[2], cam=v[3], bits=[fbits(a) for a in v])
+        return out
+    if s.get('type') not in ('search', 'confirm', 'move'): raise ValueError('unknown job type')
+    if s.get('spot') not in C.SPOTS: raise ValueError('unknown spot')
+    c = s.get('combo', '')
+    if not isinstance(c, str) or not C.combo_ok(c) or len(c.split('_')) > 4: raise ValueError('bad move list (at most 4 moves)')
+    out = dict(type=s['type'], spot=s['spot'], combo=c)
+    if s['type'] == 'search':
+        g = [x for x in s.get('groups', []) if x in C.GNAME]; st = [x for x in s.get('sticks', []) if x in ('U', 'UR', 'UL')]
+        if not g: raise ValueError('pick at least one camera set')
+        if not st: raise ValueError('pick at least one swim stick')
+        a, b = int(s.get('twirlFrom', 1)), int(s.get('twirlTo', 199))
+        if not (1 <= a <= b <= 199): raise ValueError('twirl frames must be 1 to 199, from <= to')
+        if s.get('twirlDir') not in ('L', 'R'): raise ValueError('twirl direction')
+        out.update(groups=g, sticks=st, twirlFrom=a, twirlTo=b, twirlDir=s['twirlDir'], noTwirl=bool(s.get('noTwirl')), fast=bool(s.get('fast', True)))
+    elif s['type'] == 'confirm':
+        it = [dict(group=i['group'], variant=i['variant']) for i in s.get('items', []) if i.get('group') in C.GNAME and re.match(r'^[LRN]\d{1,3}(UL|UR|U)$', str(i.get('variant', '')))]
+        if not it or len(it) > 16: raise ValueError('nothing to check')
+        out.update(items=it)
+    return out
+def q_add(spec):
+    with LOCK:
+        for j in Q['jobs']:
+            if j['status'] in ('queued', 'waiting', 'running') and j['spec'] == spec: raise ValueError('this job is already in the queue')
+        jid = time.strftime('%Y%m%d-%H%M%S'); n = 1
+        while any(j['id'] == jid for j in Q['jobs']): n += 1; jid = time.strftime('%Y%m%d-%H%M%S') + '-%d' % n
+        j = dict(id=jid, spec=spec, title=title(spec), status='queued', added=time.time(), started=None, ended=None, note='')
+        Q['jobs'].append(j); q_save(); return j
+def q_stop(jid):
+    with LOCK:
+        for j in Q['jobs']:
+            if j['id'] != jid: continue
+            if j['status'] in ('queued', 'waiting'): j['status'] = 'removed'; j['ended'] = time.time()
+            elif j['status'] == 'running':
+                p = PROC.get(jid)
+                if p and WIN: subprocess.run(['taskkill', '/F', '/T', '/PID', str(p.pid)], capture_output=True, creationflags=NOWIN)
+                elif p: p.kill()
+                j['status'] = 'stopped'; j['ended'] = time.time()
+            q_save(); return j
+    raise ValueError('no such job')
+def worker():
+    while True:
+        try:
+            time.sleep(2)
+            with LOCK:
+                run = next((j for j in Q['jobs'] if j['status'] == 'running'), None)
+                if run:
+                    p = PROC.get(run['id'])
+                    if p is None or p.poll() is not None:
+                        rc = p.returncode if p else 1; run['status'] = 'done' if rc == 0 else 'failed'; run['ended'] = time.time(); PROC.pop(run['id'], None); q_save()
+                    continue
+                nxt = next((j for j in Q['jobs'] if j['status'] in ('queued', 'waiting')), None)
+            if not nxt: continue
+            who = [] if nxt['spec']['type'] in ('path', 'pathcheck') else others_running(maxage=8)   # pathing runs on the CPU: it does not wait for GPU searches
+            with LOCK:
+                if nxt['status'] not in ('queued', 'waiting'): continue
+                if who:
+                    if nxt['status'] != 'waiting' or nxt.get('note') != 'Waiting: another search is running (%s).' % ', '.join(who):
+                        nxt['status'] = 'waiting'; nxt['note'] = 'Waiting: another search is running (%s).' % ', '.join(who); q_save()
+                    continue
+                if not WIN: nxt['status'] = 'failed'; nxt['note'] = 'Jobs only run on the Windows PC.'; nxt['ended'] = time.time(); q_save(); continue
+                os.makedirs(C.JOBS, exist_ok=True); jf = J(C.JOBS, nxt['id'] + '.json'); json.dump(dict(nxt['spec'], id=nxt['id']), open(jf, 'w', encoding='utf-8'))
+                lo = open(J(C.JOBS, nxt['id'] + '.log'), 'w', encoding='utf-8')
+                sp = nxt['spec']
+                if sp['type'] == 'path':
+                    os.makedirs(UJOBS, exist_ok=True); pj = J(UJOBS, nxt['id'] + '.json'); json.dump(dict(sp, id=nxt['id']), open(pj, 'w', encoding='utf-8')); cmd = [NODE, J(BKUNI, 'pathjob.js'), pj]; cwd = BKUNI
+                elif sp['type'] == 'pathcheck':
+                    r = json.load(open(J(UJOBS, sp['pathId'] + '.result.json'), encoding='utf-8')); x = next(q for q in r['routes'] if q['n'] == sp['route']); h = '%02X' % r['map']
+                    cmd = [PY, '-u', J(BKUNI, 'check', 'run_check.py'), '%s-r%d' % (sp['pathId'], sp['route']), r['job']['start']['state'], J(UJOBS, '%s.route%d.txt' % (sp['pathId'], sp['route'])),
+                           J(BKUNI, 'data', 'map0x%s.gz.wasm' % h), r['version'], ','.join(repr(float(v)) for v in x['end'])] + ([str(int(x['endUpdate']))] if x.get('endUpdate') else []); cwd = BKUNI
+                else: cmd = [PY, '-u', J(HERE, 'guijob.py'), jf]; cwd = C.H
+                PROC[nxt['id']] = subprocess.Popen(cmd, cwd=cwd, stdout=lo, stderr=subprocess.STDOUT, creationflags=NOWIN if WIN else 0, env=dict(os.environ, PYTHONIOENCODING='utf-8'))
+                nxt['status'] = 'running'; nxt['started'] = time.time(); nxt['note'] = ''; q_save()
+        except Exception as e: log('worker error: %r' % e); time.sleep(5)
+def job_view(j):
+    v = dict(j); v['progress'] = None; v['tail'] = ''
+    if j['status'] in ('running', 'done', 'failed', 'stopped'):
+        try:
+            with open(J(C.JOBS, j['id'] + '.log'), 'rb') as f:
+                f.seek(0, 2); n = f.tell(); f.seek(max(0, n - 6000)); t = f.read().decode('utf-8', 'replace')
+            L = t.splitlines()[(1 if n > 6000 else 0):]; pr = [l for l in L if 'PROGRESS ' in l]
+            if pr:
+                m = re.search(r'PROGRESS (\d+)/(\d+) ?(.*)', pr[-1])
+                if m: v['progress'] = dict(i=int(m.group(1)), n=int(m.group(2)), text=m.group(3))
+            v['tail'] = '\n'.join(l for l in L if 'PROGRESS ' not in l)[-3500:]
+        except OSError: pass
+    return v
+def status():
+    with LOCK: jobs = [dict(j) for j in Q['jobs']]
+    act = [job_view(j) for j in jobs if j['status'] in ('running', 'waiting', 'queued')]
+    done = [job_view(j) for j in jobs if j['status'] not in ('running', 'waiting', 'queued', 'removed')][-8:][::-1]
+    return dict(now=time.time(), active=act, history=done, others=others_running(maxage=20) if not any(j['status'] == 'running' for j in jobs) else [])
+
+# ------------------------------------------------------------------ http
+def log(s):
+    try:
+        os.makedirs(C.GUI, exist_ok=True); open(J(C.GUI, 'server.log'), 'a', encoding='utf-8').write(time.strftime('%Y-%m-%d %H:%M:%S ') + s + '\n')
+    except OSError: pass
+class Hd(BaseHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def host_ok(self): return (self.headers.get('Host') or '').split(':')[0] in ('127.0.0.1', 'localhost')
+    def send(self, code, body, ctype='application/json; charset=utf-8'):
+        b = body if isinstance(body, bytes) else (json.dumps(body) if not isinstance(body, str) else body).encode('utf-8')
+        self.send_response(code); self.send_header('Content-Type', ctype); self.send_header('Content-Length', str(len(b))); self.send_header('Cache-Control', 'no-store'); self.end_headers(); self.wfile.write(b)
+    def do_GET(self):
+        if not self.host_ok(): return self.send(403, {'error': 'local use only'})
+        u = urlparse(self.path); q = parse_qs(u.query)
+        try:
+            if u.path in ('/', '/index.html'): return self.send(200, open(J(HERE, 'gui.html'), 'rb').read(), 'text/html; charset=utf-8')
+            if u.path == '/api/ping': return self.send(200, {'ok': True, 'app': 'gpugui', 'legacy': C.LEGACY})
+            if u.path in ('/api/catalog', '/api/results', '/api/results810') and not C.LEGACY: return self.send(200, {'available': False})
+            if u.path == '/api/catalog': return self.send(200, catalog())
+            if u.path == '/api/results': return self.send(200, results(q))
+            if u.path == '/api/results810': return self.send(200, results810(q))
+            if u.path == '/api/rooms': return self.send(200, dict(rooms=rooms(), moves=PATH_MOVES))
+            if u.path == '/api/pathresults': return self.send(200, path_results(q))
+            if u.path == '/api/clips': return self.send(200, clips(q))
+            if u.path == '/api/status': return self.send(200, status())
+            return self.send(404, {'error': 'not found'})
+        except ValueError as e: return self.send(400, {'error': str(e)})
+        except Exception as e: log('GET %s: %r' % (self.path, e)); return self.send(500, {'error': repr(e)})
+    def do_POST(self):
+        # a custom header + JSON body: other web pages cannot send this to the local server
+        if not self.host_ok() or self.headers.get('X-GUI') != '1': return self.send(403, {'error': 'local use only'})
+        try:
+            n = int(self.headers.get('Content-Length') or 0); body = json.loads(self.rfile.read(n).decode('utf-8') or '{}') if n < 100000 else {}
+            if self.path == '/api/run': return self.send(200, {'ok': True, 'job': q_add(check_spec(body))})
+            if self.path == '/api/readstate': return self.send(200, read_state(body))
+            if self.path == '/api/stop': return self.send(200, {'ok': True, 'job': q_stop(str(body.get('id')))})
+            return self.send(404, {'error': 'not found'})
+        except ValueError as e: return self.send(400, {'error': str(e)})
+        except Exception as e: log('POST %s: %r' % (self.path, e)); return self.send(500, {'error': repr(e)})
+if __name__ == '__main__':
+    try: srv = ThreadingHTTPServer(('127.0.0.1', PORT), Hd)
+    except OSError: sys.exit(0)   # already running
+    q_load(); log('started on port %d, root %s' % (PORT, C.ROOT)); threading.Thread(target=worker, daemon=True).start()
+    try: srv.serve_forever()
+    except KeyboardInterrupt: pass

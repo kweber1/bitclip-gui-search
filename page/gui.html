@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Banjo GPU search</title>
+<style>
+:root { --bg:#f4f2ee; --card:#fffdfa; --ink:#1d1b18; --mut:#6b665e; --line:#ddd7cc; --acc:#b4530a; --acc2:#fff1e2; --ok:#17703a; --okbg:#e3f3e7; --bad:#a32020; --badbg:#fbe6e3; --blue:#1d4f91; --bluebg:#e4edf9; --sel:#fff6ea; }
+@media (prefers-color-scheme: dark) { :root { --bg:#171614; --card:#211f1c; --ink:#ece8e1; --mut:#a09a8f; --line:#3a3631; --acc:#f0a35c; --acc2:#3a2a1a; --ok:#6fd08f; --okbg:#1b3324; --bad:#f08a80; --badbg:#3d1f1c; --blue:#8fb8f0; --bluebg:#1d2a3d; --sel:#2e261c; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.45 system-ui, "Segoe UI", sans-serif; }
+header { padding:18px 22px 10px; display:flex; gap:14px; align-items:baseline; flex-wrap:wrap; }
+h1 { font-size:21px; margin:0; letter-spacing:-.01em; }
+header .sub { color:var(--mut); }
+#pill { margin-left:auto; padding:4px 12px; border-radius:999px; font-size:13px; font-weight:600; background:var(--okbg); color:var(--ok); }
+#pill.run { background:var(--acc2); color:var(--acc); } #pill.wait { background:var(--bluebg); color:var(--blue); } #pill.off { background:var(--badbg); color:var(--bad); }
+nav { display:flex; gap:6px; padding:0 22px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+nav button { border:0; background:none; color:var(--mut); font:inherit; font-weight:600; padding:10px 14px; border-bottom:3px solid transparent; cursor:pointer; }
+nav button.on { color:var(--ink); border-bottom-color:var(--acc); }
+main { max-width:1180px; margin:0 auto; padding:18px 22px 60px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin-bottom:16px; }
+.card h2 { font-size:16px; margin:0 0 4px; display:flex; align-items:center; gap:10px; }
+.num { display:inline-grid; place-items:center; width:24px; height:24px; border-radius:50%; background:var(--acc); color:#fff; font-size:13px; }
+.hint { color:var(--mut); font-size:13.5px; margin:0 0 12px; }
+.row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin:8px 0; }
+label.lab { font-weight:600; min-width:118px; }
+.seg { display:inline-flex; border:1px solid var(--line); border-radius:9px; overflow:hidden; }
+.seg button { border:0; background:none; color:var(--ink); font:inherit; padding:7px 14px; cursor:pointer; }
+.seg button.on { background:var(--acc); color:#fff; font-weight:600; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(215px, 1fr)); gap:8px; }
+.mv { border:1px solid var(--line); border-radius:10px; padding:9px 11px; cursor:pointer; background:none; color:var(--ink); font:inherit; text-align:left; }
+.mv:hover { border-color:var(--acc); } .mv.on { border-color:var(--acc); background:var(--sel); box-shadow:0 0 0 1px var(--acc) inset; }
+.mv.dead { opacity:.55; cursor:default; } .mv.dead:hover { border-color:var(--line); }
+.mv b { display:block; } .mv small { color:var(--mut); display:block; font-variant-numeric:tabular-nums; }
+.tag { display:inline-block; font-size:12px; font-weight:600; padding:1px 8px; border-radius:999px; margin-top:5px; background:var(--bluebg); color:var(--blue); }
+.tag.ok { background:var(--okbg); color:var(--ok); } .tag.bad { background:var(--badbg); color:var(--bad); } .tag.new { background:var(--acc2); color:var(--acc); }
+.chk { display:inline-flex; gap:7px; align-items:center; border:1px solid var(--line); border-radius:9px; padding:6px 10px; cursor:pointer; user-select:none; }
+.chk input { accent-color:var(--acc); width:16px; height:16px; margin:0; }
+.cams { display:grid; grid-template-columns:repeat(auto-fill, minmax(205px, 1fr)); gap:6px; }
+button.btn { border:1px solid var(--line); background:var(--card); color:var(--ink); font:inherit; border-radius:9px; padding:6px 12px; cursor:pointer; }
+button.btn:hover { border-color:var(--acc); }
+button.go { background:var(--acc); border-color:var(--acc); color:#fff; font-weight:700; padding:10px 20px; font-size:15.5px; }
+button.go:disabled { opacity:.5; cursor:default; }
+button.link { border:0; background:none; color:var(--acc); font:inherit; cursor:pointer; padding:0; text-decoration:underline; }
+input[type=number], input[type=text], select { font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); }
+input[type=number] { width:78px; }
+.sum { background:var(--sel); border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin:12px 0; }
+.job { border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin:8px 0; }
+.job .t { font-weight:600; } .job .s { color:var(--mut); font-size:13.5px; }
+.bar { height:8px; background:var(--line); border-radius:99px; overflow:hidden; margin:8px 0 4px; } .bar i { display:block; height:100%; background:var(--acc); width:0; transition:width .4s; }
+pre.log { background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:8px 10px; font:12px/1.4 ui-monospace, Consolas, monospace; max-height:230px; overflow:auto; white-space:pre-wrap; margin:8px 0 0; }
+table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; }
+th, td { text-align:left; padding:7px 9px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { font-size:12.5px; color:var(--mut); font-weight:600; position:sticky; top:0; background:var(--card); }
+tbody tr { cursor:pointer; } tbody tr:hover { background:var(--sel); } tr.open { background:var(--sel); }
+td.big { font-weight:700; font-size:16px; white-space:nowrap; }
+.tw { overflow:auto; max-height:640px; border:1px solid var(--line); border-radius:10px; }
+.det { background:var(--sel); } .det td { cursor:default; padding:12px 14px; }
+.det dl { display:grid; grid-template-columns:110px 1fr; gap:4px 12px; margin:0 0 10px; } .det dt { color:var(--mut); } .det dd { margin:0; }
+.det table { width:auto; margin:6px 0 10px; } .det th { position:static; background:none; }
+.hist { display:flex; gap:6px; flex-wrap:wrap; margin:8px 0; } .hist span { border:1px solid var(--line); border-radius:8px; padding:3px 9px; font-size:13px; }
+.err { color:var(--bad); font-weight:600; } .mut { color:var(--mut); }
+details summary { cursor:pointer; color:var(--mut); } .seq { display:inline-flex; gap:6px; flex-wrap:wrap; align-items:center; min-height:34px; }
+.seq span { background:var(--acc2); color:var(--acc); border-radius:8px; padding:3px 9px; font-weight:600; }
+.hide { display:none !important; }
+</style>
+</head>
+<body>
+<header><h1>Banjo GPU search</h1><span class="sub">PAL · searches on this PC's GPU</span><span id="pill">…</span></header>
+<nav id="nav"><button data-tab="setup" class="on">640 water skip · Set up</button><button data-tab="results">640 water skip · Results</button><button data-tab="clips">Clips</button><button data-tab="path">Pathing</button><button data-tab="c810">810 door · Clip route</button><button data-tab="queue">Queue <span id="qn"></span></button><button data-tab="help">What the words mean</button></nav>
+<main>
+<section id="tab-setup">
+  <div class="card"><h2><span class="num">1</span>Start: where he stands on the ledge</h2>
+    <p class="hint"><b>Goal:</b> the 640 water switch skip from the red-eye ledge (C-Up dive), reaching the door top (exit VY 4273 or more).</p>
+    <p class="hint">Pick the red-eye spot, then the untimed moves done on the ledge before the Talon Trot. Each move must finish (he stops moving) before the next.</p>
+    <div class="row"><label class="lab">Spot</label><div class="seg" id="spots"></div></div>
+    <div class="grid" id="moves"></div>
+    <div class="row"><button class="link" id="showdead">Show the moves that fall in the water</button></div>
+    <details id="custom"><summary>Build a new move list</summary>
+      <p class="hint" style="margin-top:8px">Up to 4 moves. A new list is first run once in BizHawk to see where he ends (about 3 minutes, added to the job).</p>
+      <div class="row" id="tok"></div>
+      <div class="row"><label class="lab">Your list</label><div class="seq" id="seq"></div><button class="btn" id="seqclr">Clear</button><button class="btn" id="sequse">Use this list as the start</button></div>
+    </details>
+  </div>
+  <div class="card"><h2><span class="num">2</span>What to try</h2>
+    <p class="hint">Every combination below is one dive. Both timers are always searched.</p>
+    <div class="row"><label class="lab">Camera</label><button class="btn" data-cam="all">All 17</button><button class="btn" data-cam="1">Up to 1 press</button><button class="btn" data-cam="2">Up to 2 presses</button><button class="btn" data-cam="none">Clear</button></div>
+    <div class="cams" id="cams"></div>
+    <div class="row" style="margin-top:14px"><label class="lab">Twirl</label><div class="seg" id="twdir"><button data-v="L" class="on">Left</button><button data-v="R">Right</button></div>
+      <span>from</span><input type="number" id="twa" min="1" max="199" value="1"><span>to</span><input type="number" id="twb" min="1" max="199" value="199"><span class="mut">frames (odd lengths only)</span>
+      <label class="chk"><input type="checkbox" id="notw">also no twirl</label></div>
+    <div class="row"><label class="lab">Swim stick</label><label class="chk"><input type="checkbox" class="stk" value="U" checked>Up</label><label class="chk"><input type="checkbox" class="stk" value="UR" checked>Up-Right</label><label class="chk"><input type="checkbox" class="stk" value="UL" checked>Up-Left</label></div>
+    <div class="row"><label class="lab">Speed</label><div class="seg" id="speed"><button data-v="1" class="on">Fast</button><button data-v="0">Full</button></div><span class="mut" id="speedhint"></span></div>
+    <div class="sum" id="summary"></div>
+    <div class="row"><button class="btn go" id="go">Add to the queue</button><span id="gomsg"></span></div>
+  </div>
+</section>
+<section id="tab-queue" class="hide">
+  <div class="card"><h2>Queue</h2><p class="hint">One job runs at a time. A job waits while any other search is using the GPU.</p><div id="active"></div></div>
+  <div class="card"><h2>Finished</h2><div id="history"></div></div>
+</section>
+<section id="tab-results" class="hide">
+  <div class="card"><h2>Results</h2>
+    <p class="hint">Every setup found so far, widest release first. Click a row for the full recipe.</p>
+    <div class="row"><label class="lab">Start</label><select id="fstart"></select></div>
+    <div class="row"><label class="lab">Release at least</label><select id="frel"></select>
+      <label class="lab" style="min-width:0;margin-left:14px">Push at least</label><select id="fmp"><option value="1">1/25 (frame perfect)</option><option value="2" selected>2/25</option><option value="3">3/25</option></select></div>
+    <div class="row"><label class="lab">Timer</label><select id="ftimer"><option value="any">either</option><option value="normal">normal</option><option value="flipped">flipped</option></select>
+      <label class="lab" style="min-width:0;margin-left:14px">Camera presses at most</label><select id="fcam"><option value="9">any</option><option>0</option><option>1</option><option>2</option><option>3</option></select>
+      <label class="chk" style="margin-left:14px"><input type="checkbox" id="fsrc">checked in BizHawk only</label></div>
+    <div class="hist" id="hist"></div>
+    <div id="rmsg" class="mut"></div>
+    <div class="tw"><table><thead><tr><th>Release</th><th>Push on each release update</th><th>Start</th><th>Camera</th><th>Timer</th><th>Twirl</th><th>Swim</th><th>Push / pull stick</th><th>Exit VY</th><th>Checked</th></tr></thead><tbody id="rows"></tbody></table></div>
+  </div>
+</section>
+<section id="tab-clips" class="hide">
+  <div class="card"><h2>Clips: what is known in each room</h2>
+    <p class="hint">The published clip data (the same data the Bit-Clip Lab site draws). Pick a room; the first time, its file is fetched (5–12 MB). "Use as target" sends a spot to the Pathing tab with the goal set to a clip move.</p>
+    <div class="row"><label class="lab">Room</label><select id="croom"></select><div class="seg" id="cver"><button data-v="PAL" class="on">PAL</button><button data-v="NTSC">NTSC 1.0</button></div><button class="btn" id="cload">Show</button><a id="csite" target="_blank" rel="noopener" class="mut"></a></div>
+    <div id="cmsg" class="mut"></div><p id="cabout"></p><div class="hist" id="ctot"></div><div id="cdoors" class="mut"></div>
+  </div>
+  <div class="card"><h2>Hold and clip spots</h2><p class="hint">Spots where a falling Banjo is held in a floor crack (5 collisions); "clips" means he then goes through. Sorted with the clips first.</p>
+    <div class="tw"><table><thead><tr><th>x</th><th>y</th><th>z</th><th>Seam</th><th>Result</th><th>Near door</th><th></th></tr></thead><tbody id="cholds"></tbody></table></div></div>
+  <div class="card"><h2>Punch-cancel spots</h2><p class="hint" id="cpcnote"></p>
+    <div class="tw"><table><thead><tr><th>x</th><th>y</th><th>z</th><th>Seam</th><th></th></tr></thead><tbody id="cpc"></tbody></table></div></div>
+</section>
+<section id="tab-path" class="hide">
+  <div class="card"><h2><span class="num">1</span>Start</h2>
+    <p class="hint"><b>Goal:</b> a list of whole moves that takes Banjo from a start to a target, in any room, on the exact movement engine. Load the start from an emulator savestate, or type it in.</p>
+    <div class="row"><label class="lab">Version</label><div class="seg" id="pver"><button data-v="PAL" class="on">PAL</button><button data-v="NTSC">NTSC 1.0</button></div><span class="mut">Xbox is not built yet. Savestates can be read for PAL only so far.</span></div>
+    <div class="row"><label class="lab">Savestate</label><input type="text" id="pstate" placeholder="E:\...\something.State  or  .bk2 that starts from a savestate" style="flex:1;min-width:320px"></div>
+    <div class="row"><label class="lab">Your ROM</label><input type="text" id="prom" placeholder="E:\...\banjo.z64" style="flex:1;min-width:320px"><button class="btn" id="pread">Read the start from the savestate</button></div>
+    <div class="row"><span id="pmsg" class="mut"></span></div>
+    <div class="row"><label class="lab">Room</label><select id="proom"></select></div>
+    <div class="row"><label class="lab">Banjo</label><span>x</span><input type="number" id="psx" step="any" style="width:125px"><span>y</span><input type="number" id="psy" step="any" style="width:125px"><span>z</span><input type="number" id="psz" step="any" style="width:125px"><span>facing</span><input type="number" id="psf" step="any" style="width:105px"></div>
+    <div class="row"><label class="lab">Camera angle</label><input type="number" id="psc" step="any" style="width:105px"><span class="mut">stick directions are measured against it. From a savestate (PAL or NTSC 1.0) the camera is simulated: it moves with Banjo and switches with the room's camera zones and rails, like in the game, and the objects in the room are taken from the savestate too. Typed-in starts keep the camera fixed</span></div>
+  </div>
+  <div class="card"><h2><span class="num">2</span>Target</h2>
+    <div class="row"><label class="lab">Position</label><span>x</span><input type="number" id="ptx" step="any" style="width:125px"><span>z</span><input type="number" id="ptz" step="any" style="width:125px"><span>floor height y</span><input type="number" id="pty" step="any" style="width:125px" placeholder="same as start"></div>
+    <div class="row"><label class="lab">Goal</label><div class="seg" id="pgoal"><button data-v="reach" class="on">Stand on it</button><button data-v="clip">End with a clip move there</button></div>
+      <span>within</span><input type="number" id="ptol" step="any" value="1" style="width:80px"><span class="mut">units</span></div>
+    <div class="row"><label class="lab">Facing at the end</label><input type="number" id="pface" step="any" style="width:105px" placeholder="any"><span>±</span><input type="number" id="pfacetol" step="any" value="1" style="width:70px"><span class="mut">degrees (leave empty if it does not matter)</span></div>
+  </div>
+  <div class="card"><h2><span class="num">3</span>Moves allowed</h2>
+    <p class="hint">Tick the moves a route may use. "At most" limits how many times each may appear (empty = no limit). Each move is played to its end and Banjo stands still before the next.</p>
+    <div class="row"><label class="lab">Presets</label><button class="btn" data-pp="human">Human (no frame counting)</button><button class="btn" data-pp="tas">TAS (everything)</button><button class="btn" data-pp="none">Clear</button></div>
+    <div class="cams" id="pmoves" style="grid-template-columns:repeat(auto-fill,minmax(330px,1fr))"></div>
+    <div class="row" style="margin-top:12px"><label class="lab">Moves in a route</label><span>up to</span><select id="pdepth"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select>
+      <label class="lab" style="min-width:0;margin-left:14px">Search for</label><select id="psecs"><option value="30">30 seconds</option><option value="120" selected>2 minutes</option><option value="600">10 minutes</option><option value="1800">30 minutes</option></select>
+      <label class="lab" style="min-width:0;margin-left:14px">Prefer</label><select id="pobj"><option value="moves">fewest moves</option><option value="time">shortest time</option></select></div>
+    <div class="row"><label class="lab">Water</label><label class="chk"><input type="checkbox" id="pdive">Allow diving</label><span class="mut">off = Banjo stays on the surface (treading water). On = a route may dive (B) and swim under water with A / B and the stick; the savestate must have the dive move, and the target can be under water</span></div>
+    <p class="hint">Not simulated yet: climbing, flying and underwater <i>cameras</i>, enemies, talking characters and moving objects. The emulator lags one update at a splash, so a checked route that enters water can end a few units from the planned spot even when every update matches.</p>
+    <div class="row"><button class="btn go" id="pgo">Add to the queue</button><span id="pgomsg"></span></div>
+  </div>
+  <div class="card"><h2>Routes found</h2>
+    <div class="row"><label class="lab">Search</label><select id="pjob"></select><span id="pcnt" class="mut"></span></div>
+    <div class="tw"><table><thead><tr><th>#</th><th>Moves</th><th>Route</th><th>Ends at (x, y, z)</th><th>From target</th><th>Checked</th></tr></thead><tbody id="prows"></tbody></table></div>
+  </div>
+</section>
+<section id="tab-c810" class="hide">
+  <div class="card"><h2><span class="num">1</span>Start</h2>
+    <p class="hint"><b>Goal:</b> a list of ordinary moves in the 810 note-door room that ends with a punch cancel landing exactly on a clip crack. PopA and PopB are the two places the FF cauldron warp puts him (both cauldrons awake).</p>
+    <div class="row"><label class="lab">Start</label><div class="seg" id="c8start"><button data-v="popb" class="on">PopB</button><button data-v="popa">PopA</button><button data-v="custom">Custom position</button></div></div>
+    <div class="row hide" id="c8custom"><span>x</span><input type="number" id="c8x" step="any" style="width:120px"><span>z</span><input type="number" id="c8z" step="any" style="width:120px"><span>facing</span><input type="number" id="c8f" step="any" style="width:110px"><span>camera angle</span><input type="number" id="c8c" step="any" style="width:110px"><span class="mut">standing still on the floor of the room</span></div>
+  </div>
+  <div class="card"><h2><span class="num">2</span>Target cracks</h2>
+    <div class="row"><label class="chk"><input type="radio" name="c8t" value="verified">The 10 verified clip cracks</label><label class="chk"><input type="radio" name="c8t" value="redline" checked>All 11,999 red-line cracks</label><label class="chk"><input type="radio" name="c8t" value="every">Every crack (103,402)</label></div>
+    <p class="hint">Most crack arrivals do not clip. A route found here is exact on the movement model; it still has to be screened in BizHawk at its own final facing.</p>
+  </div>
+  <div class="card"><h2><span class="num">3</span>Moves</h2>
+    <p class="hint">The search tries every order of: first-person twirl (ended with a pause), crouch-face to a notch, punch, punch cancel, punch + Z, tapped barge, barge-release, barge with B held. No Talon Trot. Shortest routes are found first.</p>
+    <div class="row"><label class="lab">Moves from the start</label><select id="c8d"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option></select>
+      <label class="lab" style="min-width:0;margin-left:14px">plus moves into the crack</label><select id="c8r"><option>1</option><option selected>2</option></select>
+      <label class="lab" style="min-width:0;margin-left:14px">Stop after</label><select id="c8m"><option value="10">10 minutes</option><option value="30" selected>30 minutes</option><option value="60">1 hour</option><option value="180">3 hours</option><option value="480">8 hours</option></select></div>
+    <p class="hint">The last time, 4 + 2 moves from PopB to the red-line cracks took a few minutes for the first routes. Each extra move from the start is about 50 times more work.</p>
+    <div class="row"><button class="btn go" id="c8go">Add to the queue</button><span id="c8msg"></span></div>
+  </div>
+  <div class="card"><h2>Routes found</h2>
+    <div class="row"><label class="lab">Search run</label><select id="c8run"></select><span id="c8cnt" class="mut"></span></div>
+    <div class="tw"><table><thead><tr><th>Moves</th><th>Start</th><th>Route</th><th>Crack (x, z)</th><th>Final facing</th><th>Run</th></tr></thead><tbody id="c8rows"></tbody></table></div>
+  </div>
+</section>
+<section id="tab-help" class="hide">
+  <div class="card"><h2>What the words mean</h2>
+    <dl style="display:grid;grid-template-columns:150px 1fr;gap:8px 14px;margin:8px 0">
+      <dt><b>x/25</b></dt><dd>A window measured in game updates. The PAL game updates 25 times a second, so 2/25 is two updates (4 frames, 0.08 s).</dd>
+      <dt><b>Release</b></dt><dd>When the swim stick is let go in the tunnel. A 3/25 release means any of three updates in a row works.</dd>
+      <dt><b>Push</b></dt><dd>After the release he floats with the stick neutral, then the stick is pushed Down (or a down diagonal). The table gives one push window for each release update; each release update has its own wait.</dd>
+      <dt><b>Pull</b></dt><dd>The stick pulled Up (or Up-Right) after the slide starts. It has been 1/25 on every setup; the search lists the update (k) to pull on.</dd>
+      <dt><b>Timer</b></dt><dd>The game clock is on one of two phases when the trick starts. A setup works on the phase listed: normal or flipped.</dd>
+      <dt><b>Twirl</b></dt><dd>Turning in first person before the dive: stick Left or Right for that many frames, ended with a pause.</dd>
+      <dt><b>Camera</b></dt><dd>Presses before the dive: Zoom = C-Down, C-Left, C-Right, an R tap, or R held during the swim.</dd>
+      <dt><b>Fast / Full</b></dt><dd>Fast finds every setup whose pushes are all 2/25 or wider (about 9 minutes for one start with everything ticked). Full also lists every 1/25 push and takes about 4 times longer.</dd>
+      <dt><b>810 clip route</b></dt><dd>A list of moves that ends exactly on a crack in the 810 room floor. "Moves from the start" are searched forwards; "moves into the crack" come from a table built backwards from every target crack.</dd>
+      <dt><b>Simulator / BizHawk</b></dt><dd>Searches run on an exact copy of the game's movement (no emulator). Its release frame numbers can be 1–2 frames off BizHawk's, so check a setup in BizHawk before making inputs from it.</dd>
+    </dl></div>
+</section>
+</main>
+<script>
+'use strict';
+const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const api = async (p, body) => { const r = await fetch(p, body ? { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-GUI': '1' }, body: JSON.stringify(body) } : {}); const j = await r.json(); if (!r.ok) throw new Error(j.error || r.status); return j; };
+let CAT = null, SEL = { spot: '134', combo: 'P_P' }, SEQ = [], DEAD = false, FAST = true, TWDIR = 'L', OPEN = null, ROWS = [], LASTDONE = '';
+const STICK = { U: 'Up', UR: 'Up-Right', UL: 'Up-Left', D: 'Down', DR: 'Down-Right', DL: 'Down-Left', L: 'Left', R: 'Right' };
+const gname = id => (CAT.groups.find(g => g.id === id) || { words: id }).words;
+const fmtT = s => s < 90 ? Math.max(5, Math.round(s / 5) * 5) + ' seconds' : s < 5400 ? Math.round(s / 60) + ' minutes' : (s / 3600).toFixed(1) + ' hours';
+const clock = t => new Date(t * 1000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+function mvOf(spot, combo) { return (CAT.spots[spot] || []).find(m => m.combo === combo); }
+function words(combo) { const T = { P: 'punch', J: 'jump', JH: 'jump (A held)', B: 'barge', BH: 'barge (B held)' }; if (!combo) return 'No move';
+  const w = t => T[t] || (t.startsWith('GH') ? 'sideways barge ' + CAT.dirs[t.slice(2)] + ' (B held)' : t[0] === 'G' ? 'sideways barge ' + CAT.dirs[t.slice(1)] : 'crouch-face ' + CAT.dirs[t.slice(1)]);
+  const a = combo.split('_'), o = []; for (let i = 0; i < a.length;) { let n = 1; while (a[i + n] === a[i]) n++; o.push(w(a[i]) + (n > 1 ? ' ×' + n : '')); i += n; } const s = o.join(', then '); return s[0].toUpperCase() + s.slice(1); }
+
+// ---------- 1. start
+function renderStart() {
+  $('#spots').innerHTML = Object.keys(CAT.spots).map(s => `<button data-v="${s}" class="${s === SEL.spot ? 'on' : ''}">Spot ${s}</button>`).join('');
+  const L = CAT.spots[SEL.spot] || []; let h = '';
+  for (const m of L) { if (!m.standing && !DEAD) continue;
+    const pos = `x ${m.x.toFixed(1)}, y ${m.y.toFixed(1)}, z ${m.z.toFixed(1)} · facing ${m.facing.toFixed(1)}°`;
+    const tag = !m.standing ? '<span class="tag bad">falls in the water</span>' : m.groups ? `<span class="tag ok">searched (${m.groups} camera${m.groups > 1 ? 's' : ''})${m.best ? ' · best release ' + m.best + '/25' : ' · nothing with push 2/25'}</span>` : '<span class="tag new">not searched yet</span>';
+    h += `<button class="mv ${m.combo === SEL.combo ? 'on' : ''} ${m.standing ? '' : 'dead'}" data-c="${esc(m.combo)}" ${m.standing ? '' : 'disabled'}><b>${esc(m.words)}${m.far ? ' (lands on the far side)' : ''}</b><small>${pos}</small>${tag}</button>`; }
+  if (!mvOf(SEL.spot, SEL.combo)) h += `<button class="mv on" data-c="${esc(SEL.combo)}"><b>${esc(words(SEL.combo))}</b><small>new move list: where he ends is not known yet</small><span class="tag new">will be tested first</span></button>`;
+  $('#moves').innerHTML = h; $('#showdead').textContent = DEAD ? 'Hide the moves that fall in the water' : 'Show the moves that fall in the water';
+  renderSummary(); fillStartFilter(); }
+function renderTok() { const d = ['U', 'UR', 'R', 'DR', 'D', 'DL', 'L', 'UL'];
+  $('#tok').innerHTML = [['P', 'Punch'], ['J', 'Jump'], ['B', 'Barge'], ['BH', 'Barge (B held)']].map(t => `<button class="btn" data-t="${t[0]}">+ ${t[1]}</button>`).join('') +
+    `<select id="fdir">${d.map(x => `<option value="${x}">${CAT.dirs[x]}</option>`).join('')}</select><button class="btn" data-t="F">+ Crouch-face</button><button class="btn" data-t="G">+ Sideways barge</button><button class="btn" data-t="GH">+ Sideways barge (B held)</button>`;
+  $('#seq').innerHTML = SEQ.length ? SEQ.map(t => `<span>${esc(words(t))}</span>`).join('<i class="mut">then</i>') : '<i class="mut">empty</i>'; }
+
+// ---------- 2. what to try
+function renderCams() { $('#cams').innerHTML = CAT.groups.map(g => `<label class="chk"><input type="checkbox" class="cam" value="${g.id}" checked>${esc(g.words)}</label>`).join(''); }
+function spec() { let a = +$('#twa').value || 1, b = +$('#twb').value || 199;
+  return { type: 'search', spot: SEL.spot, combo: SEL.combo, groups: $$('.cam:checked').map(e => e.value), sticks: $$('.stk:checked').map(e => e.value), twirlDir: TWDIR, twirlFrom: a, twirlTo: b, noTwirl: $('#notw').checked, fast: FAST }; }
+function renderSummary() { if (!CAT) return; const s = spec(); let n = 0; for (let f = s.twirlFrom; f <= s.twirlTo; f++) if (f % 2) n++; const per = (n + (s.noTwirl ? 1 : 0)) * s.sticks.length, tot = per * s.groups.length;
+  const m = mvOf(s.spot, s.combo); let t = s.groups.length * (4 + (s.fast ? 30 : 115) * per / 300); let extra = '';
+  if (!m) { t += 360; extra = ' This is a new move list, so it is run in BizHawk first.'; } else if (!m.ready) { t += 150; extra = ' The first search of a start needs one short BizHawk run.'; }
+  const ok = s.groups.length && s.sticks.length && s.twirlFrom <= s.twirlTo && n + (s.noTwirl ? 1 : 0) > 0;
+  $('#speedhint').textContent = s.fast ? 'finds every setup whose pushes are all 2/25 or wider' : 'also lists every 1/25 (frame-perfect) push; about 4 times slower';
+  $('#summary').innerHTML = ok ? `<b>Spot ${s.spot}, ${esc(words(s.combo).toLowerCase())}.</b> ${s.groups.length} camera set${s.groups.length > 1 ? 's' : ''} × ${n + (s.noTwirl ? 1 : 0)} twirl${n > 1 ? 's' : ''} × ${s.sticks.length} swim stick${s.sticks.length > 1 ? 's' : ''} = <b>${tot.toLocaleString()} dives</b>, each on both timers. About <b>${fmtT(t)}</b> once it starts.${extra}` + (m && m.groups >= 17 && s.fast ? '<br><span class="mut">This start was already searched with the usual settings. Dives done before are skipped, so a repeat takes seconds.</span>' : '')
+    : '<span class="err">Pick at least one camera set, one swim stick and a twirl range.</span>';
+  $('#go').disabled = !ok; }
+
+// ---------- queue
+function jobHtml(j, done) { const st = { queued: 'In the queue', waiting: 'Waiting', running: 'Running', done: 'Finished', failed: 'Failed', stopped: 'Stopped', interrupted: 'Interrupted' }[j.status] || j.status;
+  let h = `<div class="job"><div class="t">${esc(j.title)}</div><div class="s">${st}${j.started ? ' · started ' + clock(j.started) : ' · added ' + clock(j.added)}${j.ended ? ' · ended ' + clock(j.ended) + ' (' + fmtT(j.ended - (j.started || j.ended)) + ')' : ''}${j.note ? ' · ' + esc(j.note) : ''}</div>`;
+  if (j.status === 'running') { const p = j.progress; h += `<div class="bar"><i style="width:${p && p.n ? Math.round(100 * p.i / p.n) : 2}%"></i></div><div class="s">${p ? `Step ${Math.min(p.i + 1, p.n)} of ${p.n}: ${esc(p.text)}` : 'Starting…'}</div>`; }
+  if (j.tail) h += `<details ${j.status === 'failed' ? 'open' : ''}><summary>Log</summary><pre class="log">${esc(j.tail)}</pre></details>`;
+  if (!done) h += `<div class="row"><button class="btn" data-stop="${j.id}">${j.status === 'running' ? 'Stop this job' : 'Remove from the queue'}</button></div>`;
+  return h + '</div>'; }
+async function poll() { let s; try { s = await api('/api/status'); } catch (e) { $('#pill').className = 'off'; $('#pill').textContent = 'Page server not running'; return; }
+  const run = s.active.find(j => j.status === 'running'), wait = s.active.find(j => j.status === 'waiting'), pill = $('#pill');
+  if (run) { pill.className = 'run'; pill.textContent = 'Running' + (run.progress && run.progress.n ? ' · step ' + Math.min(run.progress.i + 1, run.progress.n) + ' of ' + run.progress.n : ''); }
+  else if (wait || s.others.length) { pill.className = 'wait'; pill.textContent = 'Another search is running' + (s.active.length ? ' · your job waits' : ''); }
+  else { pill.className = ''; pill.textContent = 'GPU free'; }
+  $('#qn').textContent = s.active.length ? '(' + s.active.length + ')' : '';
+  const keep = $$('#active details, #history details').filter(d => d.open).map(d => d.parentElement.querySelector('.t').textContent);
+  $('#active').innerHTML = s.active.length ? s.active.map(j => jobHtml(j)).join('') : '<p class="mut">Nothing queued.' + (s.others.length ? ' Another search is running on this PC now (' + esc(s.others.join(', ')) + '); a new job will wait for it.' : '') + '</p>';
+  $('#history').innerHTML = s.history.length ? s.history.map(j => jobHtml(j, true)).join('') : '<p class="mut">No finished jobs yet.</p>';
+  for (const d of $$('#active details, #history details')) if (keep.includes(d.parentElement.querySelector('.t').textContent)) d.open = true;
+  const last = s.history[0] ? s.history[0].id + s.history[0].status : '';
+  if (last !== LASTDONE) { if (LASTDONE !== '') { if (LEGACY) { await loadCat(); loadResults(); load810(); } pResults($('#pjob').value); } LASTDONE = last; } }
+
+// ---------- results
+function fillStartFilter() { const cur = $('#fstart').value; let h = '<option value="">every start</option>';
+  for (const sp of Object.keys(CAT.spots)) for (const m of CAT.spots[sp]) if (m.groups) h += `<option value="${sp}|${esc(m.combo)}">Spot ${sp}: ${esc(m.words.toLowerCase())}</option>`;
+  $('#fstart').innerHTML = h; if ([...$('#fstart').options].some(o => o.value === cur)) $('#fstart').value = cur; }
+async function loadResults() { const q = new URLSearchParams({ mp: $('#fmp').value, minrel: $('#frel').value || '1', timer: $('#ftimer').value, maxcam: $('#fcam').value, src: $('#fsrc').checked ? 'bizhawk' : 'any', limit: '300' });
+  const st = $('#fstart').value; if (st) { const [sp, c] = st.split('|'); q.set('spot', sp); q.set('combo', c); }
+  let r; try { r = await api('/api/results?' + q); } catch (e) { $('#rmsg').innerHTML = '<span class="err">' + esc(e.message) + '</span>'; return; }
+  ROWS = r.rows; OPEN = null; const ns = Object.keys(r.hist).map(Number).sort((a, b) => b - a);
+  $('#hist').innerHTML = ns.length ? ns.map(n => `<span><b>${n}/25</b> release: ${r.hist[n].toLocaleString()}</span>`).join('') : '';
+  $('#rmsg').textContent = r.total ? `${r.total.toLocaleString()} setups match` + (r.total > ROWS.length ? ` (showing the best ${ROWS.length})` : '') + (r.mp === 1 ? '. Note: fast searches do not list every 1/25 push.' : '.') : 'Nothing matches these filters.';
+  drawRows(); }
+function drawRows() { let h = '';
+  ROWS.forEach((r, i) => { const biz = r.kind === 'conf' || r.kind === 'cup';
+    h += `<tr data-i="${i}" class="${OPEN === i ? 'open' : ''}"><td class="big">${r.n}/25</td><td>${r.push.map(p => p + '/25').join(', ')}</td><td>Spot ${r.spot}<br><span class="mut">${esc(words(r.combo).toLowerCase())}</span></td><td>${esc(gname(r.group))}</td><td>${r.flip ? 'flipped' : 'normal'}</td><td>${r.tw[0] === 'N' ? 'none' : (r.tw[0] === 'L' ? 'Left ' : 'Right ') + r.tw.slice(1)}</td><td>${STICK[r.sw]}</td><td>${STICK[r.ps] || r.ps} / ${STICK[r.pl] || r.pl}</td><td>${r.vy0}–${r.vy1}</td><td>${biz ? '<span class="tag ok">BizHawk</span>' : '<span class="tag">simulator</span>'}</td></tr>`;
+    if (OPEN === i) h += detail(r, biz); });
+  $('#rows').innerHTML = h; }
+function detail(r, biz) { let t = '';
+  r.push.forEach((p, i) => { const w = (r.W[i] || '').split('-').map(Number), a = r.R0 + 2 * i;
+    t += `<tr><td>${i + 1}</td><td>R${a}–${a + 1}</td><td>${w[0]}${w[1] !== w[0] ? '–' + w[1] : ''} updates (${(w[0] / 25).toFixed(2)}${w[1] !== w[0] ? '–' + (w[1] / 25).toFixed(2) : ''} s)</td><td>${p}/25</td></tr>`; });
+  return `<tr class="det"><td colspan="10"><dl>
+    <dt>Start</dt><dd>Spot ${r.spot}: ${esc(words(r.combo).toLowerCase())}${r.combo ? ' (let each move finish), then the Talon Trot entry' : ', then the Talon Trot entry'}.</dd>
+    <dt>Camera</dt><dd>${esc(gname(r.group))}</dd>
+    <dt>Twirl</dt><dd>${r.tw[0] === 'N' ? 'None' : (r.tw[0] === 'L' ? 'Left' : 'Right') + ', ' + r.tw.slice(1) + ' frames'}</dd>
+    <dt>Dive and swim</dt><dd>C-Up dive, then hold ${STICK[r.sw]}.</dd>
+    <dt>Timer</dt><dd>${r.flip ? 'Flipped' : 'Normal'}</dd>
+    <dt>Release</dt><dd><b>${r.n}/25</b>: let go on any of ${r.n} update${r.n > 1 ? 's' : ''} (swim frames R${r.R0}–${r.R1}${biz ? ', BizHawk' : ', simulator: can be 1–2 frames off BizHawk'}).</dd>
+    <dt>Push</dt><dd>Stick neutral for the wait below, then push <b>${STICK[r.ps] || r.ps}</b>. Each release update has its own wait:</dd></dl>
+    <table><thead><tr><th>Release update</th><th>Swim frames</th><th>Wait before the push</th><th>Push window</th></tr></thead><tbody>${t}</tbody></table>
+    <dl><dt>Pull</dt><dd><b>${STICK[r.pl] || r.pl}</b>, ${r.k} update${r.k === 1 ? '' : 's'} after the slide starts.</dd><dt>Exit VY</dt><dd>${r.vy0}–${r.vy1} (door top needs 4273)</dd><dt>Folder</dt><dd class="mut">work\\${esc(r.dir)}\\${r.tw}${r.sw}</dd></dl>
+    ${biz ? '<span class="tag ok">Checked in BizHawk</span>' : `<button class="btn" data-conf="${ROWS.indexOf(r)}">Check this setup in BizHawk</button> <span class="mut">about 5 minutes; the row then shows BizHawk's frames</span>`} <span id="cmsg"></span></td></tr>`; }
+
+// ---------- clips
+let CVER = 'PAL', CDATA = null;
+const CTN = { cracks: 'floor crack spots', slopecracks: 'slope crack spots', slopeclips: 'slope clips', hit5: '5-collision spots', holds: 'hold / clip spots listed', holdsA: 'holds (all)', lowercracks: 'cracks over lower floors', pcancel: 'punch-cancel spots', roofcracks: 'roof cracks' };
+async function cLoad() { const mp = +$('#croom').value; $('#cmsg').textContent = 'Loading (the first time for a room takes a little while)…'; let d; try { d = await api('/api/clips?map=' + mp + '&ver=' + CVER); } catch (e) { $('#cmsg').innerHTML = '<span class="err">' + esc(e.message) + '</span>'; return; }
+  CDATA = d; $('#cmsg').textContent = ''; $('#cabout').textContent = d.about; $('#csite').textContent = 'Open this room on the Bit-Clip Lab site (3D)'; $('#csite').href = 'https://kweber1.github.io/bitclip-lab/?v=' + (CVER === 'NTSC' ? 'ntsc' : 'pal') + '#0x' + mp.toString(16).toUpperCase().padStart(2, '0');
+  $('#ctot').innerHTML = Object.entries(d.totals).map(([k, v]) => `<span><b>${(+v).toLocaleString()}</b> ${esc(CTN[k] || k)}</span>`).join('');
+  $('#cdoors').textContent = d.doors.length ? 'Note doors here: ' + d.doors.map(x => x.door + ' at (' + x.x + ', ' + x.y + ', ' + x.z + ')').join('; ') : '';
+  const H = d.holds.map((x, i) => [x, i]).sort((a, b) => (b[0].clip - a[0].clip) || (b[0].nearDoor - a[0].nearDoor) || (a[1] - b[1])).slice(0, 600);
+  $('#cholds').innerHTML = H.length ? H.map(([x, i]) => `<tr><td>${x.x}</td><td>${x.y}</td><td>${x.z}</td><td>${esc(x.seam || '')}</td><td>${x.clip ? '<span class="tag ok">clips</span>' + (x.clipLag != null ? ' <span class="mut">lag update ' + x.clipLag + '</span>' : '') : 'holds ×' + (x.held ?? '')}</td><td>${x.door ? x.door + (x.nearDoor ? ' (near)' : '') : ''}</td><td><button class="btn" data-ct="h${i}">Use as target</button></td></tr>`).join('') + (d.holds.length > 600 ? `<tr><td colspan="7" class="mut">${d.holds.length - 600} more not shown.</td></tr>` : '') : '<tr><td colspan="7" class="mut">None listed for this room.</td></tr>';
+  $('#cpcnote').textContent = d.notes.pcancel || 'Spots where a punch cancel (B, then A on the next update) lands on a crack and clips.';
+  $('#cpc').innerHTML = d.pcancel.length ? d.pcancel.slice(0, 600).map((x, i) => `<tr><td>${x[0]}</td><td>${x[1]}</td><td>${x[2]}</td><td>${esc(x[3] || '')}</td><td><button class="btn" data-ct="p${i}">Use as target</button></td></tr>`).join('') + (d.pcancel.length > 600 ? `<tr><td colspan="5" class="mut">${d.pcancel.length - 600} more not shown.</td></tr>` : '') : '<tr><td colspan="5" class="mut">None listed for this room.</td></tr>'; }
+function cTarget(code) { const i = +code.slice(1); const p = code[0] === 'h' ? [CDATA.holds[i].x, CDATA.holds[i].y, CDATA.holds[i].z] : CDATA.pcancel[i].slice(0, 3);
+  $('#ptx').value = p[0]; $('#pty').value = p[1]; $('#ptz').value = p[2]; $('#proom').value = CDATA.map; PGOAL = 'clip'; for (const b of $$('#pgoal button')) b.classList.toggle('on', b.dataset.v === 'clip');
+  PVER = CVER; for (const b of $$('#pver button')) b.classList.toggle('on', b.dataset.v === PVER); $('nav button[data-tab=path]').click(); }
+
+// ---------- pathing
+const PMV = { walk: ['Walk / swim (stick held a set number of updates)', 0], pause: ['Wait', 0], turn: ['Crouch turn', 1], fptwirl: ['First-person twirl (ended with a pause)', 1], punch: ['Punch', 1], cancel: ['Punch cancel', 0], punchZ: ['Punch, then hold Z', 1], jump: ['Jump', 0], bflip: ['Backflip', 0], roll: ['Roll', 0],
+  barge: ['Beak barge', 1], bargeZ: ['Beak barge, Z held', 1], bargeB: ['Beak barge, B held', 1], face: ['Crouch-face (exact facings)', 0], cface: ['Crouch-face from the camera (8 stick directions)', 1], creep: ['Small step (light stick)', 0], trot: ['Talon Trot', 0], trotjump: ['Trot jump', 0], shock: ['Shock jump (only on a shock pad; needs a savestate start)', 0],
+  camL: ['Camera: C-Left (needs a savestate start)', 0], camR: ['Camera: C-Right (needs a savestate start)', 0], camZ: ['Camera: C-Down zoom (needs a savestate start)', 0], camB: ['Camera: hold R, behind Banjo (needs a savestate start)', 0] };
+let PVER = 'PAL', PGOAL = 'reach', PROOMS = [], PSTATE = null, PRES = null, POPEN = null;
+const pv = id => { const v = $('#' + id).value.trim(); return v === '' ? null : +v; };
+function pMoves() { $('#pmoves').innerHTML = Object.entries(PMV).map(([k, v]) => `<label class="chk" style="justify-content:space-between"><span style="display:flex;gap:7px;align-items:center"><input type="checkbox" class="pmv" value="${k}" ${v[1] ? 'checked' : ''}>${esc(v[0])}</span><span class="mut">at most <input type="number" class="pmax" data-k="${k}" min="0" style="width:58px;padding:2px 6px"></span></label>`).join(''); }
+async function pInit() { try { const r = await api('/api/rooms'); PROOMS = r.rooms; let g = '', h = ''; for (const x of PROOMS) { if (x.group !== g) { if (g) h += '</optgroup>'; g = x.group; h += `<optgroup label="${esc(g)}">`; } h += `<option value="${x.map}">${esc(x.name)} (0x${x.map.toString(16).toUpperCase()})</option>`; } $('#proom').innerHTML = h + '</optgroup>'; $('#croom').innerHTML = h + '</optgroup>'; } catch (e) {}
+  try { $('#pstate').value = localStorage.getItem('bk-state') || ''; $('#prom').value = localStorage.getItem('bk-rom') || ''; } catch (e) {} pMoves(); pResults(); }
+function pSpec() { const useState = PSTATE && PSTATE.state === $('#pstate').value.trim() && ['psx', 'psy', 'psz', 'psf', 'psc'].every(id => +$('#' + id).value === PSTATE.vals[id]);
+  const moves = {}, maxUse = {}; for (const c of $$('.pmv')) moves[c.value] = c.checked; for (const m of $$('.pmax')) if (m.value !== '') maxUse[m.dataset.k] = +m.value;
+  return { type: 'path', version: PVER, map: +$('#proom').value, start: useState ? { state: $('#pstate').value.trim(), rom: $('#prom').value.trim() } : { pos: [pv('psx'), pv('psy'), pv('psz')], yaw: pv('psf'), cam: pv('psc') },
+    target: { x: pv('ptx'), y: pv('pty'), z: pv('ptz') }, goal: PGOAL, reachTol: pv('ptol') ?? 1, reachFacing: pv('pface'), reachFacingTol: pv('pfacetol') ?? 1, moves, maxUse, dive: $('#pdive').checked, depth: +$('#pdepth').value, seconds: +$('#psecs').value, objective: $('#pobj').value }; }
+async function pResults(keep) { const cur = keep || $('#pjob').value; let r; try { r = await api('/api/pathresults'); } catch (e) { return; }
+  const nm = m => (PROOMS.find(x => x.map === m) || { name: 'room 0x' + (m || 0).toString(16) }).name;
+  $('#pjob').innerHTML = r.jobs.length ? r.jobs.map(j => `<option value="${esc(j.id)}">${esc(j.id)} · ${esc(nm(j.map))} · ${j.found} route${j.found === 1 ? '' : 's'}</option>`).join('') : '<option value="">no searches yet</option>';
+  if (cur && r.jobs.some(j => j.id === cur)) $('#pjob').value = cur; const id = $('#pjob').value; if (!id) { $('#prows').innerHTML = ''; $('#pcnt').textContent = ''; return; }
+  const d = (await api('/api/pathresults?id=' + encodeURIComponent(id))).jobs[0]; PRES = d; POPEN = null;
+  $('#pcnt').textContent = d ? `${d.found} routes · closest ${+d.closest > 1e8 ? 'nothing came near' : (+d.closest).toFixed(4) + ' from'} the target · ${(+d.spots).toLocaleString()} standing spots tried · ${Math.round(d.seconds)} s` + (d.camera ? ' · ' + d.camera : '') : ''; pDraw(); }
+function pChk(x) { if (!x.check) return x.checkable && PRES.fromState ? '<span class="tag">not checked</span>' : '<span class="mut">–</span>'; const ex = /(\d+) updates, (\d+) exact/.exec(x.check); const same = /= the search/.test(x.check);
+  return ex && ex[1] === ex[2] && same ? '<span class="tag ok">BizHawk: same</span>' : '<span class="tag bad">BizHawk: differs</span>'; }
+function pDraw() { let h = ''; for (const x of (PRES && PRES.routes) || []) { h += `<tr data-pr="${x.n}" class="${POPEN === x.n ? 'open' : ''}"><td>${x.n}</td><td class="big">${x.moves}</td><td>${esc(x.steps.join(' → '))}${x.final ? ' → <b>' + esc(x.final) + '</b>' : ''}</td><td>${x.end ? x.end.map(v => v.toFixed(3)).join(', ') : ''}</td><td>${x.dist == null ? '' : (+x.dist).toFixed(4)}</td><td>${pChk(x)}</td></tr>`;
+    if (POPEN === x.n) h += `<tr class="det"><td colspan="6"><ol>${x.steps.map(s => '<li>' + esc(s[0].toUpperCase() + s.slice(1)) + ', then stand still</li>').join('')}${x.final ? '<li><b>' + esc(x.final) + '</b></li>' : ''}</ol>${esc(x.desc || '')}. ${x.updates} game updates in all.
+      <div class="row">${x.checkable && PRES.fromState ? `<button class="btn" data-pck="${x.n}">Check this route in BizHawk</button><span class="mut">plays it from your savestate and compares every update</span>` : '<span class="mut">' + (PRES.fromState ? 'This route cannot be checked automatically yet.' : 'A BizHawk check needs a start that came from a savestate.') + '</span>'} <span id="pckmsg"></span></div>${x.check ? '<pre class="log">' + esc(x.check) + '</pre>' : ''}</td></tr>`; }
+  $('#prows').innerHTML = h || '<tr><td colspan="6" class="mut">No routes in this search.</td></tr>'; }
+
+// ---------- 810 door clip routes
+let C8START = 'popb', C8ROWS = [], C8OPEN = null;
+const MV8 = { P: 'punch (B)', C1: 'punch cancel (B, then A on the next update)', PZ: 'punch + Z', BT: 'tapped barge', BR: 'barge-release', BH: 'barge with B held' };
+function turn8(t) { if (t === '-') return ''; let m = /^cf(\w+)$/.exec(t); if (m) return 'crouch-face ' + (CAT.dirs[m[1]] || m[1]) + ', then ';
+  m = /^tw([+-]\d+)/.exec(t); if (m) { const n = Math.abs(+m[1]), w = Math.floor(n / 100); return 'twirl ' + n + ' step' + (n > 1 ? 's ' : ' ') + (+m[1] > 0 ? 'left' : 'right') + (w ? ' (' + w + ' full turn' + (w > 1 ? 's' : '') + ' + ' + (n % 100) + ')' : '') + ', end it with a pause, then '; } return t + ', then '; }
+function steps8(route) { const T = route.split(/\s+/).filter(x => x && x !== '||'), o = []; for (let i = 0; i + 1 < T.length; i += 2) { const fin = /\(final\)$/.test(T[i + 1]), mv = T[i + 1].replace('(final)', ''); o.push(turn8(T[i]) + (fin ? 'the final ' : '') + (MV8[mv] || mv)); } return o; }
+async function load810() { const run = $('#c8run').value; let r; try { r = await api('/api/results810?run=' + encodeURIComponent(run)); } catch (e) { $('#c8cnt').textContent = e.message; return; }
+  $('#c8run').innerHTML = '<option value="">every run</option>' + r.runs.map(x => `<option value="${esc(x.tag)}">${esc(x.tag)} (${x.n} route${x.n > 1 ? 's' : ''})</option>`).join(''); $('#c8run').value = run;
+  C8ROWS = r.rows; C8OPEN = null; $('#c8cnt').textContent = r.total ? r.total + ' routes' + (r.total > r.rows.length ? ' (showing the shortest ' + r.rows.length + ')' : '') : 'No routes yet.'; draw810(); }
+function draw810() { let h = ''; C8ROWS.forEach((r, i) => { h += `<tr data-c8="${i}" class="${C8OPEN === i ? 'open' : ''}"><td class="big">${r.steps}</td><td>${esc(r.start)}</td><td>${esc(r.route)}</td><td>${r.cx.toFixed(4)}, ${r.cz.toFixed(4)}</td><td>${r.facing.toFixed(3)}°</td><td class="mut">${esc(r.run)}</td></tr>`;
+    if (C8OPEN === i) h += `<tr class="det"><td colspan="6"><b>From ${esc(r.start)}${r.pre ? ' (' + esc(r.pre) + ')' : ''}:</b><ol>${steps8(r.route).map(s => '<li>' + esc(s[0].toUpperCase() + s.slice(1)) + '</li>').join('')}</ol>Lands on the crack at x ${r.cx}, z ${r.cz}, facing ${r.facing}°. <span class="mut">Exact on the movement model. Screen it in BizHawk before trusting it: lag can change a barge, and most cracks do not clip.</span></td></tr>`; });
+  $('#c8rows').innerHTML = h; }
+
+// ---------- wiring
+let LEGACY = true;   // false = the standalone tool folder: no 640 / 810 search programs, those tabs are hidden
+async function loadCat() { if (!LEGACY) return; CAT = await api('/api/catalog'); renderStart(); }
+document.addEventListener('click', async e => { const t = e.target.closest('button, tr'); if (!t) return;
+  if (t.closest('#nav')) { for (const b of $$('#nav button')) b.classList.toggle('on', b === t); for (const s of $$('main > section')) s.classList.toggle('hide', s.id !== 'tab-' + t.dataset.tab); if (t.dataset.tab === 'results') loadResults(); if (t.dataset.tab === 'c810') load810(); if (t.dataset.tab === 'path') pResults(); return; }
+  if (t.closest('#spots')) { SEL.spot = t.dataset.v; if (!mvOf(SEL.spot, SEL.combo) || !mvOf(SEL.spot, SEL.combo).standing) SEL.combo = ''; return renderStart(); }
+  if (t.closest('#moves') && !t.disabled) { SEL.combo = t.dataset.c; return renderStart(); }
+  if (t.id === 'showdead') { DEAD = !DEAD; return renderStart(); }
+  if (t.closest('#tok') && t.dataset.t) { if (SEQ.length < 4) SEQ.push(['F', 'G', 'GH'].includes(t.dataset.t) ? t.dataset.t + $('#fdir').value : t.dataset.t); return renderTok(); }
+  if (t.id === 'seqclr') { SEQ = []; return renderTok(); }
+  if (t.id === 'sequse') { if (SEQ.length) { SEL.combo = SEQ.join('_'); renderStart(); } return; }
+  if (t.dataset.cam) { const v = t.dataset.cam; for (const c of $$('.cam')) { const g = CAT.groups.find(x => x.id === c.value); c.checked = v === 'all' ? true : v === 'none' ? false : g.presses <= +v; } return renderSummary(); }
+  if (t.closest('#twdir')) { TWDIR = t.dataset.v; for (const b of $$('#twdir button')) b.classList.toggle('on', b === t); return renderSummary(); }
+  if (t.closest('#speed')) { FAST = t.dataset.v === '1'; for (const b of $$('#speed button')) b.classList.toggle('on', b === t); return renderSummary(); }
+  if (t.id === 'go') { try { await api('/api/run', spec()); $('#gomsg').innerHTML = '<span style="color:var(--ok);font-weight:600">Added.</span> See the Queue tab.'; poll(); } catch (er) { $('#gomsg').innerHTML = '<span class="err">' + esc(er.message) + '</span>'; } return; }
+  if (t.dataset.stop) { try { await api('/api/stop', { id: t.dataset.stop }); } catch (er) {} return poll(); }
+  if (t.dataset.conf !== undefined) { const r = ROWS[+t.dataset.conf]; try { await api('/api/run', { type: 'confirm', spot: r.spot, combo: r.combo, items: [{ group: r.group, variant: r.tw + r.sw }] }); $('#cmsg').innerHTML = '<span style="color:var(--ok);font-weight:600">Added to the queue.</span>'; poll(); } catch (er) { $('#cmsg').innerHTML = '<span class="err">' + esc(er.message) + '</span>'; } return; }
+  if (t.closest('#cver')) { CVER = t.dataset.v; for (const b of $$('#cver button')) b.classList.toggle('on', b === t); return; }
+  if (t.id === 'cload') return cLoad();
+  if (t.dataset.ct) return cTarget(t.dataset.ct);
+  if (t.closest('#pver')) { PVER = t.dataset.v; for (const b of $$('#pver button')) b.classList.toggle('on', b === t); return; }
+  if (t.closest('#pgoal')) { PGOAL = t.dataset.v; for (const b of $$('#pgoal button')) b.classList.toggle('on', b === t); return; }
+  if (t.dataset.pp) { const hum = ['turn', 'fptwirl', 'punch', 'punchZ', 'barge', 'bargeZ', 'bargeB', 'cface']; for (const c of $$('.pmv')) c.checked = t.dataset.pp === 'tas' ? true : t.dataset.pp === 'none' ? false : hum.includes(c.value); return; }
+  if (t.id === 'pread') { $('#pmsg').textContent = 'Reading…'; try { const r = await api('/api/readstate', { state: $('#pstate').value, rom: $('#prom').value }); if (r.error) throw new Error(r.error); if (!r.pos) throw new Error(r.note || 'no values');
+      const vals = { psx: r.pos[0], psy: r.pos[1], psz: r.pos[2], psf: r.yaw, psc: r.camYaw }; for (const k in vals) $('#' + k).value = vals[k]; if (r.map != null) $('#proom').value = r.map; PSTATE = { state: $('#pstate').value.trim(), vals };
+      try { localStorage.setItem('bk-state', $('#pstate').value); localStorage.setItem('bk-rom', $('#prom').value); } catch (e) {}
+      $('#pmsg').innerHTML = `<span style="color:var(--ok);font-weight:600">Read.</span> ${esc(r.version)}, standing state 0x${r.state.toString(16)}. Routes from this start can be checked in BizHawk.`; } catch (er) { $('#pmsg').innerHTML = '<span class="err">' + esc(er.message) + '</span>'; } return; }
+  if (t.id === 'pgo') { const s = pSpec(); if (s.target.x == null || s.target.z == null || (!s.start.state && s.start.pos.some(v => v == null))) { $('#pgomsg').innerHTML = '<span class="err">Fill in the start and the target position.</span>'; return; }
+    try { await api('/api/run', s); $('#pgomsg').innerHTML = '<span style="color:var(--ok);font-weight:600">Added.</span> See the Queue tab; the routes appear below when it ends.'; poll(); } catch (er) { $('#pgomsg').innerHTML = '<span class="err">' + esc(er.message) + '</span>'; } return; }
+  if (t.dataset.pck) { try { await api('/api/run', { type: 'pathcheck', pathId: PRES.id, route: +t.dataset.pck }); $('#pckmsg').innerHTML = '<span style="color:var(--ok);font-weight:600">Added to the queue.</span>'; poll(); } catch (er) { $('#pckmsg').innerHTML = '<span class="err">' + esc(er.message) + '</span>'; } return; }
+  if (t.tagName === 'TR' && t.dataset.pr !== undefined) { POPEN = POPEN === +t.dataset.pr ? null : +t.dataset.pr; return pDraw(); }
+  if (t.closest('#c8start')) { C8START = t.dataset.v; for (const b of $$('#c8start button')) b.classList.toggle('on', b === t); $('#c8custom').classList.toggle('hide', C8START !== 'custom'); return; }
+  if (t.id === 'c8go') { const s = { type: 'clip810', start: C8START, targets: $('input[name=c8t]:checked').value, dmax: +$('#c8d').value, rmax: +$('#c8r').value, minutes: +$('#c8m').value };
+    if (C8START === 'custom') Object.assign(s, { x: $('#c8x').value, z: $('#c8z').value, facing: $('#c8f').value, cam: $('#c8c').value });
+    try { await api('/api/run', s); $('#c8msg').innerHTML = '<span style="color:var(--ok);font-weight:600">Added.</span> See the Queue tab.'; poll(); } catch (er) { $('#c8msg').innerHTML = '<span class="err">' + esc(er.message) + '</span>'; } return; }
+  if (t.tagName === 'TR' && t.dataset.c8 !== undefined) { C8OPEN = C8OPEN === +t.dataset.c8 ? null : +t.dataset.c8; return draw810(); }
+  if (t.tagName === 'TR' && t.dataset.i !== undefined) { OPEN = OPEN === +t.dataset.i ? null : +t.dataset.i; return drawRows(); } });
+document.addEventListener('change', e => { if (e.target.closest('#tab-setup')) renderSummary(); if (e.target.closest('#tab-results')) loadResults(); if (e.target.id === 'c8run') load810(); if (e.target.id === 'pjob') pResults(); });
+document.addEventListener('input', e => { if (e.target.closest('#tab-setup')) renderSummary(); });
+(async () => { $('#frel').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8].map(n => `<option value="${n}">${n}/25</option>`).join(''); $('#frel').value = '2';
+  pInit();
+  try { const pg = await api('/api/ping'); LEGACY = pg.legacy !== false; } catch (e) {}
+  if (!LEGACY) { for (const b of $$('#nav button')) if (['setup', 'results', 'c810'].includes(b.dataset.tab)) b.classList.add('hide'); $('nav button[data-tab=path]').click(); }
+  if (LEGACY) try { await loadCat(); renderTok(); renderCams(); renderSummary(); } catch (e) { $('#summary').innerHTML = '<span class="err">Could not read the search folders: ' + esc(e.message) + '</span>'; }
+  poll(); setInterval(poll, 3000); })();
+</script>
+</body>
+</html>
