@@ -14,3 +14,4 @@ __pycache__/
 *.z64
 research/pal810/s35/gui-*
 research/pal810/s35/*.log
+data/mapview-*.json

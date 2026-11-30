@@ -77,6 +77,9 @@ Walking, jumps, rolls, claw, barge, trot, backflip, beak buster; swimming on the
 - **Lag prediction** (PAL): draw time of the view a savestate shows (`lag/drawtime.js`); 40 ms or more is a lag frame.
 - **PDF sheets**: every route table has "Make a PDF sheet". The user can add pre-moves (one per line) and the exact place they must end (x, y, z, facing, camera); the sheet is printed by the browser.
 - Both 810 searches let the user tick the moves to use. PAL: the search is rebuilt with `-DMVMASK=n` for the choice. NTSC: turns, first moves (lag / no lag) and whether the approach punch cancels are in lag (`LAGC`). The NTSC search needs the user's NTSC ROM (`config.json`) and any NTSC savestate standing in the 810 room.
+- **Map** (Route search tab): top view of the room (`roommap.js` -> `data/mapview-0xNN.json`), clip spots, start, target and the selected route's path (`path` in the route results). Click sets the target, Shift + click the start.
+- **Clip data**: `clipdata/` has the 810 clip lists for PAL and NTSC. Every room's data is downloaded on demand, or all at once with `python tools/get_clipdata.py` (button on the Clip spots tab).
+- **NTSC water launch**: under the NTSC switch the Water launch tabs run `wss640/wss.py run ntsc` and list the NTSC rankings (shipped ones from `research/results/` plus new ones in `work/`).
 - To add another built-in search: a job type in `check_spec` and `title` (`gpugui.py`), a function in `guijob.py`, a section and a nav button in `gui.html`.
 
 ## Version differences that matter

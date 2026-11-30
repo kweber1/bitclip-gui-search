@@ -15,6 +15,7 @@ A tool you run on your own computer to find and check routes in Banjo-Kazooie on
 | `ntsc810/` | The 810 note door clip work for NTSC (map 0x93): crack finder, GPU clip scan, route search, emulator checks | same, plus a C compiler for the route search | `ntsc810/README.md` |
 | `lag/` | PAL console lag model (how long a frame takes to draw) | Node, Python | `lag/README.md` |
 | `research/` | Everything else: PAL 810 (GPU route search, real-console tests), Door of Grunty skip, floor fall-through scans, the 450 door work, punch-cancel census source, results | varies | `research/README.md` |
+| `clipdata/` | The 810 note door clip lists for PAL and NTSC, and how to download the clip data of every room (`python tools/get_clipdata.py`) | Python | `clipdata/README.md` |
 | `examples/` | Example Pathing jobs (single room and across rooms) and `wallslide450.js`, a self-check of the extra-height wall-slide jump | Node | comments in the files |
 
 Game-derived files kept here so the searches run without extra steps: `wss640/gpu/room.bin` (collision of map 0x76 packed for the GPU), `ntsc810/scan/col93.txt`, `door.txt`, `doorcl.txt` (collision of map 0x93 and its note door), and `engine/meshes.json`. They hold the same geometry as the room files already published by the Bit-Clip Lab.

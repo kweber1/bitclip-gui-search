@@ -94,11 +94,11 @@ function navSearch(o, CH, BS, BM) {
         if (ok && flat(R.pos) <= tol && Math.abs(R.pos[1] - G[1]) <= 80) { found = { P: R, g: g + rest.length, parent: node, ins: rest, label: 'let go × ' + rest.length }; break; } }
       const k = key(Q); const old = seen.get(k); if (old != null && old <= g) continue; seen.set(k, g); node.f = g + hh / speed * wgt; push(node); } }
   const results = [];
-  if (found) { const parts = [], steps = []; for (let x = found; x && x.parent; x = x.parent) { parts.push(x.ins); steps.push(x.label); } parts.reverse(); steps.reverse();
+  if (found) { const parts = [], steps = [], pts = []; for (let x = found; x; x = x.parent) { if (x.P && x.P.pos) pts.push(Array.from(x.P.pos)); if (!x.parent) break; parts.push(x.ins); steps.push(x.label); } parts.reverse(); steps.reverse(); pts.reverse();   /* pts: where he is after each step, for the page's map */
     // merge neighbouring equal steps for the text
     const merged = []; for (const s of steps) { const m = /^(.*) × (\d+)$/.exec(s); const lastS = merged[merged.length - 1]; const lm = lastS && /^(.*) × (\d+)$/.exec(lastS); if (m && lm && lm[1] === m[1]) merged[merged.length - 1] = m[1] + ' × ' + (+lm[2] + +m[2]); else merged.push(s); }
     const all = C.settleIns.concat(...parts); const P = found.P; const d = box ? 0 : flat(P.pos);
-    results.push({ kind: 'reach', holds: 0, move: box ? 'Entered the room-change zone' : 'Reached the spot', desc: box ? `enters the room-change zone at (${P.pos.map(v => v.toFixed(2)).join(', ')})` : `stands ${d.toFixed(2)} from the target, facing ${P.yaw.toFixed(3)}°`, key: 'nav', chain: merged, rows: [], start: o.start, moves: merged.length, updates: all.length, allInputs: all, holdAt: P.pos.slice(), standYaw: P.yaw, fromCrack: d, endState: P.state }); }
+    results.push({ path: pts, kind: 'reach', holds: 0, move: box ? 'Entered the room-change zone' : 'Reached the spot', desc: box ? `enters the room-change zone at (${P.pos.map(v => v.toFixed(2)).join(', ')})` : `stands ${d.toFixed(2)} from the target, facing ${P.yaw.toFixed(3)}°`, key: 'nav', chain: merged, rows: [], start: o.start, moves: merged.length, updates: all.length, allInputs: all, holdAt: P.pos.slice(), standYaw: P.yaw, fromCrack: d, endState: P.state }); }
   if (o.onProgress) o.onProgress(1, 'navigator done');
   return { field: FLD ? { cols: FLD.cols, rays: FLD.rays, ms: FLD.ms, startDist: FLD.at(P0.pos) } : null, results, closest: found ? (box ? 0 : results[0].fromCrack) : closest, tried: expanded, spots: seen.size, sims, exhausted: !heap.length && !found, known: null, seconds: (Date.now() - t0) / 1000 };
 }

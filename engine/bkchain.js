@@ -287,7 +287,7 @@ async function chainSearch(o) {
   const results = []; const seenRes = new Set(); let tried = 0, sims = 0, closest = 1e9, finCand = 0;
   const kstat = { deepest: 0, lostAt: null, info: '' };
   const addRes = (res) => { const k = res.chain.join('|') + '|' + (res.lag ?? '') + '|' + res.kind; if (seenRes.has(k)) return; seenRes.add(k);
-    if (res.kind === 'clip') best = Math.min(best, metric(res.moves, res.updates)); const path = res.path; delete res.path; results.push(res); o.onResult && o.onResult(res); o.onPath && o.onPath(path, res.kind === 'clip' ? 'clip' : 'hold'); };
+    if (res.kind === 'clip') best = Math.min(best, metric(res.moves, res.updates)); const path = res.path; delete res.path; res.pathPts = (path || []).map(q => Array.from(q));   /* kept small, for the page's map */ results.push(res); o.onResult && o.onResult(res); o.onPath && o.onPath(path, res.kind === 'clip' ? 'clip' : 'hold'); };
   const reachCheck = (nd) => { const d = sdR(nd.pos); if (d < closest) closest = d; if (d > reachTol || !faceOK(nd.yaw)) return; const ins = insOf(nd); const steps = stepsOf(nd);
     addRes({ kind: 'reach', holds: 0, move: 'Reached the spot', desc: `stands ${d < 0.001 ? d.toExponential(2) : d.toFixed(3)} from the target, facing ${nd.yaw.toFixed(3)}°`, key: 'reach', chain: steps, rows: [], path: pathOf(nd), start: o.start, cam: C.cam,
       allInputs: ins, holdAt: nd.pos.slice(), fromCrack: d, lag: null, lagAt: null, legs: null, standYaw: nd.yaw, moves: steps.length, updates: ins.length, frames: ins.reduce((a, u) => a + (u.fp ? 86 + 2 * Math.abs(u.fp) : (u.frames || 2)), 0), score: 1000 - steps.length - d }); };

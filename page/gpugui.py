@@ -293,6 +293,13 @@ def clips(q):
         r = subprocess.run([NODE, J(BKUNI, 'clips.js'), str(mp), ver], capture_output=True, text=True, timeout=600, cwd=BKUNI, creationflags=NOWIN if WIN else 0)
         if not os.path.exists(f): raise ValueError('no clip data for this room: ' + (r.stdout + r.stderr).strip()[-200:])
     return json.load(open(f, encoding='utf-8'))
+def roommap(q):
+    """Top-down picture data of one room for the map (roommap.js, kept in data\\mapview-0xNN.json)."""
+    mp = int(q.get('map', ['0'])[0]); ver = 'NTSC' if q.get('ver', ['PAL'])[0] == 'NTSC' else 'PAL'; f = J(BKUNI, 'data', 'mapview-0x%02X%s.json' % (mp, '-ntsc' if ver == 'NTSC' else ''))
+    if not os.path.exists(f):
+        r = subprocess.run([NODE, J(BKUNI, 'roommap.js'), str(mp), ver], capture_output=True, text=True, timeout=600, cwd=BKUNI, creationflags=NOWIN if WIN else 0)
+        if not os.path.exists(f): raise ValueError('no map for this room: ' + (r.stdout + r.stderr).strip()[-200:])
+    return open(f, 'rb').read()
 def path_results(q):
     jid = q.get('id', [''])[0]; out = []
     try: fs = sorted((f for f in os.listdir(UJOBS) if f.endswith('.result.json')), reverse=True)
@@ -306,7 +313,7 @@ def path_results(q):
         if jid:
             e['routes'] = []
             for x in r.get('routes', []):
-                y = {k: x.get(k) for k in ('n', 'kind', 'moves', 'updates', 'steps', 'final', 'desc', 'end', 'facing', 'dist', 'checkable')}; cf = J(BKUNI, 'check', 'out', '%s-r%d.txt' % (i, x['n']))
+                y = {k: x.get(k) for k in ('n', 'kind', 'moves', 'updates', 'steps', 'final', 'desc', 'end', 'facing', 'dist', 'checkable', 'path')}; cf = J(BKUNI, 'check', 'out', '%s-r%d.txt' % (i, x['n']))
                 if os.path.exists(cf): y['check'] = open(cf, encoding='utf-8', errors='replace').read()[:1500]
                 e['routes'].append(y)
         out.append(e)
@@ -348,6 +355,7 @@ def title(s):
     if s['type'] == 'clip810':
         T = {'verified': 'the 10 verified clip cracks', 'redline': 'the 11,999 red-line cracks', 'every': 'every crack (103,402)'}
         return '810 clip route: from %s to %s — up to %d + %d moves, %d min limit' % ({'popb': 'PopB', 'popa': 'PopA', 'custom': 'a custom start'}[s['start']], T[s['targets']], s['dmax'], s['rmax'], s['minutes'])
+    if s['type'] == 'getdata': return 'Download the clip data of every room (%s)' % ('PAL and NTSC' if s['version'] == 'both' else s['version'])
     if s['type'] == 'searchn': return 'Water launch (NTSC): spot %s, %d camera set%s, %s' % (s['spot'], len(s['sets']), '' if len(s['sets']) == 1 else 's', 'fast' if s['fast'] else 'full')
     if s['type'] == 'clip810n': return '810 clip route (NTSC): from (%.3f, %.3f) facing %.3f, %d to %d moves' % (s['x'], s['z'], s['facing'], s['bmin'], s['bmax'])
     st = '%s, %s' % (C.spot_name(s['spot']), C.combo_words(s['combo']).lower())
@@ -389,6 +397,8 @@ def check_spec(s):
             except Exception: raise ValueError('custom start needs x, z, facing and camera angle')
             out.update(x=v[0], z=v[1], facing=v[2], cam=v[3], bits=[fbits(a) for a in v])
         return out
+    if s.get('type') == 'getdata':
+        v = s.get('version') if s.get('version') in ('PAL', 'NTSC') else 'both'; return dict(type='getdata', version=v)
     if s.get('type') == 'searchn':
         sets = [x for x in s.get('sets', []) if x in NSETS]
         if s.get('spot') not in ('134', '143') or not sets: raise ValueError('pick a spot and at least one camera set')
@@ -465,6 +475,7 @@ def worker():
                 sp = nxt['spec']
                 if sp['type'] == 'path':
                     os.makedirs(UJOBS, exist_ok=True); pj = J(UJOBS, nxt['id'] + '.json'); json.dump(dict(sp, id=nxt['id']), open(pj, 'w', encoding='utf-8')); cmd = [NODE, J(BKUNI, 'pathjob.js'), pj]; cwd = BKUNI
+                elif sp['type'] == 'getdata': cmd = [PY, '-u', J(BKUNI, 'tools', 'get_clipdata.py'), sp['version']]; cwd = BKUNI
                 elif sp['type'] == 'pathcheck':
                     r = json.load(open(J(UJOBS, sp['pathId'] + '.result.json'), encoding='utf-8')); x = next(q for q in r['routes'] if q['n'] == sp['route']); h = '%02X' % r['map']
                     cmd = [PY, '-u', J(BKUNI, 'check', 'run_check.py'), '%s-r%d' % (sp['pathId'], sp['route']), r['job']['start']['state'], J(UJOBS, '%s.route%d.txt' % (sp['pathId'], sp['route'])),
@@ -517,6 +528,7 @@ class Hd(BaseHTTPRequestHandler):
             if u.path == '/api/library': return self.send(200, lib_load())
             if u.path == '/api/rooms': return self.send(200, dict(rooms=rooms(), moves=PATH_MOVES))
             if u.path == '/api/pathresults': return self.send(200, path_results(q))
+            if u.path == '/api/roommap': return self.send(200, roommap(q))
             if u.path == '/api/clips': return self.send(200, clips(q))
             if u.path == '/api/status': return self.send(200, status())
             return self.send(404, {'error': 'not found'})

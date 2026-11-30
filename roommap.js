@@ -1,0 +1,17 @@
+// roommap.js -- a top-down picture of one room for the page's map: floors, walls' outline, water, doors and the clip spots.
+//   node roommap.js <room id> [PAL|NTSC]      -> data/mapview-0xNN[-ntsc].json   (the room file is fetched once if it is not there)
+// floors: [x1,z1,x2,z2,x3,z3,y] per triangle whose normal points up (y >= 0.5); water the same for triangles flagged as water.
+'use strict';
+const fs = require('fs'), path = require('path'); const E = path.join(__dirname, 'engine'); global.self = global;
+const BK = require(path.join(E, 'bkcol.js')); global.BK = BK; const RM = require(path.join(E, 'room.js'));
+(async () => { const map = parseInt(process.argv[2]); const ver = process.argv[3] === 'NTSC' ? 'NTSC' : 'PAL'; const h = map.toString(16).toUpperCase().padStart(2, '0');
+  const r = RM.loadRoom(await RM.roomFile(map, ver)); const floors = [], water = []; let mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
+  const add = (model, out, onlyUp) => { if (!model) return; const V = model.vertices, T = (model.collision || {}).triangles || [];
+    for (const t of T) { const a = V[t[0]], b = V[t[1]], c = V[t[2]]; if (!a || !b || !c) continue; const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+      let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const L = Math.hypot(nx, ny, nz) || 1; ny /= L; if (onlyUp && Math.abs(ny) < 0.5) continue;
+      out.push([a[0], a[2], b[0], b[2], c[0], c[2], Math.round((a[1] + b[1] + c[1]) / 3)]); for (const p of [a, b, c]) for (let i = 0; i < 3; i++) { if (p[i] < mn[i]) mn[i] = p[i]; if (p[i] > mx[i]) mx[i] = p[i]; } } };
+  add(r.opa, floors, true); add(r.xlu, water, true);
+  const props = (r.props || []).filter(p => p.position).map(p => ({ name: String(p.name || '').replace(/^ASSET_\w+?_MODEL_|^ACTOR_\w+?_/, '').replace(/_/g, ' ').toLowerCase(), x: p.position[0], y: p.position[1], z: p.position[2] })).slice(0, 400);
+  const holds = (r.holds || []).slice(0, 4000).map(x => [x.x, x.z, x.clip ? 1 : 0, x.y]);
+  const out = { map, version: ver, name: r.name, min: mn, max: mx, floors, water, props, doors: r.doors || [], holds };
+  const f = path.join(__dirname, 'data', 'mapview-0x' + h + (ver === 'NTSC' ? '-ntsc' : '') + '.json'); fs.writeFileSync(f, JSON.stringify(out)); console.log('map view: ' + f + ' (' + floors.length + ' floor triangles, ' + holds.length + ' hold / clip spots)'); })().catch(e => { console.log('failed: ' + e.message); process.exit(1); });
