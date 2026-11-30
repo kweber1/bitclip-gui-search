@@ -158,6 +158,24 @@ def results810(q):
             if not run or run == tag: rows.append(dict(run=tag, steps=int(m.group(1)), pre=m.group(2).strip('[] '), start=r.group(1), route=r.group(2), cx=float(r.group(3)), cz=float(r.group(4)), facing=float(r.group(5))))
         if n: runs.append(dict(tag=tag, n=n, when=mt))
     rows.sort(key=lambda r: (r['steps'], r['run'])); return dict(runs=sorted(runs, key=lambda r: -r['when']), total=len(rows), rows=rows[:400])
+NSETS = ['nl', 'cr1', 'cl1', 'dcl1', 'z1', 'z2', 'dcr1', 'zdz2cr2', 'dcl2', 'dcr2', 'z1cl1', 'z1cr1', 'z2cl1', 'z2cr1', 'zdz1cl2', 'zdz1cr2', 'zdz2cl2', 'rd', 'd0', 'dz1', 'dz2', 'drd', 'rt',
+         'cl2', 'cr2', 'z1cl2', 'z1cr2', 'z2cl2', 'z2cr2', 'zdz1cl1', 'zdz1cr1', 'zdz2cl1', 'zdz2cr1', 'drt']   # camera sets of wss640\wss.py, in its order
+NROW = re.compile(r"^(\d+)/30 rel (\S+) (\S+) R(\d+)-(\d+) (\S+) (\S+) k(\d+) push \[([\d, ]+)\] W \[(.*?)\] vy (\d+)-(\d+)")
+def resultsn(q):
+    """NTSC water launch rankings: work\\ntsc<spot>-<set>\\rank-mp<N>.txt from this page, plus the shipped results in research\\results\\ntsc640-spot134."""
+    mp = min(3, max(2, int(q.get('mp', ['2'])[0]))); rows = []; seen = set()
+    for base, src in ((C.WORK, 'this PC'), (J(BKUNI, 'research', 'results', 'ntsc640-spot134'), 'shipped')):
+        try: names = sorted(os.listdir(base))
+        except OSError: continue
+        for nm in names:
+            if not re.match(r'^ntsc\d+u?-\w+$', nm) or nm in seen: continue
+            f = J(base, nm, 'rank-mp%d.txt' % mp)
+            if not os.path.exists(f): continue
+            seen.add(nm)
+            for l in open(f, encoding='utf-8', errors='replace'):
+                m = NROW.match(l)
+                if m: rows.append(dict(n=int(m.group(1)), dir=m.group(2), tw=m.group(3), R0=int(m.group(4)), R1=int(m.group(5)), creep=m.group(6), pull=m.group(7), k=int(m.group(8)), push=[int(x) for x in m.group(9).split(',')], W=re.findall(r"'([\d-]+)'", m.group(10)), vy0=int(m.group(11)), vy1=int(m.group(12)), src=src))
+    rows.sort(key=lambda r: (-r['n'], -min(r['push']), -sum(r['push']))); return dict(total=len(rows), rows=rows[:300], sets=NSETS)
 N810 = J(BKUNI, 'ntsc810', 'scan')
 def results810n(q):
     """NTSC 810 routes found from the page: ntsc810\\scan\\camf-gui<id>-b<N>.txt, lines starting CLIP are confirmed by the full simulator."""
@@ -330,6 +348,7 @@ def title(s):
     if s['type'] == 'clip810':
         T = {'verified': 'the 10 verified clip cracks', 'redline': 'the 11,999 red-line cracks', 'every': 'every crack (103,402)'}
         return '810 clip route: from %s to %s — up to %d + %d moves, %d min limit' % ({'popb': 'PopB', 'popa': 'PopA', 'custom': 'a custom start'}[s['start']], T[s['targets']], s['dmax'], s['rmax'], s['minutes'])
+    if s['type'] == 'searchn': return 'Water launch (NTSC): spot %s, %d camera set%s, %s' % (s['spot'], len(s['sets']), '' if len(s['sets']) == 1 else 's', 'fast' if s['fast'] else 'full')
     if s['type'] == 'clip810n': return '810 clip route (NTSC): from (%.3f, %.3f) facing %.3f, %d to %d moves' % (s['x'], s['z'], s['facing'], s['bmin'], s['bmax'])
     st = '%s, %s' % (C.spot_name(s['spot']), C.combo_words(s['combo']).lower())
     if s['type'] == 'search':
@@ -370,6 +389,10 @@ def check_spec(s):
             except Exception: raise ValueError('custom start needs x, z, facing and camera angle')
             out.update(x=v[0], z=v[1], facing=v[2], cam=v[3], bits=[fbits(a) for a in v])
         return out
+    if s.get('type') == 'searchn':
+        sets = [x for x in s.get('sets', []) if x in NSETS]
+        if s.get('spot') not in ('134', '143') or not sets: raise ValueError('pick a spot and at least one camera set')
+        return dict(type='searchn', spot=s['spot'], sets=sets, fast=bool(s.get('fast', True)))
     if s.get('type') == 'clip810n':
         opt = lambda k, f: None if s.get(k) in (None, '') else f(s[k])
         try: out = dict(type='clip810n', x=float(s['x']), z=float(s['z']), facing=float(s['facing']), bmin=int(s.get('bmin', 10)), bmax=int(s.get('bmax', 12)), y=opt('y', float), cam=opt('cam', float),
@@ -489,6 +512,7 @@ class Hd(BaseHTTPRequestHandler):
             if u.path == '/api/catalog': return self.send(200, catalog())
             if u.path == '/api/results': return self.send(200, results(q))
             if u.path == '/api/results810': return self.send(200, results810(q))
+            if u.path == '/api/resultsn': return self.send(200, resultsn(q))
             if u.path == '/api/results810n': return self.send(200, results810n(q))
             if u.path == '/api/library': return self.send(200, lib_load())
             if u.path == '/api/rooms': return self.send(200, dict(rooms=rooms(), moves=PATH_MOVES))

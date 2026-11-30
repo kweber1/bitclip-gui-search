@@ -172,6 +172,19 @@ def clip810(job):
     if any('anchors on the modelled floor: 0' in l for l in L): raise RuntimeError('the start is not on the modelled 810 floor (or is on a crack)')
     hf = J(W, tag + '-hits.txt'); n = sum(1 for l in open(hf) if ' steps |' in l) if os.path.exists(hf) else 0
     prog(job['dmax'] + 1, job['dmax'] + 1, 'done'); log('810 SEARCH DONE: %d route%s found in %.0f s (see the 810 tab). Each route must be screened in BizHawk: most crack arrivals do not clip.' % (n, '' if n == 1 else 's', time.time() - t))
+def searchn(job):
+    """NTSC water launch search (wss640\\wss.py run ntsc): stops simulator -> swim76_ntsc.exe -> rankings in work\\ntsc<spot>-<set>."""
+    H = J(C.BKUNI, 'wss640'); exe = J(H, 'gpu', 'swim76_ntsc.exe')
+    if not os.path.exists(J(H, 'sim', 'ntsc', 'data', 'map0x76.gz.wasm')): raise RuntimeError('the room file is missing: run  python wss640\\wss.py fetch  once')
+    if not os.path.exists(exe): raise RuntimeError('the NTSC search program is not built yet: run  python wss640\\wss.py build ntsc')
+    G = job['sets']; prog(0, len(G), 'starting')
+    p = subprocess.Popen([sys.executable, '-u', J(H, 'wss.py'), 'run', 'ntsc', job['spot']] + G + ['--fast' if job['fast'] else '--full'], cwd=H, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, creationflags=NOWIN,
+                         env=dict(os.environ, WSS_WORK=C.WORK, WSS_NODE=NODE)); n = 0
+    for l in p.stdout:
+        log(l.rstrip()[:300])
+        if 'stop files' in l or 'already done' in l: n += 1; prog(min(n, len(G)), len(G), 'camera sets done: %d of %d' % (n, len(G)))
+    if p.wait(): raise RuntimeError('wss.py failed (%d)' % p.returncode)
+    prog(len(G), len(G), 'done'); log('NTSC SEARCH DONE. These are launches from the stop onward; the swim to the stop is not confirmed on NTSC.')
 def clip810n(job):
     """NTSC 810 door: routes from a start to one of the lag punch-cancel clip spots (ntsc810: route810d search + exact-camera replay). Output ntsc810\\scan\\camf-gui<id>-b<N>.txt"""
     W = J(C.BKUNI, 'ntsc810', 'scan'); RUN = J(C.BKUNI, 'ntsc810', 'run'); tag = 'gui' + job['id'].replace('-', '')
@@ -208,6 +221,6 @@ def clip810n(job):
     prog(5, 5, 'done'); log('810 NTSC SEARCH DONE: %d route%s confirmed by the full simulator (see the 810 tab). Lag is assumed, not measured: confirm on the emulator, then on a console.' % (n, '' if n == 1 else 's'))
 if __name__ == '__main__':
     job = json.load(open(sys.argv[1], encoding='utf-8'))
-    try: {'search': search, 'confirm': confirm, 'move': move, 'clip810': clip810, 'clip810n': clip810n}[job['type']](job)
+    try: {'search': search, 'confirm': confirm, 'move': move, 'clip810': clip810, 'clip810n': clip810n, 'searchn': searchn}[job['type']](job)
     except Exception as e:
         import traceback; log('JOB FAILED: %s' % e); traceback.print_exc(); sys.exit(1)

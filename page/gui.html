@@ -91,7 +91,18 @@ details summary { cursor:pointer; color:var(--mut); } .seq { display:inline-flex
 </aside>
 <main>
 <section id="tab-setup" class="hide">
-  <div class="note ntsconly hide">The page runs this search for PAL. For NTSC use the command line: <b>python wss640/wss.py run ntsc 134</b> (see wss640/README.md). NTSC results are checked only from the stop onward.</div>
+ <div id="wsn" class="hide">
+  <div class="note">NTSC results are launches from the stop under water onward: those were confirmed on the NTSC emulator. The swim from the ledge to the stop uses PAL inputs stretched to NTSC timing and is not confirmed, so treat every NTSC setup as unfinished until a real NTSC start is recorded.</div>
+  <div class="card"><h2><span class="num">1</span>Start</h2>
+    <div class="row"><label class="lab">Spot</label><div class="seg" id="wnspot"><button data-v="134" class="on">Spot 134</button><button data-v="143">Spot 143</button></div><span class="mut">own spots are PAL only for now</span></div></div>
+  <div class="card"><h2><span class="num">2</span>What to try</h2>
+    <p class="hint">Each camera set is searched with no twirl and every odd twirl length left and right, both timers. Names: cl / cr = C-Left / C-Right, z = zoom (C-Down), d = dive variants, rd = R held, rt = R tap; the number is how many presses.</p>
+    <div class="row"><label class="lab">Camera sets</label><button class="btn" data-wn="all">All 34</button><button class="btn" data-wn="none">Clear</button></div>
+    <div class="cams" id="wnsets" style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr))"></div>
+    <div class="row" style="margin-top:12px"><label class="lab">Speed</label><div class="seg" id="wnspeed"><button data-v="1" class="on">Fast</button><button data-v="0">Full</button></div><span class="mut">fast: launch speeds 4300 and up, every 2nd wait. About 10 minutes a camera set on an RTX 4090.</span></div>
+    <div class="row"><button class="btn go" id="wngo">Add to the queue</button><span id="wnmsg"></span></div></div>
+ </div>
+ <div id="wsp">
   <div class="card"><h2><span class="num">1</span>Start: where he stands on the ledge</h2>
     <p class="hint"><b>Goal:</b> the 640 water switch skip from the red-eye ledge (C-Up dive), reaching the door top (exit VY 4273 or more).</p>
     <p class="hint">Pick a spot (the two red-eye spots are built in, or add your own), then the untimed moves done on the ledge before the Talon Trot. Each move must finish (he stops moving) before the next.</p>
@@ -121,12 +132,20 @@ details summary { cursor:pointer; color:var(--mut); } .seq { display:inline-flex
     <div class="sum" id="summary"></div>
     <div class="row"><button class="btn go" id="go">Add to the queue</button><span id="gomsg"></span></div>
   </div>
+ </div>
 </section>
 <section id="tab-queue" class="hide">
   <div class="card"><h2>Queue</h2><p class="hint">One job runs at a time. A job waits while any other search is using the GPU.</p><div id="active"></div></div>
   <div class="card"><h2>Finished</h2><div id="history"></div></div>
 </section>
 <section id="tab-results" class="hide">
+ <div id="rsn" class="hide">
+  <div class="card"><h2>NTSC results</h2>
+    <p class="hint">From the stop onward only (see the note on the Water launch tab). Release and push are windows in updates of 1/30 s. Launches faster than about 5290 hit the height limit and reset Banjo.</p>
+    <div class="row"><label class="lab">Push at least</label><select id="nmp"><option value="2" selected>2/30</option><option value="3">3/30</option></select><span id="ncnt" class="mut"></span></div>
+    <div class="tw"><table><thead><tr><th>Release</th><th>Push per release update</th><th>Search</th><th>Twirl / dive</th><th>Swim rows</th><th>Creep</th><th>Pull</th><th>Waits (updates)</th><th>Exit speed</th><th>From</th></tr></thead><tbody id="nrows"></tbody></table></div></div>
+ </div>
+ <div id="rsp">
   <div class="card"><h2>Results</h2>
     <p class="hint">Every setup found so far, widest release first. Click a row for the full recipe.</p>
     <div class="row"><label class="lab">Start</label><select id="fstart"></select></div>
@@ -139,6 +158,7 @@ details summary { cursor:pointer; color:var(--mut); } .seq { display:inline-flex
     <div id="rmsg" class="mut"></div>
     <div class="tw"><table><thead><tr><th>Release</th><th>Push on each release update</th><th>Start</th><th>Camera</th><th>Timer</th><th>Twirl</th><th>Swim</th><th>Push / pull stick</th><th>Exit VY</th><th>Checked</th></tr></thead><tbody id="rows"></tbody></table></div>
   </div>
+ </div>
 </section>
 <section id="tab-clips" class="hide">
   <div class="card"><h2>Clips: what is known in each room</h2>
@@ -441,7 +461,7 @@ function draw810() { let h = ''; C8ROWS.forEach((r, i) => { h += `<tr data-c8="$
 // ---------- version switch, my starts and targets, own spots, NTSC 810
 function setVer(v) { GVER = v; PVER = v; CVER = v; try { localStorage.setItem('bk-ver', v); } catch (e) {}
   for (const id of ['gver', 'pver', 'cver']) for (const b of $$('#' + id + ' button')) b.classList.toggle('on', b.dataset.v === v);
-  for (const e of $$('.ntsconly')) e.classList.toggle('hide', v !== 'NTSC'); $('#c8ntsc').classList.toggle('hide', v !== 'NTSC'); $('#c8pal').classList.toggle('hide', v === 'NTSC'); }
+  for (const e of $$('.ntsconly')) e.classList.toggle('hide', v !== 'NTSC'); for (const [n, p] of [['wsn', 'wsp'], ['rsn', 'rsp']]) { $('#' + n).classList.toggle('hide', v !== 'NTSC'); $('#' + p).classList.toggle('hide', v === 'NTSC'); } if (v === 'NTSC') loadN(); $('#c8ntsc').classList.toggle('hide', v !== 'NTSC'); $('#c8pal').classList.toggle('hide', v === 'NTSC'); }
 const roomName = m => (PROOMS.find(x => x.map === m) || { name: 'room 0x' + (+m || 0).toString(16).toUpperCase() }).name;
 const f3 = v => v == null ? '' : (+v).toFixed(3);
 function drawLib() {
@@ -455,6 +475,11 @@ function useStart(x) { setVer(x.version); $('#proom').value = x.map; const P = x
   PSTATE = x.state ? { state: x.state, vals: { psx: +P[0], psy: +P[1], psz: +P[2], psf: +x.yaw, psc: +x.cam } } : null; $('#psname').value = x.name;
   $('#pmsg').textContent = x.state ? 'Loaded with its savestate: routes from it can be checked in BizHawk.' : 'Loaded (typed position).'; }
 function useTarget(x) { setVer(x.version); $('#proom').value = x.map; $('#ptx').value = x.x ?? ''; $('#pty').value = x.y ?? ''; $('#ptz').value = x.z ?? ''; PGOAL = x.goal === 'clip' ? 'clip' : 'reach'; for (const b of $$('#pgoal button')) b.classList.toggle('on', b.dataset.v === PGOAL); $('#ptname').value = x.name; }
+let WNSPOT = '134', WNFAST = true;
+async function loadN() { let r; try { r = await api('/api/resultsn?mp=' + $('#nmp').value); } catch (e) { $('#ncnt').textContent = e.message; return; }
+  if (!$('#wnsets').children.length) $('#wnsets').innerHTML = r.sets.map((x, i) => `<label class="chk"><input type="checkbox" class="wnset" value="${x}" ${i < 3 ? 'checked' : ''}>${x}</label>`).join('');
+  $('#ncnt').textContent = r.total ? r.total.toLocaleString() + ' setups' + (r.total > r.rows.length ? ' (showing the best ' + r.rows.length + ')' : '') : 'No NTSC results yet.';
+  $('#nrows').innerHTML = r.rows.map(x => `<tr><td class="big">${x.n}/30</td><td>${x.push.map(p => p + '/30').join(', ')}</td><td>${esc(x.dir)}</td><td>${esc(x.tw)}</td><td>R${x.R0}–${x.R1}</td><td>${STICK[x.creep] || x.creep}</td><td>${STICK[x.pull] || x.pull}, ${x.k} after the slide</td><td>${x.W.join(', ')}</td><td>${x.vy0}–${x.vy1}${x.vy1 > 5290 ? ' <span class="tag bad">may reset</span>' : ''}</td><td class="mut">${x.src}</td></tr>`).join(''); }
 async function loadN810() { let r; try { r = await api('/api/results810n'); } catch (e) { $('#n8cnt').textContent = e.message; return; }
   $('#n8cnt').textContent = r.runs.length ? r.total + ' confirmed route' + (r.total === 1 ? '' : 's') + ' in ' + r.runs.length + ' search' + (r.runs.length === 1 ? '' : 'es') + '.' : 'No searches yet.';
   N8ROWS = r.rows; $('#n8rows').innerHTML = r.rows.map((x, i) => `<tr><td class="big">${x.moves || ''}</td><td>${x.cols.map(esc).join(' <span class="mut">|</span> ')}</td><td class="mut">${esc(x.run)} <button class="btn" data-pdfn="${i}">PDF</button></td></tr>`).join(''); }
@@ -529,6 +554,10 @@ document.addEventListener('click', async e => { const t = e.target.closest('butt
       $('#lgout').innerHTML = `<div class="sum"><span class="tag ${v[1]}" style="margin:0 10px 0 0">${v[0]}</span><b style="font-size:20px;font-variant-numeric:tabular-nums">${r.ms.toFixed(1)} ms</b> <span class="mut">to draw this view (lag line: 40 ms)</span></div><pre class="log">${esc(r.lines.join('\n'))}</pre>`; } catch (er) { $('#lgout').innerHTML = '<span class="err">' + esc(er.message) + '</span>'; } return; }
   if (t.id === 'osadd') { try { const r = await api('/api/spots', { name: $('#osname').value, state: $('#osstate').value }); await loadCat(); SEL = { spot: r.id, combo: '' }; renderStart(); drawLib(); $('#osmsg').innerHTML = '<span class="good">Added.</span> It is selected above.'; } catch (er) { $('#osmsg').innerHTML = '<span class="err">' + esc(er.message) + '</span>'; } return; }
   if (t.id === 'spotdel') { try { await api('/api/spots/delete', { id: SEL.spot }); await loadCat(); } catch (er) {} return; }
+  if (t.closest('#wnspot')) { WNSPOT = t.dataset.v; for (const b of $$('#wnspot button')) b.classList.toggle('on', b === t); return; }
+  if (t.closest('#wnspeed')) { WNFAST = t.dataset.v === '1'; for (const b of $$('#wnspeed button')) b.classList.toggle('on', b === t); return; }
+  if (t.dataset.wn) { for (const c of $$('.wnset')) c.checked = t.dataset.wn === 'all'; return; }
+  if (t.id === 'wngo') { try { await api('/api/run', { type: 'searchn', spot: WNSPOT, sets: $$('.wnset:checked').map(e => e.value), fast: WNFAST }); $('#wnmsg').innerHTML = '<span class="good">Added.</span> See the Queue tab.'; poll(); } catch (er) { $('#wnmsg').innerHTML = '<span class="err">' + esc(er.message) + '</span>'; } return; }
   if (t.closest('#n8lag')) { N8LAG = t.dataset.v === '1'; for (const b of $$('#n8lag button')) b.classList.toggle('on', b === t); return; }
   if (t.id === 'n8go') { try { try { localStorage.setItem('bk-n8state', $('#n8state').value); } catch (e) {} await api('/api/run', { type: 'clip810n', x: $('#n8x').value, z: $('#n8z').value, facing: $('#n8f').value, y: $('#n8y').value, cam: $('#n8c').value, state: $('#n8state').value, bmin: +$('#n8a').value, bmax: +$('#n8b').value, maxTwirl: $('#n8tw').checked ? $('#n8mt').value : 0, crouch: $('#n8cr').checked, lag: N8LAG, first: $$('.n8fm:checked').map(e => e.value).concat(['none']) }); $('#n8msg').innerHTML = '<span class="good">Added.</span> See the Queue tab.'; poll(); } catch (er) { $('#n8msg').innerHTML = '<span class="err">' + esc(er.message) + '</span>'; } return; }
   if (t.closest('#spots')) { SEL.spot = t.dataset.v; if (!mvOf(SEL.spot, SEL.combo) || !mvOf(SEL.spot, SEL.combo).standing) SEL.combo = ''; return renderStart(); }
@@ -563,8 +592,8 @@ document.addEventListener('click', async e => { const t = e.target.closest('butt
     try { await api('/api/run', s); $('#c8msg').innerHTML = '<span class="good">Added.</span> See the Queue tab.'; poll(); } catch (er) { $('#c8msg').innerHTML = '<span class="err">' + esc(er.message) + '</span>'; } return; }
   if (t.tagName === 'TR' && t.dataset.c8 !== undefined) { C8OPEN = C8OPEN === +t.dataset.c8 ? null : +t.dataset.c8; return draw810(); }
   if (t.tagName === 'TR' && t.dataset.i !== undefined) { OPEN = OPEN === +t.dataset.i ? null : +t.dataset.i; return drawRows(); } });
-document.addEventListener('change', e => { if (e.target.id === 'pdfpre') $('#pdfprebox').classList.toggle('hide', !e.target.checked); if (e.target.closest('#tab-setup')) renderSummary(); if (e.target.closest('#tab-results')) loadResults(); if (e.target.id === 'c8run') load810(); if (e.target.id === 'pjob') pResults(); if (e.target.id === 'plib' && e.target.value !== '') { useStart(LIB.starts[+e.target.value]); e.target.value = ''; } if (e.target.id === 'tlib' && e.target.value !== '') { useTarget(LIB.targets[+e.target.value]); e.target.value = ''; } });
-document.addEventListener('input', e => { if (e.target.closest('#tab-setup')) renderSummary(); });
+document.addEventListener('change', e => { if (e.target.id === 'pdfpre') $('#pdfprebox').classList.toggle('hide', !e.target.checked); if (e.target.closest('#wsp')) renderSummary(); if (e.target.id === 'nmp') return loadN(); if (e.target.closest('#rsp')) loadResults(); if (e.target.id === 'c8run') load810(); if (e.target.id === 'pjob') pResults(); if (e.target.id === 'plib' && e.target.value !== '') { useStart(LIB.starts[+e.target.value]); e.target.value = ''; } if (e.target.id === 'tlib' && e.target.value !== '') { useTarget(LIB.targets[+e.target.value]); e.target.value = ''; } });
+document.addEventListener('input', e => { if (e.target.closest('#wsp')) renderSummary(); });
 (async () => { $('#frel').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8].map(n => `<option value="${n}">${n}/25</option>`).join(''); $('#frel').value = '2';
   await pInit(); let v0 = 'PAL'; try { v0 = localStorage.getItem('bk-ver') || 'PAL'; } catch (e) {} setVer(v0); loadLib();
   try { const pg = await api('/api/ping'); LEGACY = pg.legacy !== false; } catch (e) {}
