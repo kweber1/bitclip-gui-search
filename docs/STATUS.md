@@ -186,12 +186,25 @@ so the enemies' random choices follow the game's own numbers. Added:
   their marker, their colour and turn numbers, their rise and their cube changes; queued and drawn after `joy_update` as in the game.
 - Gobi at his rock (`gobi.js`: random 2-10 s waits), the magic carpets' shadows (placed on the floor under the carpet by its update,
   with `mapModel_getFloorY`'s random retries; their own cube changes).
-BizHawk (`check/bk_drawprof.lua` logs every number's caller, the camera of each draw, each blink and each new prop; `check/rngprof_names.js`
-names the callers; `DRAW_PROF=` / `RNG_PROF=` / `DRAW_TRACE=` in `check/actors_check.js`): Gobi's Valley, Banjo walking and turning
-the camera for 600 frames (`check/inputs/walkcam.txt`), without resetting the generator: game 2474 numbers, simulator 2474, the
-generator's state equal after 299 of the 300 updates (the other is a draw that the game finished one frame late), every enemy matched
-300/300. Not yet: splash particles, particle emitters, the wonderwing sparkles, Mumbo tokens' and honeycombs' sparkles (Clanker's
-Cavern), Buzzbomb / Flibbit / Croctus differences in Bubblegloop Swamp.
+Also: the drawn flag of every actor (marker unk14_21, cleared after each update and set by the draw; sprites drawn 0..20000 in front
+of the camera), which Mumbo tokens, honeycombs and jiggies read for their sparkles (common particles 0x11 and 8, with their own numbers
+and cube changes); Clanker's timers from the savestate; the marker 150 in front of the camera that the far / near clip code moves;
+Banjo's marker and Banjo's shadow (two more markers that change cube); actors whose prop is switched off are not updated (the waiting
+Croctuses); Bigbutt's dust puffs from its draw; f32 limits where the game compares with an f32 (Buzzbomb buzz, the
+`subaddie_maybe_*` chances).
+BizHawk (`check/bk_drawprof.lua` logs every number's caller, which actor's update it is in, the camera of each draw, each blink and each
+new prop; `check/rngprof_names.js` names the callers; `DRAW_PROF=` / `RNG_PROF=` / `PROF_ACT=` / `DRAW_TRACE=` in
+`check/actors_check.js`; the game's numbers are cut at each update's first `rand_shuffle` call, so an update that starts or ends a
+frame early or late is still compared as a whole). Without ever resetting the simulator's generator to the game's, 300 updates each:
+| Room | Banjo | Numbers (game / simulator) | Generator equal after |
+|---|---|---|---|
+| Gobi's Valley | walking, camera turned (`check/inputs/walkcam.txt`) | 2474 / 2474 | 300 of 300 updates |
+| Bubblegloop Swamp | walking, camera turned | 3184 / 3184 | 300 of 300 |
+| Clanker's Cavern | idle | 5084 / 5084 | 300 of 300 |
+| Mumbo's Mountain | idle | 6215 / 6215 | 300 of 300 |
+Every simulated enemy matched the game on every update (position, facing, state) in all four, except Bottles' facing in Bubblegloop
+Swamp (one degree, from update 65). Not yet: splash particles, particle emitters (death smoke, egg shells, ...), the wonderwing sparkles,
+eggs' spawn numbers, rooms not tried yet.
 
 ### Fourth round (2026-11-30): the final fight against BizHawk
 Logs from `e90-1.State` (tower top, PAL): Banjo idle for 3000 frames (`work/act-e90L.txt`), and Banjo firing eggs at Gruntilda

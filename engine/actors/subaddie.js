@@ -81,9 +81,10 @@ class Subaddie {
   setState(s) { this.state = s; this.setAnimForState(s, true); }                                                                   // subaddie_set_state
   setStateDir(s, t, dir = -1) { this.state = s; this.setAnimForState(s, false); this.anim.t = F(t); if (dir !== -1) this.anim.dir = dir; this.soundT = F(t); }                     // subaddie_set_state_with_direction
   setStateFwd(s) { this.setStateDir(s, 0); }                                                                                        // subaddie_set_state_forward
-  maybe(s, chance) { if (this.rand.f() < chance) { this.setState(s); return true; } return false; }                                 // subaddie_maybe_set_state
-  maybePos(s, start, chance, dir = -1) { if (this.rand.f() < chance) { this.state = s; this.setAnimForState(s, true); this.anim.t = F(start); if (dir !== -1) this.anim.dir = dir; this.soundT = F(start); return true; } return false; }
-  restartMaybe(start, dir, chance) { if (this.rand.f() < chance) { this.anim.t = F(start); if (dir !== -1) this.anim.dir = dir; this.soundT = F(start); this.anim.stopped = false; return true; } return false; }   // func_80328A2C
+  // (the chance is an f32 parameter in the game: randf() < 0.02f, so it is compared as an f32)
+  maybe(s, chance) { if (this.rand.f() < F(chance)) { this.setState(s); return true; } return false; }                                 // subaddie_maybe_set_state
+  maybePos(s, start, chance, dir = -1) { if (this.rand.f() < F(chance)) { this.state = s; this.setAnimForState(s, true); this.anim.t = F(start); if (dir !== -1) this.anim.dir = dir; this.soundT = F(start); return true; } return false; }
+  restartMaybe(start, dir, chance) { if (this.rand.f() < F(chance)) { this.anim.t = F(start); if (dir !== -1) this.anim.dir = dir; this.soundT = F(start); this.anim.stopped = false; return true; } return false; }   // func_80328A2C
   pingPong(min, max) { const t = this.anim.t; if (t < min || max <= t) return -1; let d = this.anim.dir;   // func_8032863C: turn the animation round at the ends of [min, max)
     if ((d === 0 && min <= t && t < min + 0.015) || (d === 1 && t < max && max - 0.015 <= t)) { d = d ? 0 : 1; this.anim.dir = d; return d + 2; } return d; }   // ..._position_direction
   randYaw(base, min, max) { const f12 = F((this.rand.f() - 0.5) * (max - min) * 2); const ab = f12 >= 0 ? min : -min; let r = Math.trunc(ab + F(base + f12)); while (r < 0) r += 360; while (r >= 360) r -= 360; this.yawIdeal = F(r); }   // func_80328CEC

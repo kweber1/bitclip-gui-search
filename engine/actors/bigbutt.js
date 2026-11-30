@@ -3,11 +3,11 @@
 // three times (fewer when he is within 300), charges (speed 13, +0.15 per update, at most 30), and within 320 slides at him (+5.7) and
 // slows down; touching Banjo while sliding fast and facing him = the attack (state 5). Hit once: ow (state 0xC); hit twice by a barge
 // etc. (collision table): knocked down (0xD, 0xE for 4 s, then gets up). Random numbers are drawn in the game's order, including the
-// sound pitches (crunch, moo, snort, slide) and the draw-time dust roll while eating (chbull_draw, when drawn: env.drawn(h), default yes).
+// sound pitches (crunch, moo, snort, slide) and the draw-time dust (chbull_draw, from the draw pass when drawn: drawFx).
 // Not modelled: the dust particles' own random numbers, Banjo under water.
 (function (root) {
 const F = Math.fround;
-const { Subaddie } = typeof require !== 'undefined' ? require('./subaddie.js') : root;
+const { Subaddie } = typeof require !== 'undefined' ? require('./subaddie.js') : root; const FXM = typeof require !== 'undefined' ? require('../bkfx.js') : root.BKFX;
 class Bigbutt extends Subaddie {
   constructor(a, env) { super(a, env); this.active = 3200; this.name = a.id === 0xE ? 'small bull' : 'bigbutt'; this.inited = false; }
   newSpeed() { this.speed = F(this.rand.f2(3.5, 4.9)); }                                                                  // func_802C5E80
@@ -20,8 +20,18 @@ class Bigbutt extends Subaddie {
   ow() { this.setStateFwd(0xC); this.rand.f2(1.28, 1.37); }                                                               // func_802C6150
   die() { if (this.state !== 0xD && this.state !== 0xE && this.state !== 0xF) this.setStateFwd(0xD); }                  // chbigbutt_die: knocked down
   get hurtsPlayer() { return this.state !== 0xD && this.state !== 0xE && this.state !== 0xF; }
-  draw() { if (this.dead || (this.env.drawn && !this.env.drawn(this))) return;                                            // chbull_draw (eating: dust)
-    if (this.state === 1 && this.atAnim(0.85) && (this.env.globalTimer & 0xE) === 8) this.rand.f(); }
+  // chbull_draw, run by the draw pass (engine/bkview.js) right after it is drawn: dust puffs (common particle 7, engine/bkfx.js) from its
+  // model points as drawn: alert (state 6) at 0.65 from point 9; sliding (4) every other update from points 0xB, 0xA (or 8, 9 when the
+  // camera sees its other side); eating (1) at 0.85 when the global timer & 0xE is 8, a 60 % roll, two puffs from point 5 towards 6 and 7
+  drawFx(V) { const M = this.env.fx; if (!M) return; const BK = this.env.BK; const y = F(F(this.yaw) * (3.141592654 / 180.0)); const c = BK.lib_cosf(y), s = BK.lib_sinf(y);
+    const sp34 = [F(F(-15.0 * s) + F(0.0 * c)), F(4.0), F(F(-15.0 * c) - F(0.0 * s))];   // ml_vec3f_yaw_rotate_copy((0, 4, -15), yaw)
+    const ref = i => { const q = this.refPoint ? this.refPoint(i) : null; return q ? q.map(F) : this.pos.map(F); };
+    const gt = this.env.drawGT != null ? this.env.drawGT : this.env.globalTimer;
+    if (this.state === 6) { if (this.atAnim(0.65)) FXM.dust(M, ref(9), sp34, 60, 50); }
+    else if (this.state === 4) { if ((gt & 1) === 1) { let v = Math.trunc(F(F(V.rot[1]) - F(this.yaw))); while (v < 0) v += 360; while (v >= 360) v -= 360;   // ml_isViewportYawWithOffsetNormalized
+        const pts = v < 180 ? [0xB, 0xA] : [8, 9]; for (const i of pts) FXM.dust(M, ref(i), sp34, 170, 50); } }
+    else if (this.state === 1) { if (this.atAnim(0.85) && (gt & 0xE) === 8 && this.rand.f() < 0.6) { const a = ref(5), b = ref(6), d = ref(7);
+        const v1 = [0, 1, 2].map(k => F((b[k] - a[k]) * 0.2)), v2 = [0, 1, 2].map(k => F((d[k] - a[k]) * 0.2)); FXM.dust(M, a, v1, 200, 50); FXM.dust(M, a, v2, 200, 50); } } }
   steps() { if (!this.inited) { this.inited = true; return; } const g = this.env.globalTimer; const A = this.anim;
     switch (this.state) {
       case 1: { this.u10_12 = 3; const sp = this.pingPong(0.16, 0.55);

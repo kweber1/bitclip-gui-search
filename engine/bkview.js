@@ -92,8 +92,8 @@ function drawPass(C, cubes, V, rand) { const drawn = [], later = [];
     if (key !== 'out' && key !== 'global' && !V.cube(key.split(',').map(Number))) continue;
     if (L.length >= 2) { const dk = d => { const p = d.pos.map(v => Math.trunc(F(v)) << 16 >> 16); let s = 0; for (let k = 0; k < 3; k++) { const e = p[k] - V.w[k]; s = (s + Math.imul(e, e)) | 0; } return s; };   // s16 prop position vs vec3w
       const ks = new Map(L.map(d => [d, dk(d)])); L.sort((a, b) => ks.get(b) - ks.get(a)); }
-    for (const d of L) { if (d.flags & FLAG17) { later.push(d); continue; } d.drawn = itemDrawn(V, d); if (d.drawn && (d.flags & FLAG8) && !d.sprite) { drawn.push(d); d._pre = [d.blink | 0, d.blinkN | 0]; blink(d, rand); } } }
-  for (const d of later) { d.drawn = itemDrawn(V, d); if (d.drawn && (d.flags & FLAG8) && !d.sprite) { drawn.push(d); d._pre = [d.blink | 0, d.blinkN | 0]; blink(d, rand); } }   // ACTOR_FLAG_UNKNOWN_17 (marker unk40_22): drawn after the cubes (core2_A5BC0_drawUnknownMarkers)
+    for (const d of L) { if (d.flags & FLAG17) { later.push(d); continue; } d.drawn = itemDrawn(V, d); if (d.drawn && (d.flags & FLAG8) && !d.sprite) { drawn.push(d); d._pre = [d.blink | 0, d.blinkN | 0]; blink(d, rand); } if (d.drawn && d.h && d.h.drawFx) { const t = rand.tag; rand.tag = 'drawfx'; d.h.drawFx(V); rand.tag = t; } } }
+  for (const d of later) { d.drawn = itemDrawn(V, d); if (d.drawn && (d.flags & FLAG8) && !d.sprite) { drawn.push(d); d._pre = [d.blink | 0, d.blinkN | 0]; blink(d, rand); } if (d.drawn && d.h && d.h.drawFx) { const t = rand.tag; rand.tag = 'drawfx'; d.h.drawFx(V); rand.tag = t; } }   // ACTOR_FLAG_UNKNOWN_17 (marker unk40_22): drawn after the cubes (core2_A5BC0_drawUnknownMarkers)
   return drawn; }
 function blink(d, rand) { const t = rand.tag; rand.tag = 'blink';
   switch (d.blink | 0) { case 0: if (rand.f() < 0.03) d.blink = 1; break; case 1: if (d.blinkN === 3) d.blink = 2; else d.blinkN++; break; case 2: d.blinkN--; if (d.blinkN === 0) d.blink = 0; break; }

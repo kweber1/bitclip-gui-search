@@ -60,7 +60,7 @@ function shine(M, owner, ref) { return M.add(8, null, p => { p.owner = owner; p.
 // code_CB610.c func_803525A0: a white sparkle (common particle 0x11) at pos (Mumbo tokens)
 function sparkle(M, pos) { return M.add(0x11, p => { p.pos = pos.map(F); }); }
 // func_80352CF4: a dust puff at pos moving with vel (after commonParticle_new(7))
-function dust(M, pos, vel) { return M.add(7, p => { p.pos = pos.map(F); p.vel = vel.map(F); }); }
+function dust(M, pos, vel /* , size from, size to: no random numbers */) { return M.add(7, p => { p.pos = pos.map(F); p.vel = vel.map(F); }); }
 // func_802927E0(yaw, speed): dust at Banjo + 10 up, moving along yaw at speed x 0.51, 40 up
 function func_802927E0(M, ppos, yaw, speed) { speed = F(speed * 0.51); const y = F(F(yaw) * BAD_DTOR);
   return dust(M, [ppos[0], F(ppos[1] + 10.0), ppos[2]], [F(BK.lib_sinf(y) * speed), F(40), F(BK.lib_cosf(y) * speed)]); }
