@@ -10,9 +10,9 @@
 const path = require('path');
 const BK = require(path.join(__dirname, '..', 'bkcol.js')); const K = require('./bkanim.js'); const { Clanker } = require('./clanker.js');
 const F = Math.fround;
-const { Humanoid } = require('./humanoid.js'); const { Crab } = require('./crab.js'); const { Termite } = require('./termite.js');
+const { Humanoid } = require('./humanoid.js'); const { Crab } = require('./crab.js'); const { Termite } = require('./termite.js'); const { GrilleChompa } = require('./grillechompa.js');
 // actor id -> its ported AI (each file says what is exact and what is simplified)
-function classFor(id) { if (Humanoid.TYPES[id]) return Humanoid; if (Crab.TYPES[id]) return Crab; if (id === 0x5) return Termite; return null; }
+function classFor(id) { if (Humanoid.TYPES[id]) return Humanoid; if (Crab.TYPES[id]) return Crab; if (id === 0x5) return Termite; if (id === 0x1CC) return GrilleChompa; return null; }
 // walking enemies (humanoid.js): each update, in the game's order (the last spawned first), with the shared random generator
 function attachBaddies(world, R, o) { const list = []; const mapLine = (st, en, n, filt) => { let r = world._cl_line(world.opa, st, en, n, filt); if (world.xlu) { const x = world._cl_line(world.xlu, st, en, n, filt); r = x || r; } return r; };
   const W = { mapLine, moving_sphere: (a, b, r, n, steps, filt) => world.moving_sphere(a, b, r, n, steps, filt) };
