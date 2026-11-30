@@ -36,6 +36,19 @@ const yawRot = (d, yaw) => { const a = F(F(yaw) * DTOR); return [F(d * sin(a)), 
 const SWOOP = [3300, 4290, 5280, 6270], WAIT2 = [1.4, 1.1, 0.8, 0.5].map(F), SPEED2 = [1000, 1100, 1200, 1300];   // D_80391738, D_80391748, D_80391758
 const M_VULN = 0x25E, M_MOVING = 0x260, M_VULN2 = 0x281, M_FLIGHT = 0x282, M_INVULN = 0x283;
 // chfinalboss_flyTo: accelerate toward t (accel, x4 within near), cap the speed, turn by turnRate x side x dt; true within done
+// chspellfireball.c fight_createSpriteParticles / fight_createSmokeParticles / fight_createAnimatedSpriteParticles: a new partEmitMgr emitter
+// (its setSpawnIntervalRange draws) and its particles at once (16 numbers each, 17 with a final scale)
+const FF = a => a.map(F);
+function spriteParts(env, pos, n, posR, accR, velR, scR, lifeR, fade) { const M = env.pem; if (!M) return; const e = M.newEmitter(n);
+  e.frames = [1, 6]; e.pos = FF(pos); e.spawn = FF(posR); e.acc = FF(accR); e.vel = FF(velR); e.ang = FF([-300, -300, -300, 300, 300, 300]); e.scale0 = FF([scR[0], scR[1]]); e.scale1 = FF([scR[2], scR[3]]);
+  e.bounce = F(0.5); e.bounces = 3; e.setInterval(lifeR[0], lifeR[1]); e.life = FF([lifeR[2], lifeR[3]]); e.fadeIn = F(fade[0]); e.fadeOut = F(fade[1]); e.drawMode = 4; e.emitN(n); }
+function smokeParts(env, pos, n, lifeR) { const M = env.pem; if (!M) return; const e = M.newEmitter(n);
+  e.frames = [0, 7]; e.pos = FF(pos); e.vel = FF([-70, 50, -70, 70, 100, 70]); e.spawn = FF([-55, 0, -55, 55, 20, 55]); e.scale0 = FF([0.1, 0.2]); e.scale1 = FF([3.6, 4.6]);
+  e.setInterval(lifeR[0], lifeR[1]); e.life = FF([lifeR[2], lifeR[3]]); e.fadeIn = F(0.05); e.fadeOut = F(0.1); e.emitN(n); }
+function animParts(env, pos, n, frames, posR, scR, lifeR, fade) { const M = env.pem; if (!M) return; const e = M.newEmitter(n);
+  e.frames = frames.slice(); e.rate = [F(8), F(8)]; e.pos = FF(pos); e.spawn = FF(posR); e.vel = [0, 0, 0, 0, 0, 0]; e.scale0 = FF([scR[0], scR[1]]); e.scale1 = FF([scR[2], scR[3]]);
+  e.setInterval(lifeR[0], lifeR[1]); e.life = FF([lifeR[2], lifeR[3]]); e.fadeIn = F(fade[0]); e.fadeOut = F(fade[1]); e.emitN(n); }
+const EXPL_POS = [-130, 0, -130, 130, 0, 130], EXPL_SC = [4.5, 4.5, 4.5, 4.5];
 function flyTo(o, t, vmax, accel, turnRate, near, done, dt) {
   const d = [F(t[0] - o.pos[0]), F(t[1] - o.pos[1]), F(t[2] - o.pos[2])];
   if (near !== 0) setLen(d, dist(o.pos, t) < near ? F(accel * 4) : accel); else setLen(d, accel);
@@ -51,6 +64,9 @@ class Fireball {
     this.state = 1; this.life = F(8); this.scale = F(0.1); this.yaw = 0; this.pitch = 0; this.expl = 0; this.dead = false; this.collidable = true; this.roomIndex = -1;
     this.mdl = boss.fireMdl || { hit: null, center: [0, 0, 0], norm: 60 }; this.r = F(Math.trunc(this.mdl.norm)); this.anim = { id: 0, t: 0 }; }
   explode(touched) { if (this.state === 2) return; this.scale = F(this.scale * 1.6); this.expl = F(0.66); this.state = 2; this.collidable = false;   // chSpellFireball_createExplosionParticles
+    const env = this.env, p = this.pos.slice(); const SR = [-20, 0, -20, 20, 40, 20], SA = [0, -1200, 0, 0, -1200, 0], SV = [-420, 410, -420, 480, 860, 480], SS = [0.35, 0.65, 0, 0], SL = [0, 0.01, 2.0, 2.3], SF = [0, 0.35];
+    spriteParts(env, p, 4, SR, SA, SV, SS, SL, SF); spriteParts(env, p, 4, SR, SA, SV, SS, SL, SF); smokeParts(env, p, 3, [1.1, 1.1, 4.0, 5.4]);
+    animParts(env, [p[0], F(p[1] + 120), p[2]], 1, [1, 9], EXPL_POS, EXPL_SC, [0, 0, 1.0, 1.0], [0.6, 0.7]); animParts(env, [p[0], F(p[1] + 70), p[2]], 2, [1, 9], EXPL_POS, EXPL_SC, [0, 0, 1.0, 1.0], [0.6, 0.7]);
     if (touched) this.boss.spellHit(); }
   collide(t) { if (t === 2) this.explode(true); }   // chSpellFireball_collisionDie (Banjo touched it)
   update() { if (this.dead) return; const dt = this.env.dt;
@@ -67,12 +83,15 @@ class Fireball {
 // chGreenBlast (0x38A): flies at Banjo for 10 s
 class GreenBlast {
   constructor(boss, pos, vmax, accel) { this.env = boss.env; this.id = 0x38A; this.markerId = 0x25D; this.name = 'green blast'; this.pos = pos.map(F); this.vel = [0, 0, 0]; this.vmax = F(vmax); this.accel = F(accel);
-    this.life = F(10); this.scale = F(2); this.roll = 0; this.yaw = 0; this.dead = false; this.collidable = true; this.roomIndex = -1; const r = boss.blastR || 190; this.mdl = { hit: null, center: [0, Math.trunc(r / 2), 0], norm: r }; this.anim = { id: 0, t: 0 }; }
-  collide(t) { if (t === 2) this.dead = true; }   // chGreenBlast_collisionDie
+    this.life = F(10); this.scale = F(2); this.roll = 0; this.yaw = 0; this.dead = false; this.collidable = true; this.roomIndex = -1; const r = boss.blastR || 190; this.mdl = { hit: null, center: [0, Math.trunc(r / 2), 0], norm: Math.trunc(r / 2) }   /* func_80331E64: half the larger side, times its scale (2); centred that high */; this.anim = { id: 0, t: 0 }; }
+  collide(t) { if (t === 2) this.die(); }
+  die() { if (this.dead) return; this.dead = true; const env = this.env, p = this.pos.slice(); const SR = [-20, 0, -20, 20, 40, 20], SA = [0, -1200, 0, 0, -1200, 0], SV = [-420, 410, -420, 480, 860, 480];   // chGreenBlast_collisionDie
+    spriteParts(env, p, 4, SR, SA, SV, [0.35, 0.65, 0, 0], [0, 0.01, 2.0, 2.3], [0, 0.35]); spriteParts(env, p, 4, SR, SA, SV, [0.35, 0.65, 0, 0], [0, 0.01, 2.0, 2.3], [0, 0.35]);
+    smokeParts(env, p, 3, [1.1, 1.1, 4.0, 5.4]); animParts(env, [p[0], F(p[1] + 160), p[2]], 3, [1, 9], EXPL_POS, EXPL_SC, [0, 0, 0.85, 1.35], [0.6, 0.7]); }
   update() { if (this.dead) return; const env = this.env, dt = env.dt; this.roll = F(this.roll + 20);
-    if (env.globalTimer % 4 === 1) env.rand.f();   // white or green sparkles
+    if (env.globalTimer % 4 === 1) { env.rand.f(); spriteParts(env, this.pos, 4, [-50, -50, -50, 50, 50, 50], [0, -1200, 0, 0, -1200, 0], [-260, -260, -260, 260, 260, 260], [0.15, 0.3, 0, 0], [0, 0.01, 0.7, 0.8], [0, 0.65]); }   // white or green sparkles
     const p = (env.feet || env.player).slice(); p[1] = F(p[1] + 50); flyTo(this, p, this.vmax, this.accel, 0, 1400, 70, dt);
-    if (0 <= this.life) this.life = F(this.life - dt); else this.dead = true; }
+    if (0 <= this.life) this.life = F(this.life - dt); else this.die(); }
   save() { const s = {}; for (const k of Object.keys(this)) if (k !== 'env' && k !== 'mdl') s[k] = Array.isArray(this[k]) ? this[k].slice() : this[k]; return s; }
 }
 class FinalBoss extends Subaddie {
@@ -109,14 +128,14 @@ class FinalBoss extends Subaddie {
   launch(v) { this.vel = yawRot(v, this.yaw); }   // chfinalboss_func_803880A0
   ref(i) { const p = this.refPoint ? this.refPoint(i) : null; return p ? p.map(F) : this.pos.slice(); }
   throwFireball(t) { if (!this.atAnim(0.5)) return false; const o = this.ref(5); const start = [o[0], F(o[1] + 80), o[2]], to = this.predict(t), acc = [0, -1000, 0];   // chfinalboss_throwObject
-    const vel = [0, 1, 2].map(i => F(F(F(to[i] - o[i]) / t) - F(F(acc[i] * t) / 2))); (this.env.fbQueue = this.env.fbQueue || []).push(['fire', start, vel, acc]); return true; }
-  castSpell(vmax, accel) { if (!this.atAnim(0.5)) return; const o = this.ref(6); (this.env.fbQueue = this.env.fbQueue || []).push(['blast', [o[0], F(o[1] + 100), o[2]], vmax, accel]); }   // chfinalboss_func_803873DC
+    const vel = [0, 1, 2].map(i => F(F(F(to[i] - o[i]) / t) - F(F(acc[i] * t) / 2))); this.queueChild(['fire', start, vel, acc]); return true; }
+  castSpell(vmax, accel) { if (!this.atAnim(0.5)) return; const o = this.ref(6); this.queueChild(['blast', [o[0], F(o[1] + 100), o[2]], vmax, accel]); }   // chfinalboss_func_803873DC
   spellHit() { const ph = this.L.phase, base = [0, 0x10F2, 0x110B, 0x1122, 0x113B, 0x1154][ph]; if (base && !this.spellHits[ph] && (ph < 4)) { if (this.say(base, 5, 0)) this.spellHits[ph] = 1; } }   // chSpellFireball_collisionDie dialogs
   // ---- phases (chfinalboss_setPhase)
   setPhase(ph) { const L = this.L; L.phase = ph; L.hits = 0; L.u2 = 0; L.u3 = 0; L.u4 = 0; L.uA = 0; L.uC = 0; L.uD = L.uE = 1;
     if (ph === 0) { this.setStateDir(1, F(0.0001), 1); this.t0 = 0; }
     if (ph === 1) { this.setStateDir(2, F(0.0001), 1); this.rf2(0.95, 1.05); L.u5 = 0; this.tgt = this.wp[0].slice(); L.ph1hit = 0; }
-    if (ph === 2) { this.setStateDir(0xE, F(0.0001), 1); L.u5 = 8; this.tgt = this.wp[8].slice(); this.ri2(0, 5); }
+    if (ph === 2) { this.setStateDir(0xE, F(0.0001), 1); L.u5 = 8; this.tgt = this.wp[8].slice(); this.say(0x1106, 5, 4); }   /* gcdialog_showDialog(randi2(0, 5) + 0x1106, 4) */
     if (ph === 3) { this.setStateDir(0x15, F(0.0001), 1); L.u5 = 0xC; this.tgt = this.wp[0xC].slice(); this.lifetime = F(15); } }   // (phase 3's own update is not ported)
   p1State(n) { const L = this.L; const t = this.anim.t; L.phase = 1; this.setStateDir(n, F(0.0001), 1); this.anim.once = false; L.uC = 0;   // chfinalboss_phase1_setState
     if (n === 2) this.nearestWp();
@@ -170,7 +189,7 @@ class FinalBoss extends Subaddie {
     if (!grey && (red || this.rand.f() < 0.62)) one([0.2, 0.3], [0.5, 0.6], [1.1, 1.3], 0.01, 0.7); }
   phase2(dt) { const L = this.L, h = L.hits;
     switch (this.state) {
-      case 0xE: this.level(F(30 * dt)); if (flyTo(this, this.tgt, mapF(dist(this.pos, this.tgt), 70, 1000, 100, SPEED2[h]), SPEED2[h] * 2, 160, 500, 70, dt)) { L.uA = 1; this.p2State(0xF); } break;
+      case 0xE: this.glow(); this.level(F(30 * dt)); if (flyTo(this, this.tgt, mapF(dist(this.pos, this.tgt), 70, 1000, 100, SPEED2[h]), SPEED2[h] * 2, 160, 500, 70, dt)) { L.uA = 1; this.p2State(0xF); } break;
       case 0xF: if (this.towardPlayer(9)) this.p2State(0x10); break;
       case 0x10: this.towardPlayer(3); this.throwFireball(F(1.3)); if (this.atAnim(0.9999)) { this.p2State(0x12); L.u3++; if (L.u3 >= 4) { L.u3 = 0; this.lifetime = F(WAIT2[h] * 3); } else this.lifetime = WAIT2[h]; } break;
       case 0x11: this.towardPlayer(3); this.castSpell(1200, 2400); if (this.atAnim(0.9999)) this.setPhase(3); break;
@@ -183,9 +202,12 @@ class FinalBoss extends Subaddie {
     if (L.phase === 1) { if (L.hits === 0) this.say(0x10F7, 5, 0x20); if (L.hits + 1 < 5) { L.hits++; this.p1State(0xD); L.u4 = 0; } }
     else if (L.phase === 2 && this.state !== 0x14) { if (L.u2 + 1 >= 3) { L.u2 = 0; if (L.hits === 0) this.say(0x1110, 5, 0x20); if (L.hits + 1 < 5) { L.hits++; this.p2State(0x14); } } else { L.u2++; this.p2State(0x13); } } }
   die() { }
+  // chfinalboss_func_80386FD8 / 80386EC0 through the spawn queue (after the draw): the new actor's marker (a randf), the throw sound (randf2)
+  queueChild(x) { const env = this.env; if (!env.spawnQueue) { (env.fbQueue = env.fbQueue || []).push(x); return; }
+    env.spawnQueue(() => { const R = env.rand; if (R) { const t = R.tag; R.tag = 'cube'; R.f(); R.tag = t; } this.rf2(0.95, 1.05); const c = x[0] === 'fire' ? new Fireball(this, x[1], x[2], x[3]) : new GreenBlast(this, x[1], x[2], x[3]); if (env.cubeC && env.cubeKey) c.spawnKey = env.cubeKey(x[1]); if (typeof process !== 'undefined' && process.env.CUBE_TRACE) console.log('    child spawn ' + x[0] + ' at ' + x[1].map(v => v.toFixed(1)) + ' key ' + c.spawnKey); this.children.unshift(c); if (env.spawnDrawFor) env.spawnDrawFor(c); }); }
   preUpdate() { this.children = this.children.filter(c => !c.dead); const q = this.env.fbQueue; if (!q || !q.length) return;   // the spawn queue: fireballs / spells thrown last update
     for (const x of q) { this.rf2(0.95, 1.05); this.children.unshift(x[0] === 'fire' ? new Fireball(this, x[1], x[2], x[3]) : new GreenBlast(this, x[1], x[2], x[3])); } q.length = 0; }
-  update() { if (this.dead) return; const env = this.env, dt = env.dt;
+  update() { if (this.dead) return; const env = this.env, dt = env.dt; if (typeof process !== 'undefined' && process.env.FBY_TRACE) console.log('    fb gt ' + env.globalTimer + ' st ' + this.state + ' yaw ' + this.yaw + ' ideal ' + this.yawIdeal + ' player ' + env.player.map(v => v.toFixed(2)) + ' pos ' + this.pos.map(v => v.toFixed(2)));
     if (!this.vinit) { this.vinit = true; this.setPhase(0); this.L.hits = 0; this.L.u9 = 0; }
     else if (this.L.phase === 0) { if (this.t0 >= 0) { this.t0 = F(this.t0 + dt); if (this.t0 >= 2.0) { this.t0 = -1; if (env.fightSeen) this.ri2(0, 5); this.setPhase(1); } } }   // timedFunc 2 s: the dialog, closed at once -> phase 1
     else if (this.L.phase === 1) this.phase1(dt); else if (this.L.phase === 2) this.phase2(dt);
@@ -198,9 +220,9 @@ class FinalBoss extends Subaddie {
     if (L.phase !== 0) this.t0 = -1; this.last = null; }   // chFinalBossPlayerPosition is not in the actor: Banjo's own position is used for the first update
   sprites() { return this.children.filter(c => c instanceof GreenBlast && !c.dead).map(c => [+c.pos[0].toFixed(1), +c.pos[1].toFixed(1), +c.pos[2].toFixed(1), 0x6C7, +c.scale.toFixed(3)]); }
   snapExtra() { const r = this.children.filter(c => c instanceof Fireball && !c.dead).map(c => [+(c.pos[0] - this.pos[0]).toFixed(2), +(c.pos[1] - this.pos[1]).toFixed(2), +(c.pos[2] - this.pos[2]).toFixed(2), +c.yaw.toFixed(1), 'mdl', 0x541, +c.scale.toFixed(3), 0, 0, null]); return r.length ? r : 0; }
-  save() { const s = super.save(); s.L = Object.assign({}, this.L); s.children = this.children.map(c => [c instanceof Fireball ? 'f' : 'g', c.save()]); delete s.bones; delete s.mdl; delete s.refPoint; return s; }
+  save() { const s = super.save(); s.L = Object.assign({}, this.L); s.children = this.children.map(c => [c instanceof Fireball ? 'f' : 'g', c.save(), c._dr || null]); delete s.bones; delete s.mdl; delete s.refPoint; return s; }
   restore(s) { const kids = s.children; super.restore(Object.assign({}, s, { children: undefined })); this.L = Object.assign({}, s.L);
-    this.children = (kids || []).map(([k, x]) => { const c = k === 'f' ? new Fireball(this, x.pos, x.vel, x.acc) : new GreenBlast(this, x.pos, x.vmax, x.accel); Object.assign(c, x); for (const a of ['pos', 'vel', 'acc']) if (x[a]) c[a] = x[a].slice(); return c; }); }
+    this.children = (kids || []).map(([k, x, dr]) => { const c = k === 'f' ? new Fireball(this, x.pos, x.vel, x.acc) : new GreenBlast(this, x.pos, x.vmax, x.accel); Object.assign(c, x); if (dr) { dr.h = c; Object.defineProperty(c, '_dr', { value: dr, writable: true, enumerable: false }); } for (const a of ['pos', 'vel', 'acc']) if (x[a]) c[a] = x[a].slice(); return c; }); }
 }
 FinalBoss.fromRoom = (h, R) => { const fm = R.models && R.models[0x541]; if (fm && fm.vhdr) h.fireMdl = { hit: fm.hit || null, center: fm.vhdr.slice(6, 9), norm: fm.vhdr[9] };   // the fireball's model (asset 0x541), the green blast's sprite (0x6C7)
   const sp = R.sprites && R.sprites[0x6C7]; if (sp && sp.rad) h.blastR = sp.rad * 2; };   // an actor sprite's touch radius is the whole larger side (func_80331E64), centred half of it up

@@ -55,7 +55,7 @@ let mapHit = null; try { const MM = JSON.parse(fs.readFileSync(path.join(ROOT, '
   for (const r of [RP, process.env.BK_US_ROM, c.NTSC && c.NTSC.rom, c.PAL && c.PAL.rom].filter(Boolean)) { if (!MM || !fs.existsSync(r)) continue; const m = BA.open(r).model(MM.opa); if (m) { mapHit = m.hit || null; break; } } } catch (e) { }
 // Claude 2026-11-30: the actor kinds that blink (spawned with ACTOR_FLAG_UNKNOWN_8): what engine/bkview.js needs to know whether one is drawn
 // (spawn flags, ActorInfo draw function and draw_distance, the model's local_norm / global_norm), and the room's cube grid (the setup file's)
-const roomIds = new Set(actors.map(e => String(e.id)).concat([0x50, 0x47].map(String)));   // the room's own actor kinds (any), the kinds actors drop (honeycombs: bundles), and every kind that blinks
+const roomIds = new Set(actors.map(e => String(e.id)).concat([0x50, 0x47, 0x389, 0x38A, 0x3AA].map(String)));   // the room's own actor kinds (any), the kinds actors drop or throw (honeycombs: bundles; Gruntilda's fireballs and spells), and every kind that blinks
 const drawInfo = {}; for (const [id, L] of Object.entries(TAB)) { const t = L[0]; if (!t || !(t.model > 0) || !(((t.flags || 0) & 0x100) || roomIds.has(id))) continue;
   const m = models[t.model] || A.model(t.model); if (m && m.vhdr) { drawInfo[id] = { flags: t.flags || 0, draw: t.draw, dd: t.drawDist || 0, ln: m.vhdr[9], gn: m.vhdr[11] }; continue; }
   const sp = sprites[t.model] || A.sprite(t.model); if (sp && sp.ww != null) drawInfo[id] = { flags: t.flags || 0, draw: t.draw, sprite: true, sw: sp.ww, sh: sp.wh }; }   // sprite actors (Mumbo tokens, ...): code_BD100.c func_80344138

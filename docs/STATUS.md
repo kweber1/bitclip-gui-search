@@ -170,6 +170,28 @@ Thrown things (snowballs, oranges) and Snacker are children of the actor that ma
 particles and by actors that are not simulated (and by things only drawn on screen) are not counted, so random decisions do not
 follow the game's draws (see below); actors that need the camera or "on screen" take it as true; texts and cutscenes do not run.
 
+### Seventh round (2026-11-30): the final fight one for one through phases 1 and 2
+The final fight (`e90-1`, eggs fired at Gruntilda, 1381 updates logged) now follows the game's generator for its first 593 updates: all
+of phase 1 and phase 2, until she takes off for phase 3 (not ported). What it took:
+- The time step. The room's meshes (lightning), the common particles, the emitters, the eggs, the eggshell pieces and the text boxes use
+  this update's `time_getDelta`; the actors' own timers (and bundles) keep the previous update's (BizHawk: after a 3-frame update).
+- Eggs as the game runs them (`engine/actors/eggs.js`, `engine/bkfx.js`): common particles 1 / 4 with their trail sparkles (0xB); only the
+  first prop the egg's marker touches counts (`func_803531C8`: the 27 cubes around it, z / y / x order, each cube's props in order, then
+  the global cube; hitbox lists or the marker sphere) -- a honeycomb in front of Gruntilda takes the egg; a stopped forward egg breaks on
+  its next update; backward eggs break after 2.8 s once bounced, can be caught again; eggshell pieces (`eggshatter.c`, one 20-particle
+  emitter updated in Banjo's update).
+- Text boxes (`engine/dialog.js`): the portrait's first voice, each line's mouth pattern, and in the draw the mouth, blinks and voice
+  sounds (portrait table and sprite frame counts from the savestate / ROM, `bkstate.js portraits`); the dialog runs after the camera.
+- Banjo: no marker cube change while his collision is off (ow, recoil ...), `baMarker_update` before the particles, the crouch / slide
+  sounds and the crouch's dust, model points from every animation `bs/*.c` plays (`tools/banjo_model.js`: rerun it).
+- Spawned actors (`mapactors.js spawnActor`, the spawn queue after the draw): whole-unit position, marker cube, draw record, model points,
+  actor-array index (the shadows' every-8th-update floor test), shadows that go with their actor. Gruntilda's honeycomb drop (bundle 0x14,
+  with the honeycomb's push off the floor), fireballs and green spells through the queue with their sparkles, smoke and explosions
+  (`fight_createSpriteParticles` & co.), phase 2's glow and its spawn text.
+- Tools: `check/bk_bossmtx.lua` (an actor's anim matrices and the projectiles from BizHawk), `bk_actors.lua` logs pitch and roll,
+  `EGG_TRACE`, `CUBE_TRACE`, `HC_TRACE`, `DIALOG_TRACE`, `LIGHT_TRACE`; `tools/room_actors.js` keeps the actors that can be spawned.
+The other nine rooms are unchanged (same table as the sixth round). Next: phase 3 (flight), the Jinjo statues and the Jinjonator.
+
 ### Sixth round (2026-11-30): particles, weather and more rooms, still one for one
 Everything else that draws the game's random numbers in these rooms is now simulated, so the enemies' random decisions follow the game:
 - Particle emitters (`engine/bkpart.js`, from particle.c / particleemittermanager.c): each particle's 16 or 17 randf2 (17 when its final size

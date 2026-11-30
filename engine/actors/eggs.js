@@ -21,10 +21,24 @@ function line15(W, a, b, n) {   // func_80244D94: the line made 15 longer; on a 
   const d = [F(b[0] - a[0]), F(b[1] - a[1]), F(b[2] - a[2])]; const l = F(Math.sqrt(F(F(F(d[0] * d[0]) + F(d[1] * d[1])) + F(d[2] * d[2])))); if (!l) return null;
   const e = d.map(v => F(F(v / l) * 15)); const s = [F(b[0] + e[0]), F(b[1] + e[1]), F(b[2] + e[2])];
   const t = W && W.line ? W.line(a, s, n, FILT) : null; if (!t) return null; for (let k = 0; k < 3; k++) b[k] = F(s[k] - e[k]); return t; }
+// gccube.c func_80303D78 -> code_A5BC0.c func_803322F0: the props in the 27 cubes around the egg's marker (z, y, x order; each cube's props
+// in order), then the global cube; an actor with a hitbox list is tested with it (collide.js touches), one without by its marker sphere
+// (half the model's size, about the model's centre: func_803320BC / func_80331F54)
+function firstProp(env, list, at, c) { const D = env.drawD, C = env.cubeC; let best = null, bk = Infinity;
+  const ci = at.map(v => { const w = Math.trunc(F(v)); return w >= 0 ? Math.trunc(w / 1000) : Math.trunc(w / 1000) - 1; });
+  for (const h of list) { if (h.dead || h.collidable === false || !h.mdl) continue;
+    let hit; if (h.mdl.hit) hit = BKC.touches(h, c, 30); else { const sc = F(h.scale || 1), R = F(Math.trunc(F(h.mdl.norm)) * sc); const mc = h.mdl.center.map(v => Math.trunc(F(v * sc)));
+      const p = (h.mpos || h.pos).map(v => Math.trunc(v)); const d = [0, 1, 2].map(k => F(F(p[k] + mc[k]) - c[k])); const r = F(R + 30); hit = F(F(F(d[0] * d[0]) + F(d[1] * d[1])) + F(d[2] * d[2])) < F(r * r); }
+    if (!hit) continue;
+    let key = Infinity; const dr = h._dr; if (D && dr && dr.key != null) { const L = D.cubes.get(dr.key) || []; const j = L.indexOf(dr);
+      if (dr.key === 'global') key = 27e6 + j; else { const k = String(dr.key).split(',').map(Number); const o = [k[0] - ci[0] + 1, k[1] - ci[1] + 1, k[2] - ci[2] + 1];
+        if (o.every(x => x >= 0 && x <= 2)) key = ((o[2] * 3 + o[1]) * 3 + o[0]) * 1e6 + j; else continue; } }
+    if (key < bk) { bk = key; best = h; } }
+  return best; }
 let PART_ = null; const PARTF = () => { if (!PART_) { try { PART_ = typeof require !== 'undefined' ? require('../bkpart.js') : root.BKPART; } catch (e) { PART_ = null; } } return PART_; };
 class Eggs {
   constructor(env) { this.env = env; this.list = []; }
-  fire(q) { const env = this.env, r = env.rand; const kind = q.kind, pos = q.pos.map(F), yaw = F(q.yaw);   // q: Banjo's place when the egg came out (bkmove_misc.js eggQ)
+  fire(q) { const env = this.env, r = env.rand; const kind = q.kind, pos = q.pos.map(F), yaw = F(q.yaw); if (typeof process !== 'undefined' && process.env.EGG_TRACE) console.log('    egg fire gt ' + env.globalTimer + ' ' + kind + ' pos ' + pos.map(v => v.toFixed(3)) + ' yaw ' + yaw);   // q: Banjo's place when the egg came out (bkmove_misc.js eggQ)
     if (kind === 'head') { const a = [pos[0], F(pos[1] + 80), pos[2]]; const o = yawVec(yaw, 70); const p = [F(a[0] + o[0]), F(a[1] + o[1]), F(a[2] + o[2])]; line15(env.world, a, p, [0, 0, 0]);
       const v = yawVec(F(yaw + 4), 800); const e = { kind: 1, pos: p, vel: [v[0], 0, v[2]], g: [0, 0], age: 0, trail: 0, size: 20 }; this.list.push(e); return e; }
     else { let y = F(yaw + 180); y = y >= 360 ? F(y - 360) : y; const o = yawVec(y, -18); const p = [F(pos[0] + o[0]), F(F(pos[1] + o[1]) + 60), F(pos[2] + o[2])];
@@ -41,8 +55,9 @@ class Eggs {
     while (t <= 0) { t = F(t + st); const q = [F(e.pos[0] + r.f2(-8.0, 8.0)), F(e.pos[1] + r.f2(-8.0, 8.0)), F(e.pos[2] + r.f2(-8.0, 8.0))]; r.f();
       if (M) M.add(0xB, p => { p.pos = q; p.life = F(0.15); }); else { r.f(); r.f(); r.f(); } }
     e.trail = t; let gone = false, shatter = false; const cp = e.prev; const c = [Math.trunc(cp[0]), Math.trunc(cp[1]) + 30, Math.trunc(cp[2])];
-    for (const h of list) { if (h.dead || h.collidable === false || !h.mdl) continue; if (!BKC.touches(h, c, 30)) continue; const row = BKC.TABLE[h.markerId]; if (!row) continue;   // func_803531C8
-      const v = row[8] | row[0]; if (v) { if (typeof process !== 'undefined' && process.env.EGG_TRACE) console.log('    egg hit gt ' + env.globalTimer + ' ' + (h.name || h.id) + ' state ' + h.state + ' marker ' + h.markerId.toString(16) + ' egg ' + c + ' actor ' + h.pos.map(Math.round) + ' bundle ' + !!h.isBundle + ' drawn ' + JSON.stringify(h._drawn) + ' anim ' + h.anim.id.toString(16) + ':' + h.anim.t); BKC.hit(h, P, BKC.dec(v), e.prev); gone = true; shatter = !(h.model === 0x29D || (h.T && h.T.model === 0x29D)); break; } }   // fxegg_collide: the hit counts -> eggshell pieces
+    const first = firstProp(env, list, cp, c);   // func_803531C8: only the first prop the egg's marker touches (func_80320EB0) counts
+    if (first) { const h = first, row = BKC.TABLE[h.markerId];
+      const v = row ? (row[8] | row[0]) : 0; if (v) { if (typeof process !== 'undefined' && process.env.EGG_TRACE) console.log('    egg hit gt ' + env.globalTimer + ' ' + (h.name || h.id) + ' state ' + h.state + ' marker ' + h.markerId.toString(16) + ' egg ' + c); BKC.hit(h, P, BKC.dec(v), e.prev); gone = true; shatter = !(h.model === 0x29D || (h.T && h.T.model === 0x29D)); } }   // fxegg_collide: the hit counts -> eggshell pieces
     if (!gone && e.kind === 1 && !e.vel[0] && !e.vel[1] && !e.vel[2]) { gone = true; shatter = true; }   // fxegg_head_update: stopped by the room on its last move
     if (!gone && e.kind !== 1 && e.age > 0.6 && P && P.pos) { const dx = F(P.pos[0] - e.pos[0]), dz = F(P.pos[2] - e.pos[2]);   // fxegg_isCollidingWithPlayer: Banjo picks it up again
       if (P.pos[1] < e.pos[1] && e.pos[1] < F(P.pos[1] + 100.0) && F(F(dx * dx) + F(dz * dz)) < 4900.0) gone = true; }
