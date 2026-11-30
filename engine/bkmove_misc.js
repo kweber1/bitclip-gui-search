@@ -79,8 +79,7 @@ P.step = function (inp = {}, frames = 2) {
   for (let i = 0; i < 7; i++) { this.stP[i] = this.stT[i]; if (this.stP[i] !== 0) { this.stT[i] = fsub(this.stT[i], dt); if (this.stT[i] < 0) this.stT[i] = 0; } } // stateTimer_update
   if (inp.eggs !== undefined) this.eggs = inp.eggs;
   if (inp.camPos) this.camPos = inp.camPos.map(F);
-  if (inp.boots) { this.bootsFlag = true; this.llTime = F(typeof inp.boots === 'number' ? inp.boots : this.bootsTime); } // baMarker: func_802A6388(time)
-  if (inp.jiggy) this.jiggyFlag = true; if (inp.notedoor) this.notedoorFlag = true; if (inp.trainers) { this.trainersFlag = true; this.trainersTime = F(typeof inp.trainers === 'number' ? inp.trainers : 10); }   // the trainers actor's time = its setup yaw (chtrainers_getDuration)
+  if (inp.jiggy) this.jiggyFlag = true; if (inp.notedoor) this.notedoorFlag = true;
   if (inp.carry === false) this.carrying = false;
   if (inp.lookat === false) this.lookat = false;
   const r = step0.call(this, inp, frames);
@@ -89,6 +88,13 @@ P.step = function (inp = {}, frames = 2) {
   if (this.fpExit > 0) this.fpExit = ml_max_f(fsub(this.fpExit, this.dt), 0);
   this.mud = !!inp.mud || this.canTakeGroundDamage(); // hazards_update (after func_8028B71C)
   this.objInterrupts(inp);
+  // touching wading boots / turbo trainers (ba/marker.c, after the player's update): the flag for the next updates, and the interrupt
+  // BS_INTR_1B / 1A (code_EF50.c -> func_8029B504): the fall state of the current form, at once (trainers: not when already trotting).
+  // Checked in BizHawk 2026-11-30 (trainers in Gobi's Valley: walk -> FALL -> LANDING -> TROT_ENTER, then the turbo trot, every update).
+  if (inp.boots || inp.trainers) {
+    if (inp.boots) { this.bootsFlag = true; this.llTime = F(typeof inp.boots === 'number' ? inp.boots : this.bootsTime); }   // func_802A6388(time)
+    if (inp.trainers) { this.trainersFlag = true; this.trainersTime = F(typeof inp.trainers === 'number' ? inp.trainers : 10); }   // chtrainers_getDuration = the actor's setup yaw
+    if (inp.boots || !TROT_SET.has(this.state)) { this.flagF = true; const fall = TROT_SET.has(this.state) ? S.TROT_FALL : (this.form && this.form !== 'banjo' && S[this.form.toUpperCase() + '_FALL']) || S.FALL; if (this.state !== fall) this.setState(fall); } }
   r.state = this.state; r.stateName = SNAME[this.state] || ('0x' + this.state.toString(16));
   return r;
 };
@@ -103,7 +109,8 @@ P.canEgg = function () { return !!this.abil.egg; };
 P.canFP = function () { return this.fpExit === 0 && (this.isStable() || this.inWater); };  // can_view_first_person (camera not in its exit transition)
 P.shouldLook = function () { return this.pressed('Cu') && this.canFP(); };                   // bainput_should_look_first_person_camera
 P.lookState = function () { return LL_SET.has(this.state) || this.state === S.LONGLEG_ENTER ? S.LONGLEG_DRONE : S.WALK_DRONE; } // badrone_look (Banjo groups)
-P.flagNext = function (n) { // func_8029CA94 (transformations, timeouts and the boggy race not modelled)
+P.flagNext = function (n) { // func_8029CA94 (transformations, timeouts and the boggy race not modelled); it also clears BA_FLAG_F
+  this.flagF = false;
   if (this.notedoorFlag) n = S.JIG_NOTEDOOR; if (this.bootsFlag) n = S.LONGLEG_ENTER; if (this.trainersFlag) n = S.TROT_ENTER; if (this.jiggyFlag) n = S.JIG_JIGGY; return n; };
 P.crouchNext = function (n) { // func_802ADCD4 (also used by the egg states)
   if (this.released('Z')) { n = S.IDLE; if (this.pressed('B')) n = S.CLAW; if (this.pressed('A')) n = this.jumpType(); }
@@ -463,6 +470,9 @@ UPDATE[S.TROT_SLIDE] = function () {
   else n = S.TROT_IDLE;
   if (this.inWater) n = S.SWIM_IDLE; if (this.v.t === 0 && this.pressed('A') && this.isStable()) n = S.TROT_JUMP; this.setState(n); };
 
+// BA_FLAG_F (set by the pickup interrupt's func_8029B504, cleared by func_8029CA94): bsjump_update / bsjump_fall_update then reset the
+// horizontal velocity (baphysics_reset_horizontal_velocity) instead of steering
+const walkTarget1 = P.walkTarget; P.walkTarget = function () { if (this.flagF && (this.state === S.FALL || this.state === S.JUMP)) { this.thv = 0; this.vel[0] = 0; this.vel[2] = 0; return; } walkTarget1.call(this); };
 const api = { TROT_SET, LL_SET, INTR_STATES, FD_TABLE };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.BKMOVE_MISC = api;
 })(typeof self !== 'undefined' ? self : this);

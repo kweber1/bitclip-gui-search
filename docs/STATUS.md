@@ -64,7 +64,10 @@ The first update after loading a savestate uses the pad the game had latched whe
   gold feathers: new "Items" field), firing eggs (eggs count field), putting on wading boots and turbo trainers (only offered within
   60 of a pickup of the room's setup: the touch distance is not exact; the time is the pickup's setup yaw, as in the game). Turbo
   trainers are new in the engine (`bkmove_misc.js`: trot target speed 80-1000 instead of 30-700 while state timer 3 runs, Z does not
-  end the trot, B with no stick ends the turbo; from bs/bTrot.c): not checked in BizHawk yet. All of them run on engine states that were checked in BizHawk before
+  end the trot, B with no stick ends the turbo; from bs/bTrot.c). Touching a pickup now plays like the game: after the update the
+  interrupt drops Banjo into his fall state (code_EF50.c BS_INTR_1A / 1B), BA_FLAG_F stops him dead in the fall, then the trot / boots
+  start from the landing. Checked in BizHawk: Gobi's Valley, walk into the trainers, turbo-trot away and back, 318 of 318 updates exact
+  (`check/check.js` with `CK_TRAINERS=20`; `CK_BOOTS` does the same for boots). All of them run on engine states that were checked in BizHawk before
   (`check/inputs/q-flap`, `q-ratatat`, `q-bbust`, `q-wonder`, `q-eggsF/B`, the boots states). A savestate start standing as a
   transformation (termite, pumpkin, crocodile, walrus, bee), in wading boots or in wonderwing now keeps that state, and every move
   waits for that form's own idle (before, such starts were turned into Banjo standing, and no move ever "stood still" in a form).
