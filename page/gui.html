@@ -466,19 +466,32 @@ const tok8n = t => { let m; if ((m = /^tw([+-]\d+)/.exec(t))) return 'Twirl ' + 
 function openPdf(ctx) { PDFCTX = ctx; $('#pdft').value = ctx.title; const s = ctx.start || {}; for (const [id, k] of [['pdfx', 'x'], ['pdfy', 'y'], ['pdfz', 'z'], ['pdff', 'facing'], ['pdfc', 'cam']]) $('#' + id).value = s[k] ?? ''; $('#pdfdlg').showModal(); }
 function makePdf() { const c = PDFCTX, pre = $('#pdfpre').checked; const n = id => $('#' + id).value.trim(); const preSteps = pre ? $('#pdfsteps').value.split('\n').map(x => x.trim()).filter(Boolean) : [];
   const st = { x: n('pdfx'), y: n('pdfy'), z: n('pdfz'), facing: n('pdff'), cam: n('pdfc') }; const has = Object.values(st).some(v => v !== '');
-  const row = (k, v) => v === '' || v == null ? '' : `<tr><th>${k}</th><td>${esc(v)}</td></tr>`;
+  const num = v => v === '' || v == null ? '–' : (isNaN(+v) ? String(v) : (+v).toFixed(6));
+  const bar = (n, t) => `<div class="bar"><span>${n}</span>${esc(t)}</div>`; let k = 0;
+  const readout = has ? `<pre>X ${num(st.x)}   Y ${num(st.y)}   Z ${num(st.z)}\nFACING ${num(st.facing)}\nCAMERA ANGLE ${num(st.cam)}</pre>` : '';
+  const today = new Date().toISOString().slice(0, 10);
   const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc($('#pdft').value)}</title><style>
-    @page { size: A4; margin: 18mm 16mm; } body { font: 11.5pt/1.45 "Segoe UI", system-ui, sans-serif; color: #111; margin: 0; }
-    h1 { font-size: 19pt; margin: 0 0 2pt; } .meta { color: #555; margin: 0 0 14pt; } h2 { font-size: 12.5pt; margin: 16pt 0 5pt; border-bottom: 1.2pt solid #111; padding-bottom: 2pt; }
-    ol { margin: 4pt 0 0; padding-left: 22pt; } li { margin: 3.5pt 0; break-inside: avoid; } table { border-collapse: collapse; margin: 4pt 0; font-variant-numeric: tabular-nums; }
-    th { text-align: left; font-weight: 600; padding: 2pt 14pt 2pt 0; color: #333; } td { padding: 2pt 0; } .box { border: 1.2pt solid #111; padding: 7pt 10pt; margin: 8pt 0; break-inside: avoid; } .note { color: #555; font-size: 10pt; margin-top: 14pt; }
-    </style></head><body><h1>${esc($('#pdft').value)}</h1><p class="meta">${esc(c.meta || '')}</p>
-    ${preSteps.length ? `<h2>Before the route: pre-moves</h2><ol>${preSteps.map(x => '<li>' + esc(x) + '</li>').join('')}</ol>` : ''}
-    ${has ? `<div class="box"><b>${preSteps.length ? 'After the pre-moves Banjo must be exactly here' : 'The route starts here'}</b><table>${row('x', st.x)}${row('y', st.y)}${row('z', st.z)}${row('Facing', st.facing)}${row('Camera angle', st.cam)}</table></div>` : ''}
-    <h2>${preSteps.length ? 'Then: the route the search found' : 'Route'}</h2><ol>${c.steps.map(x => '<li>' + esc(x) + '</li>').join('')}</ol>
-    ${c.end ? `<div class="box"><b>${esc(c.endLabel || 'He ends here')}</b><br>${esc(c.end)}</div>` : ''}
-    ${(c.extra || []).map(e => `<h2>${esc(e[0])}</h2>${e[1]}`).join('')}
-    <p class="note">${esc(c.note || '')}</p></body></html>`;
+    @page { size: letter; margin: 0 0 10mm 0; } * { -webkit-print-color-adjust: exact; print-color-adjust: exact; box-sizing: border-box; }
+    body { font: 9.6pt/1.45 "DejaVu Sans", Verdana, "Segoe UI", sans-serif; color: #000; margin: 0; }
+    header { background: #F28C28; color: #fff; padding: 11mm 10mm 4.5mm; display: flex; justify-content: space-between; align-items: baseline; }
+    header h1 { font-size: 15pt; margin: 0; } header span { font-size: 8pt; }
+    main { padding: 5mm 10mm 0; } .lead { margin: 0 0 1mm; } .lead b { font-size: 10.5pt; }
+    h2 { font-size: 10.5pt; margin: 5mm 0 1.5mm; }
+    .bar { background: #F28C28; color: #fff; font-weight: 700; font-size: 10pt; padding: 1.2mm 2mm; margin: 4.5mm 0 1.5mm; break-after: avoid; } .bar span { display: inline-block; min-width: 6mm; }
+    ol { margin: 1mm 0 0; padding-left: 6mm; } li { margin: .9mm 0; break-inside: avoid; }
+    pre { font: 8.4pt/1.5 "DejaVu Sans Mono", Consolas, monospace; margin: 1.5mm 0 0; }
+    table { border-collapse: collapse; width: 100%; margin: 1.5mm 0; font-size: 8.8pt; } th { background: #FFF1E3; text-align: left; padding: 1.2mm 2mm; font-weight: 700; } td { padding: 1.1mm 2mm; border-bottom: .2mm solid #ddd; }
+    .how { font-size: 8.6pt; color: #000; } .how li { list-style: "– "; margin: .5mm 0; }
+    footer { text-align: right; padding: 6mm 10mm 0; font-size: 7pt; color: #555; }
+    </style></head><body><header><h1>${esc($('#pdft').value)}</h1><span>${esc(c.tagline || c.meta || '')}</span></header><main>
+    <p class="lead"><b>${esc(c.meta || '')}</b></p>
+    ${preSteps.length ? bar(++k, 'Pre-moves (before the route)') + `<ol>${preSteps.map(x => '<li>' + esc(x) + '</li>').join('')}</ol>` : ''}
+    ${has ? bar(++k, preSteps.length ? 'Where the pre-moves must leave Banjo' : 'Start of the route') + (preSteps.length ? '<div>Standing still, exactly here. Check it with the practice ROM readout.</div>' : '') + readout : ''}
+    ${bar(++k, preSteps.length ? 'The route the search found' : 'The route')}<ol>${c.steps.map(x => '<li>' + esc(x) + '</li>').join('')}</ol>
+    ${(c.extra || []).map(e => bar(++k, e[0]) + e[1]).join('')}
+    ${c.end ? bar(++k, c.endLabel || 'Where he ends') + `<div>${esc(c.end)}</div>` : ''}
+    <h2>How to read this sheet</h2><ul class="how"><li>Each numbered step is one whole move. Let Banjo stop moving before the next step unless the step says otherwise.</li>${preSteps.length ? '<li>The pre-moves are the player\'s own setup. The route only works from the exact start values shown; if the readout differs, redo the pre-moves.</li>' : ''}<li>${esc(c.note || '')}</li></ul>
+    </main><footer>${esc($('#pdft').value)} · BK search lab · ${today}</footer></body></html>`;
   const w = window.open('', '_blank'); if (!w) { alert('Allow pop-ups for this page to make the PDF.'); return; } w.document.write(html); w.document.close(); w.focus(); setTimeout(() => w.print(), 300); $('#pdfdlg').close(); }
 
 // ---------- wiring
