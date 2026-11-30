@@ -570,6 +570,63 @@ function v3box(pos, col, c, s, rgb) { const [x, y, z] = c, [a, b, d] = s; const 
 // stand-in figure until the real model is loaded: +z is the way he faces (game yaw 0)
 function v3figure() { const p = [], c = []; v3box(p, c, [0, 38, 0], [20, 22, 15], [0.55, 0.33, 0.14]); v3box(p, c, [0, 20, 0], [21, 9, 16], [0.95, 0.8, 0.15]); v3box(p, c, [-10, 6, 2], [7, 6, 11], [0.5, 0.3, 0.12]); v3box(p, c, [10, 6, 2], [7, 6, 11], [0.5, 0.3, 0.12]);
   v3box(p, c, [0, 72, 4], [17, 14, 15], [0.6, 0.37, 0.16]); v3box(p, c, [0, 68, 22], [9, 6, 6], [0.85, 0.7, 0.5]); v3box(p, c, [0, 44, -20], [16, 17, 8], [0.15, 0.35, 0.85]); v3box(p, c, [0, 74, -24], [7, 8, 7], [0.85, 0.15, 0.12]); v3box(p, c, [0, 72, -33], [3, 3, 6], [0.95, 0.75, 0.1]); return v3buf(p, c); }
+// ---------- Banjo's real model (data/banjo/banjo.json, read from the user's ROM by tools/banjo_model.js): textures, skeleton, animations.
+// Bone matrices are built the game's way (animationfile.c spline keys, code_630D0.c animMtxList_setBoned); vertices are skinned on the CPU.
+const BJ = { d: null, tried: false, gl: null };
+const BJANIM = { IDLE: [0x6F, 5.5, 1], LANDING: [0x6F, 5.5, 1], WALK_SLOW: [0x3, 0.43, 1], WALK: [0x3, 0.43, 1], WALK_FAST: [0xC, 0.66, 1], WALK_CREEP: [0x2, 0.43, 1], ROLL: [0xC, 0.66, 1],
+  JUMP: [0x8, 1.2, 0], FALL: [0xB0, 0.8, 1], TUMBLE: [0x68, 0.35, 1], CLAW: [0x5, 1.3, 0], PUNCH: [0x5, 1.3, 0], CROUCH: [0x10C, 0.5, 1], SKID: [0xE, 0.5, 0], BBUSTER: [0x1D, 1, 0], BFLIP: [0x4B, 1, 0],
+  BBARGE: [0x1C, 1, 0, 0.565], BEAK_BARGE: [0x1C, 1, 0, 0.565], SLIDE: [0x5A, 1, 1], BFLAP: [0x17, 0.4, 1], BPECK: [0x1A, 0.4, 1], SWIM_IDLE: [0x57, 1.2, 1], LAND_WATER: [0x57, 1.2, 1], SWIM: [0x39, 0.8, 1],
+  DIVE_IDLE: [0x70, 1.2, 1], DIVE_B: [0x71, 0.8, 1], DIVE_A: [0x3F, 0.8, 1], DIVE_ENTER: [0x3C, 0.8, 0], TROT_ENTER: [0x16, 1, 0], TROT_IDLE: [0x26, 1.2, 1], TROT_DRONE: [0x26, 1.2, 1], TROT_WALK: [0x15, 0.5, 1],
+  TROT_EXIT: [0x7, 0.6, 0], TROT_JUMP: [0x27, 1, 0], TROT_FALL: [0x27, 1, 0], TROT_SLIDE: [0x26, 1.2, 1], TWIRL: [0x6F, 5.5, 1], SHOCK_CHARGE: [0x26, 1.2, 1], SHOCK_JUMP: [0x27, 1, 0] };
+const KZUP = /^(TROT_|BBARGE|BEAK_BARGE|BBUSTER|BFLIP|BFLAP|BPECK|SHOCK_|DIVE_)/, KZFEET = /^(TROT_|SHOCK_)/;
+async function bjLoad() { if (BJ.tried) return BJ.d; BJ.tried = true; try { BJ.d = await api('/api/banjo'); } catch (e) { BJ.err = e.message; BJ.d = null; } if (BJ.d && !BJ.d.verts) { BJ.err = BJ.d.error; BJ.d = null; } return BJ.d; }
+function bjInit() { const gl = V3.gl, d = BJ.d; if (!d || BJ.gl) return; const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; }; const p = gl.createProgram();
+  gl.attachShader(p, sh(gl.VERTEX_SHADER, 'attribute vec3 p; attribute vec2 t; attribute vec4 c; uniform mat4 m; varying vec2 vt; varying vec4 vc; void main(){ gl_Position = m * vec4(p, 1.0); vt = t; vc = c; }'));
+  gl.attachShader(p, sh(gl.FRAGMENT_SHADER, 'precision mediump float; varying vec2 vt; varying vec4 vc; uniform sampler2D s; uniform float ut; void main(){ vec4 x = ut > 0.5 ? texture2D(s, vt) * vc : vc; if (x.a < 0.4) discard; gl_FragColor = vec4(x.rgb, 1.0); }'));
+  gl.linkProgram(p); const G = BJ.gl = { p, aP: gl.getAttribLocation(p, 'p'), aT: gl.getAttribLocation(p, 't'), aC: gl.getAttribLocation(p, 'c'), uM: gl.getUniformLocation(p, 'm'), uT: gl.getUniformLocation(p, 'ut') };
+  const n = d.verts.length; const uv = new Float32Array(2 * n), col = new Float32Array(4 * n); d.verts.forEach((v, i) => { uv[2 * i] = v[3]; uv[2 * i + 1] = v[4]; for (let k = 0; k < 4; k++) col[4 * i + k] = v[5 + k] / 255; });
+  G.pos = new Float32Array(3 * n); G.bP = gl.createBuffer(); G.bT = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, G.bT); gl.bufferData(gl.ARRAY_BUFFER, uv, gl.STATIC_DRAW); G.bC = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, G.bC); gl.bufferData(gl.ARRAY_BUFFER, col, gl.STATIC_DRAW);
+  const WR = [gl.REPEAT, gl.MIRRORED_REPEAT, gl.CLAMP_TO_EDGE, gl.CLAMP_TO_EDGE];
+  G.tex = d.textures.map(t => { const o = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, o); const b = Uint8Array.from(atob(t.rgba), ch => ch.charCodeAt(0)); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, t.w, t.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, b); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); return o; });
+  G.groups = d.groups.map(g => { const b = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(g.idx), gl.STATIC_DRAW); return { b, n: g.idx.length, tex: g.tex, ws: WR[g.cms], wt: WR[g.cmt], cond: g.cond }; }); }
+// the game's 4-knot Catmull-Rom (code_B9770.c glspline_catmull_rom_interpolate) and key lookup (animationfile.c)
+const bjCR = (x, k) => { x = Math.max(0, Math.min(1, x)); const a = -0.5 * k[0] + 1.5 * k[1] - 1.5 * k[2] + 0.5 * k[3], b = k[0] - 2.5 * k[1] + 2 * k[2] - 0.5 * k[3], c = -0.5 * k[0] + 0.5 * k[2]; return ((a * x + b) * x + c) * x + k[1]; };
+const BJDEF = [0, 0, 0, 1, 1, 1, 0, 0, 0];
+function bjKey(A, comp, K, time) { const n = K.length, ti = Math.trunc(time); let f = K[0];
+  if (ti < f[2]) { const k2 = f[3] / 64; return bjCR((time - A.first) / (f[2] - A.first), [BJDEF[comp], BJDEF[comp], k2, f[0] === 1 && n >= 2 ? K[1][3] / 64 : k2]); }
+  const L = K[n - 1]; if (ti >= L[2]) { const k1 = L[3] / 64; return bjCR(time - L[2], [L[1] === 1 && n >= 2 ? K[n - 2][3] / 64 : k1, k1, k1, k1]); }
+  let lo = 0, hi = n - 1; while (lo + 1 < hi) { const m = lo + ((hi - lo) >> 1); if (K[m][2] <= ti) lo = m; else hi = m; }
+  const a = K[lo], b = K[hi], k1 = a[3] / 64, k2 = b[3] / 64, t = (time - a[2]) / (b[2] - a[2]); if (a[1] === 0 && b[0] === 0) return k1 + (k2 - k1) * t;
+  return bjCR(t, [a[1] === 1 && lo - 1 >= 0 ? K[lo - 1][3] / 64 : k1, k1, k2, b[0] === 1 && hi + 1 < n ? K[hi + 1][3] / 64 : k2]); }
+// row-vector 4x4 matrices as the game keeps them (mlmtx.c): v' = v * M, M[r * 4 + c]
+const bjI = () => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+const bjTr = (m, x, y, z) => { for (let j = 0; j < 3; j++) m[12 + j] += m[j] * x + m[4 + j] * y + m[8 + j] * z; };
+const bjRot = (m, ax, deg) => { if (!deg) return; const r = deg * Math.PI / 180, s = Math.sin(r), c = Math.cos(r); const [i, k, sg] = ax === 'p' ? [1, 2, 1] : ax === 'y' ? [0, 2, -1] : [0, 1, 1];
+  for (let j = 0; j < 3; j++) { const a = m[i * 4 + j], b = m[k * 4 + j]; m[i * 4 + j] = a * c + sg * b * s; m[k * 4 + j] = -sg * a * s + b * c; } };
+function bjPose(A, prog) { const d = BJ.d, time = A.first + prog * (A.last - A.first), bt = {};
+  for (const [bone, comp, K] of A.el) { const t = bt[bone] || (bt[bone] = BJDEF.slice()); t[comp] = bjKey(A, comp, K, time); }
+  const M = []; d.skel.bones.forEach((e, i) => { const t = bt[e.bone] || BJDEF; const m = e.parent < 0 ? bjI() : M[e.parent].slice(); const sc = d.skel.scale;
+    bjTr(m, e.pivot[0] + sc * t[6], e.pivot[1] + sc * t[7], e.pivot[2] + sc * t[8]);
+    const R = bjI(); bjRot(R, 'r', t[2]); bjRot(R, 'y', t[1]); bjRot(R, 'p', t[0]); const o = m.slice(); for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) m[r * 4 + c] = R[r * 4] * o[c] + R[r * 4 + 1] * o[4 + c] + R[r * 4 + 2] * o[8 + c];
+    for (let c = 0; c < 3; c++) { m[c] *= t[3]; m[4 + c] *= t[4]; m[8 + c] *= t[5]; } bjTr(m, -e.pivot[0], -e.pivot[1], -e.pivot[2]); M.push(m); }); return M; }
+function bjSel(st) { const s = { 26: 1, 27: 1 }; for (const i of [18, 19, 20, 21, 22, 23, 24, 25, 34, 35, 36, 37, 38, 39, 40, 41]) s[i] = 1;
+  if (KZUP.test(st)) for (const i of [1, 9, 12, 15]) s[i] = 1; if (KZFEET.test(st)) for (const i of [2, 10, 13, 16]) s[i] = 1; return s; }
+// draw Banjo at trace row i (state, seconds in that state)
+function bjDraw(vp, f, i) { const gl = V3.gl, d = BJ.d; if (!d) return false; bjInit(); const G = BJ.gl; const st = String(V3.names[f[4]] || 'IDLE'); const a = BJANIM[st] || BJANIM.IDLE; const A = d.anims[a[0]] || d.anims[0x6F]; if (!A) return false;
+  const sec = (V3.secs && V3.secs[i]) || 0; let p = sec / a[1]; p = a[2] ? p - Math.floor(p) : Math.min(p, a[3] || 0.9999); const M = bjPose(A, p);
+  const yaw = f[3] * Math.PI / 180, s = Math.sin(yaw), c = Math.cos(yaw), P = G.pos;
+  d.verts.forEach((v, k) => { let x = v[0], y = v[1], z = v[2]; const m = v[9] >= 0 ? M[v[9]] : null; if (m) { const X = x * m[0] + y * m[4] + z * m[8] + m[12], Y = x * m[1] + y * m[5] + z * m[9] + m[13], Z = x * m[2] + y * m[6] + z * m[10] + m[14]; x = X; y = Y; z = Z; }
+    P[3 * k] = f[0] + x * c + z * s; P[3 * k + 1] = f[1] + 2 + y; P[3 * k + 2] = f[2] - x * s + z * c; });
+  gl.useProgram(G.p); gl.uniformMatrix4fv(G.uM, false, vp); gl.disable(gl.CULL_FACE);
+  gl.bindBuffer(gl.ARRAY_BUFFER, G.bP); gl.bufferData(gl.ARRAY_BUFFER, P, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(G.aP); gl.vertexAttribPointer(G.aP, 3, gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, G.bT); gl.enableVertexAttribArray(G.aT); gl.vertexAttribPointer(G.aT, 2, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, G.bC); gl.enableVertexAttribArray(G.aC); gl.vertexAttribPointer(G.aC, 4, gl.FLOAT, false, 0, 0);
+  const sel = bjSel(st);
+  for (const g of G.groups) { const cd = d.conds[g.cond]; if (cd.some(([ix, ch]) => (sel[ix] | 0) !== ch)) continue;
+    if (g.tex >= 0) { gl.bindTexture(gl.TEXTURE_2D, G.tex[g.tex]); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, g.ws); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, g.wt); gl.uniform1f(G.uT, 1); } else gl.uniform1f(G.uT, 0);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, g.b); gl.drawElements(gl.TRIANGLES, g.n, gl.UNSIGNED_SHORT, 0); }
+  gl.disableVertexAttribArray(G.aT); gl.useProgram(V3.prog); gl.enableVertexAttribArray(V3.aP); gl.enableVertexAttribArray(V3.aC); return true; }
+// seconds since each trace row's state began (for the animation clock)
+function bjSecs(tr, rate) { const out = new Float32Array(tr.length); const fps = rate === 30 ? 60 : 50; let t = 0; for (let i = 0; i < tr.length; i++) { if (i && tr[i][4] !== tr[i - 1][4]) t = 0; else if (i) t += (tr[i][6] || 2) / fps; out[i] = t; } return out; }
 async function v3room(map, ver) { if (V3.map === map && V3.ver === ver && V3.room) return; $('#v3msg').textContent = 'Loading the room (the first time its file is downloaded)…'; const d = await api('/api/roommap?map=' + map + '&ver=' + ver); const y0 = d.min[1], yr = (d.max[1] - d.min[1]) || 1;
   V3.room = { d, solid: v3mesh(d.tris || [], false, y0, yr), water: v3mesh(d.wtris || [], true, y0, yr) }; V3.map = map; V3.ver = ver; V3.fig = V3.fig || v3figure();
   V3.room.spots = v3buf([], []); V3.spotList = []; v3clips(map, ver);
@@ -584,7 +641,7 @@ function v3draw() { const gl = V3.gl; if (!gl) return; const c = $('#v3'); const
   if (V3.trailBuf) v3use(V3.trailBuf, gl.LINE_STRIP, vp);
   if ($('#v3spots').checked) v3use(V3.room.spots, gl.POINTS, vp, Math.max(3, Math.min(9, 5000 / V3.dist)));
   if (V3.markBuf) v3use(V3.markBuf, gl.TRIANGLES, vp);
-  if (f) { const a = f[3] * Math.PI / 180, s = Math.sin(a), co = Math.cos(a); const M = new Float32Array([co, 0, -s, 0, 0, 1, 0, 0, s, 0, co, 0, f[0], f[1], f[2], 1]); v3use(V3.fig, gl.TRIANGLES, m4.mul(vp, M)); }
+  if (f && !bjDraw(vp, f, Math.min(V3.i, V3.trace.length - 1))) { const a = f[3] * Math.PI / 180, s = Math.sin(a), co = Math.cos(a); const M = new Float32Array([co, 0, -s, 0, 0, 1, 0, 0, s, 0, co, 0, f[0], f[1], f[2], 1]); v3use(V3.fig, gl.TRIANGLES, m4.mul(vp, M)); }
   gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); v3use(V3.room.water, gl.TRIANGLES, vp); gl.depthMask(true);
   if (f) { const st = V3.names[f[4]] || ('0x' + (+f[4]).toString(16)); const hs = V3.i > 0 ? Math.hypot(f[0] - V3.trace[V3.i - 1][0], f[2] - V3.trace[V3.i - 1][2]) * V3.rate * 2 / (f[6] || 2) : 0;
     $('#v3read').innerHTML = `<b>Update ${V3.i}</b> of ${V3.trace.length - 1} &nbsp; x <b>${f[0].toFixed(3)}</b> &nbsp; y <b>${f[1].toFixed(3)}</b> &nbsp; z <b>${f[2].toFixed(3)}</b> &nbsp; facing <b>${(+f[3]).toFixed(2)}</b> &nbsp; speed <b>${hs.toFixed(0)}</b> &nbsp; vertical <b>${(+f[5]).toFixed(0)}</b> &nbsp; <span class="tag" style="margin:0">${esc(String(st).replace(/_/g, ' ').toLowerCase())}</span>${f[6] === 3 ? ' <span class="tag bad" style="margin:0">lag update</span>' : ''}${V3.phases ? ' &nbsp; <b>' + esc(V3.phases[f[7]]) + '</b> &nbsp; <span class="mut">stick ' + f[8] + ', ' + f[9] + (f[6] > 3 ? ' · ' + f[6] + ' frames (pause)' : '') + '</span>' : ''}`; $('#v3scrub').value = V3.i; } }
@@ -603,7 +660,7 @@ function v3floor(tr) { const T = V3.room && V3.room.d.tris; if (!T) { for (const
       const y = l1 * T[i + 1] + l2 * T[i + 4] + l3 * T[i + 7]; if (best === null || Math.abs(y - ref) < Math.abs(best - ref)) best = y; }
     f[1] = best ?? ref; ref = f[1]; } }
 function v3marks() { const p = [], c = []; for (const m of V3.marks) v3box(p, c, [m[0], m[1] + 4, m[2]], [9, 4, 9], m[3]); V3.markBuf = p.length ? v3buf(p, c) : null; }
-function v3setTrace(tr, names, meta) { V3.trace = tr; V3.names = names || {}; V3.phases = meta.phases || null; { let h = ''; if (V3.phases) { let last = -1; tr.forEach((f, i) => { if (f[7] !== last) { last = f[7]; h += `<button class="btn" data-vph="${i}" style="padding:3px 10px">${esc(V3.phases[last])}</button>`; } }); } $('#v3phases').innerHTML = h ? '<span class="mut">Jump to</span>' + h : ''; } V3.i = 0; V3.playing = false; V3.rate = meta.rate || 25; V3.title = meta.title || ''; $('#v3title').textContent = V3.title; $('#v3scrub').max = tr.length - 1; $('#v3play').textContent = 'Play';
+function v3setTrace(tr, names, meta) { V3.trace = tr; V3.names = names || {}; V3.secs = bjSecs(tr, meta.rate || 25); if (!BJ.tried) bjLoad().then(() => v3draw()); V3.phases = meta.phases || null; { let h = ''; if (V3.phases) { let last = -1; tr.forEach((f, i) => { if (f[7] !== last) { last = f[7]; h += `<button class="btn" data-vph="${i}" style="padding:3px 10px">${esc(V3.phases[last])}</button>`; } }); } $('#v3phases').innerHTML = h ? '<span class="mut">Jump to</span>' + h : ''; } V3.i = 0; V3.playing = false; V3.rate = meta.rate || 25; V3.title = meta.title || ''; $('#v3title').textContent = V3.title; $('#v3scrub').max = tr.length - 1; $('#v3play').textContent = 'Play';
   const p = [], c = []; for (const f of tr) { p.push(f[0], f[1] + 2, f[2]); c.push(1, 0.36, 0.56, 1); } V3.trailBuf = v3buf(p, c); V3.marks = (meta.marks || []); v3marks(); V3.follow = true; $('#v3follow').checked = true; V3.dist = Math.min(V3.dist, 1200); v3draw(); }
 function v3tick(t) { if (V3.playing && V3.trace) { V3.acc += (t - V3.last) / 1000 * V3.rate * V3.speed; let moved = false; while (V3.acc >= 1) { V3.acc -= 1; if (V3.i < V3.trace.length - 1) { V3.i++; moved = true; } else { V3.playing = false; $('#v3play').textContent = 'Play'; } } if (moved) v3draw(); } V3.last = t; requestAnimationFrame(v3tick); }
 // click on the room: the nearest triangle hit by the ray under the pointer
