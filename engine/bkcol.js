@@ -213,7 +213,7 @@ class World {
       const x = this._cl_line(this.xlu, start, end, normal_out, filt);
       res = x || o;
     } else res = this._cl_line(this.opa, start, end, normal_out, filt);
-    if (this.props.length) for (const p of this._propsFor(start, end, this.margin, true)) { const t = this._propLine(p, start, end, normal_out, filt); if (t) res = t; }
+    if (this.props.length) for (const p of this._propsFor(start, end, this.margin, true)) { const t = this._propLine(p, start, end, normal_out, filt); if (t) { res = t; if (this._carryProbe && p.carry) this._carryHit = { p, t, pt: end.slice() }; } }   // a carrying actor (ACTOR_FLAG_UNKNOWN_14) hit by the player's collision: remembered with the hit point
     return res;
   }
   _fast_check(cl, p1, p2, vel, margin, filt) {

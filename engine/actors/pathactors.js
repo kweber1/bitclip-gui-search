@@ -18,7 +18,7 @@ class Gloop extends PathMover {
 }
 const BLINK = [0, 0, 0, 1, 1, 1];   // D_80390FF4 / D_80390DA0
 class BlinkPlatform extends PathMover {
-  constructor(a, env) { super(a, env); this.leaf = a.id === 0xF1; this.name = this.leaf ? 'leaf boat' : 'magic carpet'; this.N = this.leaf ? 15 : 45; this.cnt = 0; this.alpha = 255; this.shown = 1; this.solid = true; this.vinit = false; this.state = 1; if (!this.leaf) this.pitch = 0;
+  constructor(a, env) { super(a, env); this.leaf = a.id === 0xF1; this.name = this.leaf ? 'leaf boat' : 'magic carpet'; this.N = this.leaf ? 15 : 45; this.collidable = false; this.cnt = 0; this.alpha = 255; this.shown = 1; this.solid = true; this.vinit = false; this.state = 1; if (!this.leaf) this.pitch = 0;
     this.L = { u0: [0, 0, 0], uC: [0, 0, 0], u18: [0, 0, 0], u24: [0, 0, 0], u30: [0, 0, 0], u3C: [0, 0, 0], u48: [0, 0, 0], u54: this.pos.slice(), u60: [0, this.yaw, 0], u6C: 90 }; this.life = 0; this.u10_12 = 0; this.w = [0, 0, 0]; }
   go(n) { if (this.leaf) this.state = n; else this.setStateDir(n, 0.02, 1); }   // subaddie_set_state / subaddie_set_state_with_direction(n, 0.02, forwards)
   update() { if (this.dead) return; const env = this.env, L = this.L;
@@ -43,9 +43,10 @@ class BlinkPlatform extends PathMover {
 }
 BlinkPlatform.MOVING_SOLID = true;
 class EggPot extends PathMover {
-  constructor(a, env) { super(a, env); this.name = "rubee's egg pot"; this.solid = false; }
+  constructor(a, env) { super(a, env); this.name = "rubee's egg pot"; this.solid = false; this.collidable = false; }
   update() { if (this.dead) return; this.speed = F(100 + 40 * (this.env.eggPot | 0)); this.stepPath(); this.animStep(); }
 }
+for (const K of [Gloop, BlinkPlatform, EggPot]) Object.defineProperty(K.prototype, 'hurtsPlayer', { get() { return false; } });   // touching them does not hurt Banjo
 const PATH_CLASSES = { 0xE6: Gloop, 0x123: BlinkPlatform, 0xF1: BlinkPlatform, 0x11D: EggPot };
 if (typeof module !== 'undefined' && module.exports) module.exports = { Gloop, BlinkPlatform, EggPot, PATH_CLASSES }; else Object.assign(root, { Gloop, BlinkPlatform, EggPot });
 })(typeof self !== 'undefined' ? self : this);

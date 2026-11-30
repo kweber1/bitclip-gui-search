@@ -267,6 +267,7 @@ class Player {
     this.canJumpOut = false; // D_8037C27E
     const d238 = [fsub(tgt[0], old[0]), fsub(tgt[1], old[1]), fsub(tgt[2], old[2])]; // D_8037C238: taken before the water clamp below
     if (this.colMode === 3 && this.tracker.unk59 && tgt[1] > fsub(this.tracker.posY, 70)) { tgt[1] = fsub(this.tracker.posY, 70); this.canJumpOut = true; this.vel[1] = F(1); }
+    if (this.carryOff) { for (let i = 0; i < 3; i++) tgt[i] = fadd(tgt[i], this.carryOff[i]); this.carryOff = null; }   // playerPosition_applyOffset: a carrying actor moved the spot Banjo stood on last update (code_A5BC0.c func_80330FF4)
     if (this.preCollide) this.preCollide(tgt); // module hook (e.g. climbing, collision mode 5: func_80293440)
     // bafalldamage_update: runs after physics, before collision (uses the stable flag from the previous update and the uncollided position)
     if (this.isStable()) { this.fallStart = tgt.map(F); }
@@ -279,7 +280,8 @@ class Player {
     this.colH = ease(this.colHT, this.colH); this.colR = ease(this.colRT, this.colR);
     const r = this.ghost === 'flat' ? { result: [tgt[0], this.floorY(), tgt[2]], grounded: true, hold_counter_after: 0, held: false, hits: 0, result_bits: null }
       : this.ghost ? { result: tgt, grounded: false, hold_counter_after: 0, held: false, hits: 0, result_bits: null }
-      : BK.predict(this.world, old, tgt, { grounded: this.grounded, tracker: this.tracker, hold_counter: this.holdCounter, height: this.colH, radius: this.colR, d238 });
+      : (this.world._carryHit = null, this.world._carryProbe = true, BK.predict(this.world, old, tgt, { grounded: this.grounded, tracker: this.tracker, hold_counter: this.holdCounter, height: this.colH, radius: this.colR, d238 }));   /* D_8037C27A: lines checked during the player's collision record a carrying actor's triangle (code_A5BC0.c, D_8038341C) */
+    this.world._carryProbe = false;
     const res = r.result.map(F); this.pos = res; this.grounded = !!r.grounded; this.holdCounter = r.hold_counter_after;
     this.wallHits = r.hits | 0; this.wallFlags = r.last_flags | 0; if (r.last_n) this.wallN = r.last_n.map(F); else if (!r.hits) this.wallN = [0, 0, 0];
     const fy = this.floorY(); const wy = this.tracker.posY; if (this.tracker.unk59) this.waterBelow = res[1] < wy; // D_8037C278 (water surface, not the floor)

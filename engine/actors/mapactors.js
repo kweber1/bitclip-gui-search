@@ -32,7 +32,7 @@ function attachBaddies(world, R, o) { const list = []; const mapLine = (st, en, 
         if (cm.skel && cm.skel.bones && cm.skel.bones.length) hh.pose = (id, t) => { const A = R.anims[id]; return A ? KA.boneMatrices(cm.skel, KA.boneList(A, t, null, null)) : null; }; }
       hh.jiggyIndex = R.actors.findIndex(x => x.id === 0x46); }
     if (K.MOVING_SOLID && m && m.col) { const cl = BK.load_model(m.col, 'actor ' + a.name); if (cl) { const pr = { name: 'actor marker 0x' + (a.marker | 0).toString(16) + ' ' + a.name + ' (moving)', kind: 'actor', cl, pos: hh.pos.slice(), rot: [0, 0, 0], sc: F(1), cube: null, order: 0 };   // its collision moves with it
-        const tag = 'actor marker 0x' + (a.marker | 0).toString(16) + ' '; hh.prop = pr; hh.world = world; world.props = (world.props || []).filter(p => !(p.kind === 'actor' && p.name && p.name.startsWith(tag) && !p.name.endsWith('(moving)'))).concat([pr]);   /* the savestate's still copy of it goes */ world._groups = null; hh.placeProp(); } }
+        const tag = 'actor marker 0x' + (a.marker | 0).toString(16) + ' '; pr.owner = hh; pr.carry = !!(a.flags & 0x4000); hh.prop = pr; hh.world = world; world.props = (world.props || []).filter(p => !(p.kind === 'actor' && p.name && p.name.startsWith(tag) && !p.name.endsWith('(moving)'))).concat([pr]);   /* the savestate's still copy of it goes */ world._groups = null; hh.placeProp(); } }
     if (hh.solids) { const tag = 'actor marker 0x' + (a.marker | 0).toString(16) + ' '; hh.world = world; hh.solids = (world.props || []).filter(p => p.kind === 'actor' && p.name && p.name.startsWith(tag) && Math.hypot(p.pos[0] - a.pos[0], p.pos[1] - a.pos[1], p.pos[2] - a.pos[2]) < 50);   // its own solid prop (from the savestate), switched off when it goes
       if (!hh.solids.length && m && m.col) { const cl = BK.load_model(m.col, tag + 'model'); if (cl) { const pos = a.pos.map(F), rot = [0, F(a.yaw), 0], sc = F(a.scale || 1);   // not in the savestate (its model not loaded yet) or a typed start: its model's collision where the setup puts it
           const pr = { name: tag + 'model 0x' + (a.model | 0).toString(16) + ' (from the room\'s actor list)', kind: 'actor', cl, pos, rot, sc, cube: null, order: 0, W: BK.w2m(pos, rot, sc), M: BK.m2w(pos, rot, sc), R: BK.m2w(null, rot, F(1)), gn: F(cl.global_norm * sc) };
@@ -65,12 +65,27 @@ function playerPoint(player, P, current) { if (!P) return player.slice(); const 
 function pre(B, dt, player, P) { const e = B.env; e.dt = e.nextDt != null ? e.nextDt : F(dt); e.nextDt = F(dt);
   if (!e.seen) e.seen = { active: !(P && INTR.has(P.state)) }; e.player = playerPoint(player, P); e.feet = player.slice(); e.playerActive = e.seen.active; e.P = P; e.water = !!(P && P.inWater); }
 function post(B, player, P) { if (P && P.anim) BPOSE.track(P, B.env.nextDt); B.env.seen = { active: !(P && INTR.has(P.state)) }; }
+// a carrying actor (ACTOR_FLAG_UNKNOWN_14: the magic carpets, the leaf boat): code_A5BC0.c func_80330FF4. Before the actors move, the
+// point of its triangle Banjo's collision hit is kept as two numbers (code_B9090.c func_80340200); after they moved, if Banjo still stands
+// on that point (within 0.1) the point's new place, 10 lower, becomes an offset his next update adds after its physics.
+function carryBefore(world) { const ch = world._carryHit; if (!ch || !ch.p.owner || ch.p.owner.dead) return null; const A = ch.p.owner, t = ch.t;
+  const W = BK.w2m(A.pos.map(F), [F(A.pitch || 0), F(A.yaw), F(A.roll || 0)], F(A.scale || 1)); const q = W.apply(ch.pt.map(F)); const v = t.vi.map(x => x.map(F));
+  const ab = [0, 1, 2].map(k => F(v[1][k] - v[0][k])), ac = [0, 1, 2].map(k => F(v[2][k] - v[0][k]));
+  let n = [F(F(ab[1] * ac[2]) - F(ab[2] * ac[1])), F(F(ab[2] * ac[0]) - F(ab[0] * ac[2])), F(F(ab[0] * ac[1]) - F(ab[1] * ac[0]))];
+  if (n.some(x => 100000 < x || x < -100000)) n = n.map(x => F(x / 100000));
+  if (Math.sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]) < 0.001) return null;
+  let a = Math.abs(n[1]) < Math.abs(n[0]) ? 0 : 1; if (Math.abs(n[a]) < Math.abs(n[2])) a = 2; const i1 = (a + 1) % 3, i2 = (a + 2) % 3;
+  const p88 = [F(q[i1] - v[0][i1]), ab[i1], ac[i1]], p7C = [F(q[i2] - v[0][i2]), ab[i2], ac[i2]]; const d = F(F(p88[1] * p7C[2]) - F(p7C[1] * p88[2]));
+  return { A, v, ab, ac, u: F(F(F(p88[0] * p7C[2]) - F(p7C[0] * p88[2])) / d), w: F(F(F(p88[1] * p7C[0]) - F(p7C[1] * p88[0])) / d), pt: ch.pt.map(F) }; }
+function carryAfter(c, P) { if (!c || !P || c.A.dead) return; const pp = P.pos; const d = Math.sqrt((pp[0] - c.pt[0]) ** 2 + (pp[1] - c.pt[1]) ** 2 + (pp[2] - c.pt[2]) ** 2); if (0.1 < d) return;   // func_80340020
+  const m = [0, 1, 2].map(k => F(F(c.v[0][k] + F(c.u * c.ab[k])) + F(c.w * c.ac[k]))); const M = BK.m2w(c.A.pos.map(F), [F(c.A.pitch || 0), F(c.A.yaw), F(c.A.roll || 0)], F(c.A.scale || 1)); const q = M.apply(m);
+  q[1] = F(q[1] - 10); P.carryOff = [F(q[0] - pp[0]), F(q[1] - pp[1]), F(q[2] - pp[2])]; }
 function attach(world, map, R, o = {}) {
   const B = attachBaddies(world, R, Object.assign({ map }, o));
   const sp = (R && R.special || []).find(x => x.kind === 'clanker');
   if (map !== 0x0B || !sp) { if (!B.list.length) return null;
     world.actors = { baddies: B.list, env: B.env,
-      tick(dt, player, P) { pre(B, dt, player, P); for (const h of B.list) if (h.preUpdate) h.preUpdate(); for (const h of B.list) if (h.children) for (const c of h.children) c.update(); for (const h of B.list) h.update(); contacts(B, P); for (const h of B.list) if (h.post) h.post(); for (const h of B.list) if (h.draw) h.draw(); B.env.globalTimer++; post(B, player, P); },
+      tick(dt, player, P) { pre(B, dt, player, P); const cr = carryBefore(world); for (const h of B.list) if (h.preUpdate) h.preUpdate(); for (const h of B.list) if (h.children) for (const c of h.children) c.update(); for (const h of B.list) h.update(); contacts(B, P); for (const h of B.list) if (h.post) h.post(); carryAfter(cr, P); for (const h of B.list) if (h.draw) h.draw(); B.env.globalTimer++; post(B, player, P); },
       save() { return { b: B.list.map(h => h.save()), g: B.env.globalTimer, sm: B.env.splineMode || 0, i: B.env.iframes, nd: B.env.nextDt, sn: B.env.seen, pa: JSON.stringify(B.env.paths || []), it: B.env.items.map(i => i.gone), pk: (B.env.pickups || []).map(q => q.gone), rng: B.env.rand && B.env.rand.state ? B.env.rand.state() : null }; },
       restore(s) { s.b.forEach((x, i) => B.list[i].restore(x)); B.env.globalTimer = s.g; B.env.splineMode = s.sm || 0; B.env.iframes = s.i || 0; B.env.nextDt = s.nd; B.env.seen = s.sn; B.env.paths = JSON.parse(s.pa || '[]'); if (s.it) s.it.forEach((g, k) => { if (B.env.items[k]) B.env.items[k].gone = g; }); if (s.pk) s.pk.forEach((g, k) => { if (B.env.pickups[k]) B.env.pickups[k].gone = g; }); if (s.rng && B.env.rand) { B.env.rand.e0 = s.rng[0]; B.env.rand.e4 = s.rng[1]; B.env.rand.e8 = s.rng[2]; } } };
     world.actors.initial = world.actors.save(); return world.actors; }
@@ -88,7 +103,7 @@ function attach(world, map, R, o = {}) {
   const keys = ['state', 'unk8', 'unk3C', 'unk4C', 'unk50', 'unk54', 'met', 'timeDelta', 'draws'];
   world.actors = { clanker: C, prop,
     baddies: B.list, env: B.env,
-    tick(dt, player, P) { pre(B, dt, player, P); for (const h of B.list) if (h.preUpdate) h.preUpdate(); for (const h of B.list) if (h.children) for (const c of h.children) c.update(); for (const h of B.list) h.update(); contacts(B, P); for (const h of B.list) if (h.post) h.post(); for (const h of B.list) if (h.draw) h.draw(); B.env.globalTimer++; post(B, player, P); C.update(dt, player); place(); pose(player); world._groups = null; },
+    tick(dt, player, P) { pre(B, dt, player, P); const cr = carryBefore(world); for (const h of B.list) if (h.preUpdate) h.preUpdate(); for (const h of B.list) if (h.children) for (const c of h.children) c.update(); for (const h of B.list) h.update(); contacts(B, P); for (const h of B.list) if (h.post) h.post(); carryAfter(cr, P); for (const h of B.list) if (h.draw) h.draw(); B.env.globalTimer++; post(B, player, P); C.update(dt, player); place(); pose(player); world._groups = null; },
     save() { const s = { pk: (B.env.pickups || []).map(q => q.gone), b: B.list.map(h => h.save()), g: B.env.globalTimer, sm: B.env.splineMode || 0, i: B.env.iframes, nd: B.env.nextDt, sn: B.env.seen, pos: C.pos.slice(), anim: Object.assign({}, C.anim, { from: C.anim.from && Object.assign({}, C.anim.from) }), rng: C.rand && C.rand.state ? C.rand.state() : null, eyes }; for (const k of keys) s[k] = C[k]; return s; },
     restore(s) { s.b.forEach((x, i) => B.list[i].restore(x)); if (s.pk) s.pk.forEach((g, k) => { if (B.env.pickups[k]) B.env.pickups[k].gone = g; }); B.env.globalTimer = s.g; B.env.splineMode = s.sm || 0; B.env.iframes = s.i || 0; B.env.nextDt = s.nd; B.env.seen = s.sn; C.pos = s.pos.slice(); C.anim = Object.assign({}, s.anim, { from: s.anim.from && Object.assign({}, s.anim.from) }); for (const k of keys) C[k] = s[k]; if (s.rng && C.rand) { C.rand.e0 = s.rng[0]; C.rand.e4 = s.rng[1]; C.rand.e8 = s.rng[2]; } eyes = s.eyes; place(); pose(null); } };
   world.actors.initial = world.actors.save(); return world.actors; }
