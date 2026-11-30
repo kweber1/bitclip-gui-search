@@ -88,6 +88,10 @@ Route searches (`pathjob.js`, any room) run the room's actors every update from 
 | Conga and his oranges | `conga.js` | throws oranges at the ground near Banjo; at Banjo up the tree after egg hits |
 | Jinjos | `jinjo.js` | wave at random, hop round to face Banjo; collected on touch |
 | Loggo, Motzhand, fire, drips | `mmmprops.js`, `fx.js` | idle animations and their random draws; fire hurts on touch |
+| Nipper | `nipper.js` | attacks Banjo in front of him, vulnerable between attacks (120 / 80 / 40 updates), three hits |
+| Grabba | `grabba.js` | rises when Banjo is 1380-1560 away, hides after Banjo is near for a while |
+Not ported yet: Boss Boom Box (RBB), the yellow Flibbit (frog minigame), Zubbas, Gnawty, Mr. Vile, Tiptup's choir, Bottles' moles, the
+final fight, and anything that follows a spline path (actor_update_func_80326224 with a path, e.g. Gloop): those stand still.
 Touching (`engine/actors/collide.js`): Banjo's two touch spheres against each model's hitboxes (boxes, cylinders, spheres, following the
 bones for animated actors) or its centre sphere; the game's collision table picks what happens for Banjo's active move (claw, roll,
 barge, beak buster, peck, fast fall, wonderwing, plain contact): knockback or bounce (real recoil) and damage for Banjo, health and the

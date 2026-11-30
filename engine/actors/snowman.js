@@ -28,6 +28,7 @@ class Snowball extends Subaddie {
 }
 class Snowman extends Subaddie {
   constructor(a, env) { super(a, env); this.name = 'sir slush'; this.sel = a.selector | 0; this.vinit = false; this.rest = 0; this.inHand = 0; this.hat = 1; this.drawn = 0; this.children = []; this.ballR = 30; }
+  markerFor(v) { return v === 0xB ? 0x287 : 0xB1; }   // __chSnowman_func_802E1F70
   water() { const P = this.env.P; return !!(P && UNDER.has(P.state)); }
   inRange() { const p = this.env.feet || this.env.player; if (this.sel === 0x33 && (F(this.pos[1] + 500) < p[1] || p[1] < F(this.pos[1] - 500))) return false; return this.nearActive(2750) && !this.nearActive(500); }
   zone() { if (this.env.map !== 0x46) return false; const p = this.env.feet || this.env.player; return (p[0] - 350) ** 2 + (p[2] - 65) ** 2 < 900 * 900; }   // __chSnowman_CCW_playerInProtectedZone

@@ -73,9 +73,10 @@ function contacts(B, P) {
   for (let si = 0; si < 2; si++) { const r = SPHERES[si][1];   // the marker sits at Banjo's position (whole units), its offset to the sphere centre is kept as s16
     const c = pts ? [0, 1, 2].map(k => pp[k] + Math.trunc(pts[si][k] - P.pos[k])) : [pp[0], pp[1] + SPHERES[si][0], pp[2]];
     const all = B.list.some(h => h.children && h.children.length) ? B.list.flatMap(h => h.children ? h.children.concat([h]) : [h]) : B.list;   // thrown things (a Sir Slush's snowballs) touch too
-    for (const h of all) { if (h.dead || h.collidable === false || done.has(h)) continue; if (!touches(h, c, r)) continue; done.add(h); resolve(B, P, h); } } }
-function resolve(B, P, h) {
+    for (const h of all) { if (h.dead || h.collidable === false || done.has(h)) continue; const tv = touches(h, c, r); if (!tv) continue; done.add(h); resolve(B, P, h, tv); } } }
+function resolve(B, P, h, part) {
   const env = B.env; if (h.filter && !h.filter(P)) return;
+  if (h.markerFor) h.markerId = h.markerFor(part);   // func_803300C0: the marker id by the hitbox part touched (Nipper, Sir Slush)
   const row = TABLE[h.markerId]; const hb = hitbox(P, h);
   if (!row) { const hurts = h.hurtsPlayer; h.onTouchPlayer(P); if (hurts && env.iframes <= 0 && P.hit && P.state !== 0xE) { P.hit([h.pos[0], h.pos[1], h.pos[2]], 4); env.iframes = F(1.0); env.hits = (env.hits || 0) + 1; } return; }
   for (let k = 0; k < 11; k++) { const v = k < 10 ? row[1 + k] | row[0] : row[1 + k]; if (!v) continue; const c = COLS[k];
