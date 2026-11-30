@@ -11,6 +11,7 @@ const BK = require(path.join(E, 'bkcol.js')); global.BK = BK; const RM = require
       let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const L = Math.hypot(nx, ny, nz) || 1; ny /= L; if (onlyUp && Math.abs(ny) < 0.5) continue;
       out.push([a[0], a[2], b[0], b[2], c[0], c[2], Math.round((a[1] + b[1] + c[1]) / 3)]); for (const p of [a, b, c]) for (let i = 0; i < 3; i++) { if (p[i] < mn[i]) mn[i] = p[i]; if (p[i] > mx[i]) mx[i] = p[i]; } } };
   add(r.opa, floors, true); add(r.xlu, water, true);
+  if (!floors.length && ver === 'NTSC') { const rp = RM.loadRoom(await RM.roomFile(map, 'PAL')); add(rp.opa, floors, true); add(rp.xlu, water, true); if (!(r.props || []).length) r.props = rp.props; if (!(r.doors || []).length) r.doors = rp.doors; }   /* the NTSC files carry the clip lists without the room model: the floors are the same, so they are drawn from the PAL file */
   const props = (r.props || []).filter(p => p.position).map(p => ({ name: String(p.name || '').replace(/^ASSET_\w+?_MODEL_|^ACTOR_\w+?_/, '').replace(/_/g, ' ').toLowerCase(), x: p.position[0], y: p.position[1], z: p.position[2] })).slice(0, 400);
   const holds = (r.holds || []).slice(0, 4000).map(x => [x.x, x.z, x.clip ? 1 : 0, x.y]);
   const out = { map, version: ver, name: r.name, min: mn, max: mx, floors, water, props, doors: r.doors || [], holds };

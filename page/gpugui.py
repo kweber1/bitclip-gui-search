@@ -183,7 +183,7 @@ N810 = J(BKUNI, 'ntsc810', 'scan')
 def results810n(q):
     """NTSC 810 routes found from the page: ntsc810\\scan\\camf-gui<id>-b<N>.txt, lines starting CLIP are confirmed by the full simulator."""
     runs = []; rows = []
-    try: fs = sorted(f for f in os.listdir(N810) if re.match(r'^camf-gui\d+-b\d+\.txt$', f))
+    try: fs = sorted(f for f in os.listdir(N810) if re.match(r'^camf-gui\w+-b\d+\.txt$', f))
     except OSError: fs = []
     for f in fs:
         tag = f[5:-4]; n = 0
