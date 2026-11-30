@@ -1,7 +1,7 @@
 -- bk_drawprof.lua -- Claude 2026-11-30: bk_rngprof.lua plus what the game draws: at the start of the cube draw (func_80302C94) the
 -- viewport V:x,y,z,pitch,yaw; at every eye blink (func_803255FC, run for each drawn actor with ACTOR_FLAG_UNKNOWN_8) B:x,z,state,count of the actor
 -- (before the call), so the simulator's visibility can be compared actor by actor; at every new actor prop (func_8032F21C: a marker
--- spawned or moved to another cube) C:marker id:x,y,z. (A new file name: BizHawk keeps a config per Lua file.)
+-- spawned or moved to another cube) C:marker id:x,y,z; before each actor's update call A:x,z (so the numbers after it are that actor's). (A new file name: BizHawk keeps a config per Lua file.)
 -- who draws the game's random numbers. From a savestate (US 1.0 or PAL addresses from the decompilation's link maps; inputs as bk_actors.lua),
 -- an execute callback on randf (0x8034A390) records each call's return address; calls through randf2 / randi2 / func_8034A6FC /
 -- rand_shuffle are followed one frame up the stack to their caller. One line per frame: frame update-counter | addr addr ...
@@ -15,6 +15,7 @@ local W=PAL and {{0x8034AB4C,0x8034ABA4,20,'f6fc'},{0x8034ABA4,0x8034ABD8,20,'ra
   or {{0x8034A6FC,0x8034A754,20,'f6fc'},{0x8034A754,0x8034A788,20,'randf2'},{0x8034A7BC,0x8034A80C,20,'randi2'},{0x8034A85C,0x8034A900,28,'shuffle'}}
 local BLINK=PAL and 0x80325A4C or 0x803255FC; local NEWPROP=PAL and 0x8032F66C or 0x8032F21C; local CUBES=PAL and 0x80302E34 or 0x80302C94; local VP=PAL and 0x80280CD0 or 0x80280EB0
 local function f32(a) return memory.readfloat(a & 0x7FFFFF,true,D) end
+local ACTCALL=PAL and {0x80326DF4,0x80326E40} or {0x803269A4,0x803269F0}   -- the actor loop's two update calls (func_803268B4): s0 = the actor
 local OUT=os.getenv('CK_OUT'); local ok,err=xpcall(function()
   client.unpause(); pcall(client.SetSoundOn,false); pcall(emu.limitframerate,false); pcall(client.invisibleemulation,true)
   for i=1,60 do emu.frameadvance() end; if movie.isloaded() then movie.stop() end; savestate.load(os.getenv('CK_STATE'))
@@ -31,6 +32,8 @@ local OUT=os.getenv('CK_OUT'); local ok,err=xpcall(function()
   event.onmemoryexecute(function()
     local r=emu.getregisters(); local p=r['a1_lo'] & 0x7FFFFF; local m=r['a2_lo'] & 0x7FFFFF
     calls[#calls+1]=string.format('C:%x:%d,%d,%d',(u32(m+0x14)>>11)&0x3FF,memory.read_s32_be(p,D),memory.read_s32_be(p+4,D),memory.read_s32_be(p+8,D)) end, NEWPROP, 'newprop', 'System Bus')
+  for _,pc in ipairs(ACTCALL) do event.onmemoryexecute(function()
+    local a=emu.getregisters()['s0_lo'] & 0x7FFFFF; calls[#calls+1]=string.format('A:%.0f,%.0f',f32(a+4),f32(a+12)) end, pc, 'act'..pc, 'System Bus') end
   event.onmemoryexecute(function()
     calls[#calls+1]=string.format('V:%.3f,%.3f,%.3f,%.4f,%.4f',f32(VP),f32(VP+4),f32(VP+8),f32(VP+16),f32(VP+20)) end, CUBES, 'cubes', 'System Bus')
   local function row(fr) o:write(fr..' '..(UPD>0 and u32(UPD) or 0)..' | '..table.concat(calls,' ')..'\n'); calls={} end

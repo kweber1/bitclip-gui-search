@@ -13,8 +13,10 @@ class Gloop extends PathMover {
   constructor(a, env) { super(a, env); this.name = 'gloop'; this.collidable = false; this.vinit = false; }
   update() { if (this.dead) return; if (!this.vinit) this.vinit = true; this.stepPath();
     if (this.state === 2) { this.anim.once = false; if (this.wait !== 0) { this.setState(4); this.anim.once = true; } }
-    else if (this.state === 4) { this.anim.once = true; if (this.wait === 0) { this.setState(2); this.anim.once = false; } }
-    this.animStep(); }
+    else if (this.state === 4) { this.anim.once = true; if (this.wait === 0) { this.setState(2); this.anim.once = false; }
+      if (this.atAnim(0.6)) { const P = this.env.feet || this.env.player; if (P && Math.hypot(P[0] - this.pos[0], P[1] - this.pos[1], P[2] - this.pos[2]) < 1900) this.env.unsupported = (this.env.unsupported || 0) + 1;   // the bubble it blows (a new actor) is not simulated
+        this.rand.f(); } }   // chgloop_update: the bubble sound's random pitch
+    this.soundT = this.anim.t; this.animStep(); }   // sound_timer = the animation's timer before anctrl_update (code_9E370.c actor loop)
 }
 const BLINK = [0, 0, 0, 1, 1, 1];   // D_80390FF4 / D_80390DA0
 class BlinkPlatform extends PathMover {
@@ -49,6 +51,15 @@ class CarpetShadow extends Subaddie {
   update() { }
 }
 Object.defineProperty(CarpetShadow.prototype, 'hurtsPlayer', { get() { return false; } });
+// Banjo's shadow (src/core2/code_43800.c, actor 0x17): its update puts it at Banjo (as the actors see him) moved 180 toward the camera
+// of the last draw; its marker changes cube from there (the draw then moves the model under Banjo, which the marker does not follow)
+class PlayerShadow extends Subaddie {
+  constructor(a, env) { super(a, env); this.name = 'banjo shadow'; this.collidable = false; }
+  update() { const p = this.env.pBefore, v = this.env.viewBefore; if (!p) return; const q = p.map(F); if (!v) { this.pos = q; return; }
+    const d = [F(v[0] - q[0]), F(v[1] - q[1]), F(v[2] - q[2])]; const l = F(Math.sqrt(F(F(F(d[0] * d[0]) + F(d[1] * d[1])) + F(d[2] * d[2]))));
+    const k = l !== 0 ? F(180.0 / l) : F(1); this.pos = [F(q[0] + F(d[0] * k)), F(q[1] + F(d[1] * k)), F(q[2] + F(d[2] * k))]; }   // ml_vec3f_set_length_copy
+}
+Object.defineProperty(PlayerShadow.prototype, 'hurtsPlayer', { get() { return false; } }); PlayerShadow.prototype.yawFromDraw = true;   // (its draw turns it to the floor under Banjo: not simulated)
 class EggPot extends PathMover {
   constructor(a, env) { super(a, env); this.name = "rubee's egg pot"; this.solid = false; this.collidable = false; }
   update() { if (this.dead) return; this.speed = F(100 + 40 * (this.env.eggPot | 0)); this.stepPath(); this.animStep(); }
@@ -56,5 +67,5 @@ class EggPot extends PathMover {
 for (const K of [Gloop, BlinkPlatform, EggPot]) Object.defineProperty(K.prototype, 'hurtsPlayer', { get() { return false; } });   // touching them does not hurt Banjo
 const SHADOW = { CarpetShadow };
 const PATH_CLASSES = { 0xE6: Gloop, 0x123: BlinkPlatform, 0xF1: BlinkPlatform, 0x11D: EggPot };
-if (typeof module !== 'undefined' && module.exports) module.exports = { Gloop, BlinkPlatform, EggPot, PATH_CLASSES, CarpetShadow }; else Object.assign(root, { Gloop, BlinkPlatform, EggPot });
+if (typeof module !== 'undefined' && module.exports) module.exports = { Gloop, BlinkPlatform, EggPot, PATH_CLASSES, CarpetShadow, PlayerShadow }; else Object.assign(root, { Gloop, BlinkPlatform, EggPot });
 })(typeof self !== 'undefined' ? self : this);

@@ -7,8 +7,9 @@ const F = Math.fround;
 const { Subaddie } = typeof require !== 'undefined' ? require('./subaddie.js') : root;
 class Croctus extends Subaddie {
   constructor(a, env) { super(a, env); this.name = 'croctus'; this.n = a.selector | 0; this.vinit = false; }
-  get hidden() { const L = (this.env.list || []).filter(h => h.id === 0x1FA && !h.dead); return L.some(h => h.n < this.n); }
+  get hidden() { if (this._propOff != null) return !!this._propOff; const L = (this.env.list || []).filter(h => h.id === 0x1FA && !h.dead); return L.some(h => h.n < this.n); }
   get collidable() { return !this.hidden; } set collidable(v) { }
+  get propOff() { return this._propOff != null ? !!this._propOff : this.hidden; }   // the waiting ones have their prop switched off: the game does not update them (the savestate says which)
   ow() { } die() { }
   dur() { this.anim.dur = F(0.4 + 0.9999999999999999 * (F(5 - this.n) * 0.25)); }   // func_80387C90
   steps() { const dt = this.env.dt;

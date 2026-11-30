@@ -23,7 +23,8 @@ class View {
     this.P = [[-89.21774, 0, 45.168514251708984], [89.21774, 0, 45.168514251708984], [0, 93.9692611694336, 34.20201110839844], [0, -93.9692611694336, 34.20201110839844]].map(c => {
       let v = func_80256E24(r[0], r[1], F(c[0]), F(c[1]), F(c[2])); const l2 = dot3(v, v); if (l2 !== 0) { const inv = F(1.0 / F(Math.sqrt(l2))); v = v.map(x => fmul(x, inv)); }
       const p = this.pos; v.push(F(-fadd(fadd(fmul(p[0], v[0]), fmul(p[1], v[1])), fmul(p[2], v[2])))); return v; });
-    this.w = this.pos.map(v => Math.trunc(F(Math.trunc(v * 500.0) / 500.0))); }   // viewport_getPosition_vec3w (the cube sort's reference)
+    this.w = this.pos.map(v => Math.trunc(F(Math.trunc(v * 500.0) / 500.0)));   // viewport_getPosition_vec3w (the cube sort's reference)
+    this.look = func_80256E24(r[0], r[1], 0, 0, F(-1)); }   // viewport_update's look vector: (0, 0, -1) turned by pitch, then yaw   // viewport_getPosition_vec3w (the cube sort's reference)
   sphere(pos, r) { const d = [fsub(pos[0], this.pos[0]), fsub(pos[1], this.pos[1]), fsub(pos[2], this.pos[2])];   // viewport_func_8024DB50
     for (const p of this.P) if (r <= dot3(d, p)) return false; return true; }
   box(mn, mx) { for (const p of this.P) { let out = true;   // viewport_isBoundingBoxInFrustum: FALSE when all 8 corners are on the outer side of one plane
@@ -75,17 +76,28 @@ function cubeOrder(C, V) {
   return out; }
 // one draw pass: the drawables in draw order, the eye blinks of those drawn (one randf each in state 0). Returns the drawn ones.
 // cubes: Map key -> drawables (kept in the game's list order: each pass sorts them farthest first, a stable sort like __cube_sort's).
+// fxTouchSparkle_draw -> code_BD100.c func_80344138: a sprite is drawn when it is 0..20000 in front of the camera along its look vector,
+// and past 3000 only while its larger world side (x scale) is at least 0.1 of that depth
+function spriteDrawn(V, pos, scale, sw, sh) { const L = V.look; const d = [fsub(pos[0], V.pos[0]), fsub(pos[1], V.pos[1]), fsub(pos[2], V.pos[2])];
+  const z = fadd(fadd(fmul(L[0], d[0]), fmul(L[1], d[1])), fmul(L[2], d[2])); if (z < 0.0 || 20000.0 < z) return false;
+  const a = fmul(scale, F(sw)), b = fmul(scale, F(sh)), m = b <= a ? a : b; if (3000.0 < z && F(m / z) < F(0.1)) return false; return true; }
+function itemDrawn(V, d) { if (d.sprite) { if (!d.u124_7 || d.gone || !(d.u58 & 1) || d.propOn === 0) return false; return spriteDrawn(V, d.pos, F(d.scale || 1), d.sw, d.sh); }
+  if (d.ln == null) return false; return actorDrawn(V, d); }
+// one draw pass: every drawable's 'drawn' (marker unk14_21: cleared after each update, set by the draw), and the eye blinks of the drawn
+// actors with ACTOR_FLAG_UNKNOWN_8 (one randf each in state 0), in draw order. Returns the drawn blinkers.
+// cubes: Map key -> drawables (kept in the game's list order: each pass sorts them farthest first, a stable sort like __cube_sort's).
 function drawPass(C, cubes, V, rand) { const drawn = [], later = [];
+  for (const L of cubes.values()) for (const d of L) d.drawn = false;
   for (const key of cubeOrder(C, V)) { const L = cubes.get(key); if (!L || !L.length) continue;
     if (key !== 'out' && key !== 'global' && !V.cube(key.split(',').map(Number))) continue;
     if (L.length >= 2) { const dk = d => { const p = d.pos.map(v => Math.trunc(F(v)) << 16 >> 16); let s = 0; for (let k = 0; k < 3; k++) { const e = p[k] - V.w[k]; s = (s + Math.imul(e, e)) | 0; } return s; };   // s16 prop position vs vec3w
       const ks = new Map(L.map(d => [d, dk(d)])); L.sort((a, b) => ks.get(b) - ks.get(a)); }
-    for (const d of L) { if (!(d.flags & FLAG8)) continue; if (d.flags & FLAG17) { later.push(d); continue; } if (actorDrawn(V, d)) { drawn.push(d); d._pre = [d.blink | 0, d.blinkN | 0]; blink(d, rand); } } }
-  for (const d of later) if (actorDrawn(V, d)) { drawn.push(d); d._pre = [d.blink | 0, d.blinkN | 0]; blink(d, rand); }   // ACTOR_FLAG_UNKNOWN_17 (marker unk40_22): drawn after the cubes (core2_A5BC0_drawUnknownMarkers)
+    for (const d of L) { if (d.flags & FLAG17) { later.push(d); continue; } d.drawn = itemDrawn(V, d); if (d.drawn && (d.flags & FLAG8) && !d.sprite) { drawn.push(d); d._pre = [d.blink | 0, d.blinkN | 0]; blink(d, rand); } } }
+  for (const d of later) { d.drawn = itemDrawn(V, d); if (d.drawn && (d.flags & FLAG8) && !d.sprite) { drawn.push(d); d._pre = [d.blink | 0, d.blinkN | 0]; blink(d, rand); } }   // ACTOR_FLAG_UNKNOWN_17 (marker unk40_22): drawn after the cubes (core2_A5BC0_drawUnknownMarkers)
   return drawn; }
 function blink(d, rand) { const t = rand.tag; rand.tag = 'blink';
   switch (d.blink | 0) { case 0: if (rand.f() < 0.03) d.blink = 1; break; case 1: if (d.blinkN === 3) d.blink = 2; else d.blinkN++; break; case 2: d.blinkN--; if (d.blinkN === 0) d.blink = 0; break; }
   rand.tag = t; }
-const api = { View, modelDrawn, actorDrawn, cubeKey, cubeOrder, drawPass, blink, GATE, func_80256E24 };
+const api = { View, modelDrawn, actorDrawn, spriteDrawn, itemDrawn, cubeKey, cubeOrder, drawPass, blink, GATE, func_80256E24 };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.BKVIEW = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

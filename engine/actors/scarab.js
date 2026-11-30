@@ -51,7 +51,7 @@ class Scarab extends Subaddie {
     if (!this.vinit) { this.vinit = true; this.dives = 0; this.mode = 0; this.wait = 0; this.home = this.pos.map(v => s16(v)); if (this.C.buzz) { this.home[1] = s16(this.floorAt(this.pos)); const w = this.waterY(this.pos); if (this.home[1] < w) this.home[1] = s16(w); } else this.home[1] = s16(this.home[1] + 0xC8); this.los = 0; this.vol = null; this.setNext(1); }
     if (!this.near(4000)) { this.vol = null; return; }
     if (this.vol === null) this.vol = F(0.9);   // func_803584BC: the buzz starts at 0.9
-    if (this.state > 0 && this.state < 6) { let v = this.vol; const lo = this.mode === 1 ? 0.9 : 0.8, hi = this.mode === 1 ? 1.0 : 0.9;
+    if (this.state > 0 && this.state < 6) { let v = this.vol; const lo = F(this.mode === 1 ? 0.9 : 0.8), hi = F(this.mode === 1 ? 1.0 : 0.9);   // f32 limits (spAC / spA8 = 0.9f ...)
       if (v < lo) v = F(v + 0.02); else if (hi < v) v = F(v - 0.02); else { v = F(v + F(this.rand.f2(-0.05, 0.05))); v = v < lo ? F(lo) : hi < v ? F(hi) : v; } this.vol = v; }
     if (this.t25) {
       if (this.wait > 0) { this.wait = F(this.wait - dt); if (this.wait <= 0) { this.wait = 0; next = 2; } }
@@ -77,7 +77,7 @@ class Scarab extends Subaddie {
     this.sk.update(dt); this.anim = { id: this.sk.id, t: this.sk.p, dur: this.sk.dur, stopped: false }; }
   fromGame(g) { super.fromGame(g); this.vinit = !!g.volatileInit; const L = Buffer.from(g.local, 'hex'); this.t = F(L.readFloatBE(4)); this.from = [8, 0xC, 0x10].map(o => F(L.readFloatBE(o))); this.y0 = F(L.readFloatBE(0x14));
     this.to = [0x18, 0x1C, 0x20].map(o => F(L.readFloatBE(o))); this.y1 = F(L.readFloatBE(0x24)); this.wait = F(L.readFloatBE(0x28)); this.fade = F(L.readFloatBE(0x2C)); this.home = [L.readInt16BE(0x30), L.readInt16BE(0x32), L.readInt16BE(0x34)];
-    this.up = L.readInt16BE(0x36); if (this.C.buzz) { this.dives = L[0x38]; this.los = L[0x39]; this.mode = L[0x3A]; } else { this.dives = L[0x38]; this.mode = L[0x39]; } this.vol = L[0] ? F(0.85) : null;
+    this.up = L.readInt16BE(0x36); if (this.C.buzz) { this.dives = L[0x38]; this.los = L[0x39]; this.mode = L[0x3A]; } else { this.dives = L[0x38]; this.mode = L[0x39]; } this.vol = L[0] ? F(g.sfx0 != null ? g.sfx0 : 0.85) : null;   // the buzz's volume as the savestate has it (bkstate.js sfx0)
     if (g.skel) Object.assign(this.sk, { id: g.skel.id, p: F(g.skel.p), prev: F(g.skel.prev), dur: F(g.skel.dur), behavior: g.skel.behavior || 1, loops: g.skel.loops }); this.anim = { id: this.sk.id, t: this.sk.p, dur: this.sk.dur, stopped: false }; }
   save() { const s = super.save(); s.sk = this.sk.save(); return s; }
   restore(s) { const k = s.sk; super.restore(Object.assign({}, s, { sk: undefined })); this.sk = new Skel(); this.sk.restore(k); }

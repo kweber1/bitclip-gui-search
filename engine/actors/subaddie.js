@@ -32,6 +32,7 @@ class Subaddie {
     this.u38_31 = 0; this.u38_0 = false; this.u10_12 = 0; this.u170 = F(-10); this.lifetime = 0; this.anims = a.anims || []; this.radius = F(a.radius || 50); this.vel = [0, 0, 0];
     this.anim = { id: 0, dur: 1, t: 0, once: false, stopped: false, dir: 1 }; this.soundT = 0; this.setAnimForState(this.state, true); this.dead = false; }
   get rand() { return this.env.rand; }
+  get propOff() { return !!this._propOff; }   // Claude 2026-11-30: its prop is switched off (prop isNotFeatherEggOrNote = 0, from the savestate): not updated (code_9E370.c actor loop)
   // __bundle_spawnWithFirstActor with this actor as the first (and only) actor (BizHawk, PAL, Gruntilda with bundle 0x24: the actor keeps
   // its yaw, where the US source sets the row's yaw, 0); g = env.bundleG (gBundle_yaw, gBundle_randomVelocity, D_80366C4C)
   bundleSpawn(idx) { const B = BUNDLES[idx], g = this.env.bundleG || (this.env.bundleG = { yaw: 0, rv: 1, c4c: 400 }); const r = this.rand;

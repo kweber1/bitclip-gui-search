@@ -55,8 +55,10 @@ let mapHit = null; try { const MM = JSON.parse(fs.readFileSync(path.join(ROOT, '
   for (const r of [RP, c.NTSC && c.NTSC.rom, c.PAL && c.PAL.rom].filter(Boolean)) { if (!MM || !fs.existsSync(r)) continue; const m = BA.open(r).model(MM.opa); if (m) { mapHit = m.hit || null; break; } } } catch (e) { }
 // Claude 2026-11-30: the actor kinds that blink (spawned with ACTOR_FLAG_UNKNOWN_8): what engine/bkview.js needs to know whether one is drawn
 // (spawn flags, ActorInfo draw function and draw_distance, the model's local_norm / global_norm), and the room's cube grid (the setup file's)
-const drawInfo = {}; for (const [id, L] of Object.entries(TAB)) { const t = L[0]; if (!t || !((t.flags || 0) & 0x100) || !(t.model > 0)) continue; const m = models[t.model] || A.model(t.model); if (!m || !m.vhdr) continue;
-  drawInfo[id] = { flags: t.flags, draw: t.draw, dd: t.drawDist || 0, ln: m.vhdr[9], gn: m.vhdr[11] }; }
+const roomIds = new Set(actors.map(e => String(e.id)));   // the room's own actor kinds (any), and every kind that blinks
+const drawInfo = {}; for (const [id, L] of Object.entries(TAB)) { const t = L[0]; if (!t || !(t.model > 0) || !(((t.flags || 0) & 0x100) || roomIds.has(id))) continue;
+  const m = models[t.model] || A.model(t.model); if (m && m.vhdr) { drawInfo[id] = { flags: t.flags || 0, draw: t.draw, dd: t.drawDist || 0, ln: m.vhdr[9], gn: m.vhdr[11] }; continue; }
+  const sp = sprites[t.model] || A.sprite(t.model); if (sp && sp.ww != null) drawInfo[id] = { flags: t.flags || 0, draw: t.draw, sprite: true, sw: sp.ww, sh: sp.wh }; }   // sprite actors (Mumbo tokens, ...): code_BD100.c func_80344138
 const cubeBounds = S.from && S.to ? { min: S.from, max: S.to } : null;
 fs.writeFileSync(path.join(od, '0x' + h + '.json'), JSON.stringify({ map, actors, models, anims, special, territories, mapHit, props, sprites, paths, drawInfo, cubeBounds }));
 console.log('room 0x' + h + ': ' + actors.length + ' actors (' + actors.filter(a => a.model).length + ' with a model), ' + Object.keys(models).length + ' models, ' + Object.keys(anims).length + ' animations, ' + props.length + ' props (' + Object.keys(sprites).length + ' sprites) -> data/actors/0x' + h + '.json');

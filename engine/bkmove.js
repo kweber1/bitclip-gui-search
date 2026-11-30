@@ -265,7 +265,7 @@ class Player {
     // crouch-face to an exact facing (Z, Z + stick, release): in the game the facing is the camera-relative stick angle, so a
     // route can give the facing itself (taken from BizHawk); then a normal standing update
     if (inp.face != null) { const y = mlNormalizeAngle(F(inp.face)); this.yaw = y; this.ideal = y; this.tyaw = y; inp = {}; }
-    this.dt = this.dtOf(frames); this.update++; const old = this.pos.slice();
+    this.dt = this.dtOf(frames); this.update++; const old = this.pos.slice(); this.posBefore = old;   // where the actors see Banjo during their update (they run before him)
     // stateTimer_update: the slide timers run down at the START of the update, before the state reads them (func_80295C14 order)
     if (this.stateTimer5 > 0) this.stateTimer5 = ml_max_f(0, fsub(this.stateTimer5, this.dt)); if (this.stateTimer6 > 0) this.stateTimer6 = ml_max_f(0, fsub(this.stateTimer6, this.dt));
     this.readInput(inp);
