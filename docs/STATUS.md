@@ -95,6 +95,16 @@ drawn like `propModelList_drawModel` (yaw, roll, scale). Sprite props (notes, eg
 BKSprite format (CI4, CI8, I8, IA8, RGBA16, RGBA32; `tools/bkasset.js` `sprite()`) and drawn like `propModelList_drawSprite`: a quad facing
 the camera, the frame origin at the prop, the sprite's world size times its scale, tinted by its colour bits. Notes and eggs turn through
 their frames by `func_8032CD60`. Collected notes are not taken away yet.
+Actors whose asset is a sprite (Mumbo tokens, extra lives, blue eggs, red and gold feathers) are drawn the same way. Jiggies,
+honeycombs, oranges and gold bullion turn at the game's rates when the simulator does not run them.
+
+Random numbers (BizHawk, `work/mm-bull2.State`, 200 updates, `check/actors_check.js` with the new rng1/rng2 log words): the game
+draws about 35 numbers an update in Mumbo's Mountain, the simulator 3 to 4. The rest: about 135 an update for the first ~29 updates
+after the savestate, then 11 to 16 (honeycomb sparkles 4 each every update, jiggy sparkles 4 each when the jiggy was drawn the frame
+before, the orange's 10 sparkle rolls, and the particles those spawn). So after the first random decision an enemy's choices drift
+from the game's. `RNG_SYNC=1` starts each update from the game's own words: Jinjo index 26 then matches 173 of 200 updates (123
+without), Bigbutt still turns differently at update 74 (other draws come before its own inside the update).
+
 
 Not ported yet: Boss Boom Box (RBB), the yellow Flibbit (frog minigame), Zubbas, Gnawty, Mr. Vile, Tiptup's choir, Bottles' moles, the
 final fight, and anything that follows a spline path (actor_update_func_80326224 with a path, e.g. Gloop): those stand still.

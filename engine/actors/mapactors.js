@@ -87,4 +87,4 @@ function snap(A) { const r = { b: (A.baddies || []).filter(h => !h.dead && !h.hi
   const gone = (A.baddies || []).filter(h => (h.dead || h.hidden) && h.roomIndex >= 0).map(h => h.roomIndex); if (gone.length) r.x = gone;
   const sc = (A.baddies || []).find(h => h.snapSnacker); if (sc) { const v = sc.snapSnacker(); if (v) r.s = v; }   // Snacker: [x, y, z, yaw, pitch, anim, t, alpha]   // not drawn this update (killed, not spawned, or hiding like a Portrait Chompa)
   if (A.env && A.env.hits) r.h = A.env.hits; return r; }
-module.exports = { attach, snap };
+module.exports = { attach, snap, classFor };

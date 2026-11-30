@@ -669,7 +669,7 @@ function acDraw(vp) { const R = V3.actors; if (!R || !$('#v3actors').checked) re
   // enemies the route search simulated (engine/actors/humanoid.js): where the replay recorded them this update
   const row = V3.trace ? V3.trace[Math.min(V3.i, V3.trace.length - 1)] : null, live = {}; if (row && row[7] && row[7].b) for (const b of row[7].b) live[b[0]] = b;
   const gone = new Set(row && row[7] && row[7].x || []);
-  R.actors.forEach((a, k) => { const d = a.model && R.models[a.model]; if (!d || gone.has(k) || (!row && a.id === 0x381)) return; const G = mdGL(a.model, d); let M = null; const L = live[k]; let pos = a.pos, yaw = a.yaw;
+  R.actors.forEach((a, k) => { const d = a.model && R.models[a.model]; if (!d || gone.has(k) || (!row && a.id === 0x381)) return; const G = mdGL(a.model, d); let M = null; const L = live[k]; let pos = a.pos, yaw = a.yaw; if (!L && SPIN[a.id]) yaw = (a.yaw + t * SPIN[a.id]) % 360;
     if (L) { pos = [L[1], L[2], L[3]]; yaw = L[4]; const A = R.anims[L[5]] || (a.anim && R.anims[a.anim]); if (A && d.skel.bones.length) M = mdPose(d, A, L[6], null, L[11] || null); }
     else { const A = a.anim && R.anims[a.anim]; if (A && d.skel.bones.length) { const p = t / (a.animDur || 1); M = mdPose(d, A, p - Math.floor(p)); } }
     let roll = L && L[8] != null ? L[8] : 0; const sw = SAW(a.id); if (sw !== null) { if (L && L[8] != null) roll = L[8]; else { pos = sawPos(a.pos); roll = ((a.yaw + sw * t) % 360 + 360) % 360; yaw = 0; } }   // Clanker's sawblades (src/CC/ch/sawblade.c)
@@ -714,9 +714,13 @@ const SP = { tex: {}, buf: null };
 function spTex(id, f, fr) { const k = id + ':' + f; if (SP.tex[k]) return SP.tex[k]; const gl = V3.gl, o = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, o); const b = Uint8Array.from(atob(fr.rgba), ch => ch.charCodeAt(0));
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, fr.w, fr.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, b); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return SP.tex[k] = o; }
+const SPIN = { 0x46: 230, 0x47: 200, 0x50: 200, 0x29: 25, 0x2A: 25 };   // degrees a second: jiggy (chjiggy_updateRotation), honeycombs (chHoneycomb_update, +/-200 by a random roll), orange and gold bullion (func_802D83EC)
 function acProps(vp) { const R = V3.actors; if (!R || !R.props || !R.props.length) return; const gl = V3.gl; R.bake = R.bake || {};
   R.props.forEach((q, i) => { if (q.kind !== 'model') return; const d = R.models[q.model]; if (!d) return; mdDraw(vp, d, mdGL(q.model, d), null, q.pos, q.yaw, q.scale, () => 1, q.roll, 0, R.bake[i] = R.bake[i] || {}); });
-  const sps = R.props.filter(q => q.kind === 'sprite' && R.sprites[q.sprite]); if (!sps.length) return;
+  const sps = R.props.filter(q => q.kind === 'sprite' && R.sprites[q.sprite]);
+  const row = V3.trace ? V3.trace[Math.min(V3.i, V3.trace.length - 1)] : null, gone = new Set(row && row[7] && row[7].x || []);   // actors drawn as a sprite (Mumbo tokens)
+  R.actors.forEach((a, k) => { if (a.sprite && R.sprites[a.sprite] && !gone.has(k)) sps.push({ sprite: a.sprite, pos: [a.pos[0], a.pos[1], a.pos[2]], scale: a.scale || 1, rgb: [0, 0, 0], mirror: 0, frame: 0, phase: 0 }); });
+  if (!sps.length) return;
   const { e } = v3cam(), fw = [V3.tgt[0] - e[0], V3.tgt[1] - e[1], V3.tgt[2] - e[2]], fl = Math.hypot(...fw) || 1; fw.forEach((x, k) => fw[k] = x / fl);
   let rt = [-fw[2], 0, fw[0]]; const rl = Math.hypot(...rt) || 1; rt = rt.map(x => x / rl); const up = [rt[1] * fw[2] - rt[2] * fw[1], rt[2] * fw[0] - rt[0] * fw[2], rt[0] * fw[1] - rt[1] * fw[0]];
   const tick = Math.floor((V3.trace && V3.secs ? V3.i * 2 / (V3.rate === 30 ? 60 : 50) : performance.now() / 1000) * (V3.rate === 25 ? 50 : 60));

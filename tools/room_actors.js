@@ -16,6 +16,7 @@ const EXTRA_MODELS = { 0x124: [0x378], 0x8: [0x2D2] };   // models of things an 
 for (const e of actors) for (const id of EXTRA_MODELS[e.id] || []) want.add(id);
 for (const id of want) { const m = A.model(id); if (m) models[id] = m; }
 const EXTRA = { 0x1CC: [0x15A, 0x15B], 0x30F: [0x22A, 0x229], 0x381: [0x23E], 0x2A2: [0x18D, 0x18E], 0x28A: [0x15C, 0x15D], 0x29F: [0x184, 0x185, 0x186], 0x133: [0xFA, 0xFB, 0xDB, 0x288, 0x112, 0x113], 0x380: [0x23A, 0x23B, 0x23C, 0x23D], 0x134: [0xF9, 0x10E, 0x10F, 0x110], 0x39: [0xA3, 0xA4, 0xA5, 0xA6], 0x3A: [0xA7, 0xA8], 0x1C6: [0x137], 0x2A4: [0x147, 0x148], 0x30D: [0x147, 0x148], 0x13B: [0x132, 0x189] };   // animations an actor plays outside its ActorInfo list (Grille Chompa: skeletal animation)
+const props = [], sprites = {}; for (const e of actors) if (e.model && !models[e.model]) { const sp = A.sprite(e.model); if (sp) { sprites[e.model] = sp; e.sprite = e.model; } }   // actors drawn as a sprite (Mumbo tokens, ...)
 for (const e of actors) { if (e.model && !models[e.model]) e.model = null; const a = e.anims[e.start] || e.anims[1]; e.anim = a && a[0] ? a[0] : null; e.animDur = a ? a[1] : 1;
   if (e.anim && !(e.anim in anims)) { const x = A.anim(e.anim); if (x) anims[e.anim] = x; else e.anim = null; }
   if (e.model) for (const id of e.anims.map(q => q[0]).concat(EXTRA[e.id] || [])) if (id && !(id in anims)) { const x = A.anim(id); if (x) anims[id] = x; } }   // every animation it can play (the simulated enemies switch between them)
@@ -26,7 +27,7 @@ const special = []; if (map === 0x0B) { const C = require(path.join(ROOT, 'engin
 if (map === 0x07 || map === 0x31) { const SK = require(path.join(ROOT, 'engine', 'actors', 'snacker.js')).SnackerCtl; const m = A.model(SK.MODEL);   // Snacker comes in the water (snackerctl.c)
   if (m) { models[SK.MODEL] = m; for (const id of SK.ANIMS) { const x = A.anim(id); if (x) anims[id] = x; } special.push({ kind: 'snacker', model: SK.MODEL }); } }
 // setup props (prop.h, code_A5BC0.c): model props (propModelList_drawModel) and sprites -- notes, eggs, feathers, grass, flowers (propModelList_drawSprite)
-const props = [], sprites = {}; for (const q of S.list || []) { if (q.kind === 'model') { if (!(q.model in models)) { const m = A.model(q.model); models[q.model] = m || null; } if (models[q.model]) props.push(q); }
+for (const q of S.list || []) { if (q.kind === 'model') { if (!(q.model in models)) { const m = A.model(q.model); models[q.model] = m || null; } if (models[q.model]) props.push(q); }
   else { if (!(q.sprite in sprites)) sprites[q.sprite] = A.sprite(q.sprite); if (sprites[q.sprite]) props.push(q); } }
 for (const k of Object.keys(models)) if (!models[k]) delete models[k]; for (const k of Object.keys(sprites)) if (!sprites[k]) delete sprites[k];
 const od = path.join(ROOT, 'data', 'actors'); fs.mkdirSync(od, { recursive: true }); const h = map.toString(16).toUpperCase().padStart(2, '0');
