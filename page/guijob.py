@@ -197,8 +197,8 @@ def clip810n(job):
     FM = job.get('first', ['punch_lag', 'punch_nolag', 'barge_lag', 'barge_nolag'])   # first moves allowed (firstmove.js names end with one of these)
     keep = [l for l in open(J(W, tag + '-starts0.txt')) if l.strip() and any(l.split()[5].endswith(f) for f in FM)]
     open(J(W, tag + '-starts.txt'), 'w').write(''.join(keep)); sh([NODE, 'startscam.js', tag + '-starts.txt', tag + '-startscam.txt'], W, env) if keep else open(J(W, tag + '-startscam.txt'), 'w').close()
-    with open(J(W, tag + '-door.txt')) as f0: door = f0.read()   # the start itself (no first move) is always a candidate
-    open(J(W, tag + '-startscam.txt'), 'a').write(door)
+    with open(J(W, tag + '-door.txt')) as f0: door = f0.read()
+    if float(door.split()[4]) <= 30: open(J(W, tag + '-startscam.txt'), 'a').write(door)   # the start itself is a candidate only when it is already at the clip stretch (from far away the search explodes)
     n = sum(1 for l in open(J(W, tag + '-startscam.txt')) if l.strip()); log('%d starting points for the search (the start itself + first moves that end near the clip stretch)' % n)
     prog(3, 5, 'route search, %d to %d moves' % (job['bmin'], job['bmax']))
     p = subprocess.Popen([sys.executable, '-u', 'c810startx.py', tag, tag + '-startscam.txt', st, str(job['bmin']), str(job['bmax'])], cwd=RUN, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, creationflags=NOWIN, env=dict(os.environ, **env))
