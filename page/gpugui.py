@@ -93,6 +93,8 @@ def results(q):
     mp = min(3, max(1, int(q.get('mp', ['2'])[0]))); minrel = int(q.get('minrel', ['1'])[0]); timer = q.get('timer', ['any'])[0]; spot = q.get('spot', [''])[0]
     combo = q.get('combo', [None])[0]; maxcam = int(q.get('maxcam', ['9'])[0]); src = q.get('src', ['any'])[0]; limit = min(1000, int(q.get('limit', ['200'])[0]))
     rows = []; hist = {}; minpull = int(q.get('minpull', ['1'])[0])
+    g1 = lambda k: (q.get(k, [''])[0] or '').strip(); gi = lambda k: int(float(g1(k))) if re.match(r'^-?\d+(\.\d+)?$', g1(k)) else None
+    F = dict(group=g1('group'), twdir=g1('twdir'), twmin=gi('twmin'), twmax=gi('twmax'), sw=g1('sw'), ps=g1('ps'), pl=g1('pl'), k=gi('k'), minpush=gi('minpush'), maxrel=gi('maxrel'), vymin=gi('vymin'), vymax=gi('vymax'))   # one filter per column of the table
     for r in all_rows(mp, qver(q)):
         if spot and r['spot'] != spot: continue
         if combo is not None and r['combo'] != combo: continue
@@ -100,6 +102,18 @@ def results(q):
         if C.GNAME[r['group']][4] > maxcam: continue
         if src == 'bizhawk' and r['kind'] not in ('conf', 'cup'): continue
         if minpull > 1 and (not r.get('pullw') or min(r['pullw']) < minpull): continue
+        if F['group'] and r['group'] != F['group']: continue
+        if F['twdir'] and r['tw'][0] != F['twdir']: continue
+        if F['twmin'] is not None and int(r['tw'][1:]) < F['twmin']: continue
+        if F['twmax'] is not None and int(r['tw'][1:]) > F['twmax']: continue
+        if F['sw'] and r['sw'] != F['sw']: continue
+        if F['ps'] and r['ps'] != F['ps']: continue
+        if F['pl'] and r['pl'] != F['pl']: continue
+        if F['k'] is not None and r['k'] != F['k']: continue
+        if F['minpush'] is not None and min(r['push']) < F['minpush']: continue
+        if F['maxrel'] is not None and r['n'] > F['maxrel']: continue
+        if F['vymin'] is not None and r['vy0'] < F['vymin']: continue
+        if F['vymax'] is not None and r['vy1'] > F['vymax']: continue
         hist[r['n']] = hist.get(r['n'], 0) + 1
         if r['n'] >= minrel: rows.append(r)
     seen = set(); uniq = []
