@@ -10,15 +10,15 @@
 const path = require('path');
 const BK = require(path.join(__dirname, '..', 'bkcol.js')); const K = require('./bkanim.js'); const KA = K; const { Clanker } = require('./clanker.js');
 const F = Math.fround;
-const { Humanoid } = require('./humanoid.js'); const { Crab } = require('./crab.js'); const { Termite } = require('./termite.js'); const { GrilleChompa } = require('./grillechompa.js'); const { Sawblade } = require('./sawblade.js'); const BKC = require('./collide.js');
+const { Humanoid } = require('./humanoid.js'); const { Crab } = require('./crab.js'); const { Termite } = require('./termite.js'); const { GrilleChompa } = require('./grillechompa.js'); const { Sawblade } = require('./sawblade.js'); const BKC = require('./collide.js'); const { Bigbutt } = require('./bigbutt.js');
 // actor id -> its ported AI (each file says what is exact and what is simplified)
-function classFor(id) { if (Humanoid.TYPES[id]) return Humanoid; if (Crab.TYPES[id]) return Crab; if (id === 0x5) return Termite; if (id === 0x1CC) return GrilleChompa; if (Sawblade.isSaw(id)) return Sawblade; return null; }
+function classFor(id) { if (Humanoid.TYPES[id]) return Humanoid; if (Crab.TYPES[id]) return Crab; if (id === 0x5) return Termite; if (id === 0x1CC) return GrilleChompa; if (Sawblade.isSaw(id)) return Sawblade; if (id === 0x4 || id === 0xE) return Bigbutt; return null; }
 // walking enemies (humanoid.js): each update, in the game's order (the last spawned first), with the shared random generator
 function attachBaddies(world, R, o) { const list = []; const mapLine = (st, en, n, filt) => { let r = world._cl_line(world.opa, st, en, n, filt); if (world.xlu) { const x = world._cl_line(world.xlu, st, en, n, filt); r = x || r; } return r; };
   const W = { mapLine, moving_sphere: (a, b, r, n, steps, filt) => world.moving_sphere(a, b, r, n, steps, filt) };
   const env = { map: o.map, rand: o.rand || world.rng, player: [0, -1e6, 0], dt: F(0.04), globalTimer: o.globalTimer | 0, world: W, lookAt: false, iframes: 0 };
   for (const a of R.actors || []) { const K = classFor(a.id); if (!K) continue; const m = a.model && R.models[a.model]; const rad = m && m.vhdr ? F(m.vhdr[9] * 0.5 * (a.scale || 1)) : 50;   // marker size: half the model's extent (approximation of func_8033229C)
-    const hh = new K({ id: a.id, pos: a.pos, yaw: a.yaw, anims: a.anims, start: parseInt(a.start) || 1, radius: rad, scale: a.scale }, env); hh.roomIndex = R.actors.indexOf(a); hh.markerId = a.marker; hh.scale = F(a.scale || 1); if (m && m.vhdr) hh.mdl = { hit: m.hit || null, center: m.vhdr.slice(6, 9), norm: m.vhdr[9] };
+    const hh = new K({ id: a.id, pos: a.pos, yaw: a.yaw, anims: a.anims, start: parseInt(a.start) || 1, radius: rad, scale: a.scale }, env); hh.roomIndex = R.actors.indexOf(a); hh.markerId = a.marker; hh.dieOnAny = !!(a.flags & 0x10000); hh.scale = F(a.scale || 1); if (m && m.vhdr) hh.mdl = { hit: m.hit || null, center: m.vhdr.slice(6, 9), norm: m.vhdr[9] };
     if (m && m.skel && m.skel.bones && m.skel.bones.length && (a.flags & 0x20)) hh.bones = () => { const A = R.anims[hh.anim.id]; return A ? KA.boneMatrices(m.skel, KA.boneList(A, hh.anim.t)) : null; };   // ACTOR_FLAG_UNKNOWN_5: hitboxes follow the bones
     list.push(hh);
     if (K === Sawblade && m && m.col) { const cl = BK.load_model(m.col, 'sawblade'); const pr = { name: 'sawblade', kind: 'actor', cl, pos: hh.pos, rot: [0, 0, 0], sc: F(1), cube: null, order: 0 };   // its collision turns with it
@@ -33,7 +33,7 @@ function attach(world, map, R, o = {}) {
   const sp = (R && R.special || []).find(x => x.kind === 'clanker');
   if (map !== 0x0B || !sp) { if (!B.list.length) return null;
     world.actors = { baddies: B.list, env: B.env,
-      tick(dt, player, P) { B.env.dt = F(dt); B.env.player = player.slice(); for (const h of B.list) h.update(); contacts(B, P); B.env.globalTimer++; },
+      tick(dt, player, P) { B.env.dt = F(dt); B.env.player = player.slice(); for (const h of B.list) h.update(); contacts(B, P); for (const h of B.list) if (h.draw) h.draw(); B.env.globalTimer++; },
       save() { return { b: B.list.map(h => h.save()), g: B.env.globalTimer, i: B.env.iframes, rng: B.env.rand && B.env.rand.state ? B.env.rand.state() : null }; },
       restore(s) { s.b.forEach((x, i) => B.list[i].restore(x)); B.env.globalTimer = s.g; B.env.iframes = s.i || 0; if (s.rng && B.env.rand) { B.env.rand.e0 = s.rng[0]; B.env.rand.e4 = s.rng[1]; B.env.rand.e8 = s.rng[2]; } } };
     world.actors.initial = world.actors.save(); return world.actors; }
@@ -51,7 +51,7 @@ function attach(world, map, R, o = {}) {
   const keys = ['state', 'unk8', 'unk3C', 'unk4C', 'unk50', 'unk54', 'met', 'timeDelta', 'draws'];
   world.actors = { clanker: C, prop,
     baddies: B.list, env: B.env,
-    tick(dt, player, P) { B.env.dt = F(dt); B.env.player = player.slice(); for (const h of B.list) h.update(); contacts(B, P); B.env.globalTimer++; C.update(dt, player); place(); pose(player); world._groups = null; },
+    tick(dt, player, P) { B.env.dt = F(dt); B.env.player = player.slice(); for (const h of B.list) h.update(); contacts(B, P); for (const h of B.list) if (h.draw) h.draw(); B.env.globalTimer++; C.update(dt, player); place(); pose(player); world._groups = null; },
     save() { const s = { b: B.list.map(h => h.save()), g: B.env.globalTimer, i: B.env.iframes, pos: C.pos.slice(), anim: Object.assign({}, C.anim, { from: C.anim.from && Object.assign({}, C.anim.from) }), rng: C.rand && C.rand.state ? C.rand.state() : null, eyes }; for (const k of keys) s[k] = C[k]; return s; },
     restore(s) { s.b.forEach((x, i) => B.list[i].restore(x)); B.env.globalTimer = s.g; B.env.iframes = s.i || 0; C.pos = s.pos.slice(); C.anim = Object.assign({}, s.anim, { from: s.anim.from && Object.assign({}, s.anim.from) }); for (const k of keys) C[k] = s[k]; if (s.rng && C.rand) { C.rand.e0 = s.rng[0]; C.rand.e4 = s.rng[1]; C.rand.e8 = s.rng[2]; } eyes = s.eyes; place(); pose(null); } };
   world.actors.initial = world.actors.save(); return world.actors; }

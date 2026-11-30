@@ -15,14 +15,17 @@ const ROWS = { 0x0: [1, 1, 0, 1, 0, 1], 0x3: [1, 1, 0, 0, 0, 0], 0xD: [1, 1, 0, 
 class Subaddie {
   constructor(a, env) { this.env = env; this.id = a.id; this.pos = a.pos.map(F); this.yaw = F(a.yaw); this.yawIdeal = F(a.yaw); this.state = a.start || 1; this.speed = 0;
     this.u38_31 = 0; this.u38_0 = false; this.u10_12 = 0; this.u170 = F(-10); this.lifetime = 0; this.anims = a.anims || []; this.radius = F(a.radius || 50); this.vel = [0, 0, 0];
-    this.anim = { id: 0, dur: 1, t: 0, once: false, stopped: false }; this.soundT = 0; this.setAnimForState(this.state, true); this.dead = false; }
+    this.anim = { id: 0, dur: 1, t: 0, once: false, stopped: false, dir: 1 }; this.soundT = 0; this.setAnimForState(this.state, true); this.dead = false; }
   get rand() { return this.env.rand; }
-  setAnimForState(s, start) { const A = this.anims[s]; if (A && A[0]) { this.anim.id = A[0]; this.anim.dur = A[1]; this.anim.stopped = false; if (start) this.anim.t = 0; } else this.anim.stopped = true; }
+  setAnimForState(s, start) { const A = this.anims[s]; if (A && A[0]) { this.anim.id = A[0]; this.anim.dur = A[1]; this.anim.stopped = false; this.anim.dir = 1; if (start) this.anim.t = 0; } else this.anim.stopped = true; }   // __subaddie_set_state (direction forwards)
   setState(s) { this.state = s; this.setAnimForState(s, true); }                                                                   // subaddie_set_state
-  setStateDir(s, t) { this.state = s; this.setAnimForState(s, false); this.anim.t = F(t); this.soundT = F(t); }                     // subaddie_set_state_with_direction
+  setStateDir(s, t, dir = -1) { this.state = s; this.setAnimForState(s, false); this.anim.t = F(t); if (dir !== -1) this.anim.dir = dir; this.soundT = F(t); }                     // subaddie_set_state_with_direction
   setStateFwd(s) { this.setStateDir(s, 0); }                                                                                        // subaddie_set_state_forward
   maybe(s, chance) { if (this.rand.f() < chance) { this.setState(s); return true; } return false; }                                 // subaddie_maybe_set_state
-  maybePos(s, start, chance) { if (this.rand.f() < chance) { this.state = s; this.setAnimForState(s, true); this.anim.t = F(start); return true; } return false; }   // ..._position_direction
+  maybePos(s, start, chance, dir = -1) { if (this.rand.f() < chance) { this.state = s; this.setAnimForState(s, true); this.anim.t = F(start); if (dir !== -1) this.anim.dir = dir; this.soundT = F(start); return true; } return false; }
+  restartMaybe(start, dir, chance) { if (this.rand.f() < chance) { this.anim.t = F(start); if (dir !== -1) this.anim.dir = dir; this.soundT = F(start); this.anim.stopped = false; return true; } return false; }   // func_80328A2C
+  pingPong(min, max) { const t = this.anim.t; if (t < min || max <= t) return -1; let d = this.anim.dir;   // func_8032863C: turn the animation round at the ends of [min, max)
+    if ((d === 0 && min <= t && t < min + 0.015) || (d === 1 && t < max && max - 0.015 <= t)) { d = d ? 0 : 1; this.anim.dir = d; return d + 2; } return d; }   // ..._position_direction
   randYaw(base, min, max) { const f12 = F((this.rand.f() - 0.5) * (max - min) * 2); const ab = f12 >= 0 ? min : -min; let r = Math.trunc(ab + F(base + f12)); while (r < 0) r += 360; while (r >= 360) r -= 360; this.yawIdeal = F(r); }   // func_80328CEC
   turn(rate) { const a = this.yaw, b = this.yawIdeal; if (a === b) return; let d = F(b - a); if (d >= 180) d = F(d - 360); if (d < -180) d = F(d + 360); const r = Math.trunc(rate); d = d > 0 ? Math.min(d, r) : Math.max(d, -r); let y = F(d + a); while (y < 0) y = F(y + 360); while (y >= 360) y = F(y - 360); this.yaw = y; }   // subaddie_turnToYaw (divisor 1)
   near(dist) { const p = this.env.player; const dx = this.pos[0] - p[0], dy = this.pos[1] - p[1], dz = this.pos[2] - p[2]; return F(F(F(dx * dx) + F(dy * dy)) + F(dz * dz)) < dist * dist; }
@@ -30,7 +33,7 @@ class Subaddie {
   yawToPlayer() { const p = this.env.player; return Math.trunc(yawTo(this.pos[0], this.pos[2], p[0], p[2])); }
   facing(r) { const v = Math.trunc(this.yaw - this.yawIdeal); return -r <= v && v <= r; }
   facingYaw(r, y) { const v = Math.trunc(this.yaw - y); return -r <= v && v <= r; }
-  atAnim(x) { const f2 = this.anim.t, s = this.soundT; if (f2 === s) return false; return s < f2 ? (s <= x && x < f2) : (s <= x || x < f2); }
+  atAnim(x) { const f2 = this.anim.t, s = this.soundT; if (f2 === s) return false; if (this.anim.dir !== 0) return s < f2 ? (s <= x && x < f2) : (s <= x || x < f2); return f2 < s ? (x <= s && f2 < x) : (x <= s || f2 < x); }   // actor_animationIsAt
   // func_8032CA80: returns the bits of the steps that hit something (0x8 walls, 0x20 territory, 0x4 another actor)
   move(row) { const R = ROWS[row] || ROWS[0]; const old = this.pos.slice(); let flags = 0; const W = this.env.world;
     if (R[0]) { const a = F((this.yaw - 90) * Math.PI / 180); this.pos[0] = F(this.pos[0] + F(this.speed * Math.cos(a))); this.pos[2] = F(this.pos[2] - F(this.speed * Math.sin(a))); }
@@ -43,7 +46,8 @@ class Subaddie {
   // the game's actor loop (func_803268B4): AI when Banjo is within the ActorInfo activity distance, then the animation timer
   update() { if (this.dead) return; if (this.active && !this.near(this.active)) { this.animStep(); return; } this.steps(); this.soundT = this.anim.t; this.animStep(); }
   steps() { }
-  animStep() { const a = this.anim; if (a.stopped || !(a.dur > 0)) return; a.t = F(a.t + F(this.env.dt / a.dur)); if (a.t >= 1) { if (a.once) { a.t = F(0.99999); a.stopped = true; } else while (a.t >= 1) a.t = F(a.t - 1); } }
+  animStep() { const a = this.anim; if (a.stopped || !(a.dur > 0)) return; let d = F(this.env.dt / a.dur); if (a.dir === 0) d = -d; let t = F(a.t + d);   // anctrl looped / once updates
+    if (a.once) { if (t < 0) { t = 0; a.stopped = true; } else if (t > 0.999999) { t = F(0.9999989867210388); a.stopped = true; } } else { if (t < 0) t = F(t + 1); t = F(t - Math.trunc(t)); } a.t = t; }
   onTouchPlayer() { }        // the actor's own touch script (turn away etc.)
   collide(t, P) { if (t === 0) this.onTouchPlayer(P); else if (t === 1) this.ow(P); else this.die(P); }   // marker_callCollisionFunc: touch / ow / die
   ow() { } die() { this.dead = true; }

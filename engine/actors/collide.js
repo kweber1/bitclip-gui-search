@@ -56,6 +56,7 @@ function touches(h, c, r) {
 // one update of touches; B = {list, env}; P = the Banjo state machine (bkmove Player)
 function contacts(B, P) {
   if (!P) return; const env = B.env; if (env.iframes > 0) env.iframes = F(env.iframes - env.dt); if (P.state === 0xE || P.state === 0x56) env.iframes = F(0.6);
+  if (P.state === 0x56) return;   // rebound_init: baMarker_collisionOff until rebound_end
   const pp = P.pos.map(v => Math.trunc(v)); const done = new Set();
   for (const [up, r] of SPHERES) { const c = [pp[0], pp[1] + up, pp[2]];
     for (const h of B.list) { if (h.dead || h.collidable === false || done.has(h)) continue; if (!touches(h, c, r)) continue; done.add(h); resolve(B, P, h); } } }
@@ -66,13 +67,15 @@ function resolve(B, P, h) {
   for (let k = 0; k < 11; k++) { const v = k < 10 ? row[1 + k] | row[0] : row[1 + k]; if (!v) continue; const c = COLS[k];
     const ok = c === 'other' ? hb !== HB.WW : c === 'egg' ? false : hb === c; if (!ok) continue;
     const p = dec(v); const free = env.iframes <= 0 && P.state !== 0xE && P.state !== 0x56;   // baiFrame_getState() != 3 && the state can be interrupted
-    if (free || !p.dmg) {   // baMarker_8028D7B8 (Banjo)
+    if (free || !p.dmg) hit(h, P, p);   // func_8032B5C0 (the actor) runs first (func_8033D410), then Banjo's baMarker_8028D7B8
+    if (free || !p.dmg) {
       if (0 < p.pi && p.pi < 6 && P.hit) { P.hit([h.pos[0], h.pos[1], h.pos[2]], Math.min(p.pi, 5) + 2); env.iframes = F(1.0); env.hits = (env.hits || 0) + 1; }
-      else if (6 < p.pi && p.pi < 0xC && P.bounce && (p.hits <= 1 || (h.health && h.health[p.ns]))) P.bounce([h.pos[0], h.pos[1], h.pos[2]], Math.max(Math.min(p.pi, 0xB), 7) + 1);
-      hit(h, P, p); }   // func_8032B5C0 (the actor)
+      else if (6 < p.pi && p.pi < 0xC && (p.hits <= 1 || (h.health && h.health[p.ns]))) {   // bounce off it: BS_INTR_24 -> BS_56_RECOIL (bs/rebound.c) or the form's bounce
+        const bf = P.form && P.form !== 'banjo' && P.bounce ? P.bounce : (P.recoil || P.bounce); if (bf) bf.call(P, [h.pos[0], h.pos[1], h.pos[2]], Math.max(Math.min(p.pi, 0xB), 7) + 1); }
+      }
     env.lastTouch = { actor: h.roomIndex, hitbox: hb, col: k, ns: p.ns, pi: p.pi, dmg: p.dmg };
     return; } }
-function hit(h, P, p) {   // code_9E370.c func_8032B5C0
+function hit(h, P, p) {   // code_9E370.c func_8032B5C0 (its own test of Banjo's invincibility is the caller's)
   let ns = p.ns, hits = p.hits; if (!h.health) h.health = [0x63, 0x63, 0x63];
   if (ns === 0) { if (hits <= 0) hits = 1; }
   if (hits) { h.health[ns] = Math.max(0, h.health[ns] - Math.trunc(100 / hits));
