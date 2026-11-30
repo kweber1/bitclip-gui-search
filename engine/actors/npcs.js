@@ -61,7 +61,7 @@ class Mole extends Subaddie {   // Bottles
   constructor(a, env) { super(a, env); this.name = 'bottles'; this.sel = a.selector | 0; this.vinit = false; this.collidable = false; this.hidden = true; }
   get hurtsPlayer() { return false; } ow() { } die() { } onTouchPlayer() { }
   update() { const env = this.env, P = env.P, p = env.feet || env.player; if (this.sel < 8 || this.sel >= 0x13) return;
-    if (this.state === 1) { this.setYawIdeal(Subaddie.yawTo ? Subaddie.yawTo(this.pos[0], this.pos[2], p[0], p[2]) : this.yawToPlayer()); this.turn(4);
+    if (this.state === 1) { this.setYawIdeal(this.yawToPlayer());   /* subaddie_getYawToPlayer: whole degrees to his model point (BizHawk, Gobi's Valley) */ this.turn(4);
       const stable = P && P.grounded && !P.inWater, idleGroup = P && GROUP0.has(P.state);   // player_movementGroup() == 0 (approximated: standing, walking, crouching, skidding, landing)
       if (stable && banjoForm(P) && idleGroup && Math.sqrt((this.pos[0] - p[0]) ** 2 + (this.pos[1] - p[1]) ** 2 + (this.pos[2] - p[2]) ** 2) < 250) {
         const prev = !!(P.keyPrev && P.keyPrev.B); P.keyBlock = Object.assign(P.keyBlock || {}, { B: 2 });   // func_8028EFC8: B taken from Banjo next update; true if it was taken this update

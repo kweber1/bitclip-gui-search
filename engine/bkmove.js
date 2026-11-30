@@ -75,12 +75,17 @@ const SNAME = {}; for (const k in S) SNAME[S[k]] = k;
 const PHYS = { NONE: 0, UNK1: 1, NORMAL: 2, LOCKED: 4, AIRBORN: 6, NOGRAV: 9, MOVECLEAR: 5 }; // LOCKED = BA_PHYSICS_LOCKED_ROTATION; MOVECLEAR = BA_PHYSICS_UNK4; NOGRAV = BA_PHYSICS_NO_GRAVITY // physics types used here
 const ONCE = 1, LOOP = 2, STOPPED = 4;
 
+// how the game starts each animation of Banjo's (bs/*.c and ba/anim.c, read from the decompilation): [smooth transition (0 = off), transition
+// time when not 0.2]. Only animations every caller starts the same way; the others are set in their states (jump, backflip, roll, trot jump, fall).
+const ANIM_START = { 0x7: [0], 0x9: [0], 0xE: [1, 0.1], 0xF: [0], 0x16: [0], 0x17: [0], 0x18: [0], 0x1A: [0], 0x1B: [1, 0.134], 0x1C: [0], 0x1D: [0], 0x22: [0], 0x29: [0], 0x2A: [0], 0x2B: [0], 0x2E: [0],
+  0x40: [0], 0x45: [0], 0x48: [1, 0.4], 0x49: [0], 0x4C: [0], 0x4D: [0], 0x61: [0], 0x66: [0], 0x68: [0], 0xCC: [1, 0.3], 0xD3: [0], 0xF6: [1, 0.1], 0x10D: [0], 0x11E: [0], 0x149: [0], 0x188: [0], 0x19C: [0], 0x19D: [0], 0x1A0: [0], 0x1DF: [0], 0x1E1: [0] };
 class AnimCtrl {
   constructor() { this.type = LOOP; this.dur = F(2); this.timer = 0; this.anim = 0; this.sub0 = 0; this.sub1 = F(1); this.start = 0; this.def = true; this.dir = 1; this.id = 0; }
-  reset() { this.type = LOOP; this.def = true; this.timer = 0; this.start = 0; this.sub0 = 0; this.sub1 = F(1); this.dur = F(2); this.dir = 1; }
+  reset() { this.type = LOOP; this.def = true; this.timer = 0; this.start = 0; this.sub0 = 0; this.sub1 = F(1); this.dur = F(2); this.dir = 1; this.smooth = true; this.trans = F(0.2); }   // anctrl_reset: smooth transition on, 0.2 s
   play(id, dur, type, start) { this.reset(); this.id = id; this.dur = F(dur); this.type = type; if (start !== undefined) { this.start = F(start); this.def = false; } this.go(); }
   setStart(s) { this.start = F(s); this.def = false; }
-  go() { this.anim = this.def ? (this.dir ? 0 : F(0.99999899)) : this.start; this.timer = this.anim; }
+  go() { this.anim = this.def ? (this.dir ? 0 : F(0.99999899)) : this.start; this.timer = this.anim; this.gen = (this.gen | 0) + 1;   // anctrl_start: a new start blends from the last pose when smooth (engine/actors/banjopose.js)
+    const T = ANIM_START[this.id]; if (T) { if (T[0] === 0) this.smooth = false; if (T[1]) this.trans = F(T[1]); } }
   setSub(a, b) { this.sub0 = F(a); this.sub1 = F(b); }
   update(dt) {
     if (this.type === ONCE) {
@@ -139,6 +144,8 @@ class Player {
     this.setState(o.state ?? S.IDLE);
     if (o.anim && o.anim.t != null && o.anim.id) { const A = this.anim, g = o.anim; A.id = g.id; A.anim = F(g.t); A.timer = F(g.prev); A.dur = F(g.dur); A.sub0 = F(g.sub[0]); A.sub1 = F(g.sub[1]); A.start = F(g.start); A.dir = g.dir ? 1 : 0; A.def = !!g.def;   // the savestate's own animation (bkstate.js anim), after the state's INIT
       A.type = g.type === 1 ? ONCE : g.type === 3 ? STOPPED : LOOP; }
+    if (o.idleSeq != null && o.idleSeq >= 0 && o.idleSeq <= 0x14) this.v.idle = o.idleSeq;
+    if (typeof o.health === 'number') this.health = o.health;   // honeycombs (item ITEM_14_HEALTH): the hurt interrupt takes one, none left kills   // the savestate's step of the idle animations (bs/stand.c D_8037D540)
   }
   // ---- helpers
   dtOf(frames) { return F(Math.min(frames * (1.0 / this.rate), this.cap)); }
@@ -158,7 +165,7 @@ class Player {
   setIdeal(a) { this.ideal = mlNormalizeAngle(a); } setYaw(a) { this.yaw = mlNormalizeAngle(a); }
   setTimer(i, v) { this.timers[i] = F(v); this.timersLast[i] = F(v); }
   decTimer(i) { this.timersLast[i] = this.timers[i]; if (this.timers[i] === 0) return false; this.timers[i] = ml_max_f(0, fsub(this.timers[i], this.dt)); return this.timers[i] === 0; }
-  setUpdateTypes(yawState, yawMode, ptype) { this.yawState = yawState; this.yawMode = yawMode; this.ptype = ptype; }
+  setUpdateTypes(yawState, yawMode, ptype, animType) { this.yawState = yawState; this.yawMode = yawMode; this.ptype = ptype; this.animType = animType === undefined ? 1 : animType; }   // code_14420_setUpdateTypes (its first argument, the baanim update type, last here: 1 unless given)
   setHVel(yaw, mag) { const v = rot_yaw(yaw, mag); this.vel[0] = v[0]; this.vel[1] = v[1]; this.vel[2] = v[2]; } // func_80256D0C writes y too (0)
   walkTarget() { // func_802B6D00 (no mud)
     const zp = this.stick.zp; switch (this.stick.zone) {
@@ -394,7 +401,10 @@ END[S.BPECK] = function () { this.grav = F(-2700); };
 const REBOUND = { 1: [1, 510, -1200, 200], 2: [1, 600, -1500, 300], 3: [1, 510, -1200, 100], 4: [1, 510, -1200, 200], 5: [1, 510, -1200, 300], 6: [1, 510, -1200, 400],
   7: [1, 510, -1200, 500], 8: [1, 600, -1500, 100], 9: [1, 600, -1500, 200], 0xA: [1, 600, -1500, 300], 0xB: [1, 600, -1500, 400], 0xC: [1, 600, -1500, 500],
   0xD: [2, 300, -1200, 0], 0xF: [1, 300, -1200, 0] }; // code_117D0.c s_rebound_list: [unk1, vy, gravity, horizontal speed]
-P.hit = function (src, type) { this.hitSrc = src.map(F); this.hitType = type; this.setState(DIVE_SET.has(this.state) ? S.DIVE_OW : S.OW); };
+// the hurt interrupt takes a honeycomb (item_dec(ITEM_14_HEALTH)) before func_802962BC picks the state: none left -> BS_41_DIE (if
+// bkmove_misc.js is loaded). P.health undefined = not counted (typed starts); a savestate start has it (bkstate.js health).
+P._hurt = function () { if (typeof this.health !== 'number') return false; this.health = Math.max(0, this.health - 1); return this.health === 0 && !!this.INIT[0x41]; };
+P.hit = function (src, type) { this.hitSrc = src.map(F); this.hitType = type; if (this._hurt()) { this.setState(0x41); return; } this.setState(DIVE_SET.has(this.state) ? S.DIVE_OW : S.OW); };
 P._knockback = function () { // func_802B360C (non-launch types)
   const rb = REBOUND[this.hitType] || REBOUND[1]; this.v.rb = rb; const yw = yaw_of([fsub(this.pos[0], this.hitSrc[0]), 0, fsub(this.pos[2], this.hitSrc[2])]) ?? 0;
   this.setIdeal(F(yw + 180.0)); this.thv = F(rb[3]); this.tyaw = yw; this.setHVel(yw, this.thv); this.vel[1] = F(rb[1]); this.grav = F(rb[2]);
@@ -419,7 +429,7 @@ END[S.WW_ENTER] = P.wwEnd;
 INIT[S.WW_IDLE] = function () { this.anim.play(0x23, 1.0, LOOP); this.setUpdateTypes(1, 1, PHYS.NORMAL); this.thv = 0; };
 UPDATE[S.WW_IDLE] = function () { let n = this.wwNext(0); n = this.wwFeather(n); if (this.isSliding()) n = S.SLIDE; this.setState(n); };
 END[S.WW_IDLE] = P.wwEnd;
-INIT[S.WW_WALK] = function () { this.anim.play(0x11, 0.53, LOOP); this.setUpdateTypes(1, 1, PHYS.NORMAL); };
+INIT[S.WW_WALK] = function () { this.anim.play(0x11, 0.53, LOOP); if (this.setAnimScale) this.setAnimScale(80, 425, 0.56, 0.4); this.setUpdateTypes(1, 1, PHYS.NORMAL, 2); };
 UPDATE[S.WW_WALK] = function () {
   let n = 0; this.wwTarget(); if (!this.stick.zone && this.slowerThan(1)) n = S.WW_IDLE; if (this.released('Z')) n = S.WW_EXIT;
   if (this.pressed('A') && this.isStable()) n = S.WW_JUMP; n = this.wwFeather(n); if (this.isSliding()) n = S.SLIDE; this.setState(n);
@@ -508,7 +518,8 @@ UPDATE[S.SWIM_IDLE] = function () {
 };
 END[S.SWIM_IDLE] = P.swimEnd;
 INIT[S.SWIM] = function () {
-  if (this.anim.id !== 0x39) { this.anim.reset(); this.anim.id = 0x39; this.anim.setStart(0.8); this.anim.type = LOOP; this.anim.go(); }
+  if (this.anim.id !== 0x39) { this.anim.reset(); this.anim.id = 0x39; this.anim.trans = F(this.prevState === S.LAND_WATER ? 0.8 : 0.4); this.anim.setStart(0.8); this.anim.type = LOOP; this.anim.go(); }
+  this.animType = 2; if (this.setAnimDurRange) { this.setAnimDurRange(0.3, 1.5); this.setAnimScale(30, 300, 1.2, 0.7); }   // bsswim_swim_init: BAANIM_UPDATE_2_SCALE_HORZ
   this.yawState = 3; this.yawB = [F(500), F(5)]; this.yawMode = 1; this.ptype = PHYS.NORMAL;
 };
 UPDATE[S.SWIM] = function () {
@@ -576,12 +587,20 @@ function standNext(r) { // func_802B488C
   switch (this.stick.zone) { case 1: r = S.WALK_CREEP; break; case 2: r = S.WALK_SLOW; break; case 3: r = S.WALK; break; case 4: r = S.WALK_FAST; break; }
   if (this.held('Z')) r = S.CROUCH; if (this.pressed('B')) r = S.CLAW; if (this.pressed('A')) r = this.jumpType(); if (this.isSliding()) r = S.SLIDE; return r;
 }
-INIT[S.IDLE] = function () { this.anim.play(0x6F, 5.5, ONCE); this.setUpdateTypes(1, 1, PHYS.NORMAL); this.thv = 0; this.v.rot = 0; };
+// bsstand (bs/stand.c): the idle animations follow D_80364D20 (21 steps, D_8037D540 counts them, from 0 at every new stand): 8 = the
+// idle animation again (looped, from where it is), 0x10 / 0x20 = Kazooie's peck (0x95, 5.5 s; 0x20 then pulls (0xF6, 5 s) at 0.37)
+const IDLE_SEQ = [9, 10, 12, 0x10, 9, 9, 10, 9, 0x20, 9, 10, 12, 0x10, 9, 9, 10, 9, 0x10, 9, 10, 0x20];
+INIT[S.IDLE] = function () { this.anim.play(0x6F, 5.5, ONCE); this.setUpdateTypes(1, 1, PHYS.NORMAL); this.thv = 0; this.v.rot = 0; this.v.idle = 0; };
 UPDATE[S.IDLE] = function () {
   if (this.stick.zone === 0 && this.stick.dist > 0) { this.v.rot = 1; this.yawState = 3; this.yawB = [F(200), F(14)]; }
   else { if (this.v.rot) this.setIdeal(this.yaw); this.v.rot = 0; this.yawState = 1; }
   // bsstand_update: func_802B488C (ends with the player_inWater -> swim idle check), then player_shouldFall -> fall wins over the water
-  let n = standNext.call(this, 0); if (this.inWater) n = S.SWIM_IDLE; if (this.shouldFall()) n = S.FALL; this._wt = null; this.setState(n);
+  let n = standNext.call(this, 0); if (this.inWater) n = S.SWIM_IDLE;
+  if (this.state === S.IDLE) { const a = this.anim; let fl = IDLE_SEQ[this.v.idle | 0];
+    if ((fl & 0x20) && a.id === 0x95 && a.isAt(0.37)) a.play(0xF6, 5.0, ONCE);   // (transition 0.1 s; the pose blend uses 0.2)
+    if (a.isAt(0.9999)) { this.v.idle = (this.v.idle | 0) + 1 > 0x14 ? 0 : (this.v.idle | 0) + 1; fl = IDLE_SEQ[this.v.idle];
+      if (fl & 0x30) a.play(0x95, 5.5, ONCE); else if (fl & 8) { const t = a.id === 0x6F ? a.anim : 0; a.reset(); a.id = 0x6F; a.dur = F(5.5); a.type = LOOP; a.setStart(t); a.go(); } } }
+  if (this.shouldFall()) n = S.FALL; this._wt = null; this.setState(n);
 };
 INIT[S.SPLAT] = INIT[S.IDLE]; UPDATE[S.SPLAT] = UPDATE[S.IDLE];
 INIT[S.LANDING] = function () { this.setUpdateTypes(1, 1, PHYS.NORMAL); this.thv = 0; };
@@ -592,7 +611,16 @@ function walkCommon(next) {
   if (this.pressed('A')) next = this.jumpType(); if (this.isSliding()) next = S.SLIDE; return next;
 }
 const skidCheck = function () { return 135.0 < absf(mlDiffDegF(this.ideal, this.yaw)) && 125.0 < this.hvel(); };
-for (const id of [S.WALK_CREEP, S.WALK_SLOW, S.WALK, S.WALK_FAST]) INIT[id] = function () { this.anim.play(id, 0.66, LOOP); this.setUpdateTypes(1, 1, PHYS.NORMAL); if (id === S.WALK || id === S.WALK_FAST) this.v.t = F(0.3); };
+// bswalk_*_init: the animation (asset 2 creep, 3 slow walk, 0xC walk and fast walk), carrying on from the walk before's phase, and its
+// duration following the horizontal speed (BAANIM_UPDATE_2_SCALE_HORZ, baanim_setDurationRange(0.3, 1.5), bsWalk* map ranges; BizHawk:
+// Banjo's model point after a knock-back in Mumbo's Mountain)
+const WALK_ANIM = { [S.WALK_CREEP]: [0x2, 0.43, null, [S.WALK_SLOW], [30, 80, 1.8, 1.2]], [S.WALK_SLOW]: [0x3, 0.43, null, [S.WALK], [80, 150, 1.3, 0.6]],
+  [S.WALK]: [0xC, 0.66, 0.14, [S.WALK_SLOW, S.WALK_FAST], [150, 225, 0.92, 0.58]], [S.WALK_FAST]: [0xC, 0.66, 0.1, [S.WALK], [225, 500, 0.54, 0.44]] };
+for (const id of [S.WALK_CREEP, S.WALK_SLOW, S.WALK, S.WALK_FAST]) INIT[id] = function () { const W = WALK_ANIM[id], a = this.anim;
+  const start = W[3].includes(this.prevState) ? a.anim : 0; a.reset(); if (id === S.WALK_FAST && this.prevState === S.SKID) a.smooth = false;
+  a.id = W[0]; a.dur = F(W[1]); if (W[2] != null) a.trans = F(W[2]); a.setStart(start); a.type = LOOP; a.go();
+  this.setUpdateTypes(1, 1, PHYS.NORMAL, 2); if (this.setAnimDurRange) { this.setAnimDurRange(0.3, 1.5); this.setAnimScale(...W[4]); }
+  if (id === S.WALK || id === S.WALK_FAST) this.v.t = F(0.3); if (id === S.WALK_FAST) this.setPitchVel && this.setPitchVel(1000, 12); };
 UPDATE[S.WALK_CREEP] = function () {
   let n = 0; if (this.stick.dist === 0) this.setIdeal(this.yaw); this.walkTarget();
   switch (this.stick.zone) { case 0: if (this.slowerThan(1)) n = S.IDLE; break; case 2: n = S.WALK_SLOW; break; case 3: n = S.WALK; break; case 4: n = S.WALK_FAST; break; }
@@ -633,7 +661,7 @@ UPDATE[S.CROUCH] = function () {
   if (n === S.IDLE && this.timers[1] !== 0) n = 0; this.setState(n);
 };
 INIT[S.JUMP] = function () {
-  this.anim.reset(); this.anim.id = 8; this.anim.dur = F(1.9); this.anim.setStart(0.3); this.anim.setSub(0, 0.5042); this.anim.type = ONCE; this.anim.go();
+  this.anim.reset(); this.anim.id = 8; this.anim.dur = F(1.9); this.anim.setStart(0.3); this.anim.setSub(0, 0.5042); this.anim.type = ONCE; this.anim.go(); this.anim.trans = F(0.134);   // bsjump_init
   this.setUpdateTypes(1, 3, PHYS.AIRBORN); if (this.stick.dist !== 0) this.setIdeal(this.stickRel()); this.tyaw = mlNormalizeAngle(this.ideal);
   this.walkTarget(); this.setHVel(this.ideal, this.thv); this.vel[1] = F(this.prevState === S.SWIM_IDLE || this.prevState === S.SWIM ? 610 : 710); this.grav = F(-1350); this.v.ph = 0;
   this.v.pad = this.onPad && this.abil.shock; // D_8037D4C2
@@ -650,7 +678,8 @@ UPDATE[S.JUMP] = function () {
   if (this.pressed('Z')) n = S.BBUSTER; if (this.isStable()) n = S.LANDING; this.setState(n);
 };
 END[S.JUMP] = function () { if (this.nextState !== S.BPECK) this.grav = F(-2700); };
-INIT[S.FALL] = function () { this.anim.play(0xB0, 0.38, LOOP); this.setUpdateTypes(1, 3, PHYS.AIRBORN); this.v.ph = 0; };
+INIT[S.FALL] = function () { this.anim.play(0xB0, 0.38, LOOP); this.anim.trans = F(0.3); this.anim.smooth = this.prevState !== S.BFLIP;   // bsjump_fall_init
+  this.setUpdateTypes(1, 3, PHYS.AIRBORN); this.v.ph = 0; };
 UPDATE[S.FALL] = function () {
   let n = 0; this.walkTarget();
   if (this.v.ph === 0 && this.isAboveFloorBy(0x5A)) { this.anim.reset(); this.anim.id = 8; this.anim.dur = F(2); this.anim.setStart(0.6667); this.anim.type = ONCE; this.anim.go(); this.v.ph = 1; }
@@ -683,7 +712,7 @@ UPDATE[S.BBARGE] = function () {
   this.setState(n);
 };
 INIT[S.BFLIP] = function () {
-  this.anim.reset(); this.anim.id = 0x4B; this.anim.dur = F(2.3); this.anim.setSub(0, 0.7866); this.anim.setStart(0); this.anim.type = ONCE; this.anim.go();
+  this.anim.reset(); this.anim.id = 0x4B; this.anim.dur = F(2.3); this.anim.setSub(0, 0.7866); this.anim.setStart(0); this.anim.type = ONCE; this.anim.go(); this.anim.smooth = false;   // bsbflip_init
   this.setUpdateTypes(1, 2, PHYS.LOCKED); this.zones[0] = F(0.03); this.zones[1] = F(1.0); this.v.ph = 0;
 };
 UPDATE[S.BFLIP] = function () {
@@ -724,7 +753,7 @@ UPDATE[S.BBUSTER] = function () {
 };
 END[S.BBUSTER] = function () { this.grav = F(-2700); this.term = F(-4000); };
 INIT[S.ROLL] = function () {
-  this.anim.reset(); this.anim.id = 0x4F; this.anim.dur = F(0.9); this.anim.type = ONCE; this.anim.go(); this.yawState = 1; this.yawMode = 3;
+  this.anim.reset(); this.anim.id = 0x4F; this.anim.dur = F(0.9); this.anim.type = ONCE; this.anim.go(); this.anim.smooth = false; /* bstwirl_init */ this.yawState = 1; this.yawMode = 3;
   this.tyaw = mlNormalizeAngle(this.ideal); this.setHVel(this.ideal, this.thv); this.ptype = PHYS.LOCKED; this.thv = F(600); this.setTimer(0, 0.01); this.v.ph = 0;
 };
 UPDATE[S.ROLL] = function () {
@@ -770,16 +799,17 @@ END[S.TROT_ENTER] = function () { this.trotEnd(); };
 INIT[S.TROT_IDLE] = function () { this.anim.play(0x26, 1.2, LOOP); this.setUpdateTypes(1, 1, PHYS.NORMAL); this.thv = 0; this.trotSetup(); };
 UPDATE[S.TROT_IDLE] = function () { this.setState(this.trotNext(0)); };
 END[S.TROT_IDLE] = function () { this.trotEnd(); };
-INIT[S.TROT_WALK] = function () { this.anim.play(0x15, 0.53, LOOP); this.setUpdateTypes(1, 1, PHYS.NORMAL); this.trotSetup(); };
+INIT[S.TROT_WALK] = function () { this.anim.play(0x15, 0.53, LOOP); this.setUpdateTypes(1, 1, PHYS.NORMAL, 2); this.trotSetup(); this.trotAnimScale(); };
+P.trotAnimScale = function () { if (!this.setAnimScale) return; this.setAnimScale(30, 700, 0.56, 0.34); this.scaleAnimDur(this.floorType === 4 ? ml_map_f(this.hvelPct(), 0, 1, 0.6, 0.9) : 1); };   // func_802A9054 (no turbo trainers, no dangerous ground: walk ranges)
 UPDATE[S.TROT_WALK] = function () {
-  this.trotTarget(); let n = 0; if (!this.stick.zone && this.slowerThan(1)) n = S.TROT_IDLE; if (this.shouldFall()) n = S.TROT_FALL;
+  this.trotAnimScale(); this.trotTarget(); let n = 0; if (!this.stick.zone && this.slowerThan(1)) n = S.TROT_IDLE; if (this.shouldFall()) n = S.TROT_FALL;
   if (this.released('Z')) n = S.TROT_EXIT; if (this.pressed('A')) n = S.TROT_JUMP; if (this.shouldSlideTrot()) n = S.TROT_SLIDE; this.setState(n); };
 END[S.TROT_WALK] = function () { this.trotEnd(); };
 INIT[S.TROT_EXIT] = function () { this.anim.play(7, 0.6, ONCE); this.thv = 0; };
 UPDATE[S.TROT_EXIT] = function () { this.setState(this.anim.stopped() ? S.IDLE : 0); };
 END[S.TROT_EXIT] = function () { this.trotEnd(); };
 INIT[S.TROT_JUMP] = function () {
-  this.anim.reset(); this.anim.id = 0x27; this.anim.dur = F(1.4); this.anim.setStart(0.2); this.anim.setSub(0, 0.4002); this.anim.type = ONCE; this.anim.go();
+  this.anim.reset(); this.anim.id = 0x27; this.anim.dur = F(1.4); this.anim.setStart(0.2); this.anim.setSub(0, 0.4002); this.anim.type = ONCE; this.anim.go(); this.anim.trans = F(0.1);   // bsbtrot_jump_init
   this.trotSetup(); this.setUpdateTypes(1, 3, PHYS.AIRBORN); if (this.stick.dist !== 0) this.setIdeal(this.stickRel()); this.tyaw = mlNormalizeAngle(this.ideal);
   this.trotTarget(); this.setHVel(this.ideal, this.thv); this.vel[1] = F(693.5); this.grav = F(-1200); this.v.ph = 0; };
 P._trotLand = function (n, last) { // shared tail of bsbtrot_jump_update / bsbtrot_fall_update

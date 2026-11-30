@@ -5,7 +5,7 @@
 //  * Backward egg (C-Down, bseggass at 0.3837): starts 60 above Banjo, 18 behind him, flies 200 / s backwards (yaw + 180 + randf * 6 - 3)
 //    and 700 + randf * 20 up, gravity -2200 (mode 4): it bounces off the room (velocity mirrored, at least 250 up) for 3 s.
 //  * Each update: the trail sparkles (one every 0.0333 .. 0.1 s by age: 3 randf2 + 1 randf, then the sparkle's own 3 randf2 = 7 random
-//    numbers each), then actors: a sphere of radius 30, 30 above the egg, touching an actor's hitboxes (func_80320EB0) -> the actor's row of
+//    numbers each), then actors: a sphere of radius 30, 30 above where the egg was before this move (its marker), touching an actor's hitboxes (func_80320EB0) -> the actor's row of
 //    the collision table, "egg" column (func_8033D410): the hit counts as for Banjo's attacks (health, ow / die scripts) and the egg is gone.
 //    An actor whose column is 0 lets it pass. Not done: actors with no row (Croctus, Leaky, the egg pots ...: their own egg code).
 // Random numbers: the backward egg's two at the press (the player's update), the trail's 7 per sparkle (the sparkle pool is assumed free).
@@ -34,11 +34,11 @@ class Eggs {
     if (line15(W, e.pos, to, n)) { if (e.kind === 1) e.vel = [0, 0, 0]; else { const v = e.vel.map(x => F(-x)); const d = F(F(F(v[0] * n[0]) + F(v[1] * n[1])) + F(v[2] * n[2])); e.vel = [0, 1, 2].map(k => F(F(n[k] * F(2 * d)) - v[k])); e.vel[1] = Math.max(e.vel[1], 250); } }   // func_80257DB0
     e.pos = to; }
   update(list, P) { const env = this.env, dt = env.dt, r = env.rand; const keep = [];
-    for (const e of this.list) { this.move(e, dt);
+    for (const e of this.list) { e.prev = e.pos.slice(); this.move(e, dt);
       let t = F(e.trail - dt); const step = mapF(e.age, 0, e.kind === 1 ? 2 : 3, F(0.0333), F(0.1)); while (t <= 0) { t = F(t + step); for (let k = 0; k < 3; k++) r.f(); r.f(); for (let k = 0; k < 3; k++) r.f(); } e.trail = t;   // the trail sparkles (func_80354030 -> func_803540B4)
-      let gone = false; const c = [Math.trunc(e.pos[0]), Math.trunc(e.pos[1]) + 30, Math.trunc(e.pos[2])];
+      let gone = false; const cp = e.prev; const c = [Math.trunc(cp[0]), Math.trunc(cp[1]) + 30, Math.trunc(cp[2])];   // the egg marker's place: where the egg was before this update's move (BizHawk: the hit update and Gruntilda's knock-back direction)
       for (const h of list) { if (h.dead || h.collidable === false || !h.mdl) continue; if (!BKC.touches(h, c, 30)) continue; const row = BKC.TABLE[h.markerId]; if (!row) continue;   // func_803531C8
-        const v = row[8] | row[0]; if (v) { BKC.hit(h, P, BKC.dec(v)); gone = true; env.eggHits = (env.eggHits || 0) + 1; } break; }
+        const v = row[8] | row[0]; if (v) { if (typeof process !== 'undefined' && process.env.BUNDLE_TRACE) console.log('  egg hit: pos ' + e.pos.map(x => x.toFixed(3)) + ' prev ' + e.prev.map(x => x.toFixed(3)) + ' vel ' + e.vel.map(x => x.toFixed(2)) + ' age ' + e.age); BKC.hit(h, P, BKC.dec(v), e.prev);   /* the egg marker's place is where the egg was before this move (BizHawk: Gruntilda's knock-back direction) */ gone = true; env.eggHits = (env.eggHits || 0) + 1; } break; }
       if (!gone && e.kind === 1 && !e.vel[0] && !e.vel[1] && !e.vel[2]) gone = true;   // stopped by the room: it breaks
       e.size = Math.min(e.size + 4, 50); e.age = F(e.age + dt); if (e.age > (e.kind === 1 ? 2 : 3)) gone = true;
       if (!gone) keep.push(e); }

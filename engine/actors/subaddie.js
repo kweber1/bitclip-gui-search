@@ -23,11 +23,49 @@ const ROWS = { 0x0: [1, 1, 0, 1, 0, 1], 0x1: [1, 1, 0, 2, 0, 0], 0x2: [1, 1, 0, 
 function sideAngle(pos, yaw, t) { const d = [F(t[0] - pos[0]), 0, F(t[2] - pos[2])]; const a = F(F(yaw) * BAD_DTOR), c = SIN ? SIN.lib_cosf(a) : F(Math.cos(a)), s = SIN ? SIN.lib_sinf(a) : F(Math.sin(a)); const dir = [F(F(0 * s) + F(100 * c)), 0, F(F(0 * c) - F(100 * s))];
   const h = F(Math.sqrt(F(F(d[0] * d[0]) + F(d[2] * d[2])))); const fr = F(F(d[0] * dir[0]) + F(d[2] * dir[2])); const v = F(F(Math.sqrt(F(F(dir[2] * dir[2]) + F(dir[0] * dir[0])))) * h);
   let side = v ? F(F(F(dir[2] * d[0]) - F(dir[0] * d[2])) / v) : 0; if (fr < 0) side = side < 0 ? -1 : 1; return [h, fr, side]; }
+// bundles (code_41FB0.c): gBundle_array rows [flags, count, vx, random vx, vy, random vy, vz, random vz, bounce, yaw]. A hit whose collision
+// table entry has a knockback value (unkBit7) turns the actor itself into a bundle (func_8032B5C0: BUNDLE_18 + it, or BUNDLE_21 + it with
+// ACTOR_FLAG_UNKNOWN_21): it then flies on that velocity after each update (bundle_update) whatever its own code does.
+const BUNDLES = [[0x0021, 5, 125, 25, 725, 125, 125, 25, 0.6, 0], [0x0021, 5, 100, 50, 500, 250, 100, 50, 0.6, 0], [0x0021, 1, 0, 0, 550, 250, 200, 0, 0.6, 0], [0x0021, 1, 100, 50, 500, 250, 100, 50, 0.6, 0], [0x0021, 1, 100, 50, 500, 250, 100, 50, 0.6, 0], [0x0001, 3, 50, 150, 500, 250, 50, 150, 0.6, 0], [0x0021, 1, 100, 50, 500, 250, 100, 50, 0.6, 0], [0x0001, 1, 0, 0, 1000, 0, 0, 0, 0.6, 0], [0x0005, 1, 90, 0, 930, 0, 100, 0, 0.6, 0], [0x0049, 1, 0, 0, 1000, 0, 300, 0, 0.5, 0], [0x002D, 1, 0, 0, 200, 0, 0, 0, 0.2, 315], [0x0005, 5, 75, 0, 725, 0, 75, 0, 0.6, 0], [0x0005, 1, 0, 0, 1000, 0, 0, 0, 0.5, 0], [0x0009, 1, 0, 0, 200, 0, 300, 0, 0.6, 0], [0x0001, 1, 0, 350, 500, 500, 0, 350, 0.6, 0], [0x0001, 1, 0, 350, 500, 500, 0, 350, 0.6, 0], [0x0005, 1, 0, 0, 100, 0, 0, 0, 0.75, 0], [0x0005, 1, 0, 0, 200, 0, 0, 0, 0.6, 0], [0x0009, 1, 0, 0, 650, 0, 950, 0, 0.6, 0], [0x0001, 1, 125, 25, 725, 125, 125, 25, 0.6, 0], [0x0001, 1, 50, 150, 500, 250, 50, 150, 0.6, 0], [0x0065, 1, 90, 0, 930, 0, 100, 0, 0.7, 0], [0x0021, 1, 0, 0, 750, 250, 0, 0, 0.6, 0], [0x0021, 2, 50, 150, 500, 250, 50, 150, 0.6, 0], [0x0021, 3, 50, 150, 500, 250, 50, 150, 0.6, 0], [0x00A1, 1, 250, 0, 200, 0, 0, 0, 0.6, 0], [0x00A1, 1, 350, 0, 350, 0, 0, 0, 0.6, 0], [0x00A1, 1, 450, 0, 400, 0, 0, 0, 0.6, 0], [0x00A1, 1, 550, 0, 450, 0, 0, 0, 0.6, 0], [0x00A1, 1, 650, 0, 500, 0, 0, 0, 0.6, 0], [0x0021, 1, 0, 0, 0, 0, 0, 0, 0, 0], [0x0025, 1, 0, 0, 750, 500, 0, 0, 0.6, 0], [0x0129, 1, 0, 0, 2500, 0, 0, 0, 0.4, 0], [0x0081, 1, 220, 100, 350, 200, 220, 100, 0.6, 0], [0x02A1, 1, 250, 0, 200, 0, 0, 0, 0, 0], [0x02A1, 1, 350, 0, 350, 0, 0, 0, 0, 0], [0x02A1, 1, 450, 0, 400, 0, 0, 0, 0, 0], [0x02A1, 1, 550, 0, 450, 0, 0, 0, 0, 0], [0x02A1, 1, 650, 0, 500, 0, 0, 0, 0, 0]];
 class Subaddie {
   constructor(a, env) { this.env = env; this.id = a.id; this.pos = a.pos.map(F); this.yaw = F(a.yaw); this.yawIdeal = F(a.yaw); this.state = a.start || 1; this.speed = 0;
     this.u38_31 = 0; this.u38_0 = false; this.u10_12 = 0; this.u170 = F(-10); this.lifetime = 0; this.anims = a.anims || []; this.radius = F(a.radius || 50); this.vel = [0, 0, 0];
     this.anim = { id: 0, dur: 1, t: 0, once: false, stopped: false, dir: 1 }; this.soundT = 0; this.setAnimForState(this.state, true); this.dead = false; }
   get rand() { return this.env.rand; }
+  // __bundle_spawnWithFirstActor with this actor as the first (and only) actor (BizHawk, PAL, Gruntilda with bundle 0x24: the actor keeps
+  // its yaw, where the US source sets the row's yaw, 0); g = env.bundleG (gBundle_yaw, gBundle_randomVelocity, D_80366C4C)
+  bundleSpawn(idx) { const B = BUNDLES[idx], g = this.env.bundleG || (this.env.bundleG = { yaw: 0, rv: 1, c4c: 400 }); const r = this.rand;
+    g.yaw = F(g.yaw + 360.0 / B[1]); while (360.0 <= g.yaw) g.yaw = F(g.yaw - 360.0);
+    let v; if (g.rv !== 1) { v = [F(B[2] * g.rv), F(B[4] + F(r.f2(0, B[5]))), F(B[6] * g.rv)]; g.rv = 1; } else v = [F(B[2] + F(r.f2(0, B[3]))), F(B[4] + F(r.f2(0, B[5]))), F(B[6] + F(r.f2(0, B[7])))];
+    const a = F(g.yaw * BAD_DTOR), c = SIN ? SIN.lib_cosf(a) : F(Math.cos(a)), sn = SIN ? SIN.lib_sinf(a) : F(Math.sin(a));   // ml_vec3f_yaw_rotate_copy
+    v = [F(F(v[2] * sn) + F(v[0] * c)), v[1], F(F(v[2] * c) - F(v[0] * sn))]; g.c4c = F(-g.c4c);
+    const yaw = (B[0] & 0x20) ? this.yaw : F(r.f2(0, 360)); this.yaw = yaw; const u2E = (B[0] & 1) ? (0.5 < r.f() ? 1 : 0) : 0;
+    this.bundle = { idx, st: 1, u6: 1, px: this.pos[0], py: this.pos[1], pz: this.pos[2], vx: v[0], vy: v[1], vz: v[2], yaw, ys: g.c4c, el: 0, u2C: 0, u2D: 1, u2E }; this.isBundle = true;
+    if (B[0] & 0x200) this.u5C = this.pos[1]; }
+  // func_802C939C: the bundle's move from a to b against the map (a moving sphere of 2/3 its size, at that height, then a line)
+  bundleHit(a, b, n) { const W = this.env.world; const B = BUNDLES[this.bundle.idx]; if (!W) return false;
+    if (B[0] & 0x80) { if (this.t25) { if (this.terrIndex(b, this.t25 - 1, this.t18 - 1) === -1) { const d = [F(b[0] - a[0]), F(b[1] - a[1]), F(b[2] - a[2])]; const l = F(Math.sqrt(F(F(F(d[0] * d[0]) + F(d[1] * d[1])) + F(d[2] * d[2])))); for (let k = 0; k < 3; k++) { n[k] = l ? F(d[k] / l) : d[k]; b[k] = a[k]; } return true; } }
+      else if (this.t18 && this.volume && this.volume(b, this.t18) === 0) { const d = [F(b[0] - a[0]), F(b[1] - a[1]), F(b[2] - a[2])]; const l = F(Math.sqrt(F(F(F(d[0] * d[0]) + F(d[1] * d[1])) + F(d[2] * d[2])))); for (let k = 0; k < 3; k++) { n[k] = l ? F(d[k] / l) : d[k]; b[k] = a[k]; } return true; } }
+    const h = F(this.radius * 0.66666666); a[1] = F(a[1] + h); b[1] = F(b[1] + h); const filt = this.u154 != null ? this.u154 : 0x5E0000;
+    let hit; if (B[0] & 8) { hit = W.mapMovingSphere ? W.mapMovingSphere(a, b, h, n, 3, filt) : null; if (!hit && W.mapLine) { hit = W.mapLine(a, b, n, filt); if (hit) for (let k = 0; k < 3; k++) b[k] = F(b[k] + n[k]); } }
+    else { hit = W.moving_sphere ? W.moving_sphere(a, b, h, n, 3, filt) : null; if (!hit && W.line) { hit = W.line(a, b, n, filt); if (hit) for (let k = 0; k < 3; k++) b[k] = F(b[k] + n[k]); } }
+    this.bundle.u2D = 0;   // (the honeycomb model's extra push is for honeycombs only)
+    a[1] = F(a[1] - h); b[1] = F(b[1] - h); return !!hit; }
+  // bundle_update (runs after the actor's update and after its marker took its position)
+  bundleUpdate() { const b = this.bundle; if (!b) return; const B = BUNDLES[b.idx]; const dt = this.env.dt;
+    if (b.st === 1) { b.el = F(b.el + dt); const prev = [b.px, b.py, b.pz]; const p = [F(b.px + F(b.vx * dt)), F(b.py + F(b.vy * dt)), F(b.pz + F(b.vz * dt))];
+      if (1.2 < b.el) b.u2C = 1; const n = [0, 0, 0];
+      if (!((B[0] & 0x40) && b.el < 1.2) && (this.bundleHit(prev, p, n) || ((B[0] & 0x200) && b.vy < -(F(B[5] / 2) + B[4])))) {
+        if (B[0] & 0x204) { n[0] = 0; n[1] = 1; n[2] = 0; }
+        let v = [F(-b.vx), F(-b.vy), F(-b.vz)]; const sp = F(F(F(v[0] * n[0]) + F(v[1] * n[1])) + F(v[2] * n[2])); const m = n.map(x => F(x * F(2 * sp))); v = [F(m[0] - v[0]), F(m[1] - v[1]), F(m[2] - v[2])];
+        v = v.map(x => F(x * F(B[8]))); const spd = F(Math.sqrt(F(F(F(v[0] * v[0]) + F(v[1] * v[1])) + F(v[2] * v[2]))));
+        if ((spd < 200 && n[1] > 0.75) || spd < 10) { b.st = 2; b.u2C = 1; }
+        if (B[0] & 0x200) p[1] = this.u5C; b.vx = v[0]; b.vy = v[1]; b.vz = v[2]; }
+      else b.vy = (B[0] & 0x100) ? F(b.vy - 4000.0 * dt) : F(b.vy - 1500.0 * dt);
+      b.px = p[0]; b.py = p[1]; b.pz = p[2]; this.pos = p.slice(); }
+    else if (b.st === 2) { if (B[0] & 2) { let y = F(b.yaw + F(b.ys * dt)); while (y >= 360) y = F(y - 360); while (y < 0) y = F(y + 360); b.yaw = y; this.yaw = y; }
+      if (Math.abs(b.ys) < 0.1) b.st = 3; } }
+
   // territories (gccube.c): t25 = list + 1 (0 = none), t18 = circle + 1; set at spawn for actors with ACTOR_FLAG_UNKNOWN_0
   terrIndex(p, list, circle) { const T = this.env.terr && this.env.terr[list]; if (!T) return -1; const C = T.c;   // func_80307258
     const inC = c => F(F(F(p[0] - c[0]) * F(p[0] - c[0])) + F(F(p[2] - c[2]) * F(p[2] - c[2]))) < c[3] * c[3]; if (C[circle] && inC(C[circle])) return circle;
@@ -152,5 +190,5 @@ class Subaddie {
   restore(s) { for (const k in s) { const v = s[k]; this[k] = Array.isArray(v) ? v.slice() : (v && typeof v === 'object') ? Object.assign({}, v) : v; } }
 }
 Subaddie.yawTo = yawTo; Subaddie.sideAngle = sideAngle; Subaddie.mapF = mapF;
-if (typeof module !== 'undefined' && module.exports) module.exports = { Subaddie, yawTo, mapF }; else root.Subaddie = Subaddie;
+if (typeof module !== 'undefined' && module.exports) module.exports = { Subaddie, yawTo, mapF, BUNDLES }; else { root.Subaddie = Subaddie; root.subaddieYawTo = yawTo; root.BUNDLES = BUNDLES; }
 })(typeof self !== 'undefined' ? self : this);

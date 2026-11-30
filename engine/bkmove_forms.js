@@ -61,8 +61,10 @@ reg('walrus', [0x67, 0x68, 0x69, 0x6A, 0x6C, 0x6D, 0x7D, 0x7E, 0x80, 0x81, 0x82,
 P.form = 'banjo'; P.animType = 1; P.walrusIce = 0; P.lookAt = null; P.turbo = 0; P.ateWrong = false; P.beeHover = false; P.dead = false;
 P.setCol = function (h, r) { this.colHT = this.colH = F(h); this.colRT = this.colR = F(r); };   // func_80293D48 sets target and current
 P.resetCol = function () { this.setCol(80, 35); };                                             // func_80293D74
-P.setUT = function (animType, yawState, yawMode, ptype) { this.animType = animType; this.setUpdateTypes(yawState, yawMode, ptype); }; // code_14420_setUpdateTypes
-P.setAnimScale = function (vmin, vmax, dmin, dmax) { this.animScale = [F(vmin), F(vmax), F(dmin), F(dmax)]; }; // baanim_setVelocityMapRanges
+P.setUT = function (animType, yawState, yawMode, ptype) { this.setUpdateTypes(yawState, yawMode, ptype, animType); }; // code_14420_setUpdateTypes
+P.setAnimScale = function (vmin, vmax, dmin, dmax) { this.animScale = [F(vmin), F(vmax), F(dmin), F(dmax)]; this.animScaled = false; }; // baanim_setVelocityMapRanges (clears the duration scale's use)
+P.setAnimDurRange = function (min, max) { this.animDur = [F(min), F(max)]; };   // baanim_setDurationRange: kept until set again (0.01 .. 100 at the start)
+P.scaleAnimDur = function (k) { this.animDurScale = F(k); this.animScaled = true; };   // baanim_scaleDuration
 P.setPitchVel = function (lim, v) { this.pitchLim = F(lim); this.pitchVel = F(v); };          // pitch_setAngVel
 P.floorPitch = function (flip) { // func_80299628(flip) -> func_80299594 -> func_8025901C(yaw (+180), floor normal, 1.0): pitch ideal (roll is cosmetic)
   const yaw = flip ? mlNormalizeAngle(fadd(this.yaw, 180)) : this.yaw; const yp = yaw_pitch_of(this.floorN()); let pit = 0;
@@ -97,7 +99,7 @@ const resetGrav = function () { this.grav = F(-2700); };
 const hit0 = P.hit;
 P.hit = function (src, type, die) {
   const f = FORMS[this.form]; if (!f || this.form === 'banjo') return hit0.call(this, src, type);
-  this.hitSrc = src.map(F); this.hitType = type; this.setState(die ? f.die : f.ow);
+  this.hitSrc = src.map(F); this.hitType = type; if (this._hurt && this._hurt()) die = true; this.setState(die ? f.die : f.ow);
 };
 P.bounce = function (src, type) { // __get_rebound_state_id (Banjo's BS_56_RECOIL is not ported: falls back to OW)
   const f = FORMS[this.form]; if (!f || !f.bounce) return hit0.call(this, src, type);
@@ -112,16 +114,17 @@ P.transform = function (form) {
 };
 
 // ---- engine hooks: BAANIM_UPDATE_2_SCALE_HORZ and the walrus ice friction
-function hookAnim(p) {
-  const a = p.anim; const up = a.update; p._animHooked = true;
-  a.update = function (dt) { // __baanim_update_scaleToHorizontalVelocity (duration_scale off), clamped to baanim_setDurationRange(0.01, 100)
-    if (p.animType === 2 && FORM_OF[p.state] && p.animScale) { const s = p.animScale, v = p.vel;
-      this.dur = ml_clamp_f(ml_mapRange_f(fsqrt(fadd(fmul(v[0], v[0]), fmul(v[2], v[2]))), s[0], s[1], s[2], s[3]), F(0.01), F(100)); }
+function hookAnim(p0) {
+  const a = p0.anim; const up = a.update; p0._animHooked = true;
+  a.update = function (dt) { const p = this._owner || p0;   // the player this animation belongs to (a copy made by bksearch.clone shares the function) // baAnim_update: __baanim_update_scaleToHorizontalVelocity (type 2) / __baanim_update_scaleToVerticalVelocity (type 3)
+    if ((p.animType === 2 || p.animType === 3) && p.animScale) { const s = p.animScale, v = p.vel, R = p.animDur || [F(0.01), F(100)];
+      const k = p.animType === 2 && p.animScaled ? p.animDurScale : F(1); const x = p.animType === 2 ? fsqrt(fadd(fmul(v[0], v[0]), fmul(v[2], v[2]))) : F(Math.abs(v[1]));
+      this.dur = ml_clamp_f(ml_mapRange_f(x, s[0], s[1], p.animType === 2 ? fmul(s[2], k) : s[2], p.animType === 2 ? fmul(s[3], k) : s[3]), R[0], R[1]); }
     return up.call(this, dt);
   };
 }
 const step0 = P.step;
-P.step = function (inp, frames) { if (!this._animHooked) hookAnim(this); return step0.call(this, inp, frames); };
+P.step = function (inp, frames) { if (!this._animHooked) hookAnim(this); this.anim._owner = this; return step0.call(this, inp, frames); };
 const phys0 = P.physics;
 P.physics = function () {
   if (this.walrusIce && this.floorType === 4 && !this.frOv4) { const s = FRICTION[4]; FRICTION[4] = F(this.walrusIce); try { return phys0.call(this); } finally { FRICTION[4] = s; } }

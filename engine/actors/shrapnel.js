@@ -10,7 +10,7 @@ const { Subaddie } = typeof require !== 'undefined' ? require('./subaddie.js') :
 let SINF = null; try { if (typeof require !== 'undefined') SINF = require('../bkcol.js').lib_sinf; } catch (e) { }
 const sinf = a => SINF ? SINF(F(a)) : F(Math.sin(a));
 class Shrapnel extends Subaddie {
-  constructor(a, env) { super(a, env); this.name = 'shrapnel'; this.active = 2500; this.inited = false; this.u4C = 0; this.tick = 0; this.surf = this.pos[1]; }
+  constructor(a, env) { super(a, env); this.f21 = true; this.name = 'shrapnel'; this.active = 2500; this.inited = false; this.u4C = 0; this.tick = 0; this.surf = this.pos[1]; }
   giveUp() { this.setStateDir(1, 0, 0); this.speed = F(this.rand.f2(1.5, 2.3)); this.randYaw(Math.trunc(this.yawIdeal), 0x87, 0xAF); this.u38_31 = 0x1E; }   // chShrapnel_func_802D0AB8
   die() { this.dead = true; this.collidable = false; }                                                    // chShrapnel_explode
   steps() { const dt = this.env.dt; const P = this.env.feet || this.env.player;

@@ -247,7 +247,7 @@ INIT[S.BFLY_UNK59] = function () { owInit.call(this, 0); }; UPDATE[S.BFLY_UNK59]
 INIT[S.FLY_OW] = function () { owInit.call(this, 1); }; UPDATE[S.FLY_OW] = owUpdate; END[S.FLY_OW] = owEnd;
 const hit0 = P.hit;
 P.hit = function (src, type) { // func_802962BC: hurt while flying -> BS_91_FLY_OW (func_802960C4 stores the source in D_8037C2A0)
-  if (FLY_SET.has(this.state)) { this.hitSrc = src.map(F); this.hitType = type; this.flyHit = src.map(F); this._loseHealth(); this.setState(S.FLY_OW); return; }
+  if (FLY_SET.has(this.state)) { this.hitSrc = src.map(F); this.hitType = type; this.flyHit = src.map(F); this._loseHealth(); this.setState(this._healthLeft() || !this.INIT[0x41] ? S.FLY_OW : 0x41); return; }   /* func_802962BC: no honeycomb left -> BS_41_DIE */
   return hit0.call(this, src, type); };
 P.flyKnock = function (src) { // __get_rebound_state_id while flying: BS_18_FLY_KNOCKBACK
   if (!FLY_SET.has(this.state)) return false; this.flyHit = src.map(F); this.setState(S.FLY_KNOCKBACK); return true; };
@@ -273,7 +273,7 @@ P._climbSetup = function () { // func_802AB654
 P._climbRelease = function () { this.climbRegrab = F(0.6); this._climbTouch = false; }; // climb_release
 P._climbLeave = function () { // func_802AB6F0 (+ climb_release from bsjump_init / bsstand_init when leaving the pole)
   if (this.nextState === S.JUMP || this.nextState === S.IDLE) this._climbRelease();
-  if (CLIMB_SET.has(this.nextState)) return; this._camReq('clear');
+  if (CLIMB_SET.has(this.nextState)) return; this.animType = 1; this._camReq('clear');
   this.zones = ZONES0(); this.ptype = PHYS.NORMAL; this.colMode = 1; this.setCol(80, 35); };
 P._climbTvel = function () { // func_802AB5C0: stick Y -> 100..300 up/down
   const sy = this.stick.y; let v = 0;
@@ -283,7 +283,7 @@ P._climbMoving = function () { return 0.0 < absf(this.tvel[1]) || this.yaw !== t
 P._pole = function () { const p = this.pole; return { b: p.bottom.map(F), top: F(p.top), r: F(p.radius ?? 20), type: p.type ?? 2 }; };
 INIT[S.CLIMB_IDLE] = function () {
   if (!CLIMB_SET.has(this.prevState)) { this.setIdeal(yawTo(this.pos, this._pole().b)); this.yaw = this.ideal; }
-  this.anim.play(0xB2, 2.64, LOOP); this._climbSetup(); this.climbTouch = true; // D_8037D3D8
+  this.anim.play(0xB2, 2.64, LOOP); this.animType = 1; this._climbSetup(); this.climbTouch = true; // D_8037D3D8
 };
 UPDATE[S.CLIMB_IDLE] = function () {
   let n = 0; this.fallStart = this.pos.slice(); // bafalldamage_start (the random idle anim swap is cosmetic: skipped)
@@ -292,7 +292,7 @@ UPDATE[S.CLIMB_IDLE] = function () {
   if (!this.climbTouch) n = S.IDLE; this.climbTouch = false; this.setState(n);
 };
 END[S.CLIMB_IDLE] = P._climbLeave;
-INIT[S.CLIMB_MOVE] = function () { this.anim.play(0x0A, 0.9, LOOP); this._climbSetup(); };
+INIT[S.CLIMB_MOVE] = function () { this.anim.play(0x0A, 0.9, LOOP); this.animType = 3; if (this.setAnimDurRange) { this.setAnimDurRange(0.3, 1.5); this.setAnimScale(100, 300, 0.6, 0.4); } this._climbSetup(); };   // bsclimb_move_init: BAANIM_UPDATE_3_SCALE_VERT
 UPDATE[S.CLIMB_MOVE] = function () {
   let n = 0; this.fallStart = this.pos.slice(); this._climbTvel(); const pl = this._pole();
   if (!this._climbMoving() && this.vel[1] < 30.0) n = S.CLIMB_IDLE;

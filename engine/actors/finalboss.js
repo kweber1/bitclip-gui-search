@@ -170,6 +170,12 @@ class FinalBoss extends Subaddie {
     else if (this.L.phase === 0) { if (this.t0 >= 0) { this.t0 = F(this.t0 + dt); if (this.t0 >= 2.0) { this.t0 = -1; if (env.fightSeen) this.ri2(0, 5); this.setPhase(1); } } }   // timedFunc 2 s: the dialog, closed at once -> phase 1
     else if (this.L.phase === 1) this.phase1(dt); else if (this.L.phase === 2) this.phase2(dt);
     this.markerId = this.markerFor(); this.last = (env.feet || env.player).map(F); this.soundT = this.anim.t; this.animStep(); }
+  // the savestate's Gruntilda: her local struct (ActorLocal_FinalBoss at actor + 0x7C), target (unk1C), speed (actor_specific_1_f), velocity
+  fromGame(g) { super.fromGame(g); const b = Buffer.from(g.local || '', 'hex'); const u8 = k => b.length > k ? b[k] : 0, f = k => b.length >= k + 4 ? F(b.readFloatBE(k)) : 0;
+    this.vinit = !!g.volatileInit; this.tgt = g.home.map(F); this.vel = g.vel.map(F); this.spd = F(g.speed); this.lifetime = F(g.lifetime); this.pitch = F(g.pitch || 0); this.pitchIdeal = F(g.pitchIdeal || 0); this.yawIdeal = F(g.yawIdeal);
+    const L = this.L; Object.assign(L, { phase: u8(0), hits: u8(1), u2: u8(2), u3: u8(3), u4: u8(4), u5: u8(5), u9: u8(9), uA: u8(0xA), uC: u8(0xC), uD: u8(0xD), uE: u8(0xE), ph1hit: b.length >= 0x14 ? b.readInt32BE(0x10) : 0,
+      u14: f(0x14), u18: f(0x18), u1C: f(0x1C), u20: f(0x20), u28: f(0x28), u2C: f(0x2C) });
+    if (L.phase !== 0) this.t0 = -1; this.last = null; }   // chFinalBossPlayerPosition is not in the actor: Banjo's own position is used for the first update
   sprites() { return this.children.filter(c => c instanceof GreenBlast && !c.dead).map(c => [+c.pos[0].toFixed(1), +c.pos[1].toFixed(1), +c.pos[2].toFixed(1), 0x6C7, +c.scale.toFixed(3)]); }
   snapExtra() { const r = this.children.filter(c => c instanceof Fireball && !c.dead).map(c => [+(c.pos[0] - this.pos[0]).toFixed(2), +(c.pos[1] - this.pos[1]).toFixed(2), +(c.pos[2] - this.pos[2]).toFixed(2), +c.yaw.toFixed(1), 'mdl', 0x541, +c.scale.toFixed(3), 0, 0, null]); return r.length ? r : 0; }
   save() { const s = super.save(); s.L = Object.assign({}, this.L); s.children = this.children.map(c => [c instanceof Fireball ? 'f' : 'g', c.save()]); delete s.bones; delete s.mdl; delete s.refPoint; return s; }

@@ -16,7 +16,7 @@ const SWIM = new Set([0x2B, 0x2C, 0x2D, 0x2E, 0x30, 0x39, 0x4C]);   // player_is
 const ANIMS = [[0, 0], [0x78, 2.0], [0x78, 1.0], [0x78, 0.4], [0x78, 0.4], [0x154, 1.1], [0x78, 0.4], [0x78, 1.0], [0x273, 0.53], [0x274, 1.09]];
 const clampPitch = a => (a >= 180 && a < 330) ? 330 : (a < 180 && a > 30) ? 30 : a;   // func_802E10F0
 class Snacker extends Subaddie {
-  constructor(env, pos, rbb, hp) { super({ id: 0x68, pos, yaw: 0, anims: ANIMS, start: 1, radius: 100 }, env); this.name = 'snacker'; this.rbb = rbb; this.row = rbb ? 15 : 9; this.ctl = 0; this.opa = 0; this.gone = 0;
+  constructor(env, pos, rbb, hp) { super({ id: 0x68, pos, yaw: 0, anims: ANIMS, start: 1, radius: 100 }, env); this.f21 = true; this.u154 = 0x085E0000; this.name = 'snacker'; this.rbb = rbb; this.row = rbb ? 15 : 9; this.ctl = 0; this.opa = 0; this.gone = 0;
     this.pitch = 0; this.pitchIdeal = 0; this.inited = false; this.markerId = 0x14; this.collidable = false; this.health = [hp, hp, hp]; }
   outOfWater() { const p = this.env.feet || this.env.player; const d2 = F(F(F((p[0] - this.pos[0]) ** 2) + F((p[1] - this.pos[1]) ** 2)) + F((p[2] - this.pos[2]) ** 2));   // func_802E0DC0
     return 4000000.0 < d2 || (F(this.pos[1] - this.floorAt(this.pos)) < 70 && F(this.waterY(this.pos) - this.pos[1]) < 70); }

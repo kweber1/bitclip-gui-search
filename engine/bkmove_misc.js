@@ -188,7 +188,7 @@ UPDATE[S.LONGLEG_IDLE] = function () {
   if (this.stick.zone > 0) n = S.LONGLEG_WALK; if (this.shouldSlideTrot()) n = S.LONGLEG_SLIDE; if (this.pressed('A') && this.isStable()) n = S.LONGLEG_JUMP;
   if (this.stT[2] === 0) n = S.LONGLEG_EXIT; this.setState(this.llWater(n)); };
 END[S.LONGLEG_IDLE] = function () { this.llEnd(); };
-INIT[S.LONGLEG_WALK] = function () { this.anim.play(0x42, 2, LOOP); this.setUpdateTypes(1, 1, PHYS.NORMAL); }; // anim duration is velocity-mapped (cosmetic)
+INIT[S.LONGLEG_WALK] = function () { this.anim.play(0x42, 2, LOOP); this.setUpdateTypes(1, 1, PHYS.NORMAL, 2); if (this.setAnimScale) this.setAnimScale(80, 500, 1.0, 0.8); }; // bsblongleg_walk_init: the duration follows the speed
 UPDATE[S.LONGLEG_WALK] = function () {
   let n = 0; this.slopePitch(1, 0.5); this.llTarget();
   if (this.pressed('B') && this.thv === 0) { this.stT[2] = 0; this.stP[2] = 0; }
@@ -278,7 +278,7 @@ eggState(S.EGG_ASS, 0x2B, 0.3837, 0.4885, 0.349, 0.6, 'Cd');
 
 // =====================================================================================================================
 // walking on hazard ground (bs/walk.c bswalk_mud_*; BA_FLAG_13 from hazards.c)
-INIT[S.WALK_MUD] = function () { this.anim.play(0xB, 0.43, LOOP); this.setUpdateTypes(1, 1, PHYS.NORMAL); };
+INIT[S.WALK_MUD] = function () { this.anim.play(0xB, 0.43, LOOP); this.setUpdateTypes(1, 1, PHYS.NORMAL, 2); if (this.setAnimDurRange) { this.setAnimDurRange(0.3, 1.5); this.setAnimScale(30, 150, 1.2, 0.9); } };   // bswalk_mud_init
 UPDATE[S.WALK_MUD] = function () {
   let n = 0; this.walkTarget();
   if (!this.mud) n = S.WALK_SLOW; if (!this.stick.zone) n = S.IDLE; if (this.shouldLook()) n = this.lookState(); if (this.shouldFall()) n = S.FALL;
@@ -323,7 +323,7 @@ INIT[S.CARRY_IDLE] = function () { this.anim.play(0x72, 1.2, LOOP); this.setUpda
 UPDATE[S.CARRY_IDLE] = function () { let n = 0; if (this.stick.zone > 0) n = S.CARRY_WALK; if (!this.carrying) n = S.IDLE; this.setState(n); };
 const carryEnd = function () { if (!CARRY_SET.has(this.nextState)) this.zones = [0.12, 0.2, 0.5, 0.75, 1.0].map(F); };
 END[S.CARRY_IDLE] = carryEnd;
-INIT[S.CARRY_WALK] = function () { this.anim.play(0x73, 0.8, LOOP); this.setUpdateTypes(1, 1, PHYS.NORMAL); };
+INIT[S.CARRY_WALK] = function () { this.anim.play(0x73, 0.8, LOOP); this.setUpdateTypes(1, 1, PHYS.NORMAL, 2); if (this.setAnimScale) this.setAnimScale(30, 300, 0.84, 0.4); };   // bscarry_walk_init
 UPDATE[S.CARRY_WALK] = function () {
   let n = 0; this.thv = this.stick.zone ? ml_interpolate_f(this.stick.zp, 30, 300) : 0; // func_802AAE80
   if (this.stick.zone === 0 && this.slowerThan(1)) n = S.CARRY_IDLE; if (!this.carrying) n = S.IDLE; this.setState(n); };

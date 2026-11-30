@@ -53,7 +53,7 @@ function clone(P) {
   Q.keys = {}; for (const k in P.keys) Q.keys[k] = P.keys[k].slice(); if (P.pk) Q.pk = Object.assign({}, P.pk); if (P._cam) { const { W, ...rest } = P._cam; Q._cam = Object.assign(Object.create(Object.getPrototypeOf(P._cam)), JSON.parse(JSON.stringify(rest))); Q._cam.W = W; }   /* every key counter (Cr, R ... too), the highest-point tracker, and the camera's own moving values (its room data stays shared through W) */ Q.timers = P.timers.slice(); Q.timersLast = P.timersLast.slice();
   Q.anim = Object.assign(Object.create(Object.getPrototypeOf(P.anim)), P.anim); Q.v = Object.assign({}, P.v); Q.flags = Object.assign({}, P.flags); Q.stick = Object.assign({}, P.stick);
   const t = P.tracker; Q.tracker = Object.assign(Object.create(Object.getPrototypeOf(t)), t); Q.tracker.unk1C = t.unk1C.slice(); Q.tracker.norm = t.norm.slice(); if (t.unk28) Q.tracker.unk28 = t.unk28.slice();
-  Q.fallStart = P.fallStart.slice(); Q.dpos = P.dpos.slice(); return Q;
+  Q.fallStart = P.fallStart.slice(); Q.dpos = P.dpos.slice(); if (P._bpBlend) Q._bpBlend = JSON.parse(JSON.stringify(P._bpBlend)); return Q;   /* the model pose blend (banjopose.js) is per Banjo */
 }
 
 // ---- finishing moves: input for update i of the move (i from 0). Stick: 'keep' = hold the run direction, 'none', 'back'
