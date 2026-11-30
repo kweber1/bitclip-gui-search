@@ -22,6 +22,7 @@
 (function (root) {
 const F = Math.fround;
 const { Subaddie } = typeof require !== 'undefined' ? require('./subaddie.js') : root;
+const PART = typeof require !== 'undefined' ? require('../bkpart.js') : root.BKPART;
 const DTOR = 3.141592654 / 180.0;
 let SIN = null; try { if (typeof require !== 'undefined') { const bk = require('../bkcol.js'); SIN = { s: bk.lib_sinf, c: bk.lib_cosf }; } } catch (e) { }
 const sin = a => SIN ? SIN.s(a) : F(Math.sin(a)), cos = a => SIN ? SIN.c(a) : F(Math.cos(a));
@@ -131,26 +132,38 @@ class FinalBoss extends Subaddie {
     if (n === 0x14) L.uA = 0; }
   phase1(dt) { const L = this.L;
     switch (this.state) {
-      case 2: L.uC = 0; this.level(F(60 * dt)); this.shortOf(950); if (flyTo(this, this.tgt, 1000, 1800, 200, 1000, 600, dt)) { this.p1State(3); this.tgt = this.wp[L.u5].slice(); } break;
-      case 3: { L.uC = 0; const v = mapF(dist(this.pos, this.tgt), 300, 1000, 100, 1000); this.level(F(60 * dt)); if (flyTo(this, this.tgt, v, 1800, 200, 500, 300, dt)) this.p1State(4); break; }
-      case 4: L.uC = 0; this.level(F(60 * dt)); if (this.towardPlayer(F(240 * dt))) this.p1State(5); break;
+      case 2: L.uC = 0; this.glow(); this.level(F(60 * dt)); this.shortOf(950); if (flyTo(this, this.tgt, 1000, 1800, 200, 1000, 600, dt)) { this.p1State(3); this.tgt = this.wp[L.u5].slice(); } break;
+      case 3: { L.uC = 0; this.glow(); const v = mapF(dist(this.pos, this.tgt), 300, 1000, 100, 1000); this.level(F(60 * dt)); if (flyTo(this, this.tgt, v, 1800, 200, 500, 300, dt)) this.p1State(4); break; }
+      case 4: L.uC = 0; this.glow(); this.level(F(60 * dt)); if (this.towardPlayer(F(240 * dt))) this.p1State(5); break;
       case 5: this.aim(); this.lifetime = F(this.lifetime + dt);
         if (this.lifetime < 0.3333333333333333) this.spd = F(this.spd + 3300.0 * dt); else if (0.7333333333333334 < this.lifetime) this.spd = F(this.spd - 3300.0 * dt);
         L.u20 = F(L.u20 + F(this.spd * dt)); this.arc(F(45 * dt)); this.turn(F(30 * dt)); if (this.lifetime > 1.0) this.p1State(6); break;
-      case 6: { const a = F(SWOOP[L.hits] * dt); this.spd = F(L.u4 >= L.hits + 1 ? this.spd + a * 0.66 : this.spd + a);
+      case 6: { this.glow(); const a = F(SWOOP[L.hits] * dt); this.spd = F(L.u4 >= L.hits + 1 ? this.spd + a * 0.66 : this.spd + a);
         L.u20 = F(L.u20 - F(this.spd * dt)); this.arc(F(180 * dt)); this.turn(F(30 * dt));
         if (L.uA === 0 && L.u20 < L.u14 * 0.65) L.uA = 1;
         if (L.u14 * 0.75 < L.u20) { const s = this.predict(0); this.tgt = [s[0], 0, s[2]]; this.vel = norm([F(this.pos[0] - s[0]), 0, F(this.pos[2] - s[2])]); this.yawIdeal = F(yaw2(this.vel[0], this.vel[2]) + 180); }
         if (L.u20 < 0.0) { const k = L.hits === 0 ? 1 : 0; if (L.u4 >= k + L.hits) { this.p1State(8); L.u4 = 0; } else { this.p1State(7); L.u4++; } } break; }
-      case 7: this.spd = F(this.spd + F(L.u28 * dt)); L.u20 = F(L.u20 - F(this.spd * dt)); this.arc(F(180 * dt)); this.turn(F(30 * dt)); if (this.spd < 0) this.p1State(4); break;
-      case 8: this.smoke(); this.spd = F(this.spd + F(L.u28 * dt)); L.u20 = F(L.u20 - F(this.spd * dt)); this.level(F(60 * dt)); this.fall(); this.turn(F(30 * dt));
+      case 7: this.glow(); this.spd = F(this.spd + F(L.u28 * dt)); L.u20 = F(L.u20 - F(this.spd * dt)); this.arc(F(180 * dt)); this.turn(F(30 * dt)); if (this.spd < 0) this.p1State(4); break;
+      case 8: this.smoke(); this.glow(); this.spd = F(this.spd + F(L.u28 * dt)); L.u20 = F(L.u20 - F(this.spd * dt)); this.level(F(60 * dt)); this.fall(); this.turn(F(30 * dt));
         if (this.spd < 0) { this.p1State(9); this.lifetime = F(4); } break;
       case 9: this.smoke(); if (this.lifetime > 0.0) this.lifetime = F(this.lifetime - dt); else if (this.atAnim(0.9999)) { this.p1State(2); this.launch(2000); } break;
       case 0xA: this.level(F(60 * dt)); this.towardPlayer(30); this.rise(460, F(400 * dt)); this.throwFireball(F(1)); if (this.atAnim(0.9999)) { this.p1State(2); this.launch(2000); } break;
       case 0xB: this.level(F(60 * dt)); this.towardPlayer(30); if (L.u9) this.rise(460, F(400 * dt)); break;
       case 0xC: this.level(F(60 * dt)); this.towardPlayer(30); this.rise(460, F(400 * dt)); this.castSpell(600, 2000); if (this.atAnim(0.9999)) this.setPhase(2); break;
       case 0xD: this.level(F(60 * dt)); this.towardPlayer(30); if (this.atAnim(0.9999)) this.p1State(L.hits >= 4 ? 0xB : 0xA); break; } }
-  smoke() { if ((this.env.globalTimer & 7) === 0) this.rand.f(); }   // chfinalboss_func_803885DC: smoke puffs (randf < 0.5)
+  smoke() { if ((this.env.globalTimer & 7) === 0 && this.rand.f() < 0.5) this.smokePuff([F(0.1), F(0.2), F(3.9), F(4.9)]); }   // chfinalboss_func_803885DC: smoke puffs (randf < 0.5)
+  // chfinalboss_func_8038856C -> createSmokeParticles: 2 smoke particles from her model point 7 (her position when not drawn)
+  smokePuff(sc) { const M = this.env.pem; if (!M) return; const at = (this._dr && this._dr.drawn && this.refPoint && this.refPoint(7)) || this.pos;
+    const e = M.newEmitter(2); e.pos = at.map(F); e.frames = [0, 7]; e.scale0 = [sc[0], sc[1]]; e.scale1 = [sc[2], sc[3]]; e.setInterval(0.0, 0.01); e.life = [F(2.8), F(3.2)]; e.fadeIn = F(0.3); e.fadeOut = F(0.4); e.emitN(2); }
+  // chfinalboss_spawnBroomstickGlowParticles (drawn the update before): red sparkles while swooping (6, 7: a glow every other update and a
+  // sparkle each update), smoke while the broom breaks (8, 9), else yellow (a glow every 4th update, a sparkle on a 62 % roll); each one
+  // is a one-particle emitter of its own (createGreenGlowParticle / createSingleSpriteParticle)
+  glow() { if (typeof process !== "undefined" && process.env.FB_TRACE) console.log("    glow gt " + this.env.globalTimer + " state " + this.state + " dr " + !!this._dr + " drawn " + (this._dr && this._dr.drawn) + " pos " + this.pos.map(Math.round) + (this._dr ? " u124_7 " + this._dr.u124_7 + " u58 " + this._dr.u58 + " propOn " + this._dr.propOn + " key " + this._dr.key + " gone " + this._dr.gone : "")); if (!(this._dr && this._dr.drawn)) return; const gt = this.env.globalTimer | 0, s = this.state; const red = s === 6 || s === 7, grey = s === 8 || s === 9;
+    const at = (this.refPoint && this.refPoint(7)) || this.pos; const M = this.env.pem;
+    const one = (sc0, sc1, life, fi, fo) => { if (!M) return; const e = M.newEmitter(1); e.pos = at.map(F); e.scale0 = sc0.map(F); e.scale1 = sc1.map(F); e.setInterval(0.0, 0.01); e.life = life.map(F); e.fadeIn = F(fi); e.fadeOut = F(fo); e.emitN(1); };
+    if ((red && (gt & 1)) || (!red && !grey && (gt & 3) === 0)) one([1.8, 2.1], [1.3, 1.4], [1.1, 1.3], 0.15, 0.3);
+    if (grey) this.smokePuff([F(0.1), F(0.2), F(1.9), F(3.9)]);
+    if (!grey && (red || this.rand.f() < 0.62)) one([0.2, 0.3], [0.5, 0.6], [1.1, 1.3], 0.01, 0.7); }
   phase2(dt) { const L = this.L, h = L.hits;
     switch (this.state) {
       case 0xE: this.level(F(30 * dt)); if (flyTo(this, this.tgt, mapF(dist(this.pos, this.tgt), 70, 1000, 100, SPEED2[h]), SPEED2[h] * 2, 160, 500, 70, dt)) { L.uA = 1; this.p2State(0xF); } break;

@@ -53,7 +53,8 @@ function actorDrawn(V, d) {
   let dd = 30000; if ((d.u58 & 4) && !(d.flags & FLAG10) && !(d.flags & FLAG9)) dd = 3700;
   let pct = d.dd ? F(d.dd * (1 / 0x400)) : (d.flags & FLAG9 ? 2.0 : 1.0); if (d.draw === 'chGobi2_draw' && d.state === 6) pct = 2.0;
   if (d.draw === 'chGobi2_draw') return modelDrawn(V, d.pos, F(1), d.ln, d.gn, dd, F(pct));   // its own modelRender_draw with the model, scale 1
-  const sc = F(d.scale || 1); return modelDrawn(V, d.pos, sc, fmul(F(d.ln), sc), fmul(F(d.gn), sc), dd, F(pct)); }   // actor_draw: func_803257B4 passes the model as the secondary model with its norms x scale, which modelRender_draw scales again
+  const noFr = d.draw === 'chfinalboss_draw' && d.h && d.h.L && d.h.L.phase === 1;   // chfinalboss_draw: modelRender_func_8033A25C(FALSE) in phase 1, no view test
+  const sc = F(d.scale || 1); return modelDrawn(V, d.pos, sc, fmul(F(d.ln), sc), fmul(F(d.gn), sc), dd, F(pct), !noFr); }   // actor_draw: func_803257B4 passes the model as the secondary model with its norms x scale, which modelRender_draw scales again
 // cube of a position (cubeList_GetCubeAtPosition_s32 on the truncated position): 'x,y,z' or 'out' (outside the room's cubes)
 function cubeKey(C, pos) { const c = pos.map(v => { const w = Math.trunc(F(v)); return w >= 0 ? Math.trunc(w / 1000) : Math.trunc(w / 1000) - 1; });
   for (let k = 0; k < 3; k++) if (c[k] < C.min[k] || c[k] > C.max[k]) return 'out'; return c.join(','); }
