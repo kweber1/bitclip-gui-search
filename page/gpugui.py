@@ -223,6 +223,15 @@ def spot_del(body):
     with LOCK:
         d = C.spots_load(); d.pop(str(body.get('id')), None); C.spots_save(d); _scan['t'] = 0
     return dict(ok=True)
+def lag_predict(body):
+    """PAL: how long the real console needs to draw the view a savestate shows (lag\\drawtime.js). 40 ms or more is a lag frame."""
+    st, rom = str(body.get('state', '')).strip().strip('"'), str(body.get('rom', '')).strip().strip('"')
+    if not os.path.isfile(st): raise ValueError('savestate file not found: ' + st)
+    if not os.path.isfile(rom): raise ValueError('ROM file not found: ' + rom)
+    r = subprocess.run([NODE, J(BKUNI, 'lag', 'drawtime.js'), st, rom], capture_output=True, text=True, timeout=180, cwd=BKUNI, env=dict(os.environ, BK_ROM=rom, NOCONSOLE='1'), creationflags=NOWIN if WIN else 0)
+    out = (r.stdout or '').strip(); m = re.search(r'about ([\d.]+) ms', out)
+    if not m: raise ValueError('could not predict this view: ' + (r.stderr or out)[-300:])
+    return dict(ms=float(m.group(1)), lines=out.splitlines())
 def fbits(v):
     import struct
     return struct.unpack('>I', struct.pack('>f', float(v)))[0]
@@ -334,7 +343,7 @@ def check_spec(s):
         return dict(type='pathcheck', pathId=pid, route=n)
     if s.get('type') == 'clip810':
         if s.get('start') not in ('popb', 'popa', 'custom') or s.get('targets') not in ('verified', 'redline', 'every'): raise ValueError('pick a start and a target list')
-        out = dict(type='clip810', start=s['start'], targets=s['targets'], dmax=int(s.get('dmax', 4)), rmax=int(s.get('rmax', 2)), minutes=int(s.get('minutes', 30)))
+        out = dict(type='clip810', start=s['start'], targets=s['targets'], dmax=int(s.get('dmax', 4)), rmax=int(s.get('rmax', 2)), minutes=int(s.get('minutes', 30)), mask=(int(s.get('mask', 63)) | 2) & 63)
         if not (0 <= out['dmax'] <= 6 and 1 <= out['rmax'] <= 2 and 1 <= out['minutes'] <= 600): raise ValueError('moves 0-6, table 1-2, time 1-600 minutes')
         if s['start'] == 'custom':
             try: v = [float(s[k]) for k in ('x', 'z', 'facing', 'cam')]
@@ -342,8 +351,11 @@ def check_spec(s):
             out.update(x=v[0], z=v[1], facing=v[2], cam=v[3], bits=[fbits(a) for a in v])
         return out
     if s.get('type') == 'clip810n':
-        try: out = dict(type='clip810n', x=float(s['x']), z=float(s['z']), facing=float(s['facing']), bmin=int(s.get('bmin', 10)), bmax=int(s.get('bmax', 12)))
-        except Exception: raise ValueError('the start needs x, z and facing')
+        opt = lambda k, f: None if s.get(k) in (None, '') else f(s[k])
+        try: out = dict(type='clip810n', x=float(s['x']), z=float(s['z']), facing=float(s['facing']), bmin=int(s.get('bmin', 10)), bmax=int(s.get('bmax', 12)), y=opt('y', float), cam=opt('cam', float),
+                        maxTwirl=opt('maxTwirl', int), crouch=bool(s.get('crouch', True)), punch=bool(s.get('punch', True)), barge=bool(s.get('barge', True)), state=str(s.get('state') or '').strip().strip('"'))
+        except Exception: raise ValueError('the start needs x, z and facing (numbers)')
+        if out['state'] and not os.path.isfile(out['state']): raise ValueError('savestate file not found: ' + out['state'])
         if not (1 <= out['bmin'] <= out['bmax'] <= 15): raise ValueError('moves: 1 to 15, from <= to')
         return out
     if s.get('type') not in ('search', 'confirm', 'move'): raise ValueError('unknown job type')
@@ -473,6 +485,7 @@ class Hd(BaseHTTPRequestHandler):
             n = int(self.headers.get('Content-Length') or 0); body = json.loads(self.rfile.read(n).decode('utf-8') or '{}') if n < 100000 else {}
             if self.path == '/api/run': return self.send(200, {'ok': True, 'job': q_add(check_spec(body))})
             if self.path == '/api/readstate': return self.send(200, read_state(body))
+            if self.path == '/api/lag': return self.send(200, lag_predict(body))
             if self.path == '/api/library': return self.send(200, lib_put(body))
             if self.path == '/api/library/delete': return self.send(200, lib_del(body))
             if self.path == '/api/spots': return self.send(200, spot_add(body))

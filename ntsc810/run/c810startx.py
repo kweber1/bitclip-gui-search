@@ -6,7 +6,7 @@ if T: env['MAXT'] = T
 if not os.path.exists(os.path.join(W, 'route810d.exe')) or os.path.getmtime(os.path.join(W, 'route810d.exe')) < os.path.getmtime(os.path.join(W, 'route810d.c')):
     subprocess.run([sys.executable, 'c810.py', 'build', 'route810d.c'], cwd=H, creationflags=NW); print(open(os.path.join(W, 'build-route810d.c.log')).read()[-600:])
 r = subprocess.run([os.path.join(W, 'route810d.exe'), 'camtest', 'camcases.txt'], cwd=W, capture_output=True, text=True, creationflags=NW); print(r.stdout.strip())
-subprocess.run([os.path.join(W, 'route810d.exe'), 'search2', 'clips-near.txt', SF, b0, b1, 'hits2-%s.txt' % tag, '0', '1'], cwd=W, env=env, creationflags=NW | 0x4000, stdout=subprocess.DEVNULL, stderr=open(os.path.join(W, 'route2log-%s.txt' % tag), 'w'))
+subprocess.run([os.path.join(W, 'route810d.exe'), 'search2', 'clips-near.txt', SF, b0, b1, 'hits2-%s.txt' % tag, '0', os.environ.get('C810_ALLOWCT', '1')], cwd=W, env=env, creationflags=NW | 0x4000, stdout=subprocess.DEVNULL, stderr=open(os.path.join(W, 'route2log-%s.txt' % tag), 'w'))
 print(open(os.path.join(W, 'route2log-%s.txt' % tag)).read().strip(), flush=True)
 subprocess.run([sys.executable, 'c810camf.py', 'hits2-%s.txt' % tag, tag], cwd=H, creationflags=NW, env=env, stdout=subprocess.DEVNULL)
 L = [l for l in open(os.path.join(W, 'camf-%s.txt' % tag)).read().split('\n') if l.strip()]; good = sorted(l for l in L if l.startswith('CLIP'))

@@ -84,7 +84,7 @@ details summary { cursor:pointer; color:var(--mut); } .seq { display:inline-flex
 <aside>
   <h1>BK search lab<small>Banjo-Kazooie routes and clips</small></h1>
   <div class="seg" id="gver" title="Game version used by every tab"><button data-v="PAL" class="on">PAL</button><button data-v="NTSC">NTSC 1.0</button></div>
-  <nav id="nav"><p>Any room</p><button data-tab="path" class="on">Route search</button><button data-tab="clips">Clip spots</button><button data-tab="lib">My starts and targets</button>
+  <nav id="nav"><p>Any room</p><button data-tab="path" class="on">Route search</button><button data-tab="clips">Clip spots</button><button data-tab="lib">My starts and targets</button><button data-tab="lag">Lag prediction</button>
     <p>Built-in searches</p><button data-tab="setup">Water launch, 640 room</button><button data-tab="results">Water launch results</button><button data-tab="c810">810 door clip routes</button>
     <p>Jobs</p><button data-tab="queue">Queue <span id="qn"></span></button><button data-tab="help">Glossary</button></nav>
   <div id="pill">…</div>
@@ -196,14 +196,28 @@ details summary { cursor:pointer; color:var(--mut); } .seq { display:inline-flex
   <div class="card"><h2>My spots for the water launch search</h2>
     <p class="hint">Added on the Water launch tab under "Add your own spot".</p><div id="lspots" class="mut"></div></div>
 </section>
+<section id="tab-lag" class="hide">
+  <div class="card"><h2>Will this view lag on a real console?</h2>
+    <p class="hint">PAL. Give a BizHawk savestate; the tool draws the view it shows the way the game does, counts the work, and estimates how long a real N64 needs for that frame. 40 ms or more means a lag frame (the game update takes 3 frames instead of 2). The emulator's own lag is not the console's, so this is the number to plan with.</p>
+    <div class="note ntsconly hide">The lag model is fitted to PAL console measurements only. There is no NTSC model yet.</div>
+    <div class="row"><label class="lab">Savestate</label><input type="text" id="lgstate" placeholder="full path of the .State file" style="flex:1;min-width:320px"></div>
+    <div class="row"><label class="lab">Your ROM</label><input type="text" id="lgrom" placeholder="full path of your PAL .z64" style="flex:1;min-width:320px"><button class="btn go" id="lggo">Predict</button></div>
+    <div id="lgout"></div>
+    <p class="hint" style="margin-top:14px">Fitted to 395 console frames in 26 rooms: typical error about 1 ms, so a result within about 2 ms of 40 can go either way. Not counted: snow and particles, characters in their animated pose, the underwater view. Lag from text boxes, eggs and other game events is separate from drawing time. Details: lag/README.md.</p>
+  </div>
+</section>
 <section id="tab-c810" class="hide">
  <div id="c8ntsc" class="hide">
   <div class="card"><h2><span class="num">1</span>Start</h2>
     <p class="hint">NTSC 1.0, lag punch-cancel clip in front of the 810 note door. The search finds moves from where you stand to one of the 177 known clip spots (A held 9 or 10 updates, pause on update 20). Stand near the door: the first move has to end within 30 units of the clip stretch.</p>
     <div class="row"><label class="lab">Banjo</label><span>x</span><input type="number" id="n8x" step="any" value="168.247192" style="width:130px"><span>z</span><input type="number" id="n8z" step="any" value="627.66156" style="width:130px"><span>facing</span><input type="number" id="n8f" step="any" value="331.776" style="width:110px"></div>
+    <div class="row"><label class="lab">Optional</label><span>height y</span><input type="number" id="n8y" step="any" placeholder="floor" style="width:110px"><span>camera angle</span><input type="number" id="n8c" step="any" placeholder="simulated" style="width:120px"><span class="mut">type the camera angle from your screen if you have it (crouch turns depend on it)</span></div>
+    <div class="row"><label class="lab">Savestate</label><input type="text" id="n8state" placeholder="any NTSC 1.0 savestate standing in the 810 room (.State)" style="flex:1;min-width:320px"><span class="mut">supplies the room's camera and objects; Banjo is moved to the position above</span></div>
   </div>
   <div class="card"><h2><span class="num">2</span>Moves</h2>
     <p class="hint">Twirls, crouch turns, lag punch cancels, a short barge or a full punch. A search up to N moves is complete only up to N - 1, so go one higher than you care about. 13 moves took about 20 seconds, 14 moves about 11 minutes.</p>
+    <div class="row"><label class="lab">Moves to use</label><label class="chk"><input type="checkbox" checked disabled>Lag punch cancels</label><label class="chk"><input type="checkbox" id="n8tw" checked>Twirls</label><label class="chk"><input type="checkbox" id="n8cr" checked>Crouch turns</label><label class="chk"><input type="checkbox" id="n8fp" checked>Full punch first</label><label class="chk"><input type="checkbox" id="n8bg" checked>Short barge first</label></div>
+    <div class="row"><label class="lab">At most</label><input type="number" id="n8mt" min="0" max="15" placeholder="any"><span>twirls in a route</span></div>
     <div class="row"><label class="lab">Moves in a route</label><span>from</span><input type="number" id="n8a" min="1" max="15" value="10"><span>to</span><input type="number" id="n8b" min="1" max="15" value="13"></div>
     <div class="row"><button class="btn go" id="n8go">Add to the queue</button><span id="n8msg"></span></div>
   </div>
@@ -225,6 +239,8 @@ details summary { cursor:pointer; color:var(--mut); } .seq { display:inline-flex
   </div>
   <div class="card"><h2><span class="num">3</span>Moves</h2>
     <p class="hint">The search tries every order of: first-person twirl (ended with a pause), crouch-face to a notch, punch, punch cancel, punch + Z, tapped barge, barge-release, barge with B held. No Talon Trot. Shortest routes are found first.</p>
+    <div class="row"><label class="lab">Moves to use</label><label class="chk"><input type="checkbox" checked disabled>Punch cancel</label><label class="chk"><input type="checkbox" class="c8mv" value="1" checked>Punch</label><label class="chk"><input type="checkbox" class="c8mv" value="4" checked>Punch + Z</label><label class="chk"><input type="checkbox" class="c8mv" value="8" checked>Tapped barge</label><label class="chk"><input type="checkbox" class="c8mv" value="16" checked>Barge-release</label><label class="chk"><input type="checkbox" class="c8mv" value="32" checked>Barge, B held</label></div>
+    <p class="hint">Unticking a move rebuilds the search program for that choice the first time (about a minute).</p>
     <div class="row"><label class="lab">Moves from the start</label><select id="c8d"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option></select>
       <label class="lab" style="min-width:0;margin-left:14px">plus moves into the crack</label><select id="c8r"><option>1</option><option selected>2</option></select>
       <label class="lab" style="min-width:0;margin-left:14px">Stop after</label><select id="c8m"><option value="10">10 minutes</option><option value="30" selected>30 minutes</option><option value="60">1 hour</option><option value="180">3 hours</option><option value="480">8 hours</option></select></div>
@@ -375,7 +391,7 @@ let PVER = 'PAL', PGOAL = 'reach', PROOMS = [], PSTATE = null, PRES = null, POPE
 const pv = id => { const v = $('#' + id).value.trim(); return v === '' ? null : +v; };
 function pMoves() { $('#pmoves').innerHTML = Object.entries(PMV).map(([k, v]) => `<label class="chk" style="justify-content:space-between"><span style="display:flex;gap:7px;align-items:center"><input type="checkbox" class="pmv" value="${k}" ${v[1] ? 'checked' : ''}>${esc(v[0])}</span><span class="mut">at most <input type="number" class="pmax" data-k="${k}" min="0" style="width:58px;padding:2px 6px"></span></label>`).join(''); }
 async function pInit() { try { const r = await api('/api/rooms'); PROOMS = r.rooms; let g = '', h = ''; for (const x of PROOMS) { if (x.group !== g) { if (g) h += '</optgroup>'; g = x.group; h += `<optgroup label="${esc(g)}">`; } h += `<option value="${x.map}">${esc(x.name)} (0x${x.map.toString(16).toUpperCase()})</option>`; } $('#proom').innerHTML = h + '</optgroup>'; $('#croom').innerHTML = h + '</optgroup>'; } catch (e) {}
-  try { $('#pstate').value = localStorage.getItem('bk-state') || ''; $('#prom').value = localStorage.getItem('bk-rom') || ''; } catch (e) {} pMoves(); pResults(); }
+  try { $('#pstate').value = localStorage.getItem('bk-state') || ''; $('#prom').value = localStorage.getItem('bk-rom') || ''; $('#lgstate').value = $('#pstate').value; $('#lgrom').value = $('#prom').value; $('#n8state').value = localStorage.getItem('bk-n8state') || ''; } catch (e) {} pMoves(); pResults(); }
 function pSpec() { const useState = PSTATE && PSTATE.state === $('#pstate').value.trim() && ['psx', 'psy', 'psz', 'psf', 'psc'].every(id => +$('#' + id).value === PSTATE.vals[id]);
   const moves = {}, maxUse = {}; for (const c of $$('.pmv')) moves[c.value] = c.checked; for (const m of $$('.pmax')) if (m.value !== '') maxUse[m.dataset.k] = +m.value;
   return { type: 'path', version: PVER, map: +$('#proom').value, start: useState ? { state: $('#pstate').value.trim(), rom: $('#prom').value.trim() } : { pos: [pv('psx'), pv('psy'), pv('psz')], yaw: pv('psf'), cam: pv('psc') },
@@ -440,9 +456,12 @@ document.addEventListener('click', async e => { const t = e.target.closest('butt
   if (t.dataset.ls !== undefined) { useStart(LIB.starts[+t.dataset.ls]); $('nav button[data-tab=path]').click(); return; }
   if (t.dataset.lt !== undefined) { useTarget(LIB.targets[+t.dataset.lt]); $('nav button[data-tab=path]').click(); return; }
   if (t.dataset.ld) { const [kind, i] = t.dataset.ld.split('|'); try { LIB = await api('/api/library/delete', { kind, name: LIB[kind][+i].name }); } catch (er) {} return drawLib(); }
+  if (t.id === 'lggo') { $('#lgout').innerHTML = '<p class="mut">Drawing the view…</p>'; try { const r = await api('/api/lag', { state: $('#lgstate').value, rom: $('#lgrom').value }); try { localStorage.setItem('bk-state', $('#lgstate').value); localStorage.setItem('bk-rom', $('#lgrom').value); } catch (e) {}
+      const v = r.ms >= 42 ? ['Lag', 'bad'] : r.ms >= 38 ? ['Too close to call', ''] : ['No lag from drawing', 'ok'];
+      $('#lgout').innerHTML = `<div class="sum"><span class="tag ${v[1]}" style="margin:0 10px 0 0">${v[0]}</span><b style="font-size:20px;font-variant-numeric:tabular-nums">${r.ms.toFixed(1)} ms</b> <span class="mut">to draw this view (lag line: 40 ms)</span></div><pre class="log">${esc(r.lines.join('\n'))}</pre>`; } catch (er) { $('#lgout').innerHTML = '<span class="err">' + esc(er.message) + '</span>'; } return; }
   if (t.id === 'osadd') { try { const r = await api('/api/spots', { name: $('#osname').value, state: $('#osstate').value }); await loadCat(); SEL = { spot: r.id, combo: '' }; renderStart(); drawLib(); $('#osmsg').innerHTML = '<span class="good">Added.</span> It is selected above.'; } catch (er) { $('#osmsg').innerHTML = '<span class="err">' + esc(er.message) + '</span>'; } return; }
   if (t.id === 'spotdel') { try { await api('/api/spots/delete', { id: SEL.spot }); await loadCat(); } catch (er) {} return; }
-  if (t.id === 'n8go') { try { await api('/api/run', { type: 'clip810n', x: $('#n8x').value, z: $('#n8z').value, facing: $('#n8f').value, bmin: +$('#n8a').value, bmax: +$('#n8b').value }); $('#n8msg').innerHTML = '<span class="good">Added.</span> See the Queue tab.'; poll(); } catch (er) { $('#n8msg').innerHTML = '<span class="err">' + esc(er.message) + '</span>'; } return; }
+  if (t.id === 'n8go') { try { try { localStorage.setItem('bk-n8state', $('#n8state').value); } catch (e) {} await api('/api/run', { type: 'clip810n', x: $('#n8x').value, z: $('#n8z').value, facing: $('#n8f').value, y: $('#n8y').value, cam: $('#n8c').value, state: $('#n8state').value, bmin: +$('#n8a').value, bmax: +$('#n8b').value, maxTwirl: $('#n8tw').checked ? $('#n8mt').value : 0, crouch: $('#n8cr').checked, punch: $('#n8fp').checked, barge: $('#n8bg').checked }); $('#n8msg').innerHTML = '<span class="good">Added.</span> See the Queue tab.'; poll(); } catch (er) { $('#n8msg').innerHTML = '<span class="err">' + esc(er.message) + '</span>'; } return; }
   if (t.closest('#spots')) { SEL.spot = t.dataset.v; if (!mvOf(SEL.spot, SEL.combo) || !mvOf(SEL.spot, SEL.combo).standing) SEL.combo = ''; return renderStart(); }
   if (t.closest('#moves') && !t.disabled) { SEL.combo = t.dataset.c; return renderStart(); }
   if (t.id === 'showdead') { DEAD = !DEAD; return renderStart(); }
@@ -470,7 +489,7 @@ document.addEventListener('click', async e => { const t = e.target.closest('butt
   if (t.dataset.pck) { try { await api('/api/run', { type: 'pathcheck', pathId: PRES.id, route: +t.dataset.pck }); $('#pckmsg').innerHTML = '<span class="good">Added to the queue.</span>'; poll(); } catch (er) { $('#pckmsg').innerHTML = '<span class="err">' + esc(er.message) + '</span>'; } return; }
   if (t.tagName === 'TR' && t.dataset.pr !== undefined) { POPEN = POPEN === +t.dataset.pr ? null : +t.dataset.pr; return pDraw(); }
   if (t.closest('#c8start')) { C8START = t.dataset.v; for (const b of $$('#c8start button')) b.classList.toggle('on', b === t); $('#c8custom').classList.toggle('hide', C8START !== 'custom'); return; }
-  if (t.id === 'c8go') { const s = { type: 'clip810', start: C8START, targets: $('input[name=c8t]:checked').value, dmax: +$('#c8d').value, rmax: +$('#c8r').value, minutes: +$('#c8m').value };
+  if (t.id === 'c8go') { const s = { type: 'clip810', start: C8START, targets: $('input[name=c8t]:checked').value, dmax: +$('#c8d').value, rmax: +$('#c8r').value, minutes: +$('#c8m').value, mask: 2 + $$('.c8mv:checked').reduce((a, e) => a + +e.value, 0) };
     if (C8START === 'custom') Object.assign(s, { x: $('#c8x').value, z: $('#c8z').value, facing: $('#c8f').value, cam: $('#c8c').value });
     try { await api('/api/run', s); $('#c8msg').innerHTML = '<span class="good">Added.</span> See the Queue tab.'; poll(); } catch (er) { $('#c8msg').innerHTML = '<span class="err">' + esc(er.message) + '</span>'; } return; }
   if (t.tagName === 'TR' && t.dataset.c8 !== undefined) { C8OPEN = C8OPEN === +t.dataset.c8 ? null : +t.dataset.c8; return draw810(); }

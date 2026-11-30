@@ -1,0 +1,10 @@
+{
+ "note": "ms of drawing on a real PAL N64 (SC64, agent v14 frame log, 2026-11-20). Fitted to 248 still views in 23 rooms, scenes read from the console's own memory; Freezeezy Peak (snow) and the Dingpot room are left out of the fit because things drawn there are not modelled. solid / sky = per screen of pixels gone over (292 x 216), seethrough = per screen of pixels passing the depth test, tris = triangles on screen, texels = texture data loaded per frame. Lag when the total reaches 40 ms. Error: rms 2.5 ms, median 1.3 ms, worst 9.9 ms (all 270 views incl. the two rooms: rms 3.5, median 1.5, worst 15).",
+ "base": -0.51,
+ "solid": 6.50,
+ "seethrough": 7.08,
+ "sky": 1.60,
+ "tris_per_1000": 5.69,
+ "texels_per_100k": 3.08,
+ "third_person": 1.77
+}

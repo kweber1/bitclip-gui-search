@@ -3,7 +3,7 @@
 'use strict';
 const path = require('path'); const U = path.join(__dirname, '..', '..'), E = path.join(U, 'engine');
 global.self = global; const BK = require(path.join(E, 'bkcol.js')); global.BK = BK; const BM = require(path.join(E, 'bkmove.js')); global.BKMOVE = BM; const RM = require(path.join(E, 'room.js')); const ST = require(path.join(U, 'bkstate.js')); const CAM = require(path.join(E, 'bkcam.js'));
-const ROM = path.join(__dirname, '..', '..', 'roms', 'Banjo-Kazooie (Us v1.0).z64'); const bf = f => { const b = Buffer.alloc(4); b.writeFloatBE(f); return b.readUInt32BE(0); }, fb = u => { const b = Buffer.alloc(4); b.writeUInt32BE(u >>> 0); return b.readFloatBE(0); };
+const ROM = process.env.C810_ROM || (() => { try { return JSON.parse(require('fs').readFileSync(path.join(U, 'config.json'), 'utf8')).NTSC.rom; } catch (e) { return ''; } })();   // your NTSC 1.0 ROM: env C810_ROM, or config.json (python bksetup.py) const bf = f => { const b = Buffer.alloc(4); b.writeFloatBE(f); return b.readUInt32BE(0); }, fb = u => { const b = Buffer.alloc(4); b.writeUInt32BE(u >>> 0); return b.readFloatBE(0); };
 function load(f) { const st = ST.read(f, ROM); const r = RM.loadRoom(path.join(U, 'data', 'map0x93.gz.wasm')); const world = new BK.World(BK.load_model(r.opa, 'opa'), null, BK.load_props(r.props || []), 0x93);
   const cc = st.camCtl; if (cc) world.camData = { map: 0x93, zones: cc.zones, nodes: cc.nodes, props: cc.props || [], cube: cc.cube, splines: cc.splines || [] };
   const c = CAM.fromRam(world, st.camBlock, undefined, cc && cc.ctl, 60); const p = new BM.Player(world, { map: 0x93, pos: st.pos, yaw: st.yaw, yawIdeal: st.yawIdeal, version: 'NTSC', cam: st.camYaw, trackerRaw: st.tracker || undefined, gtimer: st.gtimer + 1 });

@@ -105,6 +105,10 @@ HD static float cfyaw(float cam,int d){ float a=(float)((double)(float)(cam+CC.A
 // ---- moves: 0 P, 1 C1, 2 PZ, 3 BT, 4 BR, 5 BH.  Per-update displacement only depends on the facing (no collision on the floor),
 // so every move = x += dx[i] (float, in order) - used both forward and for exact inversion.
 #define NMV 6
+#ifndef MVMASK
+#define MVMASK 63   /* bit per move (1 P, 2 C1, 4 PZ, 8 BT, 16 BR, 32 BH): build with -DMVMASK=n to leave moves out. The final punch cancel is always used. */
+#endif
+#define MVOK(m) (((MVMASK)>>(m))&1)
 #define MAXU 160
 HD static int moveseq(float yaw,int mv,float *DX,float *DZ){
   int n=0; float vx=0,vz=0;
@@ -185,7 +189,7 @@ static void buildTable(int RMAX,size_t CAP){
 #pragma omp parallel
   { std::vector<BE> loc;
 #pragma omp for schedule(dynamic,8)
-    for(int ti=0;ti<hNTG;ti++){ float tx=bitf((unsigned)(hTG[ti]>>32)), tz=bitf((unsigned)hTG[ti]); int ms[2]; ms[0]=1; expand(tx,tz,0,0,0,0,ms,1,-1,1,loc); for(int m=0;m<NMV;m++){ ms[0]=m; ms[1]=1; expand(tx,tz,0,0,0,0,ms,2,-1,2,loc); } }
+    for(int ti=0;ti<hNTG;ti++){ float tx=bitf((unsigned)(hTG[ti]>>32)), tz=bitf((unsigned)hTG[ti]); int ms[2]; ms[0]=1; expand(tx,tz,0,0,0,0,ms,1,-1,1,loc); for(int m=0;m<NMV;m++){ if(!MVOK(m)) continue; ms[0]=m; ms[1]=1; expand(tx,tz,0,0,0,0,ms,2,-1,2,loc); } }
 #pragma omp critical
     lv.insert(lv.end(),loc.begin(),loc.end()); }
   size_t lo=0; TB.clear();
@@ -197,9 +201,9 @@ static void buildTable(int RMAX,size_t CAP){
 #pragma omp parallel
       { std::vector<BE> loc;
 #pragma omp for schedule(dynamic,16)
-        for(long i=(long)lo;i<(long)hi;i++){ BE e=TB[i]; for(int m=0;m<NMV;m++){ int ms[2]; ms[0]=m;
+        for(long i=(long)lo;i<(long)hi;i++){ BE e=TB[i]; for(int m=0;m<NMV;m++){ if(!MVOK(m)) continue; int ms[2]; ms[0]=m;
             if(e.rem+1<=RMAX) expand(bitf((unsigned)(e.key>>32)),bitf((unsigned)e.key),1,e.cam,1,e.y,ms,1,(int)i,e.rem+1,loc);
-            if(e.rem+2<=RMAX) for(int m2=0;m2<NMV;m2++){ ms[1]=m2; expand(bitf((unsigned)(e.key>>32)),bitf((unsigned)e.key),1,e.cam,1,e.y,ms,2,(int)i,e.rem+2,loc); } }
+            if(e.rem+2<=RMAX) for(int m2=0;m2<NMV;m2++){ if(!MVOK(m2)) continue; ms[1]=m2; expand(bitf((unsigned)(e.key>>32)),bitf((unsigned)e.key),1,e.cam,1,e.y,ms,2,(int)i,e.rem+2,loc); } }
           long dn;
 #pragma omp critical(cnt)
           { dn=++done; }
@@ -295,7 +299,7 @@ HD static void checknode(int a,int D,const unsigned short *dig,float x,float z,f
   if(TWCAP>0) for(int sg=-1;sg<=1;sg+=2){ float ee=nrmA((float)(y+180.0f)); float dd=sg>0?3.6f:-3.6f; for(int n=1;n<=TWM+100*KWM;n++){ ee=nrmA((float)(ee+dd)); int tm=n%100; if(tm==0||tm>TWM) continue; float y3=nrmA((float)(ee+180.0f)); float DX[2],DZ[2]; moveseq(y3,1,DX,DZ); float qx=(float)(x+DX[0]), qz=(float)(z+DZ[0]);
     if(istgt(qx,qz)) pushhit(a,D,dig,-1,100000+sg*n); } } }
 // one forward step from (x,z,y,cam) by digit g (turn r = g/6 : 0 none, 1..8 crouch-face; move = g%6). 0 = not possible.
-HD static int fstep(float *x,float *z,float *y,float *cam,int g){ int kind,r,t,mv; ddec(g,&kind,&r,&t,&mv); float y2=*y;
+HD static int fstep(float *x,float *z,float *y,float *cam,int g){ int kind,r,t,mv; ddec(g,&kind,&r,&t,&mv); float y2=*y; if(!MVOK(mv)) return 0;
   if(kind==1) y2=twyaw(*y,t);
   else if(r){ y2=cfyaw(*cam,r-1); if(fabs(adiff(*y,y2))<8.0) return 0; }
   float nx=*x,nz=*z; if(!domove(&nx,&nz,y2,mv)) return 0; if(oncrack(nx,nz)) return 0;

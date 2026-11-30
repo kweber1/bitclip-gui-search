@@ -1,0 +1,258 @@
+{
+ "6A": {
+  "fp": {
+   "bias": 0.0,
+   "note": "no room correction: with the 2026-11-21h costs it made the lag decision worse on held-out console frames"
+  },
+  "tp": {
+   "bias": 0.0,
+   "note": "no room correction: with the 2026-11-21h costs it made the lag decision worse on held-out console frames"
+  }
+ },
+ "02": {
+  "tp": {
+   "bias": -0.26,
+   "frames": 120
+  },
+  "fp": {
+   "bias": -0.38,
+   "frames": 192
+  }
+ },
+ "1B": {
+  "fp": {
+   "bias": 0.0,
+   "note": "no room correction: with the 2026-11-21h costs it made the lag decision worse on held-out console frames"
+  },
+  "tp": {
+   "bias": 0.0,
+   "note": "no room correction: with the 2026-11-21h costs it made the lag decision worse on held-out console frames"
+  }
+ },
+ "80": {
+  "fp": {
+   "bias": 0.0,
+   "note": "no room correction: with the 2026-11-21h costs it made the lag decision worse on held-out console frames"
+  },
+  "tp": {
+   "bias": 0.0,
+   "note": "no room correction: with the 2026-11-21h costs it made the lag decision worse on held-out console frames"
+  }
+ },
+ "6F": {
+  "fp": {
+   "bias": 0.0,
+   "note": "no room correction: with the 2026-11-21h costs it made the lag decision worse on held-out console frames"
+  },
+  "tp": {
+   "bias": 0.0,
+   "note": "no room correction: with the 2026-11-21h costs it made the lag decision worse on held-out console frames"
+  }
+ },
+ "6B": {
+  "fp": {
+   "bias": 0.0,
+   "note": "no room correction: with the 2026-11-21h costs it made the lag decision worse on held-out console frames"
+  },
+  "tp": {
+   "bias": 0.0,
+   "note": "no room correction: with the 2026-11-21h costs it made the lag decision worse on held-out console frames"
+  }
+ },
+ "6D": {
+  "fp": {
+   "bias": 0.0,
+   "note": "no room correction: with the 2026-11-21h costs it made the lag decision worse on held-out console frames"
+  },
+  "tp": {
+   "bias": 0.0,
+   "note": "no room correction: with the 2026-11-21h costs it made the lag decision worse on held-out console frames"
+  }
+ },
+ "27": {
+  "tp": {
+   "bias": 0.14,
+   "frames": 120
+  },
+  "fp": {
+   "bias": 0.03,
+   "frames": 192
+  }
+ },
+ "22": {
+  "fp": {
+   "bias": 0.0,
+   "note": "no room correction: with the 2026-11-21h costs it made the lag decision worse on held-out console frames"
+  },
+  "tp": {
+   "bias": 0.0,
+   "note": "no room correction: with the 2026-11-21h costs it made the lag decision worse on held-out console frames"
+  }
+ },
+ "69": {
+  "fp": {
+   "bias": 0.0,
+   "note": "no room correction: with the 2026-11-21h costs it made the lag decision worse on held-out console frames"
+  },
+  "tp": {
+   "bias": 0.0,
+   "note": "no room correction: with the 2026-11-21h costs it made the lag decision worse on held-out console frames"
+  }
+ },
+ "40": {
+  "fp": {
+   "bias": 0.0,
+   "note": "no room correction: with the 2026-11-21h costs it made the lag decision worse on held-out console frames"
+  },
+  "tp": {
+   "bias": 0.0,
+   "note": "no room correction: with the 2026-11-21h costs it made the lag decision worse on held-out console frames"
+  }
+ },
+ "6E": {
+  "tp": {
+   "bias": 2.61,
+   "frames": 120
+  },
+  "fp": {
+   "bias": 0.09,
+   "frames": 192
+  }
+ },
+ "0D": {
+  "fp": {
+   "bias": 0.0,
+   "note": "no room correction: with the 2026-11-21h costs it made the lag decision worse on held-out console frames"
+  },
+  "tp": {
+   "bias": 0.0,
+   "note": "no room correction: with the 2026-11-21h costs it made the lag decision worse on held-out console frames"
+  }
+ },
+ "71": {
+  "fp": {
+   "bias": 0.0,
+   "note": "no room correction: with the 2026-11-21h costs it made the lag decision worse on held-out console frames"
+  },
+  "tp": {
+   "bias": 0.0,
+   "note": "no room correction: with the 2026-11-21h costs it made the lag decision worse on held-out console frames"
+  }
+ },
+ "31": {
+  "fp": {
+   "bias": 0.0,
+   "note": "no room correction: with the 2026-11-21h costs it made the lag decision worse on held-out console frames"
+  },
+  "tp": {
+   "bias": 0.0,
+   "note": "no room correction: with the 2026-11-21h costs it made the lag decision worse on held-out console frames"
+  }
+ },
+ "12": {
+  "fp": {
+   "bias": 0.0,
+   "note": "no room correction: with the 2026-11-21h costs it made the lag decision worse on held-out console frames"
+  },
+  "tp": {
+   "bias": 0.0,
+   "note": "no room correction: with the 2026-11-21h costs it made the lag decision worse on held-out console frames"
+  }
+ },
+ "93": {
+  "fp": {
+   "bias": 0.0,
+   "note": "no room correction: with the 2026-11-21h costs it made the lag decision worse on held-out console frames"
+  },
+  "tp": {
+   "bias": 0.0,
+   "note": "no room correction: with the 2026-11-21h costs it made the lag decision worse on held-out console frames"
+  }
+ },
+ "01": {
+  "fp": {
+   "bias": 0.0,
+   "note": "no room correction: with the 2026-11-21h costs it made the lag decision worse on held-out console frames"
+  },
+  "tp": {
+   "bias": 0.0,
+   "note": "no room correction: with the 2026-11-21h costs it made the lag decision worse on held-out console frames"
+  }
+ },
+ "0B": {
+  "fp": {
+   "bias": 0.0,
+   "note": "no room correction: with the 2026-11-21h costs it made the lag decision worse on held-out console frames"
+  },
+  "tp": {
+   "bias": 0.0,
+   "note": "no room correction: with the 2026-11-21h costs it made the lag decision worse on held-out console frames"
+  }
+ },
+ "35": {
+  "tp": {
+   "bias": -3.89,
+   "frames": 108
+  }
+ },
+ "76": {
+  "tp": {
+   "bias": -0.96,
+   "frames": 120
+  },
+  "fp": {
+   "bias": 0.04,
+   "frames": 192
+  }
+ },
+ "07": {
+  "tp": {
+   "bias": -0.66,
+   "frames": 120
+  },
+  "fp": {
+   "bias": 0.5,
+   "frames": 192
+  }
+ },
+ "77": {
+  "tp": {
+   "bias": -0.33,
+   "frames": 120
+  },
+  "fp": {
+   "bias": 0.02,
+   "frames": 192
+  }
+ },
+ "79": {
+  "tp": {
+   "bias": 1.19,
+   "frames": 120
+  },
+  "fp": {
+   "bias": 1.04,
+   "frames": 192
+  }
+ },
+ "72": {
+  "fp": {
+   "bias": 0.0,
+   "note": "no room correction: with the 2026-11-21h costs it made the lag decision worse on held-out console frames"
+  },
+  "tp": {
+   "bias": 0.0,
+   "note": "no room correction: with the 2026-11-21h costs it made the lag decision worse on held-out console frames"
+  }
+ },
+ "75": {
+  "fp": {
+   "bias": 0.0,
+   "note": "no room correction: with the 2026-11-21h costs it made the lag decision worse on held-out console frames"
+  },
+  "tp": {
+   "bias": 0.0,
+   "note": "no room correction: with the 2026-11-21h costs it made the lag decision worse on held-out console frames"
+  }
+ }
+}

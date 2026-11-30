@@ -142,14 +142,19 @@ def move(job):
     prog(1, 1, 'done'); log('MOVE TEST DONE')
 def clip810(job):
     """PAL 810 door: exact-model routes from a start to a clip crack (work/s35/s37wm.exe, meet-in-the-middle). Output work/s35/gui-<id>-hits.txt and -log.txt"""
-    W = C.S35; tag = 'gui-' + job['id']; exe = J(W, 's37wm.exe')
+    W = C.S35; tag = 'gui-' + job['id']; mask = (int(job.get('mask', 63)) | 2) & 63; exe = J(W, 's37wm.exe' if mask == 63 else 's37wm-m%d.exe' % mask)
+    if mask != 63 and not os.path.exists(exe):   # a build of the search without the moves that were unticked (about a minute, once per choice)
+        prog(0, job['dmax'] + 1, 'building the search for this choice of moves'); src = open(J(W, 'build-s37wm.cmd')).read()
+        bat = J(W, 'build-s37wm-m%d.cmd' % mask); open(bat, 'w').write(src.replace('-DKWM=50', '-DKWM=50 -DMVMASK=%d' % mask).replace('s37wm.exe', 's37wm-m%d.exe' % mask).replace('build-s37wm.log', 'build-s37wm-m%d.log' % mask))
+        subprocess.run(['cmd', '/c', bat], cwd=W, creationflags=NOWIN)
+        if not os.path.exists(exe): raise RuntimeError('could not build the search: ' + open(J(W, 'build-s37wm-m%d.log' % mask), errors='replace').read()[-400:])
     if not os.path.exists(exe): raise RuntimeError('missing ' + exe + ' : build it once with build-s37wm.cmd in that folder (needs an NVIDIA GPU, CUDA and Visual Studio)')
     if job['start'] == 'custom':
         anch = tag + '-anchors.txt'; open(J(W, anch), 'w').write('Start %d %d %d %d 0\n' % tuple(job['bits']))
         log('custom start x %.6f z %.6f facing %.6f camera %.6f' % (job['x'], job['z'], job['facing'], job['cam']))
     else: anch = 'anchors_%s.txt' % job['start']
     tg = {'verified': 'targets.txt', 'redline': 'targets_redline.txt', 'every': 'targets_every.txt'}[job['targets']]; secs = job['minutes'] * 60; t = time.time()
-    log('s37wm.exe search %s crack-bits-e24-e22.txt %d %d %d %s   (targets %s)' % (anch, job['dmax'], job['rmax'], secs, tag, tg)); lf = J(W, tag + '-log.txt')
+    log(os.path.basename(exe) + ' search %s crack-bits-e24-e22.txt %d %d %d %s   (targets %s)' % (anch, job['dmax'], job['rmax'], secs, tag, tg)); lf = J(W, tag + '-log.txt')
     with open(lf, 'w') as lg:
         p = subprocess.Popen([exe, 'search', anch, 'crack-bits-e24-e22.txt', str(job['dmax']), str(job['rmax']), str(secs), tag, '400000000', '0'], cwd=W, stdout=lg, stderr=subprocess.STDOUT, env=dict(os.environ, S36TGTS=tg, S35L='1'), creationflags=NOWIN)
         shown = set()
@@ -169,19 +174,29 @@ def clip810(job):
     prog(job['dmax'] + 1, job['dmax'] + 1, 'done'); log('810 SEARCH DONE: %d route%s found in %.0f s (see the 810 tab). Each route must be screened in BizHawk: most crack arrivals do not clip.' % (n, '' if n == 1 else 's', time.time() - t))
 def clip810n(job):
     """NTSC 810 door: routes from a start to one of the lag punch-cancel clip spots (ntsc810: route810d search + exact-camera replay). Output ntsc810\\scan\\camf-gui<id>-b<N>.txt"""
-    W = J(C.BKUNI, 'ntsc810', 'scan'); RUN = J(C.BKUNI, 'ntsc810', 'run'); tag = 'gui' + job['id'].replace('-', ''); st = '%r %r %r' % (job['x'], job['z'], job['facing'])
+    W = J(C.BKUNI, 'ntsc810', 'scan'); RUN = J(C.BKUNI, 'ntsc810', 'run'); tag = 'gui' + job['id'].replace('-', '')
+    st = '%r %r %r' % (job['x'], job['z'], job['facing']) + (' %r' % job['y'] if job.get('y') is not None else '')
+    rom = (C._conf().get('NTSC') or {}).get('rom') or ''; state = job.get('state') or (C._conf().get('NTSC') or {}).get('state810') or J(W, 'c810-start.State')
+    if not os.path.isfile(rom): raise RuntimeError('your NTSC 1.0 ROM is not set: run  python bksetup.py')
+    if not os.path.isfile(state): raise RuntimeError('this search needs an NTSC 1.0 savestate standing anywhere in the 810 note door room (it supplies the room\'s camera and objects): ' + state)
     def sh(cmd, cwd, env=None, t=7200):
         r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, creationflags=NOWIN, env=dict(os.environ, **(env or {})), timeout=t)
         if r.returncode: raise RuntimeError('%s failed: %s' % (os.path.basename(str(cmd[1])), (r.stderr or r.stdout)[-400:]))
         return r.stdout
     prog(0, 5, 'room file'); sh([NODE, J(C.BKUNI, 'getroom.js'), '0x93'], C.BKUNI)
-    env = dict(C810_START=st, C810_NOFP='1'); prog(1, 5, 'camera at the start')
+    env = dict(C810_START=st, C810_NOFP='1', C810_STATE=state, C810_ROM=rom); prog(1, 5, 'camera at the start')
+    if job.get('cam') is not None: env['C810_CAMSET'] = repr(job['cam'])
+    if job.get('maxTwirl') is not None: env['MAXT'] = str(job['maxTwirl'])
+    env['C810_ALLOWCT'] = '1' if job.get('crouch', True) else '0'
     o = sh([NODE, 'startdoor.js', tag + '-door.txt'], W, env); m = re.search(r'cam yaw (\S+) (\d+)', o)
     if not m: raise RuntimeError('could not settle the camera at this start: ' + o[-300:])
-    env['C810_CAMBITS'] = m.group(2); log('start %s, camera settles at %s' % (st, m.group(1)))
-    prog(2, 5, 'first moves'); sh([NODE, 'firstmove.js', tag + '-starts.txt', '30'], W, env); sh([NODE, 'startscam.js', tag + '-starts.txt', tag + '-startscam.txt'], W, env)
-    n = sum(1 for l in open(J(W, tag + '-startscam.txt')) if l.strip()); log('%d first-move ends near the clip stretch' % n)
-    if not n: raise RuntimeError('no first move from this start ends near the clip stretch (within 30 units). Start closer to the door.')
+    env['C810_CAMBITS'] = m.group(2); log('start %s, camera %s %s' % (st, 'set to' if job.get('cam') is not None else 'settles at', m.group(1)))
+    prog(2, 5, 'first moves'); sh([NODE, 'firstmove.js', tag + '-starts0.txt', '30'], W, env)
+    keep = [l for l in open(J(W, tag + '-starts0.txt')) if l.strip() and (job.get('punch', True) or 'punch' not in l.split()[5]) and (job.get('barge', True) or 'barge' not in l.split()[5])]
+    open(J(W, tag + '-starts.txt'), 'w').write(''.join(keep)); sh([NODE, 'startscam.js', tag + '-starts.txt', tag + '-startscam.txt'], W, env) if keep else open(J(W, tag + '-startscam.txt'), 'w').close()
+    with open(J(W, tag + '-door.txt')) as f0: door = f0.read()   # the start itself (no first move) is always a candidate
+    open(J(W, tag + '-startscam.txt'), 'a').write(door)
+    n = sum(1 for l in open(J(W, tag + '-startscam.txt')) if l.strip()); log('%d starting points for the search (the start itself + first moves that end near the clip stretch)' % n)
     prog(3, 5, 'route search, %d to %d moves' % (job['bmin'], job['bmax']))
     p = subprocess.Popen([sys.executable, '-u', 'c810startx.py', tag, tag + '-startscam.txt', st, str(job['bmin']), str(job['bmax'])], cwd=RUN, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, creationflags=NOWIN, env=dict(os.environ, **env))
     for l in p.stdout: log(l.rstrip()[:300])
