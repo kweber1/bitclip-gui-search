@@ -96,15 +96,42 @@ function anim(id) { const b = asset(id); if (!b || b.length < 8) return null; tr
 // and Prop (12 bytes) of every cube. Actors are NodeProps of category 6 (cube_spawnActors), spawned at their position, yaw and scale.
 function setup(map) { const b = asset(0x71C + map); if (!b) return null; let p = 1, last = -1;
   const peek = e => { if (last === -1) { const v = b[p++]; if (v === e) return true; last = v; return false; } if (last === e) { last = -1; return true; } return false; };
-  const words = n => { const o = []; for (let i = 0; i < n; i++) { o.push(b.readInt32BE(p)); p += 4; } return o; }; const nodes = []; let props = 0;
+  const words = n => { const o = []; for (let i = 0; i < n; i++) { o.push(b.readInt32BE(p)); p += 4; } return o; }; const nodes = [], list = []; let props = 0;
   if (!peek(1)) return null; const from = words(3), to = words(3);
   for (let x = from[0]; x <= to[0]; x++) for (let y = from[1]; y <= to[1]; y++) for (let z = from[2]; z <= to[2]; z++) { let g = 0;
-    while (!peek(1)) { if (++g > 5000 || p >= b.length) return { nodes, props, broken: true };
+    while (!peek(1)) { if (++g > 5000 || p >= b.length) return { nodes, props, list, broken: true };
       if (peek(0)) words(3); else if (peek(2)) words(3); else if (peek(3)) { let cnt = -1, other = false; if (peek(0xA)) cnt = b[p++]; else if (peek(6)) { cnt = b[p++]; other = true; }
         if (cnt >= 0 && peek(other ? 7 : 0xB)) for (let i = 0; i < cnt; i++, p += 20) { const q = b.subarray(p, p + 20), w = q.readUInt16BE(6), yw = q.readUInt32BE(12), u = q.readUInt32BE(16);
           nodes.push({ pos: [q.readInt16BE(0), q.readInt16BE(2), q.readInt16BE(4)], sel: w >> 7, cat: (w >> 1) & 63, bit0: w & 1, actor: q.readUInt16BE(8), marker: q[10], yaw: yw >>> 23, scale: yw & 0x7FFFFF, u31: u >>> 20, u19: (u >>> 8) & 0xFFF, p7: (u >>> 7) & 1, cube: [x, y, z] }); }
-        if (peek(8)) { const c2 = b[p++]; if (peek(9)) { p += 12 * c2; props += c2; } } } } }
-  return { nodes, props }; }
-return { asset, model, anim, setup, count: NA }; }
+        if (peek(8)) { const c2 = b[p++]; if (peek(9)) { for (let i = 0; i < c2; i++, p += 12) { const q = b.subarray(p, p + 12), f = q[11];   // Prop (prop.h): ModelProp or SpriteProp
+          const pos = [q.readInt16BE(4), q.readInt16BE(6), q.readInt16BE(8)];
+          if (f & 1) continue;   // actor prop: not in setup files
+          if (f & 2) list.push({ kind: 'model', model: (q.readUInt16BE(0) >> 4) + 0x2D1, yaw: q[2] * 2, roll: q[3] * 2, pos, scale: q[10] / 100, cube: [x, y, z] });
+          else { const w = q.readUInt32BE(0), h = q.readUInt16BE(10); list.push({ kind: 'sprite', sprite: (w >>> 20) + 0x572, scale: ((w >>> 2) & 0xFF) / 100, mirror: (w >>> 1) & 1, rgb: [(w >>> 16) & 7, (w >>> 13) & 7, (w >>> 10) & 7], pos, frame: h >>> 11, phase: (h >>> 6) & 31, cube: [x, y, z] }); } }
+          props += c2; } } } } }
+  return { nodes, props, list }; }
+// BKSprite (structs.h, sprite.c sprite_getFramePtr, code_AEDA0.c): header 0x10 (frameCnt, type, -, -, world w, world h, anim bits), frame offsets,
+// frames of 0x14 bytes (origin x, origin y, w, h, chunk count), a CI palette 8-aligned after it, chunks (x, y, w, h, pixels 8-aligned).
+// Placed like func_80344138 + code_AEDA0: the frame origin at the position, w x h pixels spread over the header's world w x h, facing the camera.
+function sprite(id) { const b = asset(id); if (!b || b.length < 0x14) return null; const n = b.readInt16BE(0), type = b.readInt16BE(2); if (n <= 0 || n > 64) return null;
+  const c = b.readUInt32BE(12), base = 0x10 + 4 * n, al = x => (x + 7) & ~7, rgba16 = v => [((v >> 11) & 31) * 255 / 31 | 0, ((v >> 6) & 31) * 255 / 31 | 0, ((v >> 1) & 31) * 255 / 31 | 0, v & 1 ? 255 : 0];
+  const nib = type & 1 ? 1 : type & 4 ? 2 : type & 0x40 ? 2 : type & 0x100 ? 2 : type & 0x400 ? 4 : type & 0x800 ? 8 : 0; if (!nib) return null;
+  const frames = []; try { for (let f = 0; f < n; f++) { let p = base + b.readInt32BE(0x10 + 4 * f); const ox = b.readInt16BE(p), oy = b.readInt16BE(p + 2), w = b.readInt16BE(p + 4), h = b.readInt16BE(p + 6), cn = b.readInt16BE(p + 8);
+    if (w <= 0 || h <= 0 || w > 512 || h > 512) return null; p += 0x14; let pal = null;
+    if (type & 1) { p = al(p); pal = []; for (let k = 0; k < 16; k++) pal.push(rgba16(b.readUInt16BE(p + 2 * k))); p += 0x20; }
+    else if (type & 4) { p = al(p); pal = []; for (let k = 0; k < 256; k++) pal.push(rgba16(b.readUInt16BE(p + 2 * k))); p += 0x200; }
+    const out = Buffer.alloc(w * h * 4);
+    for (let k = 0; k < cn; k++) { const cx = b.readInt16BE(p), cy = b.readInt16BE(p + 2), cw = b.readInt16BE(p + 4), ch = b.readInt16BE(p + 6); const d = al(p + 8);
+      for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) { const X = cx + x, Y = cy + y, i = y * cw + x; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; let px;
+        if (type & 1) { const v = b[d + (i >> 1)]; px = pal[i & 1 ? v & 15 : v >> 4]; }
+        else if (type & 4) px = pal[b[d + i]];
+        else if (type & 0x40) { const v = b[d + i]; px = [v, v, v, v]; }
+        else if (type & 0x100) { const v = b[d + i], q = (v >> 4) * 17; px = [q, q, q, (v & 15) * 17]; }
+        else if (type & 0x400) px = rgba16(b.readUInt16BE(d + 2 * i)); else px = [b[d + 4 * i], b[d + 4 * i + 1], b[d + 4 * i + 2], b[d + 4 * i + 3]];
+        out.set(px, 4 * (Y * w + X)); }
+      p = d + (cw * ch * nib >> 1); }
+    frames.push({ ox, oy, w, h, rgba: out.toString('base64') }); } } catch (e) { return null; }
+  return { type, ww: b.readInt16BE(8), wh: b.readInt16BE(10), anim: [c >>> 28, (c >>> 25) & 7, (c >>> 23) & 3, (c >>> 21) & 3], frames }; }
+return { asset, model, anim, setup, sprite, count: NA }; }
 function romPath(ROOT) { const path = require('path'); try { const c = JSON.parse(fs.readFileSync(path.join(ROOT, 'config.json'), 'utf8')); return (c.PAL && c.PAL.rom) || (c.NTSC && c.NTSC.rom) || ''; } catch (e) { return ''; } }
 module.exports = { open, romPath };

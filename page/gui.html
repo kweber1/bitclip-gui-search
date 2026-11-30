@@ -645,13 +645,14 @@ function mdGL(id, d) { if (MD.gl[id]) return MD.gl[id]; const gl = V3.gl; bjInit
   const big = n > 65535; G.groups = d.groups.map(g => { const ix = keep(g); const b = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, big ? new Uint32Array(ix) : new Uint16Array(ix), gl.STATIC_DRAW); return { b, n: ix.length, tex: g.tex, ws: WR[g.cms], wt: WR[g.cmt], cond: g.cond, u32: big }; });
   return MD.gl[id] = G; }
 // pose + place + draw one model: M = bone matrices (or null), at = [x, y, z], yaw degrees, scale, sel(ix) -> choice
-function mdDraw(vp, d, G, M, at, yaw, scale, sel, roll, pitch) { const gl = V3.gl, P = G.pos, a = yaw * Math.PI / 180, s = Math.sin(a), c = Math.cos(a), rr = (roll || 0) * Math.PI / 180, rs = Math.sin(rr), rc = Math.cos(rr), pp = (pitch || 0) * Math.PI / 180, ps = Math.sin(pp), pc = Math.cos(pp);
-  d.verts.forEach((v, k) => { let x = v[0], y = v[1], z = v[2]; const m = M && v[9] >= 0 ? M[v[9]] : null; if (m) { const X = x * m[0] + y * m[4] + z * m[8] + m[12], Y = x * m[1] + y * m[5] + z * m[9] + m[13], Z = x * m[2] + y * m[6] + z * m[10] + m[14]; x = X; y = Y; z = Z; }
+function mdDraw(vp, d, G, M, at, yaw, scale, sel, roll, pitch, bk) { const gl = V3.gl, P = G.pos, a = yaw * Math.PI / 180, s = Math.sin(a), c = Math.cos(a), rr = (roll || 0) * Math.PI / 180, rs = Math.sin(rr), rc = Math.cos(rr), pp = (pitch || 0) * Math.PI / 180, ps = Math.sin(pp), pc = Math.cos(pp);
+  if (!bk || !bk.buf) d.verts.forEach((v, k) => { let x = v[0], y = v[1], z = v[2]; const m = M && v[9] >= 0 ? M[v[9]] : null; if (m) { const X = x * m[0] + y * m[4] + z * m[8] + m[12], Y = x * m[1] + y * m[5] + z * m[9] + m[13], Z = x * m[2] + y * m[6] + z * m[10] + m[14]; x = X; y = Y; z = Z; }
     if (rr) { const X = x * rc - y * rs; y = x * rs + y * rc; x = X; }   // roll (the game turns roll, then pitch, then yaw)
     if (pp) { const Y = y * pc - z * ps; z = y * ps + z * pc; y = Y; }
     x *= scale; y *= scale; z *= scale; P[3 * k] = at[0] + x * c + z * s; P[3 * k + 1] = at[1] + y; P[3 * k + 2] = at[2] - x * s + z * c; });
   const B = BJ.gl0; gl.useProgram(B.p); gl.uniformMatrix4fv(B.uM, false, vp); gl.disable(gl.CULL_FACE); gl.uniform1f(B.uX, 0);
-  gl.bindBuffer(gl.ARRAY_BUFFER, G.bP); gl.bufferData(gl.ARRAY_BUFFER, P, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(B.aP); gl.vertexAttribPointer(B.aP, 3, gl.FLOAT, false, 0, 0);
+  if (bk) { if (!bk.buf) { bk.buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bk.buf); gl.bufferData(gl.ARRAY_BUFFER, P, gl.STATIC_DRAW); } else gl.bindBuffer(gl.ARRAY_BUFFER, bk.buf); }   // a prop that never moves: placed once
+  else { gl.bindBuffer(gl.ARRAY_BUFFER, G.bP); gl.bufferData(gl.ARRAY_BUFFER, P, gl.DYNAMIC_DRAW); } gl.enableVertexAttribArray(B.aP); gl.vertexAttribPointer(B.aP, 3, gl.FLOAT, false, 0, 0);
   gl.bindBuffer(gl.ARRAY_BUFFER, G.bT); gl.enableVertexAttribArray(B.aT); gl.vertexAttribPointer(B.aT, 2, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, G.bC); gl.enableVertexAttribArray(B.aC); gl.vertexAttribPointer(B.aC, 4, gl.FLOAT, false, 0, 0);
   for (const g of G.groups) { const cd = d.conds[g.cond]; if (cd.some(([ix, ch]) => sel(ix) !== ch)) continue;
     if (g.tex >= 0) { gl.bindTexture(gl.TEXTURE_2D, G.tex[g.tex]); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, g.ws); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, g.wt); gl.uniform1f(B.uT, 1); } else gl.uniform1f(B.uT, 0);
@@ -664,7 +665,7 @@ function bjInit0() { if (BJ.gl0) return; const gl = V3.gl; const sh = (t, s) => 
 // bone matrices of any model for an animation at progress p (same code as Banjo's)
 function mdPose(d, A, prog, from, ovr) { const keep = BJ.d; BJ.d = d; try { return bjPose(A, prog, from, ovr); } finally { BJ.d = keep; } }
 async function acLoad(map) { V3.actors = null; try { const d = await api('/api/roomactors?map=' + map); if (d && d.actors && V3.map === map) { V3.actors = d; v3draw(); } } catch (e) { } }
-function acDraw(vp) { const R = V3.actors; if (!R || !$('#v3actors').checked) return; acSpecial(vp); const t = V3.trace && V3.secs ? (V3.i * 2 / (V3.rate === 30 ? 60 : 50)) : performance.now() / 1000;
+function acDraw(vp) { const R = V3.actors; if (!R || !$('#v3actors').checked) return; acSpecial(vp); acProps(vp); const t = V3.trace && V3.secs ? (V3.i * 2 / (V3.rate === 30 ? 60 : 50)) : performance.now() / 1000;
   // enemies the route search simulated (engine/actors/humanoid.js): where the replay recorded them this update
   const row = V3.trace ? V3.trace[Math.min(V3.i, V3.trace.length - 1)] : null, live = {}; if (row && row[7] && row[7].b) for (const b of row[7].b) live[b[0]] = b;
   const gone = new Set(row && row[7] && row[7].x || []);
@@ -700,6 +701,39 @@ function ckSim() { const R = V3.actors, sp = R && (R.special || []).find(x => x.
   const snap = () => ({ id: C.anim.id, p: C.anim.progress, from: C.anim.from ? { id: C.anim.from.id, p: C.anim.from.progress, w: 1 - C.anim.tprog } : null, unk8: C.unk8, sel: C.selectors(), state: C.state, pos: C.pos.slice() });
   const fps = V3.rate === 30 ? 60 : 50, S = []; if (V3.trace) { for (const f of V3.trace) { C.update((f[6] || 2) / fps, f); S.push(snap()); } }
   return V3.ck = { key, C, S, sp, snap, fps, t0: performance.now() }; }
+// setup props (tools/room_actors.js; prop.h, code_A5BC0.c): model props drawn like propModelList_drawModel (yaw, roll, scale), sprites
+// (notes, eggs, feathers, grass, flowers) like propModelList_drawSprite: a camera-facing quad (func_80344138), the frame origin at the
+// prop, the sprite's world size (header w, h) times its scale, tinted 0xFF - 0x10 * rgb_remove, frames turned by func_8032CD60
+function spFrame(an, n, q, tick) { const [sp48, sp44, b24, b22] = an; if (!sp44 || !sp48) return [Math.min(q.frame, n - 1), q.mirror];
+  const sp34 = sp44 === 1 || sp44 === 2, sp30 = sp44 === 3 ? n : (n - (sp34 ? 1 : 0)) * 2; if (sp30 <= 0) return [0, q.mirror];
+  let v = (Math.floor((tick % (sp30 * sp48)) / sp48) + ((q.phase * sp30) / 32 | 0)) % sp30, t5 = 0, m = 0;
+  const sp40 = b24 === 1 ? (q.phase & 2 ? 1 : 0) : b24 === 2 ? 1 : b24 === 3 ? q.mirror : 0; const mir = () => b22 === 1 ? q.phase & 1 : b22 === 2 ? 1 : q.mirror;
+  if (sp44 === 4) { t5 = n <= v ? 1 : 0; m = t5; } else if (sp44 === 1) m = n <= v ? 1 : 0; else if (sp44 === 2) { t5 = n <= v ? 1 : 0; m = mir(); } else m = mir();
+  if (m ^ sp40 ^ t5) v = sp30 - v; v += sp34 ? sp40 : -sp40; v = v < 0 ? v + n : v % n; return [v, m]; }
+const SP = { tex: {}, buf: null };
+function spTex(id, f, fr) { const k = id + ':' + f; if (SP.tex[k]) return SP.tex[k]; const gl = V3.gl, o = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, o); const b = Uint8Array.from(atob(fr.rgba), ch => ch.charCodeAt(0));
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, fr.w, fr.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, b); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return SP.tex[k] = o; }
+function acProps(vp) { const R = V3.actors; if (!R || !R.props || !R.props.length) return; const gl = V3.gl; R.bake = R.bake || {};
+  R.props.forEach((q, i) => { if (q.kind !== 'model') return; const d = R.models[q.model]; if (!d) return; mdDraw(vp, d, mdGL(q.model, d), null, q.pos, q.yaw, q.scale, () => 1, q.roll, 0, R.bake[i] = R.bake[i] || {}); });
+  const sps = R.props.filter(q => q.kind === 'sprite' && R.sprites[q.sprite]); if (!sps.length) return;
+  const { e } = v3cam(), fw = [V3.tgt[0] - e[0], V3.tgt[1] - e[1], V3.tgt[2] - e[2]], fl = Math.hypot(...fw) || 1; fw.forEach((x, k) => fw[k] = x / fl);
+  let rt = [-fw[2], 0, fw[0]]; const rl = Math.hypot(...rt) || 1; rt = rt.map(x => x / rl); const up = [rt[1] * fw[2] - rt[2] * fw[1], rt[2] * fw[0] - rt[0] * fw[2], rt[0] * fw[1] - rt[1] * fw[0]];
+  const tick = Math.floor((V3.trace && V3.secs ? V3.i * 2 / (V3.rate === 30 ? 60 : 50) : performance.now() / 1000) * (V3.rate === 25 ? 50 : 60));
+  bjInit0(); const B = BJ.gl0; gl.useProgram(B.p); gl.uniformMatrix4fv(B.uM, false, vp); gl.uniform1f(B.uX, 0); gl.uniform1f(B.uT, 1); gl.disable(gl.CULL_FACE);
+  if (!SP.buf) { SP.buf = gl.createBuffer(); SP.uv = gl.createBuffer(); SP.col = gl.createBuffer(); }
+  const P = new Float32Array(18), T = new Float32Array(12), C = new Float32Array(24);
+  for (const q of sps) { const S = R.sprites[q.sprite], [f, mir] = spFrame(S.anim, S.frames.length, q, tick), fr = S.frames[f] || S.frames[0]; if (!fr) continue;
+    const sx = S.ww / fr.w * q.scale, sy = S.wh / fr.h * q.scale, x0 = -fr.ox * sx, x1 = (fr.w - fr.ox) * sx, y1 = fr.oy * sy, y0 = (fr.oy - fr.h) * sy, m = mir ? -1 : 1;
+    const pt = (x, y) => [q.pos[0] + rt[0] * x * m + up[0] * y, q.pos[1] + rt[1] * x * m + up[1] * y, q.pos[2] + rt[2] * x * m + up[2] * y];
+    const v = [[x0, y0, 0, 1], [x1, y0, 1, 1], [x1, y1, 1, 0], [x0, y0, 0, 1], [x1, y1, 1, 0], [x0, y1, 0, 0]];
+    v.forEach(([x, y, u, w], k) => { P.set(pt(x, y), 3 * k); T[2 * k] = u; T[2 * k + 1] = w; C.set([1 - q.rgb[0] * 16 / 255, 1 - q.rgb[1] * 16 / 255, 1 - q.rgb[2] * 16 / 255, 1], 4 * k); });
+    gl.bindTexture(gl.TEXTURE_2D, spTex(q.sprite, f, fr));
+    gl.bindBuffer(gl.ARRAY_BUFFER, SP.buf); gl.bufferData(gl.ARRAY_BUFFER, P, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(B.aP); gl.vertexAttribPointer(B.aP, 3, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, SP.uv); gl.bufferData(gl.ARRAY_BUFFER, T, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(B.aT); gl.vertexAttribPointer(B.aT, 2, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, SP.col); gl.bufferData(gl.ARRAY_BUFFER, C, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(B.aC); gl.vertexAttribPointer(B.aC, 4, gl.FLOAT, false, 0, 0);
+    gl.drawArrays(gl.TRIANGLES, 0, 6); }
+  gl.disableVertexAttribArray(B.aT); gl.useProgram(V3.prog); gl.enableVertexAttribArray(V3.aP); gl.enableVertexAttribArray(V3.aC); }
 function acSnacker(vp) { const R = V3.actors; if (!R || !V3.trace) return; const row = V3.trace[Math.min(V3.i, V3.trace.length - 1)]; const s = row && row[7] && row[7].s; if (!s) return;   // Snacker (engine/actors/snacker.js)
   const d = R.models[0x3B0]; if (!d) return; const G = mdGL(0x3B0, d); const A = R.anims[s[5]]; const M = A && d.skel.bones.length ? mdPose(d, A, s[6]) : null; mdDraw(vp, d, G, M, [s[0], s[1], s[2]], s[3], 1, () => 1, 0, s[4]); }
 function acSpecial(vp) { acSnacker(vp); const ck = ckSim(); if (!ck) return; const R = V3.actors, d = R.models[ck.sp.model]; if (!d) return; const G = mdGL(ck.sp.model, d);

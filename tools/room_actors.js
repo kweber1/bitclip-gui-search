@@ -25,6 +25,10 @@ const special = []; if (map === 0x0B) { const C = require(path.join(ROOT, 'engin
   if (m) { models[C.MODEL] = m; for (const id of C.ANIMS) { const x = A.anim(id); if (x) anims[id] = x; } special.push({ kind: 'clanker', model: C.MODEL, meet: meet ? meet.pos : null }); } }
 if (map === 0x07 || map === 0x31) { const SK = require(path.join(ROOT, 'engine', 'actors', 'snacker.js')).SnackerCtl; const m = A.model(SK.MODEL);   // Snacker comes in the water (snackerctl.c)
   if (m) { models[SK.MODEL] = m; for (const id of SK.ANIMS) { const x = A.anim(id); if (x) anims[id] = x; } special.push({ kind: 'snacker', model: SK.MODEL }); } }
+// setup props (prop.h, code_A5BC0.c): model props (propModelList_drawModel) and sprites -- notes, eggs, feathers, grass, flowers (propModelList_drawSprite)
+const props = [], sprites = {}; for (const q of S.list || []) { if (q.kind === 'model') { if (!(q.model in models)) { const m = A.model(q.model); models[q.model] = m || null; } if (models[q.model]) props.push(q); }
+  else { if (!(q.sprite in sprites)) sprites[q.sprite] = A.sprite(q.sprite); if (sprites[q.sprite]) props.push(q); } }
+for (const k of Object.keys(models)) if (!models[k]) delete models[k]; for (const k of Object.keys(sprites)) if (!sprites[k]) delete sprites[k];
 const od = path.join(ROOT, 'data', 'actors'); fs.mkdirSync(od, { recursive: true }); const h = map.toString(16).toUpperCase().padStart(2, '0');
 // enemy territories (gccube.c func_803062D0): category-7 nodes of every cube, cubes in the game's array order (x fastest, then y, then z),
 // each circle joins an earlier list of the same group it overlaps (func_803065E4), then overlapping lists of a group are merged and empty
@@ -39,6 +43,6 @@ const territories = (() => { const ns = S.nodes.map((n, i) => [n, i]).filter(([n
 // models are only in the US 1.0 ROM's asset table (see room_model.js): read from the NTSC ROM in config.json when there is one.
 let mapHit = null; try { const MM = JSON.parse(fs.readFileSync(path.join(ROOT, 'research', 'actors', 'map_models.json'), 'utf8'))[map]; const c = JSON.parse(fs.readFileSync(path.join(ROOT, 'config.json'), 'utf8'));
   for (const r of [RP, c.NTSC && c.NTSC.rom, c.PAL && c.PAL.rom].filter(Boolean)) { if (!MM || !fs.existsSync(r)) continue; const m = BA.open(r).model(MM.opa); if (m) { mapHit = m.hit || null; break; } } } catch (e) { }
-fs.writeFileSync(path.join(od, '0x' + h + '.json'), JSON.stringify({ map, actors, models, anims, special, territories, mapHit }));
-console.log('room 0x' + h + ': ' + actors.length + ' actors (' + actors.filter(a => a.model).length + ' with a model), ' + Object.keys(models).length + ' models, ' + Object.keys(anims).length + ' animations -> data/actors/0x' + h + '.json');
+fs.writeFileSync(path.join(od, '0x' + h + '.json'), JSON.stringify({ map, actors, models, anims, special, territories, mapHit, props, sprites }));
+console.log('room 0x' + h + ': ' + actors.length + ' actors (' + actors.filter(a => a.model).length + ' with a model), ' + Object.keys(models).length + ' models, ' + Object.keys(anims).length + ' animations, ' + props.length + ' props (' + Object.keys(sprites).length + ' sprites) -> data/actors/0x' + h + '.json');
 const c = {}; for (const a of actors) c[a.name] = (c[a.name] || 0) + 1; console.log(Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 25).map(([k, v]) => v + ' ' + k).join(', '));

@@ -90,6 +90,12 @@ Route searches (`pathjob.js`, any room) run the room's actors every update from 
 | Loggo, Motzhand, fire, drips | `mmmprops.js`, `fx.js` | idle animations and their random draws; fire hurts on touch |
 | Nipper | `nipper.js` | attacks Banjo in front of him, vulnerable between attacks (120 / 80 / 40 updates), three hits |
 | Grabba | `grabba.js` | rises when Banjo is 1380-1560 away, hides after Banjo is near for a while |
+Setup props (2026-11-30): the 3D viewer draws every prop in the room's setup file, from your ROM. Model props (trees, fences, signs) are
+drawn like `propModelList_drawModel` (yaw, roll, scale). Sprite props (notes, eggs, feathers, grass, flowers) are decoded from the game's
+BKSprite format (CI4, CI8, I8, IA8, RGBA16, RGBA32; `tools/bkasset.js` `sprite()`) and drawn like `propModelList_drawSprite`: a quad facing
+the camera, the frame origin at the prop, the sprite's world size times its scale, tinted by its colour bits. Notes and eggs turn through
+their frames by `func_8032CD60`. Collected notes are not taken away yet.
+
 Not ported yet: Boss Boom Box (RBB), the yellow Flibbit (frog minigame), Zubbas, Gnawty, Mr. Vile, Tiptup's choir, Bottles' moles, the
 final fight, and anything that follows a spline path (actor_update_func_80326224 with a path, e.g. Gloop): those stand still.
 Touching (`engine/actors/collide.js`): Banjo's two touch spheres against each model's hitboxes (boxes, cylinders, spheres, following the
