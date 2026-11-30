@@ -255,7 +255,7 @@ function setup(o) {
       if (v.lag && vins !== v.ins) vins = LAG3(vins);
       if (v.k === 'fly') vins = vins.slice();   // its steering entries are filled in while it plays
       if (follow) vins = vins.map((u, i) => i === 0 ? Object.assign({}, u, { cam: cv }) : u);  // the camera of this move (for replays)
-      const Q = BS.clone(P); if (follow) Q.cam = cv; const rows = []; const n = play(Q, vins, 60, rows, v.lag ? 3 : 2); sims += rows.length; if (n == null) continue; if (dynCam && Q._cam && Q._cam.unsim) continue; if (Q.padRisk) continue;   /* a jump taken right at a pad's edge: pad jump or not depends on Banjo's animation, not vouched for */   // the camera went somewhere the simulator does not follow (C-Left / C-Right / R, climbing ...): not vouched for, dropped
+      const Q = BS.clone(P); if (follow) Q.cam = cv; const rows = []; const n = play(Q, vins, 60, rows, v.lag ? 3 : 2); sims += rows.length; if (n == null) continue; if (dynCam && Q._cam && Q._cam.unsim) continue; if (Q.padRisk) continue; if (Q.cutscene) continue;   /* the move starts a conversation or minigame (engine/actors/npcs.js): not simulated */   /* a jump taken right at a pad's edge: pad jump or not depends on Banjo's animation, not vouched for */   // the camera went somewhere the simulator does not follow (C-Left / C-Right / R, climbing ...): not vouched for, dropped
       const camN = dynCam ? Q.cam : camOn ? CAM.camnext(cv, Q.pos[0], Q.pos[2]) : null;
       const c = { vi, n, key: keyOf(Q, camN), pos: Q.pos.slice(), yaw: Q.yaw, cam: camN, H: H(Q, camN ?? 0) };
       if (vins !== v.ins) c.ins = vins; if (desc) c.desc = desc;

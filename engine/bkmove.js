@@ -171,7 +171,8 @@ class Player {
   _groundType() { const t = surface_type(this.map, this.tracker.unk4C | 0); return t === 3 ? 4 : 2; }
   // ---- input (bakey_update, bastick_update)
   readInput(inp) {
-    for (const k of ['A', 'B', 'Z', 'Cl', 'Cr', 'R']) { const h = !!inp[k]; const c = this.keys[k]; c[0] = h ? c[0] + 1 : 0; c[1] = c[0] ? 0 : c[1] + 1; }
+    const blk = this.keyBlock; this.keyBlock = null; this.keyPrev = blk || null;   // bakey state 2 set by an actor last update (bakey_getAndSetState: Bottles takes B): this update's press count reads 0
+    for (const k of ['A', 'B', 'Z', 'Cl', 'Cr', 'R']) { const h = !!inp[k]; const c = this.keys[k]; c[2] = h ? (c[2] == null ? c[0] : c[2]) + 1 : 0; c[0] = blk && blk[k] ? 0 : c[2]; c[1] = c[0] ? 0 : c[1] + 1; }   // c[2]: the controller's own count
     const norm = (v, mn, mx) => { v = Math.trunc(v || 0); if (v > 0) { v = v > mx ? mx : v < mn ? mn : v; v = Math.trunc(((v - mn) * 80) / (mx - mn)); }
       else if (v < 0) { v = v < -mx ? -mx : v > -mn ? -mn : v; v = Math.trunc(((v + mn) * 80) / (mx - mn)); } return fmul(F(1 / 80), v); };
     const s = this.stick; s.x = norm(inp.sx, 7, 59); s.y = norm(inp.sy, 7, 61);
