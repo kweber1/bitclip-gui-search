@@ -170,6 +170,39 @@ Thrown things (snowballs, oranges) and Snacker are children of the actor that ma
 particles and by actors that are not simulated (and by things only drawn on screen) are not counted, so random decisions do not
 follow the game's draws (see below); actors that need the camera or "on screen" take it as true; texts and cutscenes do not run.
 
+### Sixth round (2026-11-30): particles, weather and more rooms, still one for one
+Everything else that draws the game's random numbers in these rooms is now simulated, so the enemies' random decisions follow the game:
+- Particle emitters (`engine/bkpart.js`, from particle.c / particleemittermanager.c): each particle's 16 or 17 randf2 (17 when its final size
+  range is not 0..0), the emitters' own spawn-timer randf2 when they are made, their particles' moves, lives, view culling (by this
+  update's camera), floor / ceiling / map bounces and the callbacks on the last bounce, continuous spawns, the shared emitters (made on
+  first use, freed after a second idle) and the manager's order. Bubbles (rising to the water and making a ripple), ripples (only on water),
+  Banjo's splash drops, the dust emitter, the one-particle sparkles.
+- Banjo in water (`engine/bkfx.js`, `engine/bkmove_fx.js`): footstep splashes on floor types 4 / 0xB (the water surface the tracker found is
+  the "floor": `floor_getCurrentFloorYPosition`), landing splashes, the dive-in splash, swimming idle ripples and bubbles, the strokes'
+  drops from his hands (model points 7 / 8 as last drawn, `engine/actors/banjopose.js drawnRef`), the dust puff when an actor flagged 24 / 25
+  hurts him. His walk animation on ice runs faster with his speed (bs/walk.c func_802B6E44).
+- Actor shadows (actor 0x108, ActorInfo shadow_scale, `research/actors/actor_table.json`): asked for through the spawn queue when an actor
+  was drawn the update before within 3500 of the camera (its marker's number), refreshed every update, gone when not refreshed.
+- The room model's animated meshes (`tools/room_actors.js meshFx`, `bkstate.js meshes`): flickering lights (ids 200-299, one randf2 each
+  update) and lightning (ids 900-999: dark 4-6 s, 1-4 flashes, randf2 / randi2 each).
+- Freezeezy Peak's snow (`engine/bkweather.js`, the flakes from the savestate): a randf per flake each update, new flakes, removals.
+- New actors: Snorkel and the bell buoy (RBB), summer Gnawty (CCW), FP's tree decorations and the 0x1E6 sparkles; Blubber's footsteps;
+  the bee swarms' own bees (from RAM; their draw sets the flag that moves them); the Snippet's activity distance (1900).
+- The draw: draw functions that never set marker unk14_21 (the bee swarm's) are not "drawn" for the code that reads it.
+- Tools: `check/actors_check.js SEG_SHOW=a-b` (game against simulator numbers per update), `DRAW_WHY=x,z`; `check/bk_drawprof.lua CK_PROBE`
+  (who called a function; the runner's `drawprobe.py`), `TAG_POS=1`, `PART_TRACE=1`, `SHADOW_TRACE=1`, `FX_TRACE=1`.
+BizHawk, PAL, 300 updates each, never resetting the simulator's generator:
+| Room | Banjo | Numbers (game / simulator) | Generator equal after |
+|---|---|---|---|
+| Gobi's Valley, Bubblegloop Swamp | walking, camera turned | 2474 / 2474, 3184 / 3184 | 300 of 300 |
+| Clanker's Cavern, Mumbo's Mountain | idle | 5084 / 5084, 6215 / 6215 | 300 of 300 |
+| Mad Monster Mansion (lights) | walking, camera turned | 3813 / 3813 | 300 of 300 |
+| Rusty Bucket Bay (Snorkel, buoy) | walking, camera turned | 2976 / 2976 | 299 of 299 |
+| Click Clock Wood (bee swarms) | walking, camera turned | 2373 / 2373 | 299 of 299 |
+| Treasure Trove Cove (splashes, swimming) | walking into the sea | 6080 / 6080 | 297 of 297 |
+| Freezeezy Peak (snow, sparkles) | walking, camera turned | 34303 / 34303 | 297 of 298 (one cube change an update late) |
+Not yet: the final fight's eggs and Gruntilda's effects, enemy death effects, the wonderwing sparkles, the forms.
+
 ### Fifth round (2026-11-30): the game's random numbers one for one
 Every update the game draws random numbers for more than the enemies' decisions; the simulator now draws the same ones in the same order,
 so the enemies' random choices follow the game's own numbers. Added:
