@@ -94,18 +94,18 @@ details summary { cursor:pointer; color:var(--mut); } .seq { display:inline-flex
 <section id="tab-setup" class="hide">
  <div class="note ntsconly hide">NTSC: launches from the stop under water onward were confirmed on the NTSC emulator. The swim from the ledge to the stop uses the same inputs as PAL at NTSC timing and is not confirmed yet, so treat an NTSC setup as unfinished until it is checked on an emulator. New ledge moves and the BizHawk check are PAL only for now.</div>
  <div id="wsp">
+  <div class="card" id="ownspot"><h2>Your own spot: type the coordinates and camera</h2>
+      <p class="hint">Stand still in Talon Trot on the ledge and read the practice ROM: position, facing and the camera angle (camera RY). No emulator needed, and it works for PAL and NTSC. The camera is taken as settled at that angle.</p>
+      <div class="row"><label class="lab">Name</label><input type="text" id="osname" placeholder="e.g. left of the eye" style="width:240px"></div>
+      <div class="row"><label class="lab">Banjo</label><span>x</span><input type="number" id="osx" step="any" style="width:118px"><span>y</span><input type="number" id="osy" step="any" style="width:108px"><span>z</span><input type="number" id="osz" step="any" style="width:118px"><span>facing</span><input type="number" id="osf" step="any" style="width:108px"></div>
+      <div class="row"><label class="lab">Camera angle</label><input type="number" id="osc" step="any" style="width:118px"><button class="btn go" id="osadd">Add this spot</button><span id="osmsg"></span></div>
+      <p class="hint" style="margin-top:10px"><b>Or a savestate</b> (PAL): Banjo standing still on the ledge before the Talon Trot. It is played once in BizHawk to make the start, and ledge moves (punch, barge, ...) can then be added. Needs BizHawk, your ROM and a BizHawk config set with <b>python bksetup.py</b>. Leave the numbers above empty.</p>
+      <div class="row"><label class="lab">Savestate</label><input type="text" id="osstate" placeholder="full path of the .State file" style="flex:1;min-width:320px"></div>
+  </div>
   <div class="card"><h2><span class="num">1</span>Start: where he stands on the ledge</h2>
     <p class="hint"><b>Goal:</b> the 640 water switch skip from the red-eye ledge (C-Up dive), reaching the door top (exit VY 4273 or more).</p>
     <p class="hint">Pick a spot: the two red-eye spots are built in, or add your own by typing its coordinates and camera angle. Then pick the untimed moves done on the ledge before the Talon Trot. Each move must finish (he stops moving) before the next.</p>
     <div class="row"><label class="lab">Spot</label><div class="seg" id="spots"></div><button class="btn" id="spotdel" title="Remove this spot of yours from the list">Remove this spot</button></div>
-    <details id="ownspot"><summary>Add your own spot (type the coordinates, or use a savestate)</summary>
-      <p class="hint" style="margin-top:8px"><b>Typed:</b> stand still in Talon Trot on the ledge and read the practice ROM: position, facing and the camera angle (camera RY). No emulator needed, and it works for PAL and NTSC. The camera is taken as settled at that angle.</p>
-      <div class="row"><label class="lab">Name</label><input type="text" id="osname" placeholder="e.g. left of the eye" style="width:240px"></div>
-      <div class="row"><label class="lab">Banjo</label><span>x</span><input type="number" id="osx" step="any" style="width:118px"><span>y</span><input type="number" id="osy" step="any" style="width:108px"><span>z</span><input type="number" id="osz" step="any" style="width:118px"><span>facing</span><input type="number" id="osf" step="any" style="width:108px"></div>
-      <div class="row"><label class="lab">Camera angle</label><input type="number" id="osc" step="any" style="width:118px"><button class="btn" id="osadd">Add spot</button><span id="osmsg"></span></div>
-      <p class="hint" style="margin-top:10px"><b>Or a savestate</b> (PAL): Banjo standing still on the ledge before the Talon Trot. It is played once in BizHawk to make the start, and ledge moves (punch, barge, ...) can then be added. Needs BizHawk, your ROM and a BizHawk config set with <b>python bksetup.py</b>. Leave the numbers above empty.</p>
-      <div class="row"><label class="lab">Savestate</label><input type="text" id="osstate" placeholder="full path of the .State file" style="flex:1;min-width:320px"></div>
-    </details>
     <div class="grid" id="moves"></div>
     <div class="row"><button class="link" id="showdead">Show the moves that fall in the water</button></div>
     <details id="custom"><summary>Build a new move list</summary>
