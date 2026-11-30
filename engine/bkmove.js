@@ -250,7 +250,7 @@ class Player {
     if (inp.pad !== undefined) this.onPad = !!inp.pad;  // standing on a shock spring pad (BA_FLAG_2_ON_SPRING_PAD, set by the pad's marker)
     if (this.world.timeline) this.world.tick(frames);  // recorded moving objects: this update's frame
     { const M = this.world.meshes; if (M && M.restore && this._mesh && M.cur !== this._mesh) { M.restore(this._mesh); M.cur = this._mesh; } }
-    { const A = this.world.actors; if (A && this._act && A.cur !== this._act) { A.restore(this._act); A.cur = this._act; } }   // the room's moving actors (actors/mapactors.js): put them back to this Banjo's moment   // a search steps many Banjos through one world: put the water back to this one's moment
+    { const A = this.world.actors; if (A) { const want = this._act || A.initial; if (want && A.cur !== want) { A.restore(want); A.cur = want; } } }   // the room's moving actors (actors/mapactors.js): put them back to this Banjo's moment   // a search steps many Banjos through one world: put the water back to this one's moment
     if (inp.fp) { this.fpTwirl(inp.fp); inp = {}; }  // first-person (C-Up) twirl, then a normal standing update
     // crouch-face to an exact facing (Z, Z + stick, release): in the game the facing is the camera-relative stick angle, so a
     // route can give the facing itself (taken from BizHawk); then a normal standing update
@@ -299,7 +299,7 @@ class Player {
       this.pk.m = (this.isStable() || this.inWater || fly || climb) ? 1 : 2;
       if (this.pk.m !== 2 || !(y <= this.pk.u4)) { this.pk.u0 = this.pk.u4; this.pk.u4 = y; } }
     if (this.world.meshes) { const M = this.world.meshes; M.tick(this.dt); if (M.save) { this._mesh = M.save(); M.cur = this._mesh; } }
-    if (this.world.actors) { const A = this.world.actors; A.tick(this.dt, this.pos); this._act = A.save(); A.cur = this._act; }   // then the map's own code (Clanker, ...) and the draw that moves their collision for the next update // gsworld_update -> func_8034C9D4 (animated map vertices, bkmesh.js), after the player; each Banjo keeps the water's values of his own moment
+    if (this.world.actors) { const A = this.world.actors; A.tick(this.dt, this.pos, this); this._act = A.save(); A.cur = this._act; }   // then the map's own code (Clanker, ...) and the draw that moves their collision for the next update // gsworld_update -> func_8034C9D4 (animated map vertices, bkmesh.js), after the player; each Banjo keeps the water's values of his own moment
     // pads (ba/marker.c baMarker_update, the end of the player update; the flags are read by the next update): Banjo's two touch spheres against the room's
     // shock / flight pads (bkstate.js touch().pads: actor pads = an upright cylinder inside a bounding sphere, setup-file pads = a sphere on the pad's origin).
     // The spheres sit on two points of Banjo's animated model (about 38 and 80 above his feet, radius 28 and 32: gccube.c func_80303D78, ba/marker.c D_80363630);

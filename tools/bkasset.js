@@ -79,7 +79,8 @@ const skel = { scale: ANL ? f32(ANL) : 1, bones: [] }; if (ANL) for (let i = 0; 
     for (let k = 0; k < nt; k++) { const b = t0 + 12 * k; tris.push([i16(b), i16(b + 2), i16(b + 4), i16(b + 6), i32(b + 8)]); }
     col = { vertex_header: [i16(VL), i16(VL + 2), i16(VL + 4), i16(VL + 6), i16(VL + 8), i16(VL + 10), i16(VL + 12), i16(VL + 14), i16(VL + 16), i16(VL + 18), nv, i16(VL + 0x16)], vertices: verts, collision: { header: h, cells, triangles: tris } }; }
   let animVerts = null; if (AV) { animVerts = []; const n = i16(AV); let q = AV + 4; for (let k = 0; k < n; k++) { const c = [i16(q), i16(q + 2), i16(q + 4)], m = B.readInt8(q + 6), cnt = B[q + 7]; const L = []; for (let j = 0; j < cnt; j++) L.push(i16(q + 8 + 2 * j)); animVerts.push([c, m, L]); q += 8 + 2 * cnt; } }
-  return { textures: texData, verts: outV, groups: [...groups.values()], conds, skel, refs, col, animVerts, tris: [...groups.values()].reduce((s, g) => s + g.idx.length / 3, 0), headerTris: u16(0x30) }; }
+  const vhdr = VL ? [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22].map(k => i16(VL + k)) : null;   // BKVertexList header: min, max, centre, local_norm, count, global_norm
+  return { textures: texData, verts: outV, groups: [...groups.values()], conds, skel, refs, col, animVerts, vhdr, tris: [...groups.values()].reduce((s, g) => s + g.idx.length / 3, 0), headerTris: u16(0x30) }; }
 function anim(id) { const b = asset(id); if (!b || b.length < 8) return null; try { const first = b.readInt16BE(0), last = b.readInt16BE(2), n = b.readInt16BE(4); let p = 8; const el = [];
     for (let k = 0; k < n; k++) { const h = b.readUInt16BE(p), cnt = b.readInt16BE(p + 2); p += 4; const keys = []; for (let j = 0; j < cnt; j++, p += 4) { const f = b.readUInt16BE(p); keys.push([f >> 15, (f >> 14) & 1, f & 0x3FFF, b.readInt16BE(p + 2)]); } el.push([h >> 4, h & 15, keys]); }
     if (p > b.length) return null; return { first, last, el }; } catch (e) { return null; } }

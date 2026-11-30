@@ -202,7 +202,7 @@ function setup(o) {
   let settleIns = []; let P0 = P0raw;
   if (o.start.air || (o.start.vel && (o.start.vel[0] || o.start.vel[2]))) {   /* sideways speed only: standing still the game keeps a downward speed of -1 */ const Q = BS.clone(P0raw); const n = play(Q, [], 200); if (n != null) { settleIns = Array.from({ length: n }, () => ({})); P0 = Q; } }
   // every update of a finished route, for the page's viewer: [x, y, z, facing, state, vertical speed, frames]. ins = the route's whole input list (allInputs).
-  const traceOf = (ins) => { const P = BS.clone(P0raw); const T = [[P.pos[0], P.pos[1], P.pos[2], P.yaw, P.state, P.vel[1], 0]]; for (const u of ins) { if (u.cam != null) P.cam = F(u.cam); P.step(u, u.frames || 2); T.push([P.pos[0], P.pos[1], P.pos[2], P.yaw, P.state, P.vel[1], u.frames || 2]); } return T; };
+  const traceOf = (ins) => { const P = BS.clone(P0raw); const T = [[P.pos[0], P.pos[1], P.pos[2], P.yaw, P.state, P.vel[1], 0]]; for (const u of ins) { if (u.cam != null) P.cam = F(u.cam); P.step(u, u.frames || 2); T.push([P.pos[0], P.pos[1], P.pos[2], P.yaw, P.state, P.vel[1], u.frames || 2].concat(P.world.actors ? [require('./actors/mapactors.js').snap(P.world.actors)] : [])); } return T; };
   const replay = (ins) => { const P = BS.clone(P0); for (const u of ins) { if (u.cam != null) P.cam = F(u.cam); P.step(u, u.frames || 2); } return P; };
   // every move variant from standing state P (camera camv); fine = also the fine variants. children: {vi, n, key, pos, yaw, cam, H, ins?, desc?, Q?, rows?}
   function expand(P, counts, keep, camv, fine) { const out = []; let sims = 0; const uwP = DIVE_STATES.has(P.state); const cv = dynCam ? P.cam : F(camv ?? 0); const ctxC = (follow || dynCam) ? ctxFor(cv) : null;

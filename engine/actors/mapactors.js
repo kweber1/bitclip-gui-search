@@ -3,14 +3,38 @@
 //   roomActors = data/actors/0xNN.json (tools/room_actors.js: models with collision and anim-vertices lists, read from the user's ROM)
 // The world then has world.actors = { tick(dt, playerPos), save(), restore(s) }; engine/bkmove.js calls tick after Banjo's update
 // (as the game: the player, then the map's own code, then the draw that writes the collision vertices the next update uses).
-// So far: Clanker (map 0x0B, engine/actors/clanker.js) as a moving collision model: his own vertex list moved by his animation each
+// So far: walking enemies that use the humanoid-baddie AI (Grublins, Gruntlings: engine/actors/humanoid.js), and Clanker (map 0x0B,
+// engine/actors/clanker.js) as a moving collision model: his own vertex list moved by his animation each
 // update (code_5FB00.c animVerticesList_transform), at his position (5500, y, 0).
 'use strict';
 const path = require('path');
 const BK = require(path.join(__dirname, '..', 'bkcol.js')); const K = require('./bkanim.js'); const { Clanker } = require('./clanker.js');
 const F = Math.fround;
+const { Humanoid } = require('./humanoid.js');
+// walking enemies (humanoid.js): each update, in the game's order (the last spawned first), with the shared random generator
+function attachBaddies(world, R, o) { const list = []; const mapLine = (st, en, n, filt) => { let r = world._cl_line(world.opa, st, en, n, filt); if (world.xlu) { const x = world._cl_line(world.xlu, st, en, n, filt); r = x || r; } return r; };
+  const W = { mapLine, moving_sphere: (a, b, r, n, steps, filt) => world.moving_sphere(a, b, r, n, steps, filt) };
+  const env = { rand: o.rand || world.rng, player: [0, -1e6, 0], dt: F(0.04), globalTimer: o.globalTimer | 0, world: W, lookAt: false, iframes: 0 };
+  for (const a of R.actors || []) { if (!Humanoid.TYPES[a.id]) continue; const m = a.model && R.models[a.model]; const rad = m && m.vhdr ? F(m.vhdr[9] * 0.5 * (a.scale || 1)) : 50;   // marker size: half the model's extent (approximation of func_8033229C)
+    const hh = new Humanoid({ id: a.id, pos: a.pos, yaw: a.yaw, anims: a.anims, start: parseInt(a.start) || 1, radius: rad }, env); hh.roomIndex = R.actors.indexOf(a); list.push(hh); }
+  return { list: list.reverse(), env }; }
+// touching Banjo (approximation of the marker collision): his two touch spheres (38 and 80 above his feet, radius 28 and 32, ba/marker.c)
+// against the enemy's sphere. A charging enemy that is facing him turns away (func_802DB440) and Banjo is hurt (BS_OW) unless he is in
+// his hurt state or the 0.6 s after it (baiFrame).
+function contacts(B, P) { if (!P) return; const env = B.env; if (env.iframes > 0) env.iframes = F(env.iframes - env.dt); if (P.state === 0xE || P.state === 0x56) env.iframes = F(0.6);
+  for (const h of B.list) { if (h.state === 5) continue; const c = [h.pos[0], F(h.pos[1] + h.radius), h.pos[2]]; let hit = false;
+    for (const [up, r] of [[38, 28], [80, 32]]) { const d = Math.hypot(c[0] - P.pos[0], c[1] - (P.pos[1] + up), c[2] - P.pos[2]); if (d < h.radius + r) hit = true; }
+    if (!hit) continue; if (h.state === 7 && h.speed >= 3 && h.facingYaw(80, h.yawToPlayer())) h.turnAround();
+    if (env.iframes <= 0 && P.hit && P.state !== 0xE) { P.hit([h.pos[0], h.pos[1], h.pos[2]], 'enemy'); env.iframes = F(1.0); env.hits = (env.hits || 0) + 1; } } }
 function attach(world, map, R, o = {}) {
-  const sp = (R && R.special || []).find(x => x.kind === 'clanker'); if (map !== 0x0B || !sp) return null;
+  const B = attachBaddies(world, R, o);
+  const sp = (R && R.special || []).find(x => x.kind === 'clanker');
+  if (map !== 0x0B || !sp) { if (!B.list.length) return null;
+    world.actors = { baddies: B.list, env: B.env,
+      tick(dt, player, P) { B.env.dt = F(dt); B.env.player = player.slice(); for (const h of B.list) h.update(); contacts(B, P); B.env.globalTimer++; },
+      save() { return { b: B.list.map(h => h.save()), g: B.env.globalTimer, i: B.env.iframes, rng: B.env.rand && B.env.rand.state ? B.env.rand.state() : null }; },
+      restore(s) { s.b.forEach((x, i) => B.list[i].restore(x)); B.env.globalTimer = s.g; B.env.iframes = s.i || 0; if (s.rng && B.env.rand) { B.env.rand.e0 = s.rng[0]; B.env.rand.e4 = s.rng[1]; B.env.rand.e8 = s.rng[2]; } } };
+    world.actors.initial = world.actors.save(); return world.actors; }
   const d = R.models[sp.model]; if (!d || !d.col || !d.animVerts) return null;
   const cl = BK.load_model(d.col, 'clanker'); const C = new Clanker({ rand: o.rand || world.rng || null, meet: sp.meet || [0, -1e6, 0], raised: !!o.raised });
   const prop = { name: 'clanker', kind: 'map actor', cl, pos: C.pos.map(F), rot: [0, 0, 0], sc: F(1), cube: null, order: -1 };
@@ -24,8 +48,13 @@ function attach(world, map, R, o = {}) {
   world.props = (world.props || []).concat([prop]); world._groups = null;
   const keys = ['state', 'unk8', 'unk3C', 'unk4C', 'unk50', 'unk54', 'met', 'timeDelta', 'draws'];
   world.actors = { clanker: C, prop,
-    tick(dt, player) { C.update(dt, player); place(); pose(player); world._groups = null; },
-    save() { const s = { pos: C.pos.slice(), anim: Object.assign({}, C.anim, { from: C.anim.from && Object.assign({}, C.anim.from) }), rng: C.rand && C.rand.state ? C.rand.state() : null, eyes }; for (const k of keys) s[k] = C[k]; return s; },
-    restore(s) { C.pos = s.pos.slice(); C.anim = Object.assign({}, s.anim, { from: s.anim.from && Object.assign({}, s.anim.from) }); for (const k of keys) C[k] = s[k]; if (s.rng && C.rand) { C.rand.e0 = s.rng[0]; C.rand.e4 = s.rng[1]; C.rand.e8 = s.rng[2]; } eyes = s.eyes; place(); pose(null); } };
-  return world.actors; }
-module.exports = { attach };
+    baddies: B.list, env: B.env,
+    tick(dt, player, P) { B.env.dt = F(dt); B.env.player = player.slice(); for (const h of B.list) h.update(); contacts(B, P); B.env.globalTimer++; C.update(dt, player); place(); pose(player); world._groups = null; },
+    save() { const s = { b: B.list.map(h => h.save()), g: B.env.globalTimer, i: B.env.iframes, pos: C.pos.slice(), anim: Object.assign({}, C.anim, { from: C.anim.from && Object.assign({}, C.anim.from) }), rng: C.rand && C.rand.state ? C.rand.state() : null, eyes }; for (const k of keys) s[k] = C[k]; return s; },
+    restore(s) { s.b.forEach((x, i) => B.list[i].restore(x)); B.env.globalTimer = s.g; B.env.iframes = s.i || 0; C.pos = s.pos.slice(); C.anim = Object.assign({}, s.anim, { from: s.anim.from && Object.assign({}, s.anim.from) }); for (const k of keys) C[k] = s[k]; if (s.rng && C.rand) { C.rand.e0 = s.rng[0]; C.rand.e4 = s.rng[1]; C.rand.e8 = s.rng[2]; } eyes = s.eyes; place(); pose(null); } };
+  world.actors.initial = world.actors.save(); return world.actors; }
+// compact per-update record for replays: [[room actor index, x, y, z, yaw, anim asset, anim time], ...] and Clanker's state
+function snap(A) { const r = { b: (A.baddies || []).map(h => [h.roomIndex, +h.pos[0].toFixed(2), +h.pos[1].toFixed(2), +h.pos[2].toFixed(2), +h.yaw.toFixed(1), h.anim.id, +h.anim.t.toFixed(4), h.state]) };
+  if (A.clanker) { const C = A.clanker; r.c = [C.state, +C.pos[1].toFixed(2), C.anim.id, +C.anim.progress.toFixed(5), C.anim.from ? C.anim.from.id : 0, C.anim.from ? +C.anim.from.progress.toFixed(5) : 0, +C.anim.tprog.toFixed(4), +C.unk8.toFixed(4), +C.unk4C.toFixed(4)]; }
+  if (A.env && A.env.hits) r.h = A.env.hits; return r; }
+module.exports = { attach, snap };
