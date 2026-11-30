@@ -104,6 +104,9 @@ after the savestate, then 11 to 16 (honeycomb sparkles 4 each every update, jigg
 before, the orange's 10 sparkle rolls, and the particles those spawn). So after the first random decision an enemy's choices drift
 from the game's. `RNG_SYNC=1` starts each update from the game's own words: Jinjo index 26 then matches 173 of 200 updates (123
 without), Bigbutt still turns differently at update 74 (other draws come before its own inside the update).
+Now simulated for their random numbers: Chimpy (`chimpy.js`, his 2 % jump roll and his noise rolls within 700 of Banjo) and the
+honeycombs (`honeycomb.js`, 4 sparkle rolls every update; both empty honeycombs match all 200 updates, turning included). With them the
+gap is 3 to 8 numbers an update: jiggy sparkles (4 rolls per jiggy, only when it was drawn the frame before) and sparkle particles.
 
 
 Not ported yet: Boss Boom Box (RBB), the yellow Flibbit (frog minigame), Zubbas, Gnawty, Mr. Vile, Tiptup's choir, Bottles' moles, the
