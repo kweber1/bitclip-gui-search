@@ -140,17 +140,18 @@ details summary { cursor:pointer; color:var(--mut); } .seq { display:inline-flex
       <label class="lab" style="min-width:0;margin-left:14px">Push at least</label><select id="fmp"><option value="1">1/25 (frame perfect)</option><option value="2" selected>2/25</option><option value="3">3/25</option></select></div>
     <div class="row"><label class="lab">Timer</label><select id="ftimer"><option value="any">either</option><option value="normal">normal</option><option value="flipped">flipped</option></select>
       <label class="lab" style="min-width:0;margin-left:14px">Camera presses at most</label><select id="fcam"><option value="9">any</option><option>0</option><option>1</option><option>2</option><option>3</option></select>
+      <label class="lab" style="min-width:0;margin-left:14px">Pull at least</label><select id="fpull"><option value="1">any</option><option value="2">2</option><option value="3">3</option></select>
       <label class="chk" style="margin-left:14px"><input type="checkbox" id="fsrc">checked in BizHawk only</label></div>
     <div class="hist" id="hist"></div>
     <div id="rmsg" class="mut"></div>
-    <div class="tw"><table><thead><tr><th>Release</th><th>Push on each release update</th><th>Start</th><th>Camera</th><th>Timer</th><th>Twirl</th><th>Swim</th><th>Push / pull stick</th><th>Exit VY</th><th>Checked</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div class="tw"><table><thead><tr><th>Release</th><th>Push on each release update</th><th>Start</th><th>Camera</th><th>Timer</th><th>Twirl</th><th>Swim</th><th>Push / pull stick</th><th>Pull window</th><th>Exit VY</th><th>Checked</th></tr></thead><tbody id="rows"></tbody></table></div>
   </div>
  </div>
  <div id="rsn" class="hide">
   <div class="card"><h2>Earlier NTSC results (command-line search, spot 134)</h2>
     <p class="hint">From the stop onward only. These came from the long command-line search and use its own camera-set names. Release and push are windows in updates of 1/30 s. Launches faster than about 5290 hit the height limit and reset Banjo.</p>
     <div class="row"><label class="lab">Push at least</label><select id="nmp"><option value="2" selected>2/30</option><option value="3">3/30</option></select><span id="ncnt" class="mut"></span></div>
-    <div class="tw"><table><thead><tr><th>Release</th><th>Push per release update</th><th>Search</th><th>Twirl / dive</th><th>Swim rows</th><th>Creep</th><th>Pull</th><th>Waits (updates)</th><th>Exit speed</th><th>From</th></tr></thead><tbody id="nrows"></tbody></table></div></div>
+    <div class="tw"><table><thead><tr><th>Release</th><th>Push per release update</th><th>Search</th><th>Twirl / dive</th><th>Swim rows</th><th>Creep</th><th>Pull</th><th>Pull window</th><th>Waits (updates)</th><th>Exit speed</th><th>From</th></tr></thead><tbody id="nrows"></tbody></table></div></div>
  </div>
 </section>
 <section id="tab-clips" class="hide">
@@ -375,7 +376,7 @@ async function poll() { let s; try { s = await api('/api/status'); } catch (e) {
 function fillStartFilter() { const cur = $('#fstart').value; let h = '<option value="">every start</option>';
   for (const sp of Object.keys(CAT.spots)) for (const m of CAT.spots[sp]) if (m.groups) h += `<option value="${sp}|${esc(m.combo)}">${esc(spotName(sp))}: ${esc(m.words.toLowerCase())}</option>`;
   $('#fstart').innerHTML = h; if ([...$('#fstart').options].some(o => o.value === cur)) $('#fstart').value = cur; }
-async function loadResults() { const q = new URLSearchParams({ ver: GVER, mp: $('#fmp').value, minrel: $('#frel').value || '1', timer: $('#ftimer').value, maxcam: $('#fcam').value, src: $('#fsrc').checked ? 'bizhawk' : 'any', limit: '300' });
+async function loadResults() { const q = new URLSearchParams({ ver: GVER, minpull: $('#fpull').value, mp: $('#fmp').value, minrel: $('#frel').value || '1', timer: $('#ftimer').value, maxcam: $('#fcam').value, src: $('#fsrc').checked ? 'bizhawk' : 'any', limit: '300' });
   const st = $('#fstart').value; if (st) { const [sp, c] = st.split('|'); q.set('spot', sp); q.set('combo', c); }
   let r; try { r = await api('/api/results?' + q); } catch (e) { $('#rmsg').innerHTML = '<span class="err">' + esc(e.message) + '</span>'; return; }
   ROWS = r.rows; OPEN = null; const ns = Object.keys(r.hist).map(Number).sort((a, b) => b - a);
@@ -384,13 +385,13 @@ async function loadResults() { const q = new URLSearchParams({ ver: GVER, mp: $(
   drawRows(); }
 function drawRows() { let h = '';
   ROWS.forEach((r, i) => { const biz = r.kind === 'conf' || r.kind === 'cup';
-    h += `<tr data-i="${i}" class="${OPEN === i ? 'open' : ''}"><td class="big">${r.n}/${RATE}</td><td>${r.push.map(p => p + '/' + RATE).join(', ')}</td><td>${esc(spotName(r.spot))}<br><span class="mut">${esc(words(r.combo).toLowerCase())}</span></td><td>${esc(gname(r.group))}</td><td>${r.flip ? 'flipped' : 'normal'}</td><td>${r.tw[0] === 'N' ? 'none' : (r.tw[0] === 'L' ? 'Left ' : 'Right ') + r.tw.slice(1)}</td><td>${STICK[r.sw]}</td><td>${STICK[r.ps] || r.ps} / ${STICK[r.pl] || r.pl}</td><td>${r.vy0}–${r.vy1}</td><td>${biz ? '<span class="tag ok">BizHawk</span>' : '<span class="tag">simulator</span>'}</td></tr>`;
+    h += `<tr data-i="${i}" class="${OPEN === i ? 'open' : ''}"><td class="big">${r.n}/${RATE}</td><td>${r.push.map(p => p + '/' + RATE).join(', ')}</td><td>${esc(spotName(r.spot))}<br><span class="mut">${esc(words(r.combo).toLowerCase())}</span></td><td>${esc(gname(r.group))}</td><td>${r.flip ? 'flipped' : 'normal'}</td><td>${r.tw[0] === 'N' ? 'none' : (r.tw[0] === 'L' ? 'Left ' : 'Right ') + r.tw.slice(1)}</td><td>${STICK[r.sw]}</td><td>${STICK[r.ps] || r.ps} / ${STICK[r.pl] || r.pl}</td><td>${r.pullw ? '<b>' + Math.min(...r.pullw) + '/' + RATE + '</b>' + (r.pullw.length > 1 ? ' <span class="mut">(' + r.pullw.join(', ') + ')</span>' : '') : '<span class="mut">–</span>'}</td><td>${r.vy0}–${r.vy1}</td><td>${biz ? '<span class="tag ok">BizHawk</span>' : '<span class="tag">simulator</span>'}</td></tr>`;
     if (OPEN === i) h += detail(r, biz); });
   $('#rows').innerHTML = h; }
 function detail(r, biz) { let t = '';
   r.push.forEach((p, i) => { const w = (r.W[i] || '').split('-').map(Number), a = r.R0 + 2 * i;
     t += `<tr><td>${i + 1}</td><td>R${a}–${a + 1}</td><td>${w[0]}${w[1] !== w[0] ? '–' + w[1] : ''} updates (${(w[0] / RATE).toFixed(2)}${w[1] !== w[0] ? '–' + (w[1] / RATE).toFixed(2) : ''} s)</td><td>${p}/${RATE}</td></tr>`; });
-  return `<tr class="det"><td colspan="10"><dl>
+  return `<tr class="det"><td colspan="11"><dl>
     <dt>Start</dt><dd>${esc(spotName(r.spot))}: ${esc(words(r.combo).toLowerCase())}${r.combo ? ' (let each move finish), then the Talon Trot entry' : ', then the Talon Trot entry'}.</dd>
     <dt>Camera</dt><dd>${esc(gname(r.group))}</dd>
     <dt>Twirl</dt><dd>${r.tw[0] === 'N' ? 'None' : (r.tw[0] === 'L' ? 'Left' : 'Right') + ', ' + r.tw.slice(1) + ' frames'}</dd>
@@ -399,7 +400,7 @@ function detail(r, biz) { let t = '';
     <dt>Release</dt><dd><b>${r.n}/${RATE}</b>: let go on any of ${r.n} update${r.n > 1 ? 's' : ''} (swim frames R${r.R0}–${r.R1}${biz ? ', BizHawk' : ', simulator: can be 1–2 frames off BizHawk'}).</dd>
     <dt>Push</dt><dd>Stick neutral for the wait below, then push <b>${STICK[r.ps] || r.ps}</b>. Each release update has its own wait:</dd></dl>
     <table><thead><tr><th>Release update</th><th>Swim frames</th><th>Wait before the push</th><th>Push window</th></tr></thead><tbody>${t}</tbody></table>
-    <dl><dt>Pull</dt><dd><b>${STICK[r.pl] || r.pl}</b>, ${r.k} update${r.k === 1 ? '' : 's'} after the slide starts.</dd><dt>Exit VY</dt><dd>${r.vy0}–${r.vy1} (door top needs 4273${RATE === 30 ? '; above about 5290 he hits the height limit and is reset' : ''})</dd><dt>Folder</dt><dd class="mut">work\\${esc(r.dir)}\\${r.tw}${r.sw}</dd></dl>
+    <dl><dt>Pull</dt><dd><b>${STICK[r.pl] || r.pl}</b>, ${r.k} update${r.k === 1 ? '' : 's'} after the slide starts.${r.pullw ? ' Pull window: <b>' + Math.min(...r.pullw) + '/' + RATE + '</b> (per release update: ' + r.pullw.map(x => x + '/' + RATE).join(', ') + '; counted from the best wait in each push window, starting ' + r.k + ' after the slide or up to that many updates around it).' : ' Pull window not counted for this result (search it again, or re-rank it, to get it).'}</dd><dt>Exit VY</dt><dd>${r.vy0}–${r.vy1} (door top needs 4273${RATE === 30 ? '; above about 5290 he hits the height limit and is reset' : ''})</dd><dt>Folder</dt><dd class="mut">work\\${esc(r.dir)}\\${r.tw}${r.sw}</dd></dl>
     <button class="btn" data-pdfw="${ROWS.indexOf(r)}">Make a PDF sheet</button> ${biz ? '<span class="tag ok">Checked in BizHawk</span>' : `<button class="btn" data-conf="${ROWS.indexOf(r)}">Check this setup in BizHawk</button> <span class="mut">about 5 minutes; the row then shows BizHawk's frames</span>`} <span id="cmsg"></span></td></tr>`; }
 
 // ---------- clips
@@ -477,7 +478,7 @@ function useTarget(x) { setVer(x.version); $('#proom').value = x.map; $('#ptx').
 let WNSPOT = '134', WNFAST = true;
 async function loadN() { let r; try { r = await api('/api/resultsn?mp=' + $('#nmp').value); } catch (e) { $('#ncnt').textContent = e.message; return; }
   $('#ncnt').textContent = r.total ? r.total.toLocaleString() + ' setups' + (r.total > r.rows.length ? ' (showing the best ' + r.rows.length + ')' : '') : 'No NTSC results yet.';
-  $('#nrows').innerHTML = r.rows.map(x => `<tr><td class="big">${x.n}/30</td><td>${x.push.map(p => p + '/30').join(', ')}</td><td>${esc(x.dir)}</td><td>${esc(x.tw)}</td><td>R${x.R0}–${x.R1}</td><td>${STICK[x.creep] || x.creep}</td><td>${STICK[x.pull] || x.pull}, ${x.k} after the slide</td><td>${x.W.join(', ')}</td><td>${x.vy0}–${x.vy1}${x.vy1 > 5290 ? ' <span class="tag bad">may reset</span>' : ''}</td><td class="mut">${x.src}</td></tr>`).join(''); }
+  $('#nrows').innerHTML = r.rows.map(x => `<tr><td class="big">${x.n}/30</td><td>${x.push.map(p => p + '/30').join(', ')}</td><td>${esc(x.dir)}</td><td>${esc(x.tw)}</td><td>R${x.R0}–${x.R1}</td><td>${STICK[x.creep] || x.creep}</td><td>${STICK[x.pull] || x.pull}, ${x.k} after the slide</td><td>${x.pullw ? '<b>' + Math.min(...x.pullw) + '/30</b> <span class="mut">(' + x.pullw.join(', ') + ')</span>' : '<span class="mut">–</span>'}</td><td>${x.W.join(', ')}</td><td>${x.vy0}–${x.vy1}${x.vy1 > 5290 ? ' <span class="tag bad">may reset</span>' : ''}</td><td class="mut">${x.src}</td></tr>`).join(''); }
 async function loadN810() { let r; try { r = await api('/api/results810n'); } catch (e) { $('#n8cnt').textContent = e.message; return; }
   $('#n8cnt').textContent = r.runs.length ? r.total + ' confirmed route' + (r.total === 1 ? '' : 's') + ' in ' + r.runs.length + ' search' + (r.runs.length === 1 ? '' : 'es') + '.' : 'No searches yet.';
   N8ROWS = r.rows; $('#n8rows').innerHTML = r.rows.map((x, i) => `<tr><td class="big">${x.moves || ''}</td><td>${x.cols.map(esc).join(' <span class="mut">|</span> ')}</td><td class="mut">${esc(x.run)} <button class="btn" data-pdfn="${i}">PDF</button></td></tr>`).join(''); }

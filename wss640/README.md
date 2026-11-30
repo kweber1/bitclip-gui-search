@@ -57,6 +57,7 @@ Results are in `work/<ver><spot>-<set>/rank-mp1.txt`, `rank-mp2.txt`, `rank-mp3.
 | `push [11, 6]` | for each working release update, how many waits in a row work |
 | `W [...]` | those waits, counted in updates after the stop |
 | `vy 4766-5006` | launch speed range |
+| `pull [2, 1]` | for each working release update, how many pull updates in a row work (the pull window), from the best wait in that push window |
 
 ## Environment values
 `WSS_NODE` (path of node.exe), `WSS_WORK` (output folder, default `work/`), `WSS_FAST` (`1` / `0`, same as the options), `WSS_VMAX` (top slide speed searched), `WSS_TWIRLS` (for example `"N0 L27 R41"`; default is no twirl plus left and right on every odd frame 1 to 201), `WSS_PROCS` (simulator processes, default 16), `EXIT_MAX` (ranking: drop launches faster than this).

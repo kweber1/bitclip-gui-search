@@ -26,7 +26,7 @@ NODE = _node()
 
 # ------------------------------------------------------------------ results (rank-mp1/2/3.txt of every search folder)
 DIRRE = re.compile(r'^ws(sim|conf|cup|full)-(134|143|u\d+)(.*)$')
-ROWRE = re.compile(r'^(\d+)/(?:25|30) rel (\S+) ([LRN])(\d+)(UL|UR|U) R(\d+)-(\d+) (\S+) (\S+) k(\d+) push \[([\d, ]+)\] W \[(.*?)\] vy (\d+)-(\d+)')
+ROWRE = re.compile(r'^(\d+)/(?:25|30) rel (\S+) ([LRN])(\d+)(UL|UR|U) R(\d+)-(\d+) (\S+) (\S+) k(\d+) push \[([\d, ]+)\] W \[(.*?)\] vy (\d+)-(\d+)(?: pull \[([\d, ]+)\])?')
 GLONG = sorted(C.GNAME, key=len, reverse=True)
 def parse_dir(name, codes):
     m = DIRRE.match(name)
@@ -55,7 +55,7 @@ def read_rank(path, codes):
             push = [int(x) for x in m.group(11).split(',')]
             rows.append(dict(n=int(m.group(1)), dir=m.group(2), spot=d['spot'], combo=d['combo'], code=d['code'], group=d['group'], flip=d['flip'], kind=d['kind'],
                              tw=m.group(3) + m.group(4), sw=m.group(5), R0=int(m.group(6)), R1=int(m.group(7)), ps=m.group(8), pl=m.group(9), k=int(m.group(10)),
-                             push=push, W=re.findall(r"'([\d-]+)'", m.group(12)), vy0=int(m.group(13)), vy1=int(m.group(14))))
+                             push=push, W=re.findall(r"'([\d-]+)'", m.group(12)), vy0=int(m.group(13)), vy1=int(m.group(14)), pullw=[int(x) for x in m.group(15).split(',')] if m.group(15) else None))
     except OSError: pass
     _fcache[path] = (mt, rows); return rows
 def WV(ver): return J(C.WORK, 'ntsc') if ver == 'NTSC' else C.WORK   # NTSC searches keep their folders under work\\ntsc
@@ -92,13 +92,14 @@ def all_rows(mp, ver='PAL'):
 def results(q):
     mp = min(3, max(1, int(q.get('mp', ['2'])[0]))); minrel = int(q.get('minrel', ['1'])[0]); timer = q.get('timer', ['any'])[0]; spot = q.get('spot', [''])[0]
     combo = q.get('combo', [None])[0]; maxcam = int(q.get('maxcam', ['9'])[0]); src = q.get('src', ['any'])[0]; limit = min(1000, int(q.get('limit', ['200'])[0]))
-    rows = []; hist = {}
+    rows = []; hist = {}; minpull = int(q.get('minpull', ['1'])[0])
     for r in all_rows(mp, qver(q)):
         if spot and r['spot'] != spot: continue
         if combo is not None and r['combo'] != combo: continue
         if timer == 'normal' and r['flip'] or timer == 'flipped' and not r['flip']: continue
         if C.GNAME[r['group']][4] > maxcam: continue
         if src == 'bizhawk' and r['kind'] not in ('conf', 'cup'): continue
+        if minpull > 1 and (not r.get('pullw') or min(r['pullw']) < minpull): continue
         hist[r['n']] = hist.get(r['n'], 0) + 1
         if r['n'] >= minrel: rows.append(r)
     seen = set(); uniq = []
@@ -163,7 +164,7 @@ def results810(q):
     rows.sort(key=lambda r: (r['steps'], r['run'])); return dict(runs=sorted(runs, key=lambda r: -r['when']), total=len(rows), rows=rows[:400])
 NSETS = ['nl', 'cr1', 'cl1', 'dcl1', 'z1', 'z2', 'dcr1', 'zdz2cr2', 'dcl2', 'dcr2', 'z1cl1', 'z1cr1', 'z2cl1', 'z2cr1', 'zdz1cl2', 'zdz1cr2', 'zdz2cl2', 'rd', 'd0', 'dz1', 'dz2', 'drd', 'rt',
          'cl2', 'cr2', 'z1cl2', 'z1cr2', 'z2cl2', 'z2cr2', 'zdz1cl1', 'zdz1cr1', 'zdz2cl1', 'zdz2cr1', 'drt']   # camera sets of wss640\wss.py, in its order
-NROW = re.compile(r"^(\d+)/30 rel (\S+) (\S+) R(\d+)-(\d+) (\S+) (\S+) k(\d+) push \[([\d, ]+)\] W \[(.*?)\] vy (\d+)-(\d+)")
+NROW = re.compile(r"^(\d+)/30 rel (\S+) (\S+) R(\d+)-(\d+) (\S+) (\S+) k(\d+) push \[([\d, ]+)\] W \[(.*?)\] vy (\d+)-(\d+)(?: pull \[([\d, ]+)\])?")
 def resultsn(q):
     """NTSC water launch rankings: work\\ntsc<spot>-<set>\\rank-mp<N>.txt from this page, plus the shipped results in research\\results\\ntsc640-spot134."""
     mp = min(3, max(2, int(q.get('mp', ['2'])[0]))); rows = []; seen = set()
@@ -177,7 +178,7 @@ def resultsn(q):
             seen.add(nm)
             for l in open(f, encoding='utf-8', errors='replace'):
                 m = NROW.match(l)
-                if m: rows.append(dict(n=int(m.group(1)), dir=m.group(2), tw=m.group(3), R0=int(m.group(4)), R1=int(m.group(5)), creep=m.group(6), pull=m.group(7), k=int(m.group(8)), push=[int(x) for x in m.group(9).split(',')], W=re.findall(r"'([\d-]+)'", m.group(10)), vy0=int(m.group(11)), vy1=int(m.group(12)), src=src))
+                if m: rows.append(dict(n=int(m.group(1)), dir=m.group(2), tw=m.group(3), R0=int(m.group(4)), R1=int(m.group(5)), creep=m.group(6), pull=m.group(7), k=int(m.group(8)), push=[int(x) for x in m.group(9).split(',')], W=re.findall(r"'([\d-]+)'", m.group(10)), vy0=int(m.group(11)), vy1=int(m.group(12)), pullw=[int(x) for x in m.group(13).split(',')] if m.group(13) else None, src=src))
     rows.sort(key=lambda r: (-r['n'], -min(r['push']), -sum(r['push']))); return dict(total=len(rows), rows=rows[:300], sets=NSETS)
 N810 = J(BKUNI, 'ntsc810', 'scan')
 def results810n(q):

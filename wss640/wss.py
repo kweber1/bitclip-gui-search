@@ -95,14 +95,28 @@ def rank(ver, name, mp, vmin=4273.0):
                     if len(t) < 9 or t[3] != '1': continue
                     a, k, j = map(int, t[:3]); n, W = divmod(a, c['wall'] + 1); vy = float(t[7])
                     if vmin <= vy <= vtop: S[(ci, j, k)].setdefault(keep[n], {})[W] = vy
+            KS = collections.defaultdict(lambda: collections.defaultdict(lambda: collections.defaultdict(set)))   # (creep, pull stick) -> R -> W -> the pull delays k that launch
+            for (ci_, j_, k_), byR_ in S.items():
+                for R_, d_ in byR_.items():
+                    for W_ in d_: KS[(ci_, j_)][R_][W_].add(k_)
+            def pullwin(ci_, j_, k_, R_, w):   # most pull updates in a row (around k) that launch from one wait inside this release update's push window
+                best = 1
+                for W_ in range(w[1], w[2] + 1):
+                    ks = KS[(ci_, j_)][R_].get(W_)
+                    if not ks or k_ not in ks: continue
+                    a_ = b_ = k_
+                    while a_ - 1 in ks: a_ -= 1
+                    while b_ + 1 in ks: b_ += 1
+                    best = max(best, b_ - a_ + 1)
+                return best
             for key, byR in S.items():
                 good = {R: wide(d) for R, d in byR.items()}; good = {R: b for R, b in good.items() if b[0] >= mp}; Rs = sorted(good); s = 0
                 for i in range(1, len(Rs) + 1):
                     if i == len(Rs) or Rs[i] != Rs[i - 1] + 1:
                         run = Rs[s:i]; s = i
-                        if len(run) >= 3: ws = [good[r] for r in run]; out.append(((len(run) + 1) // 2, len(run), sum(w[0] for w in ws[::2]), z, v, CR[key[0]], SN[key[1]], key[2], run, ws))
+                        if len(run) >= 3: ws = [good[r] for r in run]; out.append(((len(run) + 1) // 2, len(run), sum(w[0] for w in ws[::2]), z, v, CR[key[0]], SN[key[1]], key[2], run, ws, [pullwin(key[0], key[1], key[2], run[i], ws[i]) for i in range(0, len(run), 2)]))
     out.sort(key=lambda r: (r[0], r[2]), reverse=True)
-    L = ['%d/%d rel %s %s R%d-%d %s %s k%d push %s W %s vy %d-%d' % (u, c['rel'], z, v, run[0], run[-1], cr, p, k, [w[0] for w in ws[::2]], ['%d-%d' % (w[1], w[2]) for w in ws[::2]], min(w[3] for w in ws), max(w[4] for w in ws)) for u, n, t, z, v, cr, p, k, run, ws in out]
+    L = ['%d/%d rel %s %s R%d-%d %s %s k%d push %s W %s vy %d-%d pull %s' % (u, c['rel'], z, v, run[0], run[-1], cr, p, k, [w[0] for w in ws[::2]], ['%d-%d' % (w[1], w[2]) for w in ws[::2]], min(w[3] for w in ws), max(w[4] for w in ws), pl) for u, n, t, z, v, cr, p, k, run, ws, pl in out]
     open(J(WORK, name, 'rank-mp%d.txt' % mp), 'w').write('\n'.join(L + ['%d found' % len(L)]) + '\n'); return L
 def fetch():
     import urllib.request
