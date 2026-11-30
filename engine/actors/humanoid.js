@@ -16,6 +16,8 @@ const { Subaddie } = typeof require !== 'undefined' ? require('./subaddie.js') :
 const ST = { IDLE1: 1, IDLE2: 2, RANDOM_CHASE: 3, ALERT: 4, DIE: 5, TURN: 6, CHASE: 7, IDLE8: 8, INVULN: 9, EXIT_INVULN: 10 };
 const TYPES = {   // actor id -> numbers from its _initialize (Humanoid_Baddies_Actor local unk0..unkB, yaw = alert count)
   0x006: { name: 'grublin', unk0: 1.5, unk4: 2.3, unk8: 5, unk9: 7, alert: 2, unkA: 9, unkB: 9, active: 2500 },
+  0x350: { name: 'seaman grublin', unk0: 4, unk4: 8, unk8: 6, unk9: 0xA, unkA: 0xE, unkB: 9, alert: 1, active: 2500, owTurns: true },   // seamangrublin.c (Rusty Bucket Bay)
+  0x375: { name: 'grublin hood', unk0: 5, unk4: 8, unk8: 6, unk9: 0xC, unkA: 0x10, unkB: 8, alert: 1, active: 2500, owTurns: true },      // grublinhood.c (Click Clock Wood)
   0x367: { name: 'gruntling red', b: 2 }, 0x3BF: { name: 'gruntling blue', b: 1 }, 0x3C0: { name: 'gruntling black', b: 0 } };
 for (const k of [0x367, 0x3BF, 0x3C0]) { const t = TYPES[k], b = t.b; Object.assign(t, { owTurns: true, unk0: 5 - b, unk4: 8 - b * 2, unk8: 6 - b, unk9: 0xC - b * 2, unkA: 0x10 - b * 3, unkB: 8 - b, alert: 1, active: 2500 }); }
 class Humanoid extends Subaddie {
