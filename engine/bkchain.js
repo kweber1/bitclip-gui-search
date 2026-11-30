@@ -63,6 +63,27 @@ const CHAIN = {
   uwB: { label: 'Underwater stroke (B held)', vary: (o) => UWV(o), inputs: p => Array.from({ length: p.n }, () => ({ B: true, sx: p.sx * 80, sy: p.sy * 80 })), desc: p => `underwater: B held × ${p.n}${UWD(p)}` },
   uwP: { label: 'Underwater drift (no button)', vary: (o) => UWV(o), inputs: p => Array.from({ length: p.n }, () => ({ sx: p.sx * 80, sy: p.sy * 80 })), desc: p => `underwater: drift × ${p.n}${UWD(p)}` },
   // ---- camera buttons (only with the simulated camera): each press is followed by a wait while the camera moves
+  // 2026-11-30: the rest of Banjo's moves the engine has (bkmove.js / bkmove_misc.js): feathery flap, rat-a-tat rap, beak buster,
+  // crouch slide, wonderwing (gold feathers), eggs (C-Up / C-Down while crouched), wading boots (standing on a boots pickup)
+  flap: { label: 'Jump, then feathery flap', vary: (o, d) => { const r = []; for (const h of (o.flapH || [8, 20, 40])) { r.push({ h, d }); r.push({ h, d: null }); } return r; },
+    inputs: (p, c) => { const s = p.d == null ? { sx: 0, sy: 0 } : c.dir(p.d); const r = []; for (let i = 0; i < 6; i++) r.push({ sx: s.sx, sy: s.sy, A: true }); r.push({ sx: s.sx, sy: s.sy }, { sx: s.sx, sy: s.sy }); for (let i = 0; i < p.h; i++) r.push({ sx: s.sx, sy: s.sy, A: true }); for (let i = 0; i < 30; i++) r.push({}); return r; },   // stick let go after the flap
+    desc: p => (p.d == null ? 'jump in place' : `jump ${p.d.toFixed(1)}°`) + `, A again: flap ${p.h} updates` },
+  peck: { label: 'Jump, then rat-a-tat rap', vary: (o, d) => { const r = []; for (const k of (o.peckK || [4, 8, 12])) { r.push({ k, d }); r.push({ k, d: null }); } return r; },
+    inputs: (p, c) => { const s = p.d == null ? { sx: 0, sy: 0 } : c.dir(p.d); const r = []; for (let i = 0; i < 40; i++) r.push({ sx: i < p.k + 8 ? s.sx : 0, sy: i < p.k + 8 ? s.sy : 0, A: i < 6, B: i === p.k }); return r; },
+    desc: p => (p.d == null ? 'jump in place' : `jump ${p.d.toFixed(1)}°`) + `, B on update ${p.k + 1}` },
+  buster: { label: 'Jump, then beak buster', vary: (o, d) => { const r = []; for (const k of (o.busterK || [6, 10, 14])) { r.push({ k, d }); r.push({ k, d: null }); } return r; },
+    inputs: (p, c) => { const s = p.d == null ? { sx: 0, sy: 0 } : c.dir(p.d); const r = []; for (let i = 0; i < 50; i++) r.push({ sx: i < p.k ? s.sx : 0, sy: i < p.k ? s.sy : 0, A: i < 6, Z: i === p.k }); return r; },
+    desc: p => (p.d == null ? 'jump in place' : `jump ${p.d.toFixed(1)}°`) + `, Z on update ${p.k + 1}` },
+  slide: { label: 'Run, then crouch slide', vary: (o, d) => (o.slideN || [6, 12, 20]).map(n => ({ n, d })),
+    inputs: (p, c) => { const s = c.dir(p.d); const r = []; for (let i = 0; i < p.n; i++) r.push({ sx: s.sx, sy: s.sy }); for (let i = 0; i < 20; i++) r.push({ Z: true }); return r; },
+    desc: p => `run ${p.d.toFixed(1)}° ${p.n} updates, then Z (slide)` },
+  ww: { label: 'Wonderwing (gold feathers)', vary: (o, d) => (o.wwN || [4, 10, 20]).map(n => ({ n, d })),
+    inputs: (p, c) => { const s = c.dir(p.d); const r = [{ Z: true }, { Z: true }, { Z: true, Cr: true }]; for (let i = 0; i < 20; i++) r.push({ Z: true }); for (let i = 0; i < p.n; i++) r.push({ Z: true, sx: s.sx, sy: s.sy }); for (let i = 0; i < 6; i++) r.push({ Z: true }); return r; },
+    desc: p => `Z, C-Right (wonderwing), walk ${p.d.toFixed(1)}° ${p.n} updates, let go of Z` },
+  eggs: { label: 'Fire eggs (Z + C-Down)', vary: (o) => (o.eggN || [1, 3, 9]).map(n => ({ n })),
+    inputs: (p) => { const r = [{ Z: true }, { Z: true }]; for (let e = 0; e < p.n; e++) { r.push({ Z: true, Cd: true }); for (let i = 0; i < 7; i++) r.push({ Z: true }); } r.push({}); return r; },
+    desc: p => `crouch, ${p.n} egg${p.n > 1 ? 's' : ''} out behind (C-Down)` },
+  boots: { label: 'Put on wading boots (standing on them)', vary: () => [{}], inputs: () => { const r = [{ boots: true }]; for (let i = 0; i < 40; i++) r.push({}); return r; }, desc: () => 'step onto the wading boots' },
   camL: { label: 'Camera: C-Left', vary: () => [{}], inputs: () => { const r = [{ Cl: true }]; for (let i = 0; i < 45; i++) r.push({}); return r; }, desc: () => 'C-Left (camera turns), wait' },
   camR: { label: 'Camera: C-Right', vary: () => [{}], inputs: () => { const r = [{ Cr: true }]; for (let i = 0; i < 45; i++) r.push({}); return r; }, desc: () => 'C-Right (camera turns), wait' },
   camZ: { label: 'Camera: C-Down (zoom)', vary: () => [{}], inputs: () => { const r = [{ Cd: true }]; for (let i = 0; i < 45; i++) r.push({}); return r; }, desc: () => 'C-Down (zoom), wait' },
@@ -73,26 +94,28 @@ const UWD = (p) => (p.sx || p.sy) ? `, stick ${p.sx < 0 ? 'left' : p.sx > 0 ? 'r
 const UW_KINDS = new Set(['uwA', 'uwB', 'uwP']), CAM_KINDS = new Set(['camL', 'camR', 'camZ', 'camB']);
 const DIVE_STATES = new Set([S.DIVE_IDLE, S.DIVE_A, S.DIVE_B, S.DIVE_ENTER, S.DIVE_OW].filter(x => x != null));
 function trotIn() { const r = [{ Z: true }, { Z: true, Cl: true }]; for (let i = 0; i < 16; i++) r.push({ Z: true }); return r; }
-const CHAIN_UI = [['walk', 'Walk', 1], ['pause', 'Pause', 0], ['turn', 'Crouch turn', 1], ['fptwirl', 'First-person twirl', 1], ['punch', 'Punch', 1], ['cancel', 'Punch cancel', 1], ['punchZ', 'Punch + Z', 0], ['jump', 'Jump', 0], ['bflip', 'Backflip', 0], ['roll', 'Roll (twirl)', 0], ['barge', 'Beak barge', 1], ['bargeZ', 'Beak barge + Z', 0], ['face', 'Crouch-face (exact facings)', 0], ['bargeB', 'Beak barge, B held', 0], ['cface', 'Crouch-face (camera, 8 stick directions) before a punch / barge', 0], ['creep', 'Small step', 1], ['trot', 'Talon trot', 0], ['trotjump', 'Trot jump', 0], ['shock', 'Shock jump (on a shock pad)', 0], ['dive', 'Dive (B on the surface)', 0], ['uwA', 'Underwater paddle (A held)', 0], ['uwB', 'Underwater stroke (B held)', 0], ['uwP', 'Underwater drift (no button)', 0], ['camL', 'Camera: C-Left', 0], ['camR', 'Camera: C-Right', 0], ['camZ', 'Camera: C-Down (zoom)', 0], ['camB', 'Camera: R (behind Banjo)', 0]];
+const CHAIN_UI = [['walk', 'Walk', 1], ['pause', 'Pause', 0], ['turn', 'Crouch turn', 1], ['fptwirl', 'First-person twirl', 1], ['punch', 'Punch', 1], ['cancel', 'Punch cancel', 1], ['punchZ', 'Punch + Z', 0], ['jump', 'Jump', 0], ['bflip', 'Backflip', 0], ['roll', 'Roll (twirl)', 0], ['barge', 'Beak barge', 1], ['bargeZ', 'Beak barge + Z', 0], ['face', 'Crouch-face (exact facings)', 0], ['bargeB', 'Beak barge, B held', 0], ['cface', 'Crouch-face (camera, 8 stick directions) before a punch / barge', 0], ['creep', 'Small step', 1], ['trot', 'Talon trot', 0], ['trotjump', 'Trot jump', 0], ['shock', 'Shock jump (on a shock pad)', 0], ['dive', 'Dive (B on the surface)', 0], ['uwA', 'Underwater paddle (A held)', 0], ['uwB', 'Underwater stroke (B held)', 0], ['uwP', 'Underwater drift (no button)', 0], ['flap', 'Jump, then feathery flap', 0], ['peck', 'Jump, then rat-a-tat rap', 0], ['buster', 'Jump, then beak buster', 0], ['slide', 'Run, then crouch slide', 0], ['ww', 'Wonderwing (gold feathers)', 0], ['eggs', 'Fire eggs', 0], ['boots', 'Put on wading boots', 0], ['camL', 'Camera: C-Left', 0], ['camR', 'Camera: C-Right', 0], ['camZ', 'Camera: C-Down (zoom)', 0], ['camB', 'Camera: R (behind Banjo)', 0]];
 
 // standing still on land, or floating still on the water surface (swim idle with no sideways speed left)
 // a camera that moves with Banjo (the normal follow camera, bkcam.js): after every update the camera is stepped and its yaw becomes the
 // yaw the stick is measured against on the next update, as in the game. The camera object travels with the player (clone copies it).
 function attachCam(P, cam) { P._cam = cam; P.step = function (u, fr) { const r = BM.Player.prototype.step.call(this, u, fr); this.cam = this._cam.update(this.camView(u), fr || 2); return r; }; }
-const still = P => (P.grounded && (P.state === S.IDLE || P.state === S.LANDING) && P.vel[0] === 0 && P.vel[2] === 0) || (P.state === S.SWIM_IDLE && P.vel[0] === 0 && P.vel[2] === 0);
+// standing idles: Banjo, Mumbo's transformations (bkmove_forms.js), wading boots and wonderwing (bkmove_misc.js), when those are loaded
+let IDLES_ = null; const IDLES = { has: (v) => (IDLES_ || (IDLES_ = new Set(['IDLE', 'ANT_IDLE', 'PUMPKIN_IDLE', 'CROC_IDLE', 'WALRUS_IDLE', 'BEE_IDLE', 'LONGLEG_IDLE', 'WW_IDLE'].map(k => S[k]).filter(v => v != null)))).has(v) };   // built on first use (the state modules load after this file)
+const still = P => (P.grounded && (IDLES.has(P.state) || P.state === S.LANDING) && P.vel[0] === 0 && P.vel[2] === 0) || (P.state === S.SWIM_IDLE && P.vel[0] === 0 && P.vel[2] === 0);
 // play inputs, then nothing until Banjo stands still; null if he never settles or falls away
 function play(P, ins, maxSettle = 60, rows, fr = 2) {   // fr: frames per update while he comes to rest (3 = the move is done in lag)
   const y0 = P.pos[1]; let n = 0;
   const uw0 = DIVE_STATES.has(P.state);
   for (const u of ins) { const r = P.step(u, u.frames || 2); n++; if (rows) rows.push(r); if (!uw0 && !DIVE_STATES.has(P.state) && P.pos[1] < y0 - 400) return null; }
   if (DIVE_STATES.has(P.state)) return n;   // underwater there is no standing still: the next move starts from here
-  for (let i = 0; i < (P.inWater ? Math.max(maxSettle, 240) : maxSettle); i++) { if (still(P) && (P.state === S.IDLE || P.state === S.SWIM_IDLE)) return n; const r = P.step({}, fr); n++; if (rows) rows.push(r); if (P.pos[1] < y0 - 400) return null; }   // in water he coasts much longer before he is still
+  for (let i = 0; i < (P.inWater ? Math.max(maxSettle, 240) : maxSettle); i++) { if (still(P) && (IDLES.has(P.state) || P.state === S.SWIM_IDLE)) return n; const r = P.step({}, fr); n++; if (rows) rows.push(r); if (P.pos[1] < y0 - 400) return null; }   // in water he coasts much longer before he is still
   return still(P) ? n : null;
 }
 // the standing state that matters for what comes next: position, facing (actual, ideal and target), action state, timers,
 // and the camera when the search tracks it (two states with the same spot and facing but a different camera are different)
 const keyOf = (P, cam) => { const b = BK.bits; return b(P.pos[0]) + ',' + b(P.pos[1]) + ',' + b(P.pos[2]) + ',' + b(P.yaw) + ',' + b(P.ideal) + ',' + b(P.tyaw) + ',' + P.state + ',' + b(P.slopeTimer || 0) + ',' + b(P.stateTimer5 || 0) + ',' + b(P.stateTimer6 || 0) + (cam == null ? '' : ',' + b(cam)) + (DIVE_STATES.has(P.state) ? ',' + b(P.vel[0]) + ',' + b(P.vel[1]) + ',' + b(P.vel[2]) + ',' + b(P.pitch || 0) : ''); };
-const DIR_KINDS = ['walk', 'turn', 'jump', 'roll', 'trot', 'trotjump', 'creep', 'shock'];
+const DIR_KINDS = ['walk', 'turn', 'jump', 'roll', 'trot', 'trotjump', 'creep', 'shock', 'flap', 'peck', 'buster', 'slide', 'ww'];
 const TW_COARSE = new Set([1, 2, 3, 5, 8, 13, 21, 34, 50]);
 
 // ---- the search pieces, shared by the page and by each worker thread. o: {world, map, version, start:{pos,yaw,cam,vel,air},
@@ -194,9 +217,10 @@ function setup(o) {
       let px, pz, py; if (t.m === 'abs') { px = x + t.dx; pz = z + t.dz; py = t.yaw; } else { const fy = t.m === 'cf' ? CAM.cfyaw(F(camv), t.cf) : yaw; const [ox, oz] = rot(t.dx, t.dz, fy); px = x + ox; pz = z + oz; py = BM.mlNormalizeAngle(F(fy + t.dyaw)); }
       const h = Hxz(px, pz, py, camv); if (h < best) best = h; }
     return best; }
-  const P0raw = new BM.Player(world, { map: o.map, pos: o.start.pos, vel: o.start.vel || [0, 0, 0], yaw: o.start.yaw ?? 0, cam: follow ? cam0 : cam, version: o.version, grounded: !o.start.air, state: o.start.state ?? (o.start.air ? S.FALL : S.IDLE), gtimer: o.start.gtimer ?? null, abilities: o.start.abilities, wasWater: o.start.wasWater, trackerRaw: o.start.trackerRaw, inWater: o.start.inWater, onPad: o.start.onPad, onFlyPad: o.start.onFlyPad, yawIdeal: o.start.yawIdeal, anim: o.start.anim }); if (o.start.yawU != null && o.start.yawB) { P0raw.yawU = F(o.start.yawU); P0raw.yawB = [F(o.start.yawB[0]), F(o.start.yawB[1])]; }   /* the facing's hidden values, from the savestate (a state made by poking the facing has them different from a settled one) */ if (dynCam) attachCam(P0raw, o.camera);
+  const P0raw = new BM.Player(world, { map: o.map, pos: o.start.pos, vel: o.start.vel || [0, 0, 0], yaw: o.start.yaw ?? 0, cam: follow ? cam0 : cam, version: o.version, grounded: !o.start.air, state: o.start.state ?? (o.start.air ? S.FALL : S.IDLE), gtimer: o.start.gtimer ?? null, abilities: o.start.abilities, feathers: o.start.feathers, wasWater: o.start.wasWater, trackerRaw: o.start.trackerRaw, inWater: o.start.inWater, onPad: o.start.onPad, onFlyPad: o.start.onFlyPad, yawIdeal: o.start.yawIdeal, anim: o.start.anim }); if (o.start.yawU != null && o.start.yawB) { P0raw.yawU = F(o.start.yawU); P0raw.yawB = [F(o.start.yawB[0]), F(o.start.yawB[1])]; }   /* the facing's hidden values, from the savestate (a state made by poking the facing has them different from a settled one) */ if (dynCam) attachCam(P0raw, o.camera);
   // from a savestate: the first update after loading reads the pad the game had already latched when the state was saved (o.start.pad0, normally nothing pressed);
   // what the route presses first is read by the update after it. That update is played here, before the route (it is not in the route's input list).
+  if (o.start.eggs != null) P0raw.eggs = o.start.eggs;   // eggs carried (bkmove_misc.js default 99)
   if (o.start.pad0) P0raw.step(o.start.pad0, 2);   // game timer parity (deep-water floor tracker) and learned moves, when the start came from a savestate
   // a start that is still moving (landing, sliding): first let Banjo come to rest with no input (those updates are part of the route)
   let settleIns = []; let P0 = P0raw;
@@ -207,7 +231,8 @@ function setup(o) {
   // every move variant from standing state P (camera camv); fine = also the fine variants. children: {vi, n, key, pos, yaw, cam, H, ins?, desc?, Q?, rows?}
   function expand(P, counts, keep, camv, fine) { const out = []; let sims = 0; const uwP = DIVE_STATES.has(P.state); const cv = dynCam ? P.cam : F(camv ?? 0); const ctxC = (follow || dynCam) ? ctxFor(cv) : null;
     for (let vi = 0; vi < variants.length; vi++) { const v = variants[vi]; if (v.fine && !fine) continue; if (maxUse[v.k] != null && (counts[v.k] || 0) >= maxUse[v.k]) continue;
-      if (UW_KINDS.has(v.k) !== uwP) continue; if (v.k === 'dive' && !P.inWater) continue; if (v.k === 'shock' && !P.onPad) continue; if (CAM_KINDS.has(v.k) && !dynCam) continue;   // underwater moves only underwater (and nothing else there); dive only from the surface; camera buttons only with the simulated camera
+      if (UW_KINDS.has(v.k) !== uwP) continue; if (v.k === 'dive' && !P.inWater) continue; if (v.k === 'shock' && !P.onPad) continue; if (v.k === 'ww' && !(P.feathers > 0 && P.abil && P.abil.wonderwing)) continue; if (v.k === 'eggs' && !(P.eggs > 0)) continue;
+      if (v.k === 'boots' && !(o.pickups || []).some(q => q.id === 0x65 && Math.hypot(q.pos[0] - P.pos[0], q.pos[2] - P.pos[2]) < (o.pickupR || 60) && Math.abs(q.pos[1] - P.pos[1]) < 120)) continue;   // touching the boots: within 60 of them (their touch sphere; not exact) if (CAM_KINDS.has(v.k) && !dynCam) continue;   // underwater moves only underwater (and nothing else there); dive only from the surface; camera buttons only with the simulated camera
       let vins = v.ins, y = null, desc = null;
       if (v.cf != null) { y = CAM.cfyaw(cv, v.cf); if (Math.abs(EXm.adiff(P.yaw, y)) < 8) continue; vins = [{ face: y }].concat(v.base.ins || CHAIN[v.base.k].inputs(v.base.p, ctxC || ctx0)); desc = `crouch-face ${EXm.DN[v.cf]} (facing ${y.toFixed(6)}°), ${v.base.desc}`; }
       else if (v.dyn) vins = CHAIN[v.k].inputs(v.p, ctxC);

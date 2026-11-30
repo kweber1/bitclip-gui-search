@@ -174,12 +174,14 @@ static void cam_cancel(Cm*c,f32 ox,f32 oz,f32 nx,f32 nz){ for(int i=0;i<10;i++) 
 static f32 crouch_yaw(f32 cam,int d){ return nrmA((f32)((double)(f32)(cam+ANGD_[d])+90.0)); }
 typedef struct { int t[24]; int n; int nc; int nt; } Seq;   /* nt = twirls so far */
 static int MAXT=99;
-#define ISTW(c) ((c)<200000)   /* nc = punch cancels so far */
+#define ISTW(c) ((c)<200000||(c)>=400000)   /* twirls (normal or in lag) count toward MAXT; nc = punch cancels so far */
 static int MAXC=99, NOSTOP=0;
 #define TKX(n) (300000+(n))
 #define TKT(t) (100000+(t)+100)
+#define TKL(t) (400000+(t)+100)   /* 2026-11-30: first-person twirl made in lag (4.5 degrees an update), env TWL=1 */
+static int TWLAG=0;
 #define TKC(d,o) (200000+(d)*100+(o)+50)
-static void tkname(int c,char*b){ if(c>=300000) sprintf(b,"x%d",c-300000); else if(c>=200000) sprintf(b,"cr%s(cam%+d)",DNM[(c-200000)/100],(c-200000)%100-50); else sprintf(b,"tw%+d",c-100000-100); }
+static void tkname(int c,char*b){ if(c>=400000) sprintf(b,"tl%+d",c-400000-100); else if(c>=300000) sprintf(b,"x%d",c-300000); else if(c>=200000) sprintf(b,"cr%s(cam%+d)",DNM[(c-200000)/100],(c-200000)%100-50); else sprintf(b,"tw%+d",c-100000-100); }
 static long long N2; static int B2;
 #pragma omp threadprivate(N2)
 static int final_yaw(f32 x,f32 z,f32 yaw,const f32*fn,f32 fy,f32*lx,f32*lz){ f32 dx,dz; clawvec(yaw,fn,1,&dx,&dz); f32 cx=FA(x,dx), cz=FA(z,dz); int ci=clip_at(cx,cz); if(ci<0) return -1; int q=(int)floor((double)fy/YQ+0.5); if(!clip_ok(ci,q)) return -1; *lx=cx; *lz=cz; return ci; }
@@ -189,7 +191,9 @@ static void rep2(const Seq*s,int cost,int last,f32 x,f32 z,f32 yaw,f32 fy,f32 lx
 /* all 119 twirls of a facing, incrementally: out[t+59] for t = -59..60 (t = 0 unused) */
 static void twirl_all(f32 yaw,f32*out){ f32 TWS=(f32)(90.0f*DTN); f32 e0=nrmA((f32)(yaw+180.0f)); f32 e=e0; for(int t=1;t<=60;t++){ e=nrmA((f32)(e+TWS)); out[t+59]=nrmA((f32)(e+180.0f)); } e=e0; for(int t=1;t<=59;t++){ e=nrmA((f32)(e-TWS)); out[59-t]=nrmA((f32)(e+180.0f)); } out[59]=yaw; }
 static int dir_ok(f32 x,f32 z,f32 yaw,int R){ if(R<1) return 0; double a=(double)yaw*0.017453292519943295; double st_=LAGC?3.5315:1.5696; double nx=(double)x+st_*sin(a), nz=(double)z+st_*cos(a); return (double)dnear((f32)nx,(f32)nz)-0.30 <= (double)C3MAX+(double)(R-1)*(double)(LAGC?C3MAX:C2MAX); }   /* 2026-11-27 fix: with lag cancels every remaining move can cover 3.53, not 1.57 (the old bound cut off routes from far starts) */
+static void twirl_lag(f32 yaw,f32*out){ f32 TWL=(f32)(90.0f*DTL); f32 e0=nrmA((f32)(yaw+180.0f)); f32 e=e0; for(int t=1;t<=40;t++){ e=nrmA((f32)(e+TWL)); out[t+40]=nrmA((f32)(e+180.0f)); } e=e0; for(int t=1;t<=40;t++){ e=nrmA((f32)(e-TWL)); out[40-t]=nrmA((f32)(e+180.0f)); } out[40]=yaw; }
 static int turn_list(f32 x,f32 z,f32 yaw,f32*ys,int*nm,Cm cm){ int n=0; f32 tw[120]; twirl_all(yaw,tw); for(int t=-59;t<=60;t++){ if(!t) continue; ys[n]=tw[t+59]; nm[n]=TKT(t); n++; }
+  if(TWLAG){ f32 tl[81]; twirl_lag(yaw,tl); for(int t=-40;t<=40;t++){ if(!t) continue; ys[n]=tl[t+40]; nm[n]=TKL(t); n++; } }
   { int o=0; f32 cam=cm.rot; for(int d=0;d<8;d++){ f32 y=crouch_yaw(cam,d); double df=fabs((double)y-(double)yaw); if(df>180) df=360-df; if(df<8.0) continue; ys[n]=y; nm[n]=TKC(d,o); n++; } } return n; }
 static double E1x,E1z,E2x,E2z;   /* ends of the clip stretch */
 static f32 BWx,BWz; static double BWlo,BWhi; static int BWset;
@@ -207,9 +211,9 @@ static void comp(Seq*s,int cost,f32 x,f32 z,f32 yaw,int left,const char*pre,int 
   for(int n=0;n<left;n++){ int l=left-n;   /* standing at p_n after n cancels with `yaw`; l moves left: turn here */
     if(n>0){ f32 dx,dz; clawvec(yaw,n3,LAGC,&dx,&dz); f32 ox=cx,oz=cz; cx=FA(cx,dx); cz=FA(cz,dz); if(!region_ok(cx,cz)||!floor_xz(cx,cz,&cfy,n3)) break; cam_cancel(&ccam,ox,oz,cx,cz); }
     if(nc0+n>MAXC) break; s->nc=nc0+n; int sn=s->n; if(n>0){ s->t[s->n]=TKX(n); s->n++; } int sn1=s->n;
-    f32 ys[200]; int nm[200]; int nt=turn_list(cx,cz,yaw,ys,nm,ccam);
+    f32 ys[320]; int nm[320]; int nt=turn_list(cx,cz,yaw,ys,nm,ccam);
     int nt0c=s->nt; for(int i=0;i<nt;i++){ int it=ISTW(nm[i]); if(nt0c+it>MAXT) continue; if(bearing_ok(cx,cz,ys[i])){ s->t[s->n++]=nm[i]; chain(s,cost+n+1,cx,cz,ys[i],l-1,n3,cfy,pre); s->n=sn1; }
-      if(l>=3&&s->nc+1<=MAXC&&dir_ok(cx,cz,ys[i],2)){ /* turn, one cancel, turn, final */ f32 dx,dz; clawvec(ys[i],n3,LAGC,&dx,&dz); f32 px=FA(cx,dx), pz=FA(cz,dz), pfy, pn[3]; if(region_ok(px,pz)&&floor_xz(px,pz,&pfy,pn)&&needof(px,pz)==0){ f32 y2[200]; int n2[200]; Cm pc=ccam; cam_cancel(&pc,cx,cz,px,pz); int k2=turn_list(px,pz,ys[i],y2,n2,pc); f32 lx,lz;
+      if(l>=3&&s->nc+1<=MAXC&&dir_ok(cx,cz,ys[i],2)){ /* turn, one cancel, turn, final */ f32 dx,dz; clawvec(ys[i],n3,LAGC,&dx,&dz); f32 px=FA(cx,dx), pz=FA(cz,dz), pfy, pn[3]; if(region_ok(px,pz)&&floor_xz(px,pz,&pfy,pn)&&needof(px,pz)==0){ f32 y2[320]; int n2[320]; Cm pc=ccam; cam_cancel(&pc,cx,cz,px,pz); int k2=turn_list(px,pz,ys[i],y2,n2,pc); f32 lx,lz;
           for(int j=0;j<k2;j++) if(nt0c+it+ISTW(n2[j])<=MAXT&&bearing_ok(px,pz,y2[j])&&final_yaw(px,pz,y2[j],pn,pfy,&lx,&lz)>=0){ s->t[s->n++]=nm[i]; s->t[s->n++]=TKX(1); rep2(s,cost+n+3,n2[j],px,pz,y2[j],pfy,lx,lz,pre); s->n=sn1; } } } }
     if(ALLOW_CT&&l>=2&&s->nt<MAXT){ { int o=0; f32 cam=ccam.rot; f32 fam_[8][120]; int nfam=0; for(int d=0;d<8;d++){ f32 y0=crouch_yaw(cam,d); { int dupf=0; for(int q=0;q<nfam&&!dupf;q++) for(int j=0;j<120;j++) if(fam_[q][j]==y0){ dupf=1; break; } if(dupf) continue; /* same twirl family as an earlier direction */ twirl_all(y0,fam_[nfam]); nfam++; } double df=fabs((double)y0-(double)yaw); if(df>180) df=360-df; if(df<8.0) continue; const f32*tw=fam_[nfam-1];
           for(int t=-59;t<=60;t++){ if(!t||!bearing_ok(cx,cz,tw[t+59])) continue; s->t[s->n++]=TKC(d,o); s->t[s->n++]=TKT(t); chain(s,cost+n+2,cx,cz,tw[t+59],l-2,n3,cfy,pre); s->n=sn1; } } } }
@@ -224,7 +228,7 @@ static void dfs2(f32 x,f32 z,f32 yaw,int cost,Seq*s,const char*pre,int root,Cm c
   if(cost>=B2-KC) return;
   f32 fy,fn[3]; if(!floor_xz(x,z,&fy,fn)) return;
   int need=needof(x,z); if(cost+need>B2) return; if(s->nc+need>MAXC) return; int nc0=s->nc;
-  f32 ys[200]; int nm[200]; int nt=turn_list(x,z,yaw,ys,nm,cm); unsigned char m1[122],m2[122]; dirmap(x,z,B2-cost-1,m1); dirmap(x,z,B2-cost-2,m2);
+  f32 ys[320]; int nm[320]; int nt=turn_list(x,z,yaw,ys,nm,cm); unsigned char m1[122],m2[122]; dirmap(x,z,B2-cost-1,m1); dirmap(x,z,B2-cost-2,m2);
   int nt0=s->nt;
   for(int i=-1;i<nt;i++){ f32 y=i<0?yaw:ys[i]; int tc=i<0?0:1; if(i<0&&!root) continue; int it=(i>=0&&ISTW(nm[i])); if(nt0+it>MAXT) continue; s->nt=nt0+it;
     if(cost+tc+1>B2-KC) continue; if(tc?!DIRM(m1,y):!dir_ok(x,z,y,B2-cost)) continue; f32 cx=x,cz=z,n3[3]; vcp(fn,n3); Cm c2=cm; int sn=s->n; if(i>=0){ s->t[s->n++]=nm[i]; }
@@ -244,7 +248,7 @@ static void dfs2(f32 x,f32 z,f32 yaw,int cost,Seq*s,const char*pre,int root,Cm c
             s->n--; s->nc=nc0; }
           s->n=sn; } } } s->nt=nt0; } }
 static int search2_main(int c,char**v){ if(getenv("LAGC")) LAGC=atoi(getenv("LAGC")); /* search2 clips.txt starts.txt bmin bmax out.txt [camw] [allow crouch+twirl 0/1] */ HAVE_DOOR=0;
-  int b0=atoi(v[4]), b1=atoi(v[5]); if(c>7) CAMW=atoi(v[7]); if(c>8) ALLOW_CT=atoi(v[8]); if(getenv("CAMPM")) CAMPM=atoi(getenv("CAMPM")); if(getenv("MAXC")) MAXC=atoi(getenv("MAXC")); if(getenv("MAXT")) MAXT=atoi(getenv("MAXT")); if(getenv("NOSTOP")) NOSTOP=1;
+  int b0=atoi(v[4]), b1=atoi(v[5]); if(c>7) CAMW=atoi(v[7]); if(c>8) ALLOW_CT=atoi(v[8]); if(getenv("CAMPM")) CAMPM=atoi(getenv("CAMPM")); if(getenv("MAXC")) MAXC=atoi(getenv("MAXC")); if(getenv("MAXT")) MAXT=atoi(getenv("MAXT")); if(getenv("NOSTOP")) NOSTOP=1; if(getenv("TWL")) TWLAG=atoi(getenv("TWL"));
   f32 dummy[NF]; for(int t=0;t<NF;t++) dummy[t]=(f32)(t*3); build_lists(); claw_prefill(dummy);
   FILE*f=fopen(v[2],"r"); char line[256]; int cap=1<<16; CL_=malloc(sizeof(Clip)*cap); Clip*last=NULL;
   while(fgets(line,sizeof line,f)){ if(line[0]!='C') continue; unsigned xb,zb; double xx,zz; int q,k,at,holds; char ty; if(sscanf(line,"C %u %u %lf %lf %d %d %c %d %d",&xb,&zb,&xx,&zz,&q,&k,&ty,&at,&holds)!=9) continue; if(ty!='L') continue;

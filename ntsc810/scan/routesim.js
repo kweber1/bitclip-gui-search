@@ -4,17 +4,22 @@
 'use strict';
 const C = require('./camsim.js'); const path = require('path'); const fs = require('fs'); const F = Math.fround; const { bf, fb } = C;
 const nrm = a => { if (a >= 360) a = F(a - 360); if (a < 0) a = F(a + 360); return a; }; const TWS = F(90 * F(0.0333333351));
-const twirl = (y, t) => { let e = nrm(F(y + 180)); const d = t > 0 ? TWS : -TWS; for (let i = 0; i < Math.abs(t); i++) e = nrm(F(e + d)); return nrm(F(e + 180)); };
+const TWL = F(90 * F(0.05));   /* a first-person twirl update in lag turns 90 x dt = 4.5 degrees (dronelook.c) */
+const MV = require('./moves810.js');
+const twirl = (y, t, s = TWS) => { let e = nrm(F(y + 180)); const d = t > 0 ? s : -s; for (let i = 0; i < Math.abs(t); i++) e = nrm(F(e + d)); return nrm(F(e + 180)); };
 const ANGD = { U: 90, UR: 45, R: 0.009, DR: 315, D: 270, DL: 225, L: 179.991, UL: 135 };
 const CFR = process.env.LAGC === '0' ? 2 : 3;   /* frames per update during the approach punch cancels: 3 = in lag (default), 2 = no lag (env LAGC=0, as in route810d) */
 function sim(pre, route, o = {}) { const A = C.load(o.state || process.env.C810_STATE || path.join(__dirname, 'c810-start.State'))   /* any NTSC 1.0 savestate standing in the 810 note door room: env C810_STATE */; const { p, cam } = A; const rows = [];
-  const TR = o.trace || null; const st = (u, fr) => { const r = p.step(u, fr); p.cam = cam.update(p.camView(u), fr); if (TR) TR.push([+p.pos[0].toFixed(3), +p.pos[1].toFixed(3), +p.pos[2].toFixed(3), +p.yaw.toFixed(2), r && r.stateName || '', +(p.vel ? p.vel[1] : 0).toFixed(1), fr, rows.length]); return r; };   // o.trace: every update recorded for the page's 3D viewer (2026-11-30) const wait = (n, fr = 2) => { if (o.allLag && LAGON) fr = 3; for (let i = 0; i < n; i++) st({}, fr); }; let LAGON = o.allLag === 'start';
+  const TR = o.trace || null; const st = (u, fr) => { const r = p.step(u, fr); p.cam = cam.update(p.camView(u), fr); if (TR) TR.push([+p.pos[0].toFixed(3), +p.pos[1].toFixed(3), +p.pos[2].toFixed(3), +p.yaw.toFixed(2), r && r.stateName || '', +(p.vel ? p.vel[1] : 0).toFixed(1), fr, rows.length]); return r; };   /* o.trace: every update recorded for the page's 3D viewer (2026-11-30) */
+  const wait = (n, fr = 2) => { if (o.allLag && LAGON) fr = 3; for (let i = 0; i < n; i++) st({}, fr); }; let LAGON = o.allLag === 'start';
   const rec = (label) => rows.push({ label, x: p.pos[0], y: p.pos[1], z: p.pos[2], yaw: p.yaw, cam: p.cam, xb: bf(p.pos[0]), zb: bf(p.pos[2]), yb: bf(p.yaw), cb: bf(p.cam) });
   wait(30); if (process.env.C810_START) { const a = process.env.C810_START.split(/\s+/).map(Number); p.pos[0] = F(a[0]); p.pos[2] = F(a[1]); if (a.length > 3) p.pos[1] = F(a[3]); st({ face: F(a[2]) }, 2); wait(300); if (process.env.C810_CAMSET) { cam.rot[1] = F(+process.env.C810_CAMSET); p.cam = cam.rot[1]; wait(5); } }   // C810_CAMSET: camera yaw read from the console at the start   // another start: move Banjo there, camera settles (checked against the console screenshot for 81.467071 620.984802)
   rec('start');
   const doTok = (tok) => { let m;
     if ((m = tok.match(/^tw([+-]\d+)$/))) { st({ face: twirl(p.yaw, +m[1]) }, 2); wait(o.w || 200); rec('twirl ' + m[1]); }
     else if ((m = tok.match(/^cr([A-Z]+)/))) { wait(70); st({ face: nrm(F(F(p.cam + F(ANGD[m[1]])) + 90.0)) }, 2); wait(o.w || 150); rec('crouch turn ' + m[1]); }
+    else if ((m = tok.match(/^tl([+-]\d+)$/))) { st({ face: twirl(p.yaw, +m[1], TWL) }, 3); wait(o.w || 200); rec('twirl in lag ' + m[1]); }   // 2026-11-30
+    else if ((m = tok.match(/^(pz|br|bh)(n?)$/))) { const fr = m[2] ? 2 : 3; const M = MV.MOVES[MV.BYTOK[m[1]]]; wait(10, fr); for (const u of M.seq(fr)) st(u, fr); wait(200, fr); wait(150); rec(M.label + ' (' + (m[2] ? 'no lag' : 'all lag') + ')'); }   // 2026-11-30: moves810.js
     else if ((m = tok.match(/^fp(n?)$/))) { const fr = m[1] ? 2 : 3; wait(10, fr); st({ B: true }, fr); wait(130, fr); wait(150); rec('full punch (' + (m[1] ? 'no lag' : 'all lag') + ')'); }   // 2026-11-27 first-move tokens
     else if ((m = tok.match(/^bg(n?)$/))) { const fr = m[1] ? 2 : 3; wait(10, fr); st({ Z: true }, fr); st({ Z: true }, fr); st({ Z: true, B: true }, fr); wait(200, fr); wait(150); rec('short beak barge (' + (m[1] ? 'no lag' : 'all lag') + ')'); }
     else if ((m = tok.match(/^q(\d+)$/))) { for (let c = 0; c < +m[1]; c++) { wait(10, 3); st({ B: true }, 3); st({ A: true }, 3); wait(52, 3); wait(o.w || 100); rec('punch cancel, A tapped (lag)'); } }

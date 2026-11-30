@@ -155,7 +155,7 @@ def move(job):
     prog(1, 1, 'done'); log('MOVE TEST DONE')
 def clip810(job):
     """PAL 810 door: exact-model routes from a start to a clip crack (work/s35/s37wm.exe, meet-in-the-middle). Output work/s35/gui-<id>-hits.txt and -log.txt"""
-    W = C.S35; tag = 'gui-' + job['id']; mask = (int(job.get('mask', 63)) | 2) & 63; exe = J(W, 's37wm.exe' if mask == 63 else 's37wm-m%d.exe' % mask)
+    W = C.S35; tag = 'gui-' + job['id']; mask = (int(job.get('mask', 63)) | 2) & 8191;   # bits 64-2048: lag versions of the moves exe = J(W, 's37wm.exe' if mask == 63 else 's37wm-m%d.exe' % mask)
     if mask != 63 and not os.path.exists(exe):   # a build of the search without the moves that were unticked (about a minute, once per choice)
         prog(0, job['dmax'] + 1, 'building the search for this choice of moves'); src = open(J(W, 'build-s37wm.cmd')).read()
         bat = J(W, 'build-s37wm-m%d.cmd' % mask); open(bat, 'w').write(src.replace('-DKWM=50', '-DKWM=50 -DMVMASK=%d' % mask).replace('s37wm.exe', 's37wm-m%d.exe' % mask).replace('build-s37wm.log', 'build-s37wm-m%d.log' % mask))
@@ -215,6 +215,8 @@ def clip810n(job):
     if job.get('maxTwirl') is not None: env['MAXT'] = str(job['maxTwirl'])
     env['C810_ALLOWCT'] = '1' if job.get('crouch', True) else '0'
     env['LAGC'] = '1' if job.get('lag', True) else '0'
+    env['TWL'] = '1' if job.get('twirlLag') else '0'   # also twirls made in lag (4.5 degrees an update)
+    env['C810_FIRST'] = ','.join(job.get('first', ['punch_lag', 'punch_nolag', 'barge_lag', 'barge_nolag']))   # only the first moves asked for (moves810.js)
     json.dump(job, open(J(W, tag + '-meta.json'), 'w'))
     o = sh([NODE, 'startdoor.js', tag + '-door.txt'], W, env); m = re.search(r'cam yaw (\S+) (\d+)', o)
     if not m: raise RuntimeError('could not settle the camera at this start: ' + o[-300:])

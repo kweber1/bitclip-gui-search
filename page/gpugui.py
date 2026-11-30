@@ -352,7 +352,7 @@ def fbits(v):
     return struct.unpack('>I', struct.pack('>f', float(v)))[0]
 
 # ------------------------------------------------------------------ pathing (bkuni\pathjob.js: routes of whole moves on the exact engine)
-PATH_MOVES = ['walk', 'pause', 'turn', 'fptwirl', 'punch', 'cancel', 'punchZ', 'jump', 'bflip', 'roll', 'barge', 'bargeZ', 'bargeB', 'face', 'cface', 'creep', 'trot', 'trotjump', 'shock', 'camL', 'camR', 'camZ', 'camB']
+PATH_MOVES = ['walk', 'pause', 'turn', 'fptwirl', 'punch', 'cancel', 'punchZ', 'jump', 'bflip', 'roll', 'barge', 'bargeZ', 'bargeB', 'face', 'cface', 'creep', 'trot', 'trotjump', 'shock', 'flap', 'peck', 'buster', 'slide', 'ww', 'eggs', 'boots', 'camL', 'camR', 'camZ', 'camB']
 def rooms():
     try: return json.load(open(J(BKUNI, 'data', 'rooms.json'), encoding='utf-8'))
     except Exception: return []
@@ -499,6 +499,7 @@ def title(s):
         return 'Search (%s): %s — %d camera set%s, %s, swim %s, %s' % (s.get('version', 'PAL'), st, len(s['groups']), '' if len(s['groups']) == 1 else 's', tw, '/'.join(s['sticks']), 'fast' if s['fast'] else 'full')
     if s['type'] == 'confirm': return 'BizHawk check: %s — %s' % (st, ', '.join('%s %s' % (C.GNAME[i['group']][3], i['variant']) for i in s['items']))
     return 'Test move: ' + st
+FIRST810N = tuple(m + sp for m in ('punch', 'punchz', 'barge', 'bargerel', 'bargehold') for sp in ('_lag', '_nolag'))   # ntsc810/scan/moves810.js
 def check_spec(s):
     if s.get('type') == 'path':
         try:
@@ -519,6 +520,8 @@ def check_spec(s):
         if lm: out.update(lagMoves=lm, lagOnly=lo)
         if s.get('seed') not in (None, ''): out['seed'] = max(0, min(10**9, int(s['seed'])))   # rand_seed(n): the generator n draws after power-on
         if s.get('rng'): out['rng'] = [int(v) & 0xFFFFFFFF if int(v) >= 0 else int(v) for v in s['rng']][:3]
+        for k in ('goldFeathers', 'eggs'):
+            if s.get(k) not in (None, ''): out[k] = max(0, min(255, int(s[k])))   # items carried (wonderwing, Fire eggs)
         if s.get('nav'): out['nav'] = True   # long-distance navigator (walk and jump across the room) instead of the exact move chain
         if s.get('reachFacing') not in (None, ''): out.update(reachFacing=float(s['reachFacing']), reachFacingTol=float(s.get('reachFacingTol', 1)))
         return out
@@ -530,7 +533,7 @@ def check_spec(s):
         return dict(type='pathcheck', pathId=pid, route=n)
     if s.get('type') == 'clip810':
         if s.get('start') not in ('popb', 'popa', 'custom') or s.get('targets') not in ('verified', 'redline', 'every'): raise ValueError('pick a start and a target list')
-        out = dict(type='clip810', start=s['start'], targets=s['targets'], dmax=int(s.get('dmax', 4)), rmax=int(s.get('rmax', 2)), minutes=int(s.get('minutes', 30)), mask=(int(s.get('mask', 63)) | 2) & 63)
+        out = dict(type='clip810', start=s['start'], targets=s['targets'], dmax=int(s.get('dmax', 4)), rmax=int(s.get('rmax', 2)), minutes=int(s.get('minutes', 30)), mask=(int(s.get('mask', 63)) | 2) & 8191)
         if not (0 <= out['dmax'] <= 6 and 1 <= out['rmax'] <= 2 and 1 <= out['minutes'] <= 600): raise ValueError('moves 0-6, table 1-2, time 1-600 minutes')
         if s['start'] == 'custom':
             try: v = [float(s[k]) for k in ('x', 'z', 'facing', 'cam')]
@@ -546,7 +549,7 @@ def check_spec(s):
     if s.get('type') == 'clip810n':
         opt = lambda k, f: None if s.get(k) in (None, '') else f(s[k])
         try: out = dict(type='clip810n', x=float(s['x']), z=float(s['z']), facing=float(s['facing']), bmin=int(s.get('bmin', 10)), bmax=int(s.get('bmax', 12)), y=opt('y', float), cam=opt('cam', float),
-                        maxTwirl=opt('maxTwirl', int), crouch=bool(s.get('crouch', True)), lag=bool(s.get('lag', True)), first=[f for f in (s['first'] if 'first' in s else ['punch_lag', 'punch_nolag', 'barge_lag', 'barge_nolag']) if f in ('punch_lag', 'punch_nolag', 'barge_lag', 'barge_nolag')], state=str(s.get('state') or '').strip().strip('"'))
+                        maxTwirl=opt('maxTwirl', int), crouch=bool(s.get('crouch', True)), lag=bool(s.get('lag', True)), twirlLag=bool(s.get('twirlLag', False)), first=[f for f in (s['first'] if 'first' in s else ['punch_lag', 'punch_nolag', 'barge_lag', 'barge_nolag']) if f in FIRST810N], state=str(s.get('state') or '').strip().strip('"'))
         except Exception: raise ValueError('the start needs x, z and facing (numbers)')
         if out['state'] and not os.path.isfile(out['state']): raise ValueError('savestate file not found: ' + out['state'])
         if not (1 <= out['bmin'] <= out['bmax'] <= 15): raise ValueError('moves: 1 to 15, from <= to')

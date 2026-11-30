@@ -3,7 +3,7 @@
 'use strict';
 const R = require('./routesim.js'); const fs = require('fs'); const C = require('./camsim.js'); const { bf } = C;
 const L = fs.readFileSync(process.argv[2], 'utf8').replace(/\r/g, '').trim().split('\n'); const part = +(process.argv[4] || 0), parts = +(process.argv[5] || 1);
-const pretok = (p) => p.startsWith('TOK:') ? p.slice(4).replace(/,/g, ' ') : p.split('_+_').map(s => { const w = s.split('_'); return w[0] === 'twirl' ? 'tw' + (w[1] === 'left' ? '+' : '-') + w[2] : w[0] === 'crouch' ? 'cr' + w[2] : w[0] === 'barge' ? (w[1] === 'lag' ? 'bg' : 'bgn') : w[0] === 'punch' ? (w[1] === 'lag' ? 'fp' : 'fpn') : ''; }).filter(Boolean).join(' ');
+const { pretok } = require('./moves810.js');   // starts-file names -> route tokens (2026-11-30: shared)
 const seen = new Set(); const out = []; let n = 0, good = 0;
 L.forEach((l, li) => { const p = l.split('|').map(s => s.trim()); const pre = pretok(p[1]); const toks = p[3].replace(/\(cam[+-]\d\)/g, ''); const key = pre + '|' + toks; if (seen.has(key)) return; seen.add(key); if ((seen.size - 1) % parts !== part) return; n++;
   const r = R.sim(pre, toks); const q = r.p; // final: eggs do not move Banjo; B in lag, A held, pause's normal frame on update 20

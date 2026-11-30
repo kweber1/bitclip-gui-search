@@ -52,7 +52,7 @@ One crack at one height with all combinations is one item. An RTX 4090 does abou
    node startscam.js starts.txt startscam.txt
    ```
    then in `run/`: `python c810startx.py TAG startscam.txt "168.247192 627.661560 331.776" BMIN BMAX`. A search with budget B is complete only up to B-1 moves. Lines starting `CLIP` in `camf-TAG-bBMAX.txt` are routes confirmed by the full simulator.
-   Route words: `tw+N` / `tw-N` twirl left / right N steps of 3 degrees, `crU` (also `UR R DR D DL L UL`) crouch turn, `xN` N lag punch cancels, `bg` short barge in full lag, `fp` full punch in full lag.
+   Route words: `tw+N` / `tw-N` twirl left / right N steps of 3 degrees, `tl+N` / `tl-N` the same twirl made in lag (4.5 degrees a step; search with `TWL=1`), `crU` (also `UR R DR D DL L UL`) crouch turn, `xN` N lag punch cancels, first moves (an `n` at the end = no lag, e.g. `bgn`): `fp` full punch, `pz` punch + Z, `bg` short barge, `br` barge-release (Z let go 10 VI after B), `bh` long barge (B held 70 updates, Z let go). The first moves' inputs are in `scan/moves810.js`; `firstmove.js` tries the ones in `C810_FIRST` (default: all).
 6. **Confirm in BizHawk** with real inputs: `python c810s81check.py camf-file` or `c810s168check.py` (edit the paths first).
 
 Rebuilding: find cracks again with `python c810.py build crackscan.c`, `python c810.py scan 400 N`, `python c810merge.py`. `scan/mkgpu.py` turns the checked CPU code `clip810e.c` into `clipgpu.cu`. Other button patterns: `node pat5.js ...` then `python c810gpu2.py TAG`. Always run the verify step after a rebuild.

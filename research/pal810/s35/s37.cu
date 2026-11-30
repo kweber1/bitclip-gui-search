@@ -102,30 +102,42 @@ HD static float camyaw(float x,float z){ float y; if(!yaw_towards((float)(CC.CAM
 HD static float camnext(float prev,float x,float z){ float t=camyaw(x,z); int d=(int)fbit(t)-(int)fbit(prev); if(d>=-2&&d<=2) return prev; unsigned u=fbit(t); u=(t>prev)?u-2:u+2; return bitf(u); }
 HD static float cfyaw(float cam,int d){ float a=(float)((double)(float)(cam+CC.ANGD[d])+90.0); return nrmA(a); }
 
-// ---- moves: 0 P, 1 C1, 2 PZ, 3 BT, 4 BR, 5 BH.  Per-update displacement only depends on the facing (no collision on the floor),
-// so every move = x += dx[i] (float, in order) - used both forward and for exact inversion.
-#define NMV 6
+// ---- moves: 0 P, 1 C1, 2 PZ, 3 BT, 4 BR, 5 BH; 6-11 the same moves made all in lag (2026-11-30: 3-frame updates, DT 0.06).
+// Per-update displacement only depends on the facing (no collision on the floor), so every move = x += dx[i] (float, in order) - used
+// both forward and for exact inversion.
 #ifndef MVMASK
-#define MVMASK 63   /* bit per move (1 P, 2 C1, 4 PZ, 8 BT, 16 BR, 32 BH): build with -DMVMASK=n to leave moves out. The final punch cancel is always used. */
+#define MVMASK 63   /* bit per move (1 P, 2 C1, 4 PZ, 8 BT, 16 BR, 32 BH; x64 for the lag versions: 64 P, 128 C1, ... 2048 BH): build with -DMVMASK=n to choose. The final punch cancel is always used. */
+#endif
+#if ((MVMASK) & 4032)
+#define NMV 12      /* lag moves in the build: twice the digits (a build without them keeps the old search size) */
+#else
+#define NMV 6
 #endif
 #define MVOK(m) (((MVMASK)>>(m))&1)
 #define MAXU 160
+HD static inline float updS(float v,float t,float sc){ float d=(float)((float)(t*CC.K29)-(float)(v*CC.K29)); return (float)(v+(float)(d*sc)); }
 HD static int moveseq(float yaw,int mv,float *DX,float *DZ){
-  int n=0; float vx=0,vz=0;
+  int n=0; float vx=0,vz=0; const int lag=mv>=6; if(lag) mv-=6;
+  const float dt=lag?0.06f:CC.DT, sc=lag?(float)(0.06f/0.0333333f):CC.SC;   /* lag: the PAL 3-frame update (time_getDelta capped at 0.06) */
   float a=gdeg(yaw); float sn=n64sinf(a), cs=n64cosf(a); float tx=(float)(160.0f*sn), tz=(float)(160.0f*cs);
-#define STP(TX,TZ) { vx=upd(vx,(TX)); vz=upd(vz,(TZ)); DX[n]=(float)(vx*CC.DT); DZ[n]=(float)(vz*CC.DT); n++; if(fabsf(vx)<1e-4f) vx=0.0f; if(fabsf(vz)<1e-4f) vz=0.0f; }
-  if(mv==0||mv==1){ int N=mv==1?1:60; for(int i=1;i<=N;i++){ if(i<=19) STP(tx,tz) else STP(0.0f,0.0f) } return n; }
+#define STP(TX,TZ) { vx=updS(vx,(TX),sc); vz=updS(vz,(TZ),sc); DX[n]=(float)(vx*dt); DZ[n]=(float)(vz*dt); n++; if(fabsf(vx)<1e-4f) vx=0.0f; if(fabsf(vz)<1e-4f) vz=0.0f; }
+  /* target tables in updates; the lag ones were read from the exact engine (research/pal810/s35/paltables.js 3): the moves last the
+     same time, so fewer (longer) updates: punch 13 instead of 19, barges 5 / 6 instead of 6 / 8 at full speed, ... */
+  const int NP=lag?13:19;
+  if(mv==0||mv==1){ int N=mv==1?1:(lag?40:60); for(int i=1;i<=N;i++){ if(i<=NP) STP(tx,tz) else STP(0.0f,0.0f) } return n; }
   int crouch=1;
-  if(mv==2){ for(int i=0;i<19;i++) STP(tx,tz) for(int i=0;i<14;i++) STP(0.0f,0.0f) }
+  if(mv==2){ for(int i=0;i<NP;i++) STP(tx,tz) for(int i=0;i<(lag?9:14);i++) STP(0.0f,0.0f) }
   else { const short BT[]={500,500,500,500,500,500,420,340,260,180,180,180,180,0,0,0,0,0,0,0,0};
     const short BH[]={850,850,850,850,850,850,850,850,770,690,610,530,450,370,290,210,130,130,130,130,0,0,0,0,0,0,0,0};
-    const short *S; int ns,set0,tail=0; if(mv==5){ S=BH; ns=28; set0=850; } else { S=BT; ns=21; set0=500; } if(mv==4){ crouch=0; tail=60; }
+    const short BTL[]={500,500,500,500,500,420,340,260,180,180,180,0,0,0,0,0};
+    const short BHL[]={850,850,850,850,850,850,770,690,610,530,450,370,290,210,130,130,130,0,0,0,0,0};
+    const short *S; int ns,set0,tail=0; if(mv==5){ S=lag?BHL:BH; ns=lag?22:28; set0=850; } else { S=lag?BTL:BT; ns=lag?16:21; set0=500; } if(mv==4){ crouch=0; tail=lag?40:60; }
     vx=(float)((float)set0*sn); vz=(float)((float)set0*cs);
     for(int i=0;i<ns;i++){ float T=(float)S[i]; STP((float)(T*sn),(float)(T*cs)) }
     for(int i=0;i<tail;i++) STP(0.0f,0.0f) }
   if(crouch){ STP(0.0f,0.0f) float V0=sqrtf((float)((float)(vx*vx)+(float)(vz*vz))), ty; int ok=yaw_towards(vx,vz,&ty);
     STP(0.0f,0.0f) float s2=0,c2=0; if(ok){ float b=gdeg(ty); s2=n64sinf(b); c2=n64cosf(b); }
-    float tm=0.7f; for(int k=0;k<80;k++){ tm=(float)(tm-CC.DT); if(tm<0) tm=0; float T=ok?(float)((float)(tm/0.3f)*V0):0.0f; if(T>V0) T=V0; STP((float)(T*s2),(float)(T*c2)) } }
+    float tm=0.7f; for(int k=0;k<80;k++){ tm=(float)(tm-dt); if(tm<0) tm=0; float T=ok?(float)((float)(tm/0.3f)*V0):0.0f; if(T>V0) T=V0; STP((float)(T*s2),(float)(T*c2)) } }
 #undef STP
   return n; }
 // forward move with floor check after every update; returns 0 if Banjo would leave the modelled floor
@@ -281,10 +293,14 @@ HD static void pushhit(int a,int D,const unsigned short *dig,int entry,int fin){
 #define TWCAP 12
 #endif
 #define NGCF (9*NMV)
-HD static float twyaw(float y,int t){ float e=nrmA((float)(y+180.0f)); float d=t>0?3.6f:-3.6f; int n=t>0?t:-t; for(int i=0;i<n;i++) e=nrmA((float)(e+d)); return nrmA((float)(e+180.0f)); }
-HD static inline void ddec(int g,int *kind,int *r,int *t,int *mv){ if(g<NGCF){ *kind=0; *r=g/NMV; *mv=g%NMV; *t=0; } else { int i=g-NGCF; *kind=1; *r=0; *mv=i%NMV; int ti=i/NMV; int w=ti/(2*TWM); int tj=ti%(2*TWM); int t0=(tj<TWM)?tj+1:-(tj-TWM+1); *t=t0+(t0>0?100*w:-100*w); } }
+/* 2026-11-30: MVMASK bit 4096 = also twirls made in lag (every update 3 frames: 90 x 0.06 = 5.4 degrees a step instead of 3.6). Their digits
+   sit between the normal twirls and the wrapped ones (so the "break" on too many wraps still works); t is coded as +-(1000 + steps). */
+#define LT (((MVMASK)>>12)&1)
+HD static float twyaw(float y,int t){ int lagt=(t>=1000||t<=-1000); if(lagt) t=t>0?t-1000:t+1000; float st=lagt?(float)(90.0f*0.06f):3.6f; float e=nrmA((float)(y+180.0f)); float d=t>0?st:-st; int n=t>0?t:-t; for(int i=0;i<n;i++) e=nrmA((float)(e+d)); return nrmA((float)(e+180.0f)); }
+HD static inline void ddec(int g,int *kind,int *r,int *t,int *mv){ if(g<NGCF){ *kind=0; *r=g/NMV; *mv=g%NMV; *t=0; } else { int i=g-NGCF; *kind=1; *r=0; *mv=i%NMV; int ti=i/NMV; int b=ti/(2*TWM); int tj=ti%(2*TWM); int t0=(tj<TWM)?tj+1:-(tj-TWM+1);
+    if(LT && b==1){ *t=t0>0?t0+1000:t0-1000; return; } int w=b>1?b-LT:b; *t=t0+(t0>0?100*w:-100*w); } }
 HD static inline int istw(int g){ return g>=NGCF; }
-HD static inline int iswrap(int g){ return g>=NGCF+2*TWM*NMV; }
+HD static inline int iswrap(int g){ return g>=NGCF+2*TWM*NMV*(1+LT); }
 HD static void checknode(int a,int D,const unsigned short *dig,float x,float z,float y,float cam){
   // table
   uint64_t k=key(x,z); int lo=0,hi=NTB; while(lo<hi){ int m=(lo+hi)>>1; if(TKEYP[m]<k) lo=m+1; else hi=m; }
@@ -304,7 +320,7 @@ HD static int fstep(float *x,float *z,float *y,float *cam,int g){ int kind,r,t,m
   else if(r){ y2=cfyaw(*cam,r-1); if(fabs(adiff(*y,y2))<8.0) return 0; }
   float nx=*x,nz=*z; if(!domove(&nx,&nz,y2,mv)) return 0; if(oncrack(nx,nz)) return 0;
   *x=nx; *z=nz; *y=y2; *cam=camnext(*cam,nx,nz); return 1; }
-#define NG (NGCF+2*TWM*(KWF+1)*NMV)
+#define NG (NGCF+2*TWM*(KWF+1+LT)*NMV)
 // frontier (host-built, deduplicated) : states at prefix depth Pf with their digits
 struct FS { int a; float x,z,y,c; unsigned short dig[MAXD]; };
 #ifdef __CUDACC__
@@ -355,11 +371,11 @@ static void buildLevels(int upto,size_t cap){
     printf("  frontier depth %d: %zu new states (%zu before dedupe)\n",p+1,uq.size(),nx.size()); fflush(stdout); LEV.push_back(uq); } }
 
 // ---------------- route text + exact host re-check
-static const char *MNm[NMV]={"P","C1","PZ","BT","BR","BH"}; static const char *DN[8]={"U","UR","R","DR","D","DL","L","UL"};
+static const char *MNm[12]={"P","C1","PZ","BT","BR","BH","Plag","C1lag","PZlag","BTlag","BRlag","BHlag"}; static const char *DN[8]={"U","UR","R","DR","D","DL","L","UL"};
 static int routeText(const Hit *h,char *out,size_t cap,int *steps){ int a=h->anchor; float x=hAX[a],z=hAZ[a],y=hAY[a],cam=hAC[a]; size_t o=0; int st=hACOST[a];
   o+=snprintf(out+o,cap-o,"%s |",hAN[a]);
   for(int k=0;k<h->D;k++){ int g=h->dig[k],kind,r,t,mv; ddec(g,&kind,&r,&t,&mv); if(!fstep(&x,&z,&y,&cam,g)) return 0; st++;
-    if(kind==1) o+=snprintf(out+o,cap-o," tw%+d+pause %s",t,MNm[mv]); else o+=snprintf(out+o,cap-o," %s%s %s",r?"cf":"-",r?DN[r-1]:"",MNm[mv]); }
+    if(kind==1){ if(t>=1000||t<=-1000) o+=snprintf(out+o,cap-o," twl%+d+pause %s",t>0?t-1000:t+1000,MNm[mv]); else o+=snprintf(out+o,cap-o," tw%+d+pause %s",t,MNm[mv]); } else o+=snprintf(out+o,cap-o," %s%s %s",r?"cf":"-",r?DN[r-1]:"",MNm[mv]); }
   o+=snprintf(out+o,cap-o," ||");
   if(h->entry<0){ int r=h->fin; float y3; if(r>=50000){ y3=twyaw(y,r-100000); o+=snprintf(out+o,cap-o," tw%+d+pause C1(final)",r-100000); } else { y3=r?cfyaw(cam,r-1):y; o+=snprintf(out+o,cap-o," %s%s C1(final)",r?"cf":"-",r?DN[r-1]:""); }
     y=y3; float DX[2],DZ[2]; moveseq(y3,1,DX,DZ); x=(float)(x+DX[0]); z=(float)(z+DZ[0]); st++; }
@@ -397,6 +413,7 @@ static void loadAnchors(const char *fn){ FILE *g=fopen(fn,"r"); if(!g){ fprintf(
 
 int main(int argc,char **argv){
   initC();
+  if(argc>=2 && !strcmp(argv[1],"movetest")){ float yaw=argc>2?(float)atof(argv[2]):90.0f; for(int mv=0;mv<12;mv++){ float DX[MAXU],DZ[MAXU]; int n=moveseq(yaw,mv,DX,DZ); float x=0,z=0; for(int i=0;i<n;i++){ x=(float)(x+DX[i]); z=(float)(z+DZ[i]); } printf("%-6s %3d updates  dx %.4f dz %.4f\n",MNm[mv],n,x,z); } return 0; }   /* 2026-11-30: the move models' total displacement, to compare with paltables.js */
   if(argc<2){ fprintf(stderr,"usage: s31 search <anchors> <crackfile> <max forward steps incl. anchor cost> <Rmax> <seconds> <outprefix> [tablecap] [frontier depth]\n       s31 check <anchors> <crackfile> <Rmax> <route digits...>\n"); return 1; }
   const char *mode=argv[1];
   const char *anf=argv[2]; hAllc=loadkeys(argv[3],&hC.nAllc);
