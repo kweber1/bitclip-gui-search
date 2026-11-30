@@ -10,7 +10,7 @@
 const F = Math.fround;
 const { Subaddie } = typeof require !== 'undefined' ? require('./subaddie.js') : root;
 class Clam extends Subaddie {
-  constructor(a, env) { super(a, env); this.name = 'clam'; this.inited = false; this.u1C0 = 0; this.eat = 0; this.eaten = null; }
+  constructor(a, env) { super(a, env); this.name = 'clam'; this.active = 4500; this.inited = false; this.u1C0 = 0; this.eat = 0; this.eaten = null; }
   inT(p) { return this.terrIndex(p, this.t25 - 1, this.t18 - 1) !== -1; }   // func_80307258 on its own territory
   idle() { this.setStateDir(1, 0.01, 1); this.anim.once = false; this.anim.dur = F(this.rand.f2(1.9, 2.1)); }   // __chClam_func_80386454
   target(k) { const items = (this.env.items || []).filter(i => !i.gone); let egg = null, ed = Infinity, fea = null, fd = Infinity;   // __chClam_updateFuncTarget

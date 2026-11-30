@@ -11,7 +11,7 @@
 const F = Math.fround;
 const { Subaddie } = typeof require !== 'undefined' ? require('./subaddie.js') : root;
 class Bat extends Subaddie {
-  constructor(a, env) { super(a, env); this.name = 'bat'; this.inited = false; this.cool = 0; this.roostYaw = this.yaw; this.home = this.pos.slice(); this.roll = 0; }
+  constructor(a, env) { super(a, env); this.name = 'bat'; this.active = 2500; this.inited = false; this.cool = 0; this.roostYaw = this.yaw; this.home = this.pos.slice(); this.roll = 0; }
   vline(dy) { const W = this.env.world; if (!W || !W.mapLine) return false; const s = this.pos.slice(), e = [this.pos[0], F(this.pos[1] + dy), this.pos[2]]; return !!W.mapLine(s, e, [0, 0, 0], 0x5E0000); }   // func_8035FC98
   nearPlayer() { const p = this.env.feet || this.env.player; const q = [p[0], F(p[1] + 50), p[2]]; if (!(this.t25 < 1 || this.terrIndex(q, this.t25 - 1, this.t18 - 1) !== -1)) return false;   // chbat_nearPlayer
     if (this.u38_31 !== 0) { if (this.nearActive(0) && q[1] <= F(this.home[1] - 40)) return true; this.u38_31--; return false; }

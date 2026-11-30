@@ -10,7 +10,7 @@ const { Subaddie } = typeof require !== 'undefined' ? require('./subaddie.js') :
 const clampPitch = a => (a >= 180 && a < 330) ? 330 : (a < 180 && a > 30) ? 30 : a;   // func_8035D590
 const SWIMMING = new Set([0x2B, 0x2C, 0x2D, 0x2E, 0x30, 0x39, 0x4C]);                      // player_isSwimming
 class ChumpFish extends Subaddie {
-  constructor(a, env) { super(a, env); this.name = 'chump fish'; this.pitch = 0; this.pitchIdeal = 0; this.inited = false; this.bub = 0; this.row = 0xF; }
+  constructor(a, env) { super(a, env); this.name = 'chump fish'; this.active = 3000; this.pitch = 0; this.pitchIdeal = 0; this.inited = false; this.bub = 0; this.row = 0xF; }
   get markerId() { return this.state === 5 || this.state === 6 ? 0x173 : 0x69; } set markerId(v) { }
   get hurtsPlayer() { return this.state === 6 || this.state === 5; }
   wantsPlayer() { const P = this.env.P; if (this.u38_31 !== 0) { this.u38_31--; return; }   // func_8035D65C

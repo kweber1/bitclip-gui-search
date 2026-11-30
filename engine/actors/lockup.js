@@ -7,7 +7,7 @@ const F = Math.fround;
 const { Subaddie } = typeof require !== 'undefined' ? require('./subaddie.js') : root;
 const TICKS = { 0x151: 0x1E, 0x152: 0x14, 0x153: 0xA };
 class Lockup extends Subaddie {
-  constructor(a, env) { super(a, env); this.name = 'lockup'; this.inited = false; this.closedN = 0; this.openN = 0; this.ticks = TICKS[a.id] || 10000; }
+  constructor(a, env) { super(a, env); this.name = 'lockup'; this.active = 2500; this.inited = false; this.closedN = 0; this.openN = 0; this.ticks = TICKS[a.id] || 10000; }
   ow() { } die() { }
   steps() { const A = this.anim;
     switch (this.state) {
