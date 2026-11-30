@@ -1,0 +1,54 @@
+// subaddie.js -- Claude 2026-11-30: what every simple enemy shares in the game (src/core2/code_9E370.c "subaddie" and code_A4D00.c movement):
+// state + animation from the ActorInfo animation list, the random-chance state changes and random yaw picks (through the game's random
+// generator, in the game's order), turning (func_80328DCC), distance tests, "animation is at" tests, and the movement steps of
+// func_8032CA80 (forward along yaw, fall onto the map floor; walls: one moving-sphere test, simplified; territories: not read yet).
+// Subclasses (humanoid.js, crab.js, termite.js) port each actor's own update function.
+(function (root) {
+const F = Math.fround;
+let ACOSF = null; try { if (typeof require !== 'undefined') ACOSF = require('../bkcol.js').ml_acosf; } catch (e) { }
+function yawTo(x1, z1, x2, z2) { const dx = F(x2 - x1), dz = F(z2 - z1); const h = F(Math.sqrt(F(F(dz * dz) + F(dx * dx)))); if (!h) return 0;   // func_8025715C
+  const s = F(F(100 * dx) / F(100 * h)); const t = ACOSF ? ACOSF(s) : F(Math.asin(Math.max(-1, Math.min(1, s))) * 180 / Math.PI);   // ml_acosf is a sine table
+  if (dx >= 0) return dz < 0 ? F(180 - t) : t; return dz < 0 ? F(t + 180) : F(360 - t); }
+const mapF = (v, a, b, c, d) => { if (b === a) return d; const r = F(F(F(F(v - a) / F(b - a)) * F(d - c)) + c); return c < d ? Math.min(Math.max(r, c), d) : Math.max(Math.min(r, c), d); };   // ml_map_f
+// movement rows of D_8036E5D0 that these actors use: [forward, floor, actors, walls, -, territory]
+const ROWS = { 0x0: [1, 1, 0, 1, 0, 1], 0x3: [1, 1, 0, 0, 0, 0], 0xD: [1, 1, 0, 1, 0, 1], 0x11: [1, 1, 1, 1, 0, 1] };
+class Subaddie {
+  constructor(a, env) { this.env = env; this.id = a.id; this.pos = a.pos.map(F); this.yaw = F(a.yaw); this.yawIdeal = F(a.yaw); this.state = a.start || 1; this.speed = 0;
+    this.u38_31 = 0; this.u38_0 = false; this.u10_12 = 0; this.u170 = F(-10); this.lifetime = 0; this.anims = a.anims || []; this.radius = F(a.radius || 50); this.vel = [0, 0, 0];
+    this.anim = { id: 0, dur: 1, t: 0, once: false, stopped: false }; this.soundT = 0; this.setAnimForState(this.state, true); this.dead = false; }
+  get rand() { return this.env.rand; }
+  setAnimForState(s, start) { const A = this.anims[s]; if (A && A[0]) { this.anim.id = A[0]; this.anim.dur = A[1]; this.anim.stopped = false; if (start) this.anim.t = 0; } else this.anim.stopped = true; }
+  setState(s) { this.state = s; this.setAnimForState(s, true); }                                                                   // subaddie_set_state
+  setStateDir(s, t) { this.state = s; this.setAnimForState(s, false); this.anim.t = F(t); this.soundT = F(t); }                     // subaddie_set_state_with_direction
+  setStateFwd(s) { this.setStateDir(s, 0); }                                                                                        // subaddie_set_state_forward
+  maybe(s, chance) { if (this.rand.f() < chance) { this.setState(s); return true; } return false; }                                 // subaddie_maybe_set_state
+  maybePos(s, start, chance) { if (this.rand.f() < chance) { this.state = s; this.setAnimForState(s, true); this.anim.t = F(start); return true; } return false; }   // ..._position_direction
+  randYaw(base, min, max) { const f12 = F((this.rand.f() - 0.5) * (max - min) * 2); const ab = f12 >= 0 ? min : -min; let r = Math.trunc(ab + F(base + f12)); while (r < 0) r += 360; while (r >= 360) r -= 360; this.yawIdeal = F(r); }   // func_80328CEC
+  turn(rate) { const a = this.yaw, b = this.yawIdeal; if (a === b) return; let d = F(b - a); if (d >= 180) d = F(d - 360); if (d < -180) d = F(d + 360); const r = Math.trunc(rate); d = d > 0 ? Math.min(d, r) : Math.max(d, -r); let y = F(d + a); while (y < 0) y = F(y + 360); while (y >= 360) y = F(y - 360); this.yaw = y; }   // subaddie_turnToYaw (divisor 1)
+  near(dist) { const p = this.env.player; const dx = this.pos[0] - p[0], dy = this.pos[1] - p[1], dz = this.pos[2] - p[2]; return F(F(F(dx * dx) + F(dy * dy)) + F(dz * dz)) < dist * dist; }
+  nearActive(dist) { return this.env.playerActive !== false && this.near(dist); }
+  yawToPlayer() { const p = this.env.player; return Math.trunc(yawTo(this.pos[0], this.pos[2], p[0], p[2])); }
+  facing(r) { const v = Math.trunc(this.yaw - this.yawIdeal); return -r <= v && v <= r; }
+  facingYaw(r, y) { const v = Math.trunc(this.yaw - y); return -r <= v && v <= r; }
+  atAnim(x) { const f2 = this.anim.t, s = this.soundT; if (f2 === s) return false; return s < f2 ? (s <= x && x < f2) : (s <= x || x < f2); }
+  // func_8032CA80: returns the bits of the steps that hit something (0x8 walls, 0x20 territory, 0x4 another actor)
+  move(row) { const R = ROWS[row] || ROWS[0]; const old = this.pos.slice(); let flags = 0; const W = this.env.world;
+    if (R[0]) { const a = F((this.yaw - 90) * Math.PI / 180); this.pos[0] = F(this.pos[0] + F(this.speed * Math.cos(a))); this.pos[2] = F(this.pos[2] - F(this.speed * Math.sin(a))); }
+    if (R[1] && W) { const h = F(this.radius / 3); const s = [this.pos[0], F(this.pos[1] + h), this.pos[2]], e = [this.pos[0], F(this.pos[1] + this.u170), this.pos[2]], n = [0, 0, 0];
+      const dt = this.env.dt; this.u170 = (-h < F(dt * F(this.u170 * 40))) ? F(dt * F(this.u170 * 40)) : F(-h);
+      const t = W.mapLine ? W.mapLine(s, e, n, 0x5E0000) : null; if (t) { this.u170 = F(-10); this.pos[0] = e[0]; this.pos[1] = e[1]; this.pos[2] = e[2]; } else this.pos[1] = F(Math.max(-100000, this.pos[1] + this.u170)); }
+    if (R[3] && W && W.moving_sphere) { const r = this.radius, p1 = [old[0], F(old[1] + r), old[2]], p2 = [this.pos[0], F(this.pos[1] + r), this.pos[2]], n = [0, 0, 0];
+      const t = W.moving_sphere(p1, p2, r, n, 3, 0x5E0000); if (t && Math.abs(n[1]) < 0.7) { this.pos[0] = p2[0]; this.pos[2] = p2[2]; flags |= 8; } }
+    return flags; }
+  // the game's actor loop (func_803268B4): AI when Banjo is within the ActorInfo activity distance, then the animation timer
+  update() { if (this.dead) return; if (this.active && !this.near(this.active)) { this.animStep(); return; } this.steps(); this.soundT = this.anim.t; this.animStep(); }
+  steps() { }
+  animStep() { const a = this.anim; if (a.stopped || !(a.dur > 0)) return; a.t = F(a.t + F(this.env.dt / a.dur)); if (a.t >= 1) { if (a.once) { a.t = F(0.99999); a.stopped = true; } else while (a.t >= 1) a.t = F(a.t - 1); } }
+  onTouchPlayer() { }        // the actor's own touch script (turn away etc.)
+  get hurtsPlayer() { return true; }
+  save() { const s = {}; for (const k of Object.keys(this)) { if (k === 'env' || k === 'anims' || k === 'T') continue; const v = this[k]; s[k] = Array.isArray(v) ? v.slice() : (v && typeof v === 'object') ? Object.assign({}, v) : v; } return s; }
+  restore(s) { for (const k in s) { const v = s[k]; this[k] = Array.isArray(v) ? v.slice() : (v && typeof v === 'object') ? Object.assign({}, v) : v; } }
+}
+Subaddie.yawTo = yawTo; Subaddie.mapF = mapF;
+if (typeof module !== 'undefined' && module.exports) module.exports = { Subaddie, yawTo, mapF }; else root.Subaddie = Subaddie;
+})(typeof self !== 'undefined' ? self : this);
