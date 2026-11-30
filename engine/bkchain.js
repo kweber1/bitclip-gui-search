@@ -86,6 +86,11 @@ const CHAIN = {
   trainers: { label: 'Turbo trainers (standing on them), then run', vary: (o, d) => (o.trainersN || [10, 25, 50]).map(n => ({ n, d })),
     inputs: (p, c) => { const s = c.dir(p.d); const r = [{ trainers: true }]; for (let i = 0; i < 20; i++) r.push({}); for (let i = 0; i < p.n; i++) r.push({ sx: s.sx, sy: s.sy }); return r; },
     desc: p => `step onto the turbo trainers, run ${p.d.toFixed(1)}° ${p.n} updates (turbo trot)` },
+  // flight from a flight pad: A with the stick toward d (the take-off faces it), then steer toward d (stick X turns 3 degrees an update;
+  // resolved while the move plays, see steerIn) for n updates flapping (A) every 20, then nose down (stick up) until he lands
+  fly: { label: 'Fly (on a flight pad), then land', vary: (o, d) => (o.flyN || [20, 60, 120]).map(n => ({ n, d })),
+    inputs: (p, c) => { const s = c.dir(p.d); const r = [{ A: true, sx: s.sx, sy: s.sy }]; for (let i = 0; i < 50; i++) r.push({ steer: p.d }); for (let i = 0; i < p.n; i++) r.push({ steer: p.d, A: i % 20 === 0 }); for (let i = 0; i < 240; i++) r.push({ steer: p.d, dive: true }); return r; },
+    desc: p => `take off (A), fly ${p.d.toFixed(1)}° ${p.n} updates (flap every 20), nose down until he lands` },
   boots: { label: 'Put on wading boots (standing on them)', vary: () => [{}], inputs: () => { const r = [{ boots: true }]; for (let i = 0; i < 40; i++) r.push({}); return r; }, desc: () => 'step onto the wading boots' },
   camL: { label: 'Camera: C-Left', vary: () => [{}], inputs: () => { const r = [{ Cl: true }]; for (let i = 0; i < 45; i++) r.push({}); return r; }, desc: () => 'C-Left (camera turns), wait' },
   camR: { label: 'Camera: C-Right', vary: () => [{}], inputs: () => { const r = [{ Cr: true }]; for (let i = 0; i < 45; i++) r.push({}); return r; }, desc: () => 'C-Right (camera turns), wait' },
@@ -97,7 +102,7 @@ const UWD = (p) => (p.sx || p.sy) ? `, stick ${p.sx < 0 ? 'left' : p.sx > 0 ? 'r
 const UW_KINDS = new Set(['uwA', 'uwB', 'uwP']), CAM_KINDS = new Set(['camL', 'camR', 'camZ', 'camB']);
 const DIVE_STATES = new Set([S.DIVE_IDLE, S.DIVE_A, S.DIVE_B, S.DIVE_ENTER, S.DIVE_OW].filter(x => x != null));
 function trotIn() { const r = [{ Z: true }, { Z: true, Cl: true }]; for (let i = 0; i < 16; i++) r.push({ Z: true }); return r; }
-const CHAIN_UI = [['walk', 'Walk', 1], ['pause', 'Pause', 0], ['turn', 'Crouch turn', 1], ['fptwirl', 'First-person twirl', 1], ['punch', 'Punch', 1], ['cancel', 'Punch cancel', 1], ['punchZ', 'Punch + Z', 0], ['jump', 'Jump', 0], ['bflip', 'Backflip', 0], ['roll', 'Roll (twirl)', 0], ['barge', 'Beak barge', 1], ['bargeZ', 'Beak barge + Z', 0], ['face', 'Crouch-face (exact facings)', 0], ['bargeB', 'Beak barge, B held', 0], ['cface', 'Crouch-face (camera, 8 stick directions) before a punch / barge', 0], ['creep', 'Small step', 1], ['trot', 'Talon trot', 0], ['trotjump', 'Trot jump', 0], ['shock', 'Shock jump (on a shock pad)', 0], ['dive', 'Dive (B on the surface)', 0], ['uwA', 'Underwater paddle (A held)', 0], ['uwB', 'Underwater stroke (B held)', 0], ['uwP', 'Underwater drift (no button)', 0], ['flap', 'Jump, then feathery flap', 0], ['peck', 'Jump, then rat-a-tat rap', 0], ['buster', 'Jump, then beak buster', 0], ['slide', 'Run, then crouch slide', 0], ['ww', 'Wonderwing (gold feathers)', 0], ['eggs', 'Fire eggs', 0], ['boots', 'Put on wading boots', 0], ['trainers', 'Turbo trainers', 0], ['camL', 'Camera: C-Left', 0], ['camR', 'Camera: C-Right', 0], ['camZ', 'Camera: C-Down (zoom)', 0], ['camB', 'Camera: R (behind Banjo)', 0]];
+const CHAIN_UI = [['walk', 'Walk', 1], ['pause', 'Pause', 0], ['turn', 'Crouch turn', 1], ['fptwirl', 'First-person twirl', 1], ['punch', 'Punch', 1], ['cancel', 'Punch cancel', 1], ['punchZ', 'Punch + Z', 0], ['jump', 'Jump', 0], ['bflip', 'Backflip', 0], ['roll', 'Roll (twirl)', 0], ['barge', 'Beak barge', 1], ['bargeZ', 'Beak barge + Z', 0], ['face', 'Crouch-face (exact facings)', 0], ['bargeB', 'Beak barge, B held', 0], ['cface', 'Crouch-face (camera, 8 stick directions) before a punch / barge', 0], ['creep', 'Small step', 1], ['trot', 'Talon trot', 0], ['trotjump', 'Trot jump', 0], ['shock', 'Shock jump (on a shock pad)', 0], ['dive', 'Dive (B on the surface)', 0], ['uwA', 'Underwater paddle (A held)', 0], ['uwB', 'Underwater stroke (B held)', 0], ['uwP', 'Underwater drift (no button)', 0], ['flap', 'Jump, then feathery flap', 0], ['peck', 'Jump, then rat-a-tat rap', 0], ['buster', 'Jump, then beak buster', 0], ['slide', 'Run, then crouch slide', 0], ['ww', 'Wonderwing (gold feathers)', 0], ['eggs', 'Fire eggs', 0], ['boots', 'Put on wading boots', 0], ['trainers', 'Turbo trainers', 0], ['fly', 'Fly (on a flight pad)', 0], ['camL', 'Camera: C-Left', 0], ['camR', 'Camera: C-Right', 0], ['camZ', 'Camera: C-Down (zoom)', 0], ['camB', 'Camera: R (behind Banjo)', 0]];
 
 // standing still on land, or floating still on the water surface (swim idle with no sideways speed left)
 // a camera that moves with Banjo (the normal follow camera, bkcam.js): after every update the camera is stepped and its yaw becomes the
@@ -107,10 +112,16 @@ function attachCam(P, cam) { P._cam = cam; P.step = function (u, fr) { const r =
 let IDLES_ = null; const IDLES = { has: (v) => (IDLES_ || (IDLES_ = new Set(['IDLE', 'ANT_IDLE', 'PUMPKIN_IDLE', 'CROC_IDLE', 'WALRUS_IDLE', 'BEE_IDLE', 'LONGLEG_IDLE', 'WW_IDLE', 'TROT_IDLE'].map(k => S[k]).filter(v => v != null)))).has(v) };   // built on first use (the state modules load after this file)
 const still = P => (P.grounded && (IDLES.has(P.state) || P.state === S.LANDING) && P.vel[0] === 0 && P.vel[2] === 0) || (P.state === S.SWIM_IDLE && P.vel[0] === 0 && P.vel[2] === 0);
 // play inputs, then nothing until Banjo stands still; null if he never settles or falls away
+// a steering input of the fly move made concrete for Banjo as he is now: stick X toward the wanted yaw (func_802A354C: x = 1 turns the ideal
+// yaw by -3 degrees; the stick's dead zone is 7 of 59), stick up to dive; once he is out of flight, no input (the entry is replaced, so
+// the route's inputs are the ones played)
+const FLYING = new Set([0x23, 0x24]);   // BS_23_FLY_ENTER, BS_24_FLY (bkmove_fly.js names them; it may load after this file)
+function steerIn(P, u) { const fr = u.frames ? { frames: u.frames } : {}; let d = ((u.steer - P.ideal) % 360 + 540) % 360 - 180;
+  const x = Math.max(-1, Math.min(1, -d / 3)); const sx = Math.abs(x * 52) < 1 ? 0 : Math.round(Math.sign(x) * (7 + Math.abs(x) * 52)); return Object.assign(fr, { sx, sy: u.dive ? 61 : 0 }, u.A ? { A: true } : {}); }
 function play(P, ins, maxSettle = 60, rows, fr = 2) {   // fr: frames per update while he comes to rest (3 = the move is done in lag)
-  const y0 = P.pos[1]; let n = 0;
-  const uw0 = DIVE_STATES.has(P.state);
-  for (const u of ins) { const r = P.step(u, u.frames || 2); n++; if (rows) rows.push(r); if (!uw0 && !DIVE_STATES.has(P.state) && P.pos[1] < y0 - 400) return null; }
+  let y0 = P.pos[1]; let n = 0; const flight = ins.some(u => u.steer != null);   // a flight may land far below its pad: no 'fell off' test for it
+  const uw0 = DIVE_STATES.has(P.state); if (flight) y0 = -1e9;
+  for (let k = 0; k < ins.length; k++) { let u = ins[k]; if (u.steer != null) { if (!FLYING.has(P.state)) { ins.length = k; break; } u = ins[k] = steerIn(P, u); }   /* out of flight (landed, or never took off): the move ends here */ const r = P.step(u, u.frames || 2); n++; if (rows) rows.push(r); if (!uw0 && !DIVE_STATES.has(P.state) && P.pos[1] < y0 - 400) return null; }
   if (DIVE_STATES.has(P.state)) return n;   // underwater there is no standing still: the next move starts from here
   for (let i = 0; i < (P.inWater ? Math.max(maxSettle, 240) : maxSettle); i++) { if (still(P) && (IDLES.has(P.state) || P.state === S.SWIM_IDLE)) return n; const r = P.step({}, fr); n++; if (rows) rows.push(r); if (P.pos[1] < y0 - 400) return null; }   // in water he coasts much longer before he is still
   return still(P) ? n : null;
@@ -118,7 +129,7 @@ function play(P, ins, maxSettle = 60, rows, fr = 2) {   // fr: frames per update
 // the standing state that matters for what comes next: position, facing (actual, ideal and target), action state, timers,
 // and the camera when the search tracks it (two states with the same spot and facing but a different camera are different)
 const keyOf = (P, cam) => { const b = BK.bits; return b(P.pos[0]) + ',' + b(P.pos[1]) + ',' + b(P.pos[2]) + ',' + b(P.yaw) + ',' + b(P.ideal) + ',' + b(P.tyaw) + ',' + P.state + ',' + b(P.slopeTimer || 0) + ',' + b(P.stateTimer5 || 0) + ',' + b(P.stateTimer6 || 0) + (cam == null ? '' : ',' + b(cam)) + (DIVE_STATES.has(P.state) ? ',' + b(P.vel[0]) + ',' + b(P.vel[1]) + ',' + b(P.vel[2]) + ',' + b(P.pitch || 0) : ''); };
-const DIR_KINDS = ['walk', 'turn', 'jump', 'roll', 'trot', 'trotjump', 'creep', 'shock', 'flap', 'peck', 'buster', 'slide', 'ww', 'trainers'];
+const DIR_KINDS = ['walk', 'turn', 'jump', 'roll', 'trot', 'trotjump', 'creep', 'shock', 'flap', 'peck', 'buster', 'slide', 'ww', 'trainers', 'fly'];
 const TW_COARSE = new Set([1, 2, 3, 5, 8, 13, 21, 34, 50]);
 
 // ---- the search pieces, shared by the page and by each worker thread. o: {world, map, version, start:{pos,yaw,cam,vel,air},
@@ -234,7 +245,7 @@ function setup(o) {
   // every move variant from standing state P (camera camv); fine = also the fine variants. children: {vi, n, key, pos, yaw, cam, H, ins?, desc?, Q?, rows?}
   function expand(P, counts, keep, camv, fine) { const out = []; let sims = 0; const uwP = DIVE_STATES.has(P.state); const cv = dynCam ? P.cam : F(camv ?? 0); const ctxC = (follow || dynCam) ? ctxFor(cv) : null;
     for (let vi = 0; vi < variants.length; vi++) { const v = variants[vi]; if (v.fine && !fine) continue; if (maxUse[v.k] != null && (counts[v.k] || 0) >= maxUse[v.k]) continue;
-      if (UW_KINDS.has(v.k) !== uwP) continue; if (v.k === 'dive' && !P.inWater) continue; if (v.k === 'shock' && !P.onPad) continue; if (v.k === 'ww' && !(P.feathers > 0 && P.abil && P.abil.wonderwing)) continue; if (v.k === 'eggs' && !(P.eggs > 0)) continue;
+      if (UW_KINDS.has(v.k) !== uwP) continue; if (v.k === 'dive' && !P.inWater) continue; if (v.k === 'shock' && !P.onPad) continue; if (v.k === 'fly' && !(P.onFlyPad && P.grounded)) continue; if (v.k === 'ww' && !(P.feathers > 0 && P.abil && P.abil.wonderwing)) continue; if (v.k === 'eggs' && !(P.eggs > 0)) continue;
       let pick = null; if (v.k === 'boots' || v.k === 'trainers') { const id = v.k === 'boots' ? 0x65 : 0x2C; pick = (o.pickups || []).find(q => q.id === id && Math.hypot(q.pos[0] - P.pos[0], q.pos[2] - P.pos[2]) < (o.pickupR || 60) && Math.abs(q.pos[1] - P.pos[1]) < 120); if (!pick) continue; }   /* touching the pickup: within 60 of it (its touch sphere; not exact) */
       if (CAM_KINDS.has(v.k) && !dynCam) continue;   // underwater moves only underwater (and nothing else there); dive only from the surface; camera buttons only with the simulated camera
       let vins = v.ins, y = null, desc = null;
@@ -242,6 +253,7 @@ function setup(o) {
       else if (v.dyn) vins = CHAIN[v.k].inputs(v.p, ctxC);
       if (pick && pick.yaw) { const k = v.k; vins = (vins || []).map((u, i) => i === 0 ? Object.assign({}, u, { [k]: pick.yaw }) : u); }   // the pickup's time (seconds) is its setup yaw
       if (v.lag && vins !== v.ins) vins = LAG3(vins);
+      if (v.k === 'fly') vins = vins.slice();   // its steering entries are filled in while it plays
       if (follow) vins = vins.map((u, i) => i === 0 ? Object.assign({}, u, { cam: cv }) : u);  // the camera of this move (for replays)
       const Q = BS.clone(P); if (follow) Q.cam = cv; const rows = []; const n = play(Q, vins, 60, rows, v.lag ? 3 : 2); sims += rows.length; if (n == null) continue; if (dynCam && Q._cam && Q._cam.unsim) continue; if (Q.padRisk) continue;   /* a jump taken right at a pad's edge: pad jump or not depends on Banjo's animation, not vouched for */   // the camera went somewhere the simulator does not follow (C-Left / C-Right / R, climbing ...): not vouched for, dropped
       const camN = dynCam ? Q.cam : camOn ? CAM.camnext(cv, Q.pos[0], Q.pos[2]) : null;
