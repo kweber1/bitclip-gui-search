@@ -48,6 +48,7 @@ Things that went wrong before, so you do not repeat them:
 ```
 engine/      bkcol.js (collision), bkmove.js (movement, all moves), bkcam.js (cameras), bkchain.js / bksearch.js (route search),
              bknav.js (crossing a room), bkrand.js (random numbers), room.js (room files), bkb.js (room file format)
+             actors/: the room's enemies and moving actors (mapactors.js attaches them; collide.js = touching; one file per actor kind)
 pathjob.js   one Pathing job (fields: docs/STATUS.md)        worldpath.js   routes through several rooms
 bkstate.js   read a BizHawk savestate                         clips.js       clip data of one room
 check/       bk_check.lua + check.js + run_check.py: play inputs in BizHawk and compare every update with the simulator

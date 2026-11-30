@@ -16,7 +16,7 @@
 | What | Effect |
 |---|---|
 | The game taking control: talking, tutorials, first-visit scenes, collecting a jiggy | the route diverges from that update on |
-| Enemies and damage | same |
+| Enemies and damage | ported from the game's code, not yet checked in BizHawk (see "Room actors" below) |
 | Things that move after the savestate (they are frozen where they were), characters that push Banjo | a route that touches them is wrong |
 | Flight, climbing, poles, transformations, wading boots / turbo trainers | those moves are not offered (flight pads are detected, taking off is not offered) |
 | Parts of the room that are moving at the moment of the savestate, or start moving later (a door opening) | they stay where the savestate has them |
@@ -45,5 +45,25 @@ The first update after loading a savestate uses the pad the game had latched whe
 - **Pole climbing** and its camera: a route in Mumbo's Mountain matched on all 264 updates, player and camera. Poles are read from the savestate.
 - **Solid objects the game has not loaded yet** (never drawn) are now solid, with the room file's collision.
 - **Random numbers:** `engine/bkrand.js` is the game's generator, bit for bit. A start can be made with a chosen seed (`state/mkstate.py ... seed=N`).
-- Still not simulated: beak bomb camera, things that move or break, enemies, scripted scenes, transformations, boots, carry-over between rooms, 11 rooms entered through a character or object.
+- Still not simulated: beak bomb camera, most things that move or break, the enemies not listed under "Room actors", scripted scenes, transformations, boots, carry-over between rooms, 11 rooms entered through a character or object.
 - Checker: when the emulator lags, the pad the game read can be ambiguous; the checker now tries both and looks one update ahead. One hand-made flight test still pairs wrongly after several lag frames.
+
+## Room actors (2026-11-30, ported from the decompilation, not yet checked in BizHawk)
+Route searches (`pathjob.js`, any room) run the room's actors every update from `data/actors/0xNN.json` (made from the ROM by
+`tools/room_actors.js` on first use). Random numbers come from the start's seed (`engine/bkrand.js`), drawn in the game's order.
+| Actor | File | What it does |
+|---|---|---|
+| Grublin, Gruntlings, Seaman Grublin, Grublin Hood | `engine/actors/humanoid.js` | wander, notice Banjo within 900, alert, chase, turn away after touching him; die when clawed etc. |
+| Snippets (red, black, Mutie) | `crab.js` | chase within 1500, flip over when hit (then the claw kills them), turn upright after 3 s |
+| Termites | `termite.js` | wander and dash; ow / die |
+| Grille Chompa | `grillechompa.js` | wake, wait, bite (collidable only while biting) |
+| Bigbutt, small bull | `bigbutt.js` | eat, wander, notice within 1200, snort, charge, slide, attack; ow on the first hit, knocked down on the second |
+| Beehive | `beehive.js` | breaks when hit |
+| Clanker | `clanker.js` | rises / sinks, bites, his back and tail are solid and move |
+| Clanker's sawblades (rooms 0x21, 0x23) | `sawblade.js` | spin at their exact rates; their collision turns with them |
+Touching (`engine/actors/collide.js`): Banjo's two touch spheres against each model's hitboxes (boxes, cylinders, spheres, following the
+bones for animated actors) or its centre sphere; the game's collision table picks what happens for Banjo's active move (claw, roll,
+barge, beak buster, peck, fast fall, wonderwing, plain contact): knockback or bounce (real recoil) and damage for Banjo, health and the
+actor's touch / ow / die script. Approximations: Banjo's touch spheres sit at fixed heights (the game uses two points of his animated
+model); actors' walls are one moving-sphere test; territories (where an actor may walk) are not read, so they are open everywhere;
+actors do not bump into each other; random numbers drawn by particles and by other spawned actors (honeycombs, steam) are not counted.
