@@ -186,8 +186,15 @@ facing; `check/bk_actdump.lua` dumps one actor's whole struct per frame and `che
   * Bottles turns to Banjo's model point (he used Banjo's feet): exact in every log;
   * `check/actors_check.js`: compares on the update's first frame or a later frame of it, plays the pad of the update's own first frame
     when the usual one does not give the game's Banjo (emulator lag), and checks Banjo too (`BJ_TRACE=1`, `PT_TRACE=1`).
-- Where it stops: Gruntilda's fourth hit opens a text (gcdialog, flag 4) that closes on its own after about 250 updates; she waits in
-  state 0xB until then and only then casts the spell. Texts are not simulated (here it closes at once), so the spell comes ~250 updates early.
+- Text boxes (`engine/dialog.js`, new): gcdialog + gczoombox ported for their timing (opening slide 7 updates, box animation 0.4 s,
+  characters at 15 a second (30 at the final fight), +0.1 s after punctuation, 24-character lines, waits and scrolls, closing, queued texts
+  with flags 4 / 0x20, the caller's callback when the box has closed). Texts come from the user's ROM (`tools/dialog_texts.js`, US numbers;
+  PAL texts are matched to them by their English bytes) into `data/dialog/`. Gruntilda's texts now go through it (first hit, touching
+  Banjo, spell hits, end of phases 1 and 2). Simulator only so far: the portrait's mouth animation and voice (random numbers) are left out.
+- Where it stops: at update 152 two of Banjo's eggs reach Gruntilda in the same update in the simulator (the one fired at update 140,
+  11 units inside her broom's hit sphere, and the one fired at 146); the game counts one hit (the knock-back direction is the second
+  egg's), so the simulator ends phase 1 one hit early. Not found yet why the game skips the first egg (its pose, or the order the game
+  updates its eggs in).
 - Other rooms re-checked (Mumbo's Mountain, Bubblegloop, Clanker's Cavern, Gobi's Valley, idle and Bigbutt charging): every actor exact
   apart from random decisions (Jinjo waves, Croctus, Buzzbombs, Chimpy, Bigbutt's random turn), whose random numbers drift because
   particles are not simulated.

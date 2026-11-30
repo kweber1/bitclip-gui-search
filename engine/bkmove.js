@@ -866,6 +866,6 @@ const lib = { BK, F, fadd, fsub, fmul, fdiv, fsqrt, absf, sinf, cosf, ml_acosf, 
   ml_clamp_f, ml_max_f, ml_min_f, rot_yaw, rot_pitch_yaw, yaw_of, yaw_pitch_of, ml_acosf_deg, surface_type, FRICTION, ONCE, LOOP, STOPPED, PHYS, S, SNAME,
   INIT, UPDATE, END, WATER_TO, REBOUND, DIVE_SET, SWIM_SET, toSwim, toLand, standNext, P,
   addState(name, id) { if (S[name] !== undefined && S[name] !== id) throw new Error('state ' + name + ' already 0x' + S[name].toString(16)); S[name] = id; SNAME[id] = name; return id; } };
-const api = { Player, S, SNAME, run, mlNormalizeAngle, rot_yaw, surface_type, ml_acosf_deg, FRICTION, lib };
+const api = { Player, S, SNAME, run, mlNormalizeAngle, rot_yaw, surface_type, ml_acosf_deg, FRICTION, lib, AnimCtrl, ONCE, LOOP, STOPPED };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.BKMOVE = api;
 })(typeof self !== 'undefined' ? self : this);

@@ -81,6 +81,9 @@ class FinalBoss extends Subaddie {
     this.wp = []; for (let i = 0x38C; i < 0x39F; i++) { const n = (env.setup || []).find(x => x.id === i); this.wp.push(n ? n.pos.map(F) : [0, 0, 0]); } }   // nodeProp_findPositionFromActorId
   get hurtsPlayer() { return false; }
   rf2(a, b) { return this.rand.f2(a, b); } ri2(a, b) { return this.rand.i2(a, b); }
+  // gcdialog_showDialog(base + randi2(0, n), flags, ...): the room's text boxes (engine/dialog.js); true if the text was taken. Without them
+  // (no texts loaded) a text closes at once: its callback runs now.
+  say(base, n, flags, done, trigger) { const id = base + this.ri2(0, n); const D = this.env.dialog; if (D && D.texts && D.texts[id]) return D.show(id, flags, this, done ? () => done() : null, trigger ? () => trigger() : null); if (done) done(); if (trigger) trigger(); return true; }
   hold(why) { const P = this.env.P; if (P) P.cutscene = P.cutscene || why; this.env.cutscenes = (this.env.cutscenes || 0) + 1; }   // a dialog that holds Banjo
   markerFor() { const L = this.L; switch (L.phase) {   // chfinalboss_func_8038B834
     case 1: return (this.state === 6 || this.state === 7) ? M_MOVING : M_VULN; case 2: return L.uA === 0 ? M_MOVING : M_VULN2; case 3: return M_FLIGHT; case 4: case 5: return M_INVULN; default: return M_VULN; } }
@@ -107,7 +110,7 @@ class FinalBoss extends Subaddie {
   throwFireball(t) { if (!this.atAnim(0.5)) return false; const o = this.ref(5); const start = [o[0], F(o[1] + 80), o[2]], to = this.predict(t), acc = [0, -1000, 0];   // chfinalboss_throwObject
     const vel = [0, 1, 2].map(i => F(F(F(to[i] - o[i]) / t) - F(F(acc[i] * t) / 2))); (this.env.fbQueue = this.env.fbQueue || []).push(['fire', start, vel, acc]); return true; }
   castSpell(vmax, accel) { if (!this.atAnim(0.5)) return; const o = this.ref(6); (this.env.fbQueue = this.env.fbQueue || []).push(['blast', [o[0], F(o[1] + 100), o[2]], vmax, accel]); }   // chfinalboss_func_803873DC
-  spellHit() { const ph = this.L.phase, base = [0, 0x10F2, 0x110B, 0x1122, 0x113B, 0x1154][ph]; if (base && !this.spellHits[ph] && (ph < 4)) { this.ri2(0, 5); this.spellHits[ph] = 1; } }   // chSpellFireball_collisionDie dialogs
+  spellHit() { const ph = this.L.phase, base = [0, 0x10F2, 0x110B, 0x1122, 0x113B, 0x1154][ph]; if (base && !this.spellHits[ph] && (ph < 4)) { if (this.say(base, 5, 0)) this.spellHits[ph] = 1; } }   // chSpellFireball_collisionDie dialogs
   // ---- phases (chfinalboss_setPhase)
   setPhase(ph) { const L = this.L; L.phase = ph; L.hits = 0; L.u2 = 0; L.u3 = 0; L.u4 = 0; L.uA = 0; L.uC = 0; L.uD = L.uE = 1;
     if (ph === 0) { this.setStateDir(1, F(0.0001), 1); this.t0 = 0; }
@@ -122,7 +125,7 @@ class FinalBoss extends Subaddie {
     if (n === 8) { L.u28 = F((-this.spd * this.spd) / (2.0 * 1150)); L.u2C = F((100 - L.u1C) / 1150); }
     if (n === 9) { this.anim.once = true; this.anim.t = t; }
     if (n === 0xA) this.rf2(0.95, 1.05);
-    if (n === 0xD) { this.rf2(0.95, 1.05); if (L.hits >= 4) { this.ri2(0, 5); this.hold('final fight: end of phase 1'); this.p1State(0xC); L.u9 = 1; } } }   // + the honeycomb; the dialog closes at once -> the spell
+    if (n === 0xD) { this.rf2(0.95, 1.05); if (L.hits >= 4) { this.say(0x1101, 5, 4, () => { if (this.L.phase === 1) this.p1State(0xC); }); L.u9 = 1; } } }   // + the honeycomb (func_80388110: the text; when it closes, the spell)
   p2State(n) { const L = this.L; L.phase = 2; this.setStateDir(n, F(0.0001), 1); this.anim.once = false;   // chfinalboss_phase2_setState
     if (n === 0xE) { L.u5 = L.hits + 8; this.tgt = this.wp[L.u5].slice(); }
     if (n === 0x14) L.uA = 0; }
@@ -156,12 +159,12 @@ class FinalBoss extends Subaddie {
       case 0x11: this.towardPlayer(3); this.castSpell(1200, 2400); if (this.atAnim(0.9999)) this.setPhase(3); break;
       case 0x12: this.towardPlayer(3); if (this.lifetime > 0.0) { this.lifetime = F(this.lifetime - dt); break; } if (this.towardPlayer(3)) this.p2State(0x10); break;
       case 0x13: if (this.atAnim(0.9999)) this.p2State(0xE); break;
-      case 0x14: if (this.atAnim(0.9999)) { if (L.hits >= 4) { this.ri2(0, 5); this.ri2(0, 3); this.hold('final fight: end of phase 2'); this.p2State(0x11); } else { this.p2State(0xE); this.launch(2000); } } break; } }
+      case 0x14: if (this.atAnim(0.9999)) { if (L.hits >= 4) { this.say(0x1115, 5, 0x20); this.say(0x111A, 3, 4, null, () => { this.L.flightPad = 1; }); this.p2State(0x11); } else { this.p2State(0xE); this.launch(2000); } } break; } }
   // collision scripts: touch = chfinalboss_collisionActive, ow = chfinalboss_collisionPassive
-  onTouchPlayer() { const L = this.L; if (L.phase === 1) { this.rf2(0.95, 1.05); if (L.ph1hit === 0) { this.ri2(0, 5); L.ph1hit++; } } }
+  onTouchPlayer() { const L = this.L; if (L.phase === 1) { this.rf2(0.95, 1.05); if (L.ph1hit === 0) { if (this.say(0x10ED, 5, 0)) L.ph1hit++; } } }
   ow() { const L = this.L;
-    if (L.phase === 1) { if (L.hits === 0) this.ri2(0, 5); if (L.hits + 1 < 5) { L.hits++; this.p1State(0xD); L.u4 = 0; } }
-    else if (L.phase === 2 && this.state !== 0x14) { if (L.u2 + 1 >= 3) { L.u2 = 0; if (L.hits === 0) this.ri2(0, 5); if (L.hits + 1 < 5) { L.hits++; this.p2State(0x14); } } else { L.u2++; this.p2State(0x13); } } }
+    if (L.phase === 1) { if (L.hits === 0) this.say(0x10F7, 5, 0x20); if (L.hits + 1 < 5) { L.hits++; this.p1State(0xD); L.u4 = 0; } }
+    else if (L.phase === 2 && this.state !== 0x14) { if (L.u2 + 1 >= 3) { L.u2 = 0; if (L.hits === 0) this.say(0x1110, 5, 0x20); if (L.hits + 1 < 5) { L.hits++; this.p2State(0x14); } } else { L.u2++; this.p2State(0x13); } } }
   die() { }
   preUpdate() { this.children = this.children.filter(c => !c.dead); const q = this.env.fbQueue; if (!q || !q.length) return;   // the spawn queue: fireballs / spells thrown last update
     for (const x of q) { this.rf2(0.95, 1.05); this.children.unshift(x[0] === 'fire' ? new Fireball(this, x[1], x[2], x[3]) : new GreenBlast(this, x[1], x[2], x[3])); } q.length = 0; }

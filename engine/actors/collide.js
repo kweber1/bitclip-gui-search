@@ -46,7 +46,7 @@ function touches(h, c, r) {
     const BM = h.bones ? h.bones() : null;
     if (BM) {   // animated (bkmodelunk14list_func_802EB8A0): each sphere's centre and an edge point go through its bone's matrix
       for (const s of H.sph) { const M = BM[s.bone]; const cc = M ? K.apply(M, s.c) : s.c, ee = M ? K.apply(M, [s.c[0] + s.r, s.c[1], s.c[2]]) : [s.c[0] + s.r, s.c[1], s.c[2]];
-        const rr2 = Math.hypot(ee[0] - cc[0], ee[1] - cc[1], ee[2] - cc[2]); if (rs + rr2 >= Math.hypot(cc[0] - p[0], cc[1] - p[1], cc[2] - p[2])) return s.v || 1; }
+        const rr2 = Math.hypot(ee[0] - cc[0], ee[1] - cc[1], ee[2] - cc[2]); if (rs + rr2 >= Math.hypot(cc[0] - p[0], cc[1] - p[1], cc[2] - p[2])) { if (typeof process !== 'undefined' && process.env.TOUCH_TRACE) console.log('  touch: sphere bone ' + s.bone + ' r ' + rr2.toFixed(1) + ' centre ' + cc.map(v => v.toFixed(1)) + ' point ' + p.map(v => v.toFixed(1)) + ' dist ' + Math.hypot(cc[0] - p[0], cc[1] - p[1], cc[2] - p[2]).toFixed(1)); return s.v || 1; } }
       const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], nrm = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
       for (const b of H.box) {   // bkmodelunk14list_func_802EAED4: the box (turned about its centre) moved by its bone; Banjo's sphere against its six faces
         const L = new BK.Mtx(); L.translate(b.c[0], b.c[1], b.c[2]); L.roll(b.rot[2]).pitch(b.rot[0]).yaw(b.rot[1]); L.translate(-b.c[0], -b.c[1], -b.c[2]); const M = BM[b.bone];
