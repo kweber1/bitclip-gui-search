@@ -68,6 +68,17 @@ class Mole extends Subaddie {   // Bottles
         if (prev && P.keys && P.keys.B && P.keys.B[2] === 1) { cutscene(env, 'bottles'); this.state = 2; this.hidden = false; } } }
     this.animStep(); }
 }
-const NPC = { 0x27A: Tiptup, 0x13A: MrVile, 0x138: MrVileGame, 0x37A: Mole };
+class ChoirTurtle extends Subaddie {   // src/BGS/ch/choirturtle.c: idles (random speed and start), squished when hit (its "ow"), back to idle; singing needs Tiptup's game
+  constructor(a, env) { super(Object.assign({}, a, { anims: [] }), env); this.name = 'choir turtle'; this.sk = new Skel(); this.vinit = false; this.n = 0; }
+  get hurtsPlayer() { return false; }
+  setNext(n) { if (n === 1) { this.sk.set(0x12D, 0.2, F(this.rand.f2(2.0, 2.5))); this.sk.setProgress(F(this.rand.f2(0, 1))); } if (n === 3) this.sk.set(0x12F, 0.1, 1.75); this.state = n; }
+  ow() { if (this.state !== 3) this.setNext(3); } die() { }
+  update() { if (!this.vinit) { this.vinit = true; this.n = 0; this.setNext(1); return this.fin(); } this.n++;
+    if ((this.state === 2 || this.state === 3) && this.sk.loops > 0) this.setNext(1); this.fin(); }
+  fin() { this.sk.update(this.env.dt); if (this.state === 3 && this.sk.crossed(0.9)) this.rand.f2(1.0, 1.2);   /* skeletalAnim_setCallback_1 at 0.9: the pop sound's pitch */ this.anim = { id: this.sk.id, t: this.sk.p, dur: this.sk.dur, stopped: false }; }
+  save() { const s = super.save(); s.sk = this.sk.save(); return s; }
+  restore(s) { const k = s.sk; super.restore(Object.assign({}, s, { sk: undefined })); this.sk = new Skel(); this.sk.restore(k); }
+}
+const NPC = { 0x27B: ChoirTurtle, 0x27C: ChoirTurtle, 0x27D: ChoirTurtle, 0x27E: ChoirTurtle, 0x27F: ChoirTurtle, 0x280: ChoirTurtle, 0x27A: Tiptup, 0x13A: MrVile, 0x138: MrVileGame, 0x37A: Mole };
 if (typeof module !== 'undefined' && module.exports) module.exports = { Tiptup, MrVile, MrVileGame, Mole, NPC }; else Object.assign(root, { Tiptup, MrVile, MrVileGame, Mole });
 })(typeof self !== 'undefined' ? self : this);

@@ -759,7 +759,8 @@ function acSpecial(vp) { acSnacker(vp); const ck = ckSim(); if (!ck) return; con
   const M = mdPose(d, A, st.p, from, ov); mdDraw(vp, d, G, M, st.pos, 0, 1, ix => st.sel[ix] ?? 1);
   if (!V3.trace && V3.playingLive !== false) requestAnimationFrame(() => { if (!V3.trace && V3.map === 0x0B) v3draw(); }); }
 // optional model parts per actor, as each actor's draw code sets them (modelRender_setAppendageVisibility); not listed = first choice shown
-const ACSEL = { 0x203: (a, ix) => ix >= 1 && ix <= 12 ? (ix === a.selector ? 1 : 0) : 1 };   // note door (lairspawnqueue.c chnotedoor_draw): only its own number
+const ACSEL = { 0x203: (a, ix) => ix >= 1 && ix <= 12 ? (ix === a.selector ? 1 : 0) : 1 };
+for (let id = 0x27B; id <= 0x280; id++) ACSEL[id] = (a, ix) => ix === 4 ? (a.marker | 0) - 0x19A : 1;   // the choir turtles' colour (chChoirTurtle_draw)   // note door (lairspawnqueue.c chnotedoor_draw): only its own number
 // seconds since each trace row's state began (for the animation clock)
 function bjSecs(tr, rate) { const out = new Float32Array(tr.length); const fps = rate === 30 ? 60 : 50; let t = 0; for (let i = 0; i < tr.length; i++) { if (i && tr[i][4] !== tr[i - 1][4]) t = 0; else if (i) t += (tr[i][6] || 2) / fps; out[i] = t; } return out; }
 async function v3room(map, ver) { if (V3.map === map && V3.ver === ver && V3.room) return; $('#v3msg').textContent = 'Loading the room (the first time its file is downloaded)…'; const d = await api('/api/roommap?map=' + map + '&ver=' + ver); const y0 = d.min[1], yr = (d.max[1] - d.min[1]) || 1;
