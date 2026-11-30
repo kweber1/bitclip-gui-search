@@ -4,6 +4,8 @@ W = (os.environ.get('C810_DIR') or os.path.join(os.path.dirname(os.path.abspath(
 P = [subprocess.Popen([node, 'camfilter.js', f, 'camf-%s-%d.txt' % (tag, k), str(k), str(n)], cwd=W, creationflags=NW | 0x00004000, stdout=open(os.path.join(W, 'camflog-%s-%d.txt' % (tag, k)), 'w'), stderr=subprocess.STDOUT) for k in range(n)]
 for p in P: p.wait()
 with open(os.path.join(W, 'camf-%s.txt' % tag), 'w') as o:
-    for k in range(n): o.write(open(os.path.join(W, 'camf-%s-%d.txt' % (tag, k))).read())
+    for k in range(n):
+        pf = os.path.join(W, 'camf-%s-%d.txt' % (tag, k))
+        if os.path.exists(pf): o.write(open(pf).read())   # a part writes nothing when the search had no candidates
 good = [l for l in open(os.path.join(W, 'camf-%s.txt' % tag)) if l.startswith('CLIP')]; tot = sum(1 for _ in open(os.path.join(W, 'camf-%s.txt' % tag)))
 print('sequences', tot, 'real-camera clips', len(good)); print(''.join(good[:60]))
