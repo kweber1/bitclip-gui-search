@@ -1,6 +1,6 @@
 // collide.js -- Claude 2026-11-30: Banjo touching actors, as the game does it each update (core2/ba/marker.c baMarker_update):
-//  * Banjo has two touch spheres (D_80363630: radius 32 and 28), at his model's reference points 1 and 2 -- or, when the model is not
-//    drawn, 75 and 33 above his feet (ba/model.c baModel_80292284). Not drawn here, so the second form is used (an approximation).
+//  * Banjo has two touch spheres (D_80363630: radius 32 and 28), at his model's reference points 1 and 2 (engine/actors/banjopose.js;
+//    ba/model.c baModel_80292284), or 75 and 33 above his feet when his model is not available.
 //  * An actor is touched (code_A5BC0.c func_803322F0) when its model has a hitbox list (BKModelUnk14List: boxes, cylinders, spheres;
 //    core2/code_637D0.c) and a sphere is inside one of them, or otherwise when the sphere is within the model's local_norm (times the
 //    actor's scale) of the model's centre point.
@@ -9,7 +9,7 @@
 //    (ba/marker.c baMarker_8028D7B8) and, for the actor, health per hit and which of its three collision scripts runs
 //    (code_9E370.c func_8032B5C0: 0 touch, 1 ow, 2 die).
 (function (root) {
-const BK = typeof require !== 'undefined' ? require('../bkcol.js') : root.BK; const K = typeof require !== 'undefined' ? require('./bkanim.js') : root.BKANIM;
+const BK = typeof require !== 'undefined' ? require('../bkcol.js') : root.BK; const K = typeof require !== 'undefined' ? require('./bkanim.js') : root.BKANIM; const BP = typeof require !== 'undefined' ? require('./banjopose.js') : root.BANJOPOSE;
 const TABLE = typeof require !== 'undefined' ? (() => { try { return require('../../research/actors/collision_table.json'); } catch (e) { return {}; } })() : (root.COLTABLE || {});
 const F = Math.fround;
 const SPHERES = [[75, 32], [33, 28]];
@@ -57,8 +57,9 @@ function touches(h, c, r) {
 function contacts(B, P) {
   if (!P) return; const env = B.env; if (env.iframes > 0) env.iframes = F(env.iframes - env.dt); if (P.state === 0xE || P.state === 0x56) env.iframes = F(0.6);
   if (P.state === 0x56) return;   // rebound_init: baMarker_collisionOff until rebound_end
-  const pp = P.pos.map(v => Math.trunc(v)); const done = new Set();
-  for (const [up, r] of SPHERES) { const c = [pp[0], pp[1] + up, pp[2]];
+  const pp = P.pos.map(v => Math.trunc(v)); const done = new Set(); const pts = BP ? BP.points(P) : null;
+  for (let si = 0; si < 2; si++) { const r = SPHERES[si][1];   // the marker sits at Banjo's position (whole units), its offset to the sphere centre is kept as s16
+    const c = pts ? [0, 1, 2].map(k => pp[k] + Math.trunc(pts[si][k] - P.pos[k])) : [pp[0], pp[1] + SPHERES[si][0], pp[2]];
     for (const h of B.list) { if (h.dead || h.collidable === false || done.has(h)) continue; if (!touches(h, c, r)) continue; done.add(h); resolve(B, P, h); } } }
 function resolve(B, P, h) {
   const env = B.env; if (h.filter && !h.filter(P)) return;

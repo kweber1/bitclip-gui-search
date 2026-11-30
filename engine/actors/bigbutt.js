@@ -4,15 +4,15 @@
 // slows down; touching Banjo while sliding fast and facing him = the attack (state 5). Hit once: ow (state 0xC); hit twice by a barge
 // etc. (collision table): knocked down (0xD, 0xE for 4 s, then gets up). Random numbers are drawn in the game's order, including the
 // sound pitches (crunch, moo, snort, slide) and the draw-time dust roll while eating (chbull_draw, when drawn: env.drawn(h), default yes).
-// Not modelled: territories (func_80329078 / func_803292E0: all open), the dust particles' own random numbers, Banjo under water.
+// Not modelled: the dust particles' own random numbers, Banjo under water.
 (function (root) {
 const F = Math.fround;
 const { Subaddie } = typeof require !== 'undefined' ? require('./subaddie.js') : root;
 class Bigbutt extends Subaddie {
   constructor(a, env) { super(a, env); this.active = 3200; this.name = a.id === 0xE ? 'small bull' : 'bigbutt'; this.inited = false; }
   newSpeed() { this.speed = F(this.rand.f2(3.5, 4.9)); }                                                                  // func_802C5E80
-  notice() { if (this.u38_31) { this.u38_31--; return; } if (this.nearActive(1200)) this.setState(8); }                 // func_802C5EB8
-  lose() { if (!this.nearActive(1200)) this.setStateDir(1, 0.16, 1); }                                                    // func_802C5F44
+  notice() { if (this.u38_31) { this.u38_31--; return; } if (this.nearActive(1200) && this.playerInTerr()) this.setState(8); }                 // func_802C5EB8
+  lose() { if (!this.nearActive(1200) || !this.playerInTerr()) this.setStateDir(1, 0.16, 1); }                                                    // func_802C5F44
   turnAway() { this.setState(2); this.newSpeed(); this.randYaw(this.yawIdeal, 135, 175); this.u38_31 = 150; }           // func_802C5F94
   moo() { if (this.atAnim(0.4) && this.rand.f() < 0.14) this.rand.f2(0.9, 1.1); }                                         // func_802C5FF8
   blocked() { return this.move(0) !== 0; }                                                                                 // !func_80329030
@@ -33,7 +33,7 @@ class Bigbutt extends Subaddie {
       case 2: this.moo(); this.turn(2); if (this.blocked() && this.facing(3)) this.randYaw(Math.trunc(this.yaw), 90, 150);
         if (!(g & 0xF)) this.randYaw(Math.trunc(this.yawIdeal), 10, 20);
         if (!(g & 7)) this.maybePos(1, 0.16, 0.02, 1);
-        if (!(g & 0xF) && this.maybe(3, 0.13)) this.speed = F(this.rand.f2(7.1, 8.4));
+        if (!(g & 0xF) && this.terrAhead(Math.trunc(this.yawIdeal), 150) && this.maybe(3, 0.13)) this.speed = F(this.rand.f2(7.1, 8.4));
         this.notice(); break;
       case 8: this.lose(); this.yawIdeal = F(this.yawToPlayer()); this.turn(4); if (this.facing(3)) this.setState(6); break;
       case 3: this.turn(3); if (this.blocked() && this.facing(3)) { this.randYaw(Math.trunc(this.yaw), 120, 180); this.setState(2); this.newSpeed(); }
@@ -43,11 +43,12 @@ class Bigbutt extends Subaddie {
         if (!this.facing(0x21)) this.setState(8);
         this.lose();
         if (this.atAnim(0.35)) { this.rand.f(); this.u10_12--; }   // snort, pitch randf()/10 + 1
+        if (!this.terrAhead(Math.trunc(this.yaw), 20)) this.turnAway();
         if (this.u10_12 === 0 || (this.u10_12 < 3 && this.nearActive(300))) { this.setState(9); this.speed = F(13); }
         break;
       case 9: this.speed = F(this.speed + 0.15); if (30 < this.speed) this.speed = F(30);
         this.yawIdeal = F(this.yawToPlayer()); this.turn(9); if (this.blocked()) this.turnAway();
-        if (this.nearActive(320)) { A.once = true; this.setState(4); this.speed = F(this.speed + 5.7); this.rand.f(); }   // slide sound volume randf()*0.1 - 0.05 + 1
+        if (this.nearActive(320)) { if (this.terrAhead(Math.trunc(this.yawIdeal), 200)) { A.once = true; this.setState(4); this.speed = F(this.speed + 5.7); this.rand.f(); } else this.turnAway(); }   // slide sound volume randf()*0.1 - 0.05 + 1
         break;
       case 4: if (A.t < 0.99) { this.yawIdeal = F(this.yawToPlayer()); this.turn(1); } this.move(0);
         if (0.99 <= A.t) { this.speed = F(Math.max(0, this.speed - (this.nearActive(250) ? 0.8 : 1.2))); if (this.speed === 0) { A.once = false; this.setStateDir(1, 0.65, 1); } }

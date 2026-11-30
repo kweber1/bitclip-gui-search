@@ -1,7 +1,7 @@
 // subaddie.js -- Claude 2026-11-30: what every simple enemy shares in the game (src/core2/code_9E370.c "subaddie" and code_A4D00.c movement):
 // state + animation from the ActorInfo animation list, the random-chance state changes and random yaw picks (through the game's random
 // generator, in the game's order), turning (func_80328DCC), distance tests, "animation is at" tests, and the movement steps of
-// func_8032CA80 (forward along yaw, fall onto the map floor; walls: one moving-sphere test, simplified; territories: not read yet).
+// func_8032CA80 (forward along yaw, fall onto the map floor; walls: one moving-sphere test, simplified; territories: gccube.c lists from the setup, tools/room_actors.js).
 // Subclasses (humanoid.js, crab.js, termite.js) port each actor's own update function.
 (function (root) {
 const F = Math.fround;
@@ -17,6 +17,16 @@ class Subaddie {
     this.u38_31 = 0; this.u38_0 = false; this.u10_12 = 0; this.u170 = F(-10); this.lifetime = 0; this.anims = a.anims || []; this.radius = F(a.radius || 50); this.vel = [0, 0, 0];
     this.anim = { id: 0, dur: 1, t: 0, once: false, stopped: false, dir: 1 }; this.soundT = 0; this.setAnimForState(this.state, true); this.dead = false; }
   get rand() { return this.env.rand; }
+  // territories (gccube.c): t25 = list + 1 (0 = none), t18 = circle + 1; set at spawn for actors with ACTOR_FLAG_UNKNOWN_0
+  terrIndex(p, list, circle) { const T = this.env.terr && this.env.terr[list]; if (!T) return -1; const C = T.c;   // func_80307258
+    const inC = c => F(F(F(p[0] - c[0]) * F(p[0] - c[0])) + F(F(p[2] - c[2]) * F(p[2] - c[2]))) < c[3] * c[3]; if (C[circle] && inC(C[circle])) return circle;
+    for (let i = 0; i < C.length; i++) if (inC(C[i])) return i; return -1; }
+  spawnTerr(p) { const L = this.env.terr || []; this.t25 = 0; this.t18 = 0;   // actor_new with ACTOR_FLAG_UNKNOWN_0: func_80306DDC + func_80307258
+    for (let i = 0; i < L.length && !this.t25; i++) for (const c of L[i].c) if (c[1] - 150 < p[1] && p[1] < c[1] + 150 && (p[0] - c[0]) ** 2 + (p[2] - c[2]) ** 2 < c[3] * c[3]) { this.t25 = i + 1; break; }
+    if (this.t25) this.t18 = this.terrIndex(p.map(F), this.t25 - 1, 0) + 1; }
+  ahead(yaw, dist) { const a = F((yaw - 90) * Math.PI / 180); return [F(this.pos[0] + F(dist * Math.cos(a))), this.pos[1], F(this.pos[2] - F(dist * Math.sin(a)))]; }   // func_80328478
+  terrAhead(yaw, dist) { return !this.t25 || this.terrIndex(this.ahead(yaw, dist), this.t25 - 1, this.t18 - 1) !== -1; }     // func_80329078
+  playerInTerr() { return !this.t25 || this.terrIndex(this.env.player, this.t25 - 1, this.t18 - 1) !== -1; }                 // func_803292E0
   setAnimForState(s, start) { const A = this.anims[s]; if (A && A[0]) { this.anim.id = A[0]; this.anim.dur = A[1]; this.anim.stopped = false; this.anim.dir = 1; if (start) this.anim.t = 0; } else this.anim.stopped = true; }   // __subaddie_set_state (direction forwards)
   setState(s) { this.state = s; this.setAnimForState(s, true); }                                                                   // subaddie_set_state
   setStateDir(s, t, dir = -1) { this.state = s; this.setAnimForState(s, false); this.anim.t = F(t); if (dir !== -1) this.anim.dir = dir; this.soundT = F(t); }                     // subaddie_set_state_with_direction
@@ -40,11 +50,16 @@ class Subaddie {
     if (R[1] && W) { const h = F(this.radius / 3); const s = [this.pos[0], F(this.pos[1] + h), this.pos[2]], e = [this.pos[0], F(this.pos[1] + this.u170), this.pos[2]], n = [0, 0, 0];
       const dt = this.env.dt; this.u170 = (-h < F(dt * F(this.u170 * 40))) ? F(dt * F(this.u170 * 40)) : F(-h);
       const t = W.mapLine ? W.mapLine(s, e, n, 0x5E0000) : null; if (t) { this.u170 = F(-10); this.pos[0] = e[0]; this.pos[1] = e[1]; this.pos[2] = e[2]; } else this.pos[1] = F(Math.max(-100000, this.pos[1] + this.u170)); }
-    if (R[3] && W && W.moving_sphere) { const r = this.radius, p1 = [old[0], F(old[1] + r), old[2]], p2 = [this.pos[0], F(this.pos[1] + r), this.pos[2]], n = [0, 0, 0];
+    const wallsHere = !this.t25 || !!((this.env.terr[this.t25 - 1] || { c: [] }).c[this.t18 - 1] || [])[4];   // func_8032C280 (func_80307390)
+    if (R[3] && wallsHere && W && W.moving_sphere) { const r = this.radius, p1 = [old[0], F(old[1] + r), old[2]], p2 = [this.pos[0], F(this.pos[1] + r), this.pos[2]], n = [0, 0, 0];
       const t = W.moving_sphere(p1, p2, r, n, 3, 0x5E0000); if (t && Math.abs(n[1]) < 0.7) { this.pos[0] = p2[0]; this.pos[2] = p2[2]; flags |= 8; } }
+    if (R[5] && this.t25) { const k = this.terrIndex(this.pos, this.t25 - 1, this.t18 - 1); if (k === -1) { this.pos = old.slice(); flags |= 0x20; } else this.t18 = k + 1; }   // func_8032C79C: stay inside the territory
     return flags; }
   // the game's actor loop (func_803268B4): AI when Banjo is within the ActorInfo activity distance, then the animation timer
-  update() { if (this.dead) return; if (this.active && !this.near(this.active)) { this.animStep(); return; } this.steps(); this.soundT = this.anim.t; this.animStep(); }
+  // the game's actor loop (func_803268B4): the AI runs on an actor's first update, and after that only while Banjo is within its activity
+  // distance (ActorInfo unk18) and "active" (func_8028F098: not being hurt, talking, dying, jiggy / note-door dances); the animation always runs
+  update() { if (this.dead) return; const run = !this.active || !this.seen || this.nearActive(this.active); this.seen = true;
+    if (run) { this.steps(); this.soundT = this.anim.t; } this.animStep(); }
   steps() { }
   animStep() { const a = this.anim; if (a.stopped || !(a.dur > 0)) return; let d = F(this.env.dt / a.dur); if (a.dir === 0) d = -d; let t = F(a.t + d);   // anctrl looped / once updates
     if (a.once) { if (t < 0) { t = 0; a.stopped = true; } else if (t > 0.999999) { t = F(0.9999989867210388); a.stopped = true; } } else { if (t < 0) t = F(t + 1); t = F(t - Math.trunc(t)); } a.t = t; }
@@ -54,7 +69,7 @@ class Subaddie {
   get hurtsPlayer() { return true; }
   // the actor as a savestate has it (bkstate.js actors[]): positions, state, counters, animation
   fromGame(g) { this.pos = g.pos.map(F); this.yaw = F(g.yaw); this.yawIdeal = F(g.yawIdeal); this.state = g.state; this.speed = F(g.speed); this.u38_31 = g.u38_31; this.u38_0 = !!g.u38_0; this.u10_12 = g.u10_12;
-    this.lifetime = F(g.lifetime); this.soundT = F(g.soundT); this.vel = g.vel.map(F); this.health = [g.health[0], g.health[1], g.u166]; this.collidable = !!g.collidable; if (g.marker) this.markerId = g.marker; this.inited = !!g.initialized;
+    this.lifetime = F(g.lifetime); this.soundT = F(g.soundT); if (g.t25 != null) { this.t25 = g.t25; this.t18 = g.t18; } this.vel = g.vel.map(F); this.health = [g.health[0], g.health[1], g.u166]; this.seen = true; this.collidable = !!g.collidable; if (g.marker) this.markerId = g.marker; this.inited = !!g.initialized;
     if (g.anim && g.anim.t != null) { const A = this.anim; A.id = g.anim.id; A.t = F(g.anim.t); A.dur = F(g.anim.dur); A.once = g.anim.type === 1; A.stopped = g.anim.type === 3; A.dir = g.anim.dir ? 1 : 0; } }
   save() { const s = {}; for (const k of Object.keys(this)) { if (k === 'env' || k === 'anims' || k === 'T') continue; const v = this[k]; s[k] = Array.isArray(v) ? v.slice() : (v && typeof v === 'object') ? Object.assign({}, v) : v; } return s; }
   restore(s) { for (const k in s) { const v = s[k]; this[k] = Array.isArray(v) ? v.slice() : (v && typeof v === 'object') ? Object.assign({}, v) : v; } }

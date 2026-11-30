@@ -8,8 +8,7 @@
 // (func_80328DCC), timers (unk38_31, globalTimer masks), animation timers and "animation is at" tests, distances (900 to notice
 // Banjo, 250 to charge), forward step, the floor fall (map collision only, filter 0x5E0000).
 // Simplified (not exact yet): wall contact (func_8032BD88 slides a sphere through three passes; here one moving-sphere test),
-// territories (setup volumes, func_80307258: not read yet, so they roam freely), bumping into each other (func_8032C9C0), hits and
-// deaths (Banjo attacking them), the collision radius (taken from the model's size), sound effects (no effect on movement).
+// bumping into each other (func_8032C9C0). Hits and deaths: engine/actors/collide.js. Sound effects have no effect on movement.
 (function (root) {
 const F = Math.fround;
 const { Subaddie } = typeof require !== 'undefined' ? require('./subaddie.js') : root;
@@ -41,16 +40,17 @@ class Humanoid extends Subaddie {
       case ST.IDLE8: this.turn(6); if (this.facing(3)) { let t = this.anim.t + 0.0333; if (t >= 1) t -= 1; this.setStateDir(ST.IDLE2, F(t)); this.yawIdeal = this.yaw; this.newSpeed(); } break;
       case ST.IDLE2: this.turn(2);
         if (this.u38_31 === 0) { if (!(g & 0xF)) this.randYaw(Math.trunc(this.yawIdeal), 0xA, 0x14); if (!(g & 7)) this.maybe(ST.IDLE1, 0.02);
-          if (!(g & 0xF) /* && func_80329078: territory ahead (all open here) */) { if (this.maybe(ST.RANDOM_CHASE, 0.13)) this.speed = F(this.rand.f2(this.T.unk8, this.T.unk9)); }
-          if (this.nearActive(900)) this.setState(ST.TURN); }
+          if (!(g & 0xF) && this.terrAhead(Math.trunc(this.yawIdeal), 0x96)) { if (this.maybe(ST.RANDOM_CHASE, 0.13)) this.speed = F(this.rand.f2(this.T.unk8, this.T.unk9)); }
+          if (this.nearActive(900) && this.playerInTerr()) this.setState(ST.TURN); }
         this.stepMove(); break;
-      case ST.TURN: if (!this.nearActive(900)) this.setState(ST.IDLE1); this.yawIdeal = F(this.yawToPlayer()); this.turn(4); if (this.facing(3)) { this.u10_12 = this.T.alert; this.setState(ST.ALERT); } break;
-      case ST.RANDOM_CHASE: this.turn(3); if (!(g & 0xF) && this.maybe(ST.IDLE2, 0.08)) this.newSpeed(); if (this.nearActive(900)) this.setState(ST.TURN); this.stepMove(); break;
+      case ST.TURN: if (!this.nearActive(900) || !this.playerInTerr()) this.setState(ST.IDLE1); this.yawIdeal = F(this.yawToPlayer()); this.turn(4); if (this.facing(3)) { this.u10_12 = this.T.alert; this.setState(ST.ALERT); } break;
+      case ST.RANDOM_CHASE: this.turn(3); if (!(g & 0xF) && this.maybe(ST.IDLE2, 0.08)) this.newSpeed(); if (this.nearActive(900) && this.playerInTerr()) this.setState(ST.TURN); this.stepMove(); break;
       case ST.ALERT: if (this.u10_12 < this.T.alert) this.anim.dur = F(this.anims[4][1] - (this.T.alert - this.u10_12) * 0.1);
-        this.yawIdeal = F(this.yawToPlayer()); if (!this.facing(0x21)) this.setState(ST.TURN); if (!this.nearActive(900)) this.setState(ST.IDLE1);
+        this.yawIdeal = F(this.yawToPlayer()); if (!this.facing(0x21)) this.setState(ST.TURN); if (!this.nearActive(900) || !this.playerInTerr()) this.setState(ST.IDLE1);
         if (this.atAnim(0.5) && this.u10_12) this.u10_12--;
         if (this.u10_12 === 0 || (this.u10_12 < this.T.alert && this.nearActive(0xFA))) { this.setState(ST.CHASE); this.speed = F(this.T.unkA); this.u38_31 = 0; }
-        break;   // (func_80329078 territory ahead: always open here)
+        if (!this.terrAhead(Math.trunc(this.yaw), 0x14)) this.turnAround();
+        break;
       case ST.CHASE: if (this.u38_31 === 0 && (g & 0xF) === 9) this.yawIdeal = F(this.yawToPlayer()); this.turn(this.T.unkB); this.stepMove(); break;
       case ST.DIE: if (this.anim.stopped) this.dead = true; break;   // func_80326310: removed when the animation ends
       case ST.INVULN: if (this.lifetime > 0) { this.lifetime = F(this.lifetime - this.env.dt); break; } this.setStateDir(ST.EXIT_INVULN, 0); this.anim.once = true; break;

@@ -75,3 +75,15 @@ running matched exactly (position, facing, state) for 17 updates, up to its firs
 every update for things not simulated (particles, sounds, other actors), so random decisions cannot follow the game's own draws: within the
 tool they are repeatable from the chosen seed, but they are not the game's. Everything between random decisions (movement, turning,
 falling, timers, animation) follows the game's code.
+
+### Second round (2026-11-30): territories, Banjo's model points, enemies waiting while Banjo is hurt
+- Territories (where each enemy may walk and where it watches for Banjo) are now read from the setup like the game builds them
+  (`tools/room_actors.js`); every actor's territory and circle number matched the savestate's own values in Mumbo's Mountain.
+- Enemies see Banjo at his model's reference point (`engine/actors/banjopose.js`), and his two touch spheres sit at his model's
+  points too; a savestate start now also takes Banjo's own animation phase (`bkstate.js` anim, PAL 0x37C8F0).
+- While Banjo is hurt (and while talking, dying, dancing for a jiggy or note door) the enemies' AI waits and only their animation runs,
+  as in the game (func_8028F098).
+- BizHawk check, Bigbutt charging Banjo from 1000 units (`work/mm-bull2.State`): position exact for 9 updates, then the bull's facing
+  is 1 degree off on some updates (where Banjo's model point lands differs by under half a unit, so the whole-degree facing rounds
+  the other way); it still reaches Banjo on the same update, 2 units from the game's place, hits him, and waits in its attack while
+  he is knocked back, like the game. Banjo's knockback matched to 0.2 units.

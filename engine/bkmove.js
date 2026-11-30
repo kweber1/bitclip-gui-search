@@ -112,6 +112,8 @@ class Player {
     this.keys = { A: [0, 1], B: [0, 1], Z: [0, 1], Cl: [0, 1], Cr: [0, 1], R: [0, 1] }; // [held count, released count]; Cl = C-Left
     this.timers = new Float32Array(8); this.timersLast = new Float32Array(8);
     this.anim = new AnimCtrl(); this.anim.play(0x6F, 5.5, ONCE);
+    if (o.anim && o.anim.t != null && o.anim.id) { const A = this.anim, g = o.anim; A.id = g.id; A.anim = F(g.t); A.timer = F(g.prev); A.dur = F(g.dur); A.sub0 = F(g.sub[0]); A.sub1 = F(g.sub[1]); A.start = F(g.start); A.dir = g.dir ? 1 : 0; A.def = !!g.def;   // the savestate's own animation (bkstate.js anim)
+      A.type = g.type === 1 ? ONCE : g.type === 3 ? STOPPED : LOOP; }
     this.grounded = o.grounded ?? true; this.stable = this.grounded; this.floorType = this.grounded ? 2 : 1; this.holdCounter = 0;
     this.tracker = new BK.Tracker({ unk28: this.pos, mode: o.trackerMode ?? 2 }); if (o.trackerMode === 1) this.tracker.set_mode(1); /* 1 = fresh tracker (finds water above) */ this.slopeTimer = 0; this.stateTimer5 = 0; this.stateTimer6 = 0;
     this.fallStart = this.pos.slice(); this.fallState = 0; this.dpos = [0, 0, 0];

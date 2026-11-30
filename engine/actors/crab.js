@@ -1,7 +1,7 @@
 // crab.js -- Claude 2026-11-30: Snippets (Treasure Trove Cove, Clanker's Cavern), black Snippet, Mutie Snippets; ported from the
 // decompilation's src/core2/ch/crab.c (chCrab_update). States: 1 idle, 2 wander, 3 turn to Banjo, 4 charge, 5 upside down,
 // 6 flipping over, 7 flipping back. Notices Banjo within 1500 (after its 150-update cool-down), charges at 12 per update, turns away
-// (135-175 deg) when it hits a wall or touches Banjo while facing him. Same simplifications as subaddie.js (walls, territories).
+// (135-175 deg) when it hits a wall or touches Banjo while facing him. Same simplifications as subaddie.js (walls).
 // Not simulated: the black Snippet waiting for the castle code, Mutie Snippet dialogs, being flipped by Banjo.
 (function (root) {
 const F = Math.fround;
@@ -11,7 +11,7 @@ class Crab extends Subaddie {
   constructor(a, env) { super(a, env); this.active = 2500; this.black = a.id === 0xF2; this.name = TYPES[a.id]; }
   newSpeed() { this.speed = F(this.rand.f2(1.5, 2.3)); }                                                                    // __chCrab_802CB040
   notice() { if (this.black && !this.env.castleCode) return; if (this.u38_31) { this.u38_31--; return; }                     // __chCrab_802CB078
-    if (this.nearActive(1500)) { this.speed = 0; this.setState(3); } }
+    if (this.nearActive(1500) && (this.black || this.playerInTerr())) { this.speed = 0; this.setState(3); } }
   turnAway() { this.setState(2); this.newSpeed(); this.randYaw(this.yawIdeal, 135, 175); this.u38_31 = 150; }               // __chCrab_802CB140
   onTouchPlayer() { if (this.state === 4 && this.facingYaw(80, this.yawToPlayer())) { this.turnAway(); this.setState(1); } }   // __chCrab_touch
   get hurtsPlayer() { return this.state >= 1 && this.state <= 4; }

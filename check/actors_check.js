@@ -19,7 +19,7 @@ const hf = (h) => { const b = Buffer.alloc(4); b.writeUInt32BE(parseInt(h, 16) >
   const h = '0x' + map.toString(16).toUpperCase().padStart(2, '0'); const R = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'actors', h + '.json'), 'utf8'));
   const A = MA.attach(world, map, R, { globalTimer: (st.gtimer + 1) | 0, state: st.actors }); if (!A) { console.log('no simulated actors in this room'); return; }
   const sim = A.baddies.filter(b => !b.absent); const gi = new Map(); for (const b of sim) { const g = st.actors.find(x => x.id === b.id && Math.abs(x.pos[0] - b.pos[0]) < 0.01 && Math.abs(x.pos[2] - b.pos[2]) < 0.01); if (g) gi.set(b, g.index); }
-  const P = new BM.Player(world, { map, pos: st.pos, vel: st.vel, yaw: st.yaw, cam: st.camYaw, version: st.version, grounded: true, gtimer: st.gtimer + 1, trackerRaw: st.tracker || undefined });
+  const P = new BM.Player(world, { map, pos: st.pos, vel: st.vel, yaw: st.yaw, cam: st.camYaw, version: st.version, grounded: true, gtimer: st.gtimer + 1, trackerRaw: st.tracker || undefined, anim: st.anim || undefined });
   const stat = new Map(sim.map(b => [b, { ok: 0, n: 0, first: null }])); let last = rows[0], updates = 0;
   for (let k = 1; k < rows.length; k++) { const row = rows[k]; if (row.upd === last.upd) continue; const frames = row.fr - last.fr; last = row; P.step({}, frames); updates++;
     for (const b of sim) { const g = row.act[gi.get(b)]; const s = stat.get(b); if (!g || g.id !== b.id) continue; s.n++;

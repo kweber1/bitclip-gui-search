@@ -22,6 +22,15 @@ for (const e of actors) if (!e.anim && EXTRA[e.id]) { e.anim = EXTRA[e.id][0]; e
 const special = []; if (map === 0x0B) { const C = require(path.join(ROOT, 'engine', 'actors', 'clanker.js')).Clanker; const m = A.model(C.MODEL); const meet = S.nodes.find(n => n.actor === 0x3B);
   if (m) { models[C.MODEL] = m; for (const id of C.ANIMS) { const x = A.anim(id); if (x) anims[id] = x; } special.push({ kind: 'clanker', model: C.MODEL, meet: meet ? meet.pos : null }); } }
 const od = path.join(ROOT, 'data', 'actors'); fs.mkdirSync(od, { recursive: true }); const h = map.toString(16).toUpperCase().padStart(2, '0');
-fs.writeFileSync(path.join(od, '0x' + h + '.json'), JSON.stringify({ map, actors, models, anims, special }));
+// enemy territories (gccube.c func_803062D0): category-7 nodes of every cube, cubes in the game's array order (x fastest, then y, then z),
+// each circle joins an earlier list of the same group it overlaps (func_803065E4), then overlapping lists of a group are merged and empty
+// ones removed (__code7AF80_concatElementsAndRemoveEmpty). Circle = [x, y, z, radius, flag (NodeProp pad10_7: walls are tested inside it)].
+const territories = (() => { const ns = S.nodes.map((n, i) => [n, i]).filter(([n]) => n.cat === 7 && n.cube).sort((a, b) => a[0].cube[2] - b[0].cube[2] || a[0].cube[1] - b[0].cube[1] || a[0].cube[0] - b[0].cube[0] || b[1] - a[1]).map(x => x[0]);   // in a cube, actors, paths, boundaries ... are stored from the end backwards (code_A5BC0.c __codeA5BC0_initPropPointerForCube)
+  const L = []; const ov = (A, p, r) => A.c.some(c => (p[0] - c[0]) ** 2 + (p[2] - c[2]) ** 2 < (r + c[3]) ** 2);
+  for (const n of ns) { const c = [n.pos[0], n.pos[1], n.pos[2], n.sel, n.p7]; const hit = L.find(A => A.g === n.actor && ov(A, c, c[3])); if (hit) hit.c.push(c); else L.push({ g: n.actor, c: [c] }); }
+  for (let a = 0; a < L.length; a++) for (let b = a + 1; b < L.length; b++) { const A = L[a], B = L[b]; if (A.g !== B.g || !A.c.length || !B.c.length) continue;
+    if (A.c.some(x => B.c.some(y => (x[0] - y[0]) ** 2 + (x[2] - y[2]) ** 2 < (x[3] + y[3]) ** 2))) { A.c = A.c.concat(B.c); B.c = []; b = a; } }
+  return L.filter(A => A.c.length); })();
+fs.writeFileSync(path.join(od, '0x' + h + '.json'), JSON.stringify({ map, actors, models, anims, special, territories }));
 console.log('room 0x' + h + ': ' + actors.length + ' actors (' + actors.filter(a => a.model).length + ' with a model), ' + Object.keys(models).length + ' models, ' + Object.keys(anims).length + ' animations -> data/actors/0x' + h + '.json');
 const c = {}; for (const a of actors) c[a.name] = (c[a.name] || 0) + 1; console.log(Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 25).map(([k, v]) => v + ' ' + k).join(', '));
