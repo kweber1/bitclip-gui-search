@@ -79,8 +79,15 @@ const skel = { scale: ANL ? f32(ANL) : 1, bones: [] }; if (ANL) for (let i = 0; 
     for (let k = 0; k < nt; k++) { const b = t0 + 12 * k; tris.push([i16(b), i16(b + 2), i16(b + 4), i16(b + 6), i32(b + 8)]); }
     col = { vertex_header: [i16(VL), i16(VL + 2), i16(VL + 4), i16(VL + 6), i16(VL + 8), i16(VL + 10), i16(VL + 12), i16(VL + 14), i16(VL + 16), i16(VL + 18), nv, i16(VL + 0x16)], vertices: verts, collision: { header: h, cells, triangles: tris } }; }
   let animVerts = null; if (AV) { animVerts = []; const n = i16(AV); let q = AV + 4; for (let k = 0; k < n; k++) { const c = [i16(q), i16(q + 2), i16(q + 4)], m = B.readInt8(q + 6), cnt = B[q + 7]; const L = []; for (let j = 0; j < cnt; j++) L.push(i16(q + 8 + 2 * j)); animVerts.push([c, m, L]); q += 8 + 2 * cnt; } }
+  // hitboxes (core2/model.h BKModelUnk14List): the boxes, cylinders and spheres that core2/code_637D0.c tests Banjo's touch spheres
+  // against (code_A5BC0.c func_803322F0 -> func_80330974). r0 = bounding radius (unk6, 0 = none); each part has the value it returns.
+  let hit = null; const HL = i32(0x14);
+  if (HL) { const n0 = i16(HL), n1 = i16(HL + 2), n2 = i16(HL + 4); hit = { r0: i16(HL + 6), box: [], cyl: [], sph: [] }; let q = HL + 8;
+    for (let k = 0; k < n0; k++, q += 0x18) hit.box.push({ min: [i16(q), i16(q + 2), i16(q + 4)], max: [i16(q + 6), i16(q + 8), i16(q + 10)], c: [i16(q + 12), i16(q + 14), i16(q + 16)], rot: [B[q + 18] * 2, B[q + 19] * 2, B[q + 20] * 2], v: B[q + 21], bone: B.readInt8(q + 22) });
+    for (let k = 0; k < n1; k++, q += 0x10) hit.cyl.push({ r: i16(q), h: i16(q + 2), c: [i16(q + 4), i16(q + 6), i16(q + 8)], rot: [B[q + 10] * 2, B[q + 11] * 2, B[q + 12] * 2], v: B[q + 13], bone: B.readInt8(q + 14) });
+    for (let k = 0; k < n2; k++, q += 0x0C) hit.sph.push({ r: i16(q), c: [i16(q + 2), i16(q + 4), i16(q + 6)], v: B[q + 8], bone: B.readInt8(q + 9) }); }
   const vhdr = VL ? [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22].map(k => i16(VL + k)) : null;   // BKVertexList header: min, max, centre, local_norm, count, global_norm
-  return { textures: texData, verts: outV, groups: [...groups.values()], conds, skel, refs, col, animVerts, vhdr, tris: [...groups.values()].reduce((s, g) => s + g.idx.length / 3, 0), headerTris: u16(0x30) }; }
+  return { textures: texData, verts: outV, groups: [...groups.values()], conds, skel, refs, col, hit, animVerts, vhdr, tris: [...groups.values()].reduce((s, g) => s + g.idx.length / 3, 0), headerTris: u16(0x30) }; }
 function anim(id) { const b = asset(id); if (!b || b.length < 8) return null; try { const first = b.readInt16BE(0), last = b.readInt16BE(2), n = b.readInt16BE(4); let p = 8; const el = [];
     for (let k = 0; k < n; k++) { const h = b.readUInt16BE(p), cnt = b.readInt16BE(p + 2); p += 4; const keys = []; for (let j = 0; j < cnt; j++, p += 4) { const f = b.readUInt16BE(p); keys.push([f >> 15, (f >> 14) & 1, f & 0x3FFF, b.readInt16BE(p + 2)]); } el.push([h >> 4, h & 15, keys]); }
     if (p > b.length) return null; return { first, last, el }; } catch (e) { return null; } }

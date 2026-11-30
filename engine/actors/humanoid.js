@@ -17,7 +17,7 @@ const ST = { IDLE1: 1, IDLE2: 2, RANDOM_CHASE: 3, ALERT: 4, DIE: 5, TURN: 6, CHA
 const TYPES = {   // actor id -> numbers from its _initialize (Humanoid_Baddies_Actor local unk0..unkB, yaw = alert count)
   0x006: { name: 'grublin', unk0: 1.5, unk4: 2.3, unk8: 5, unk9: 7, alert: 2, unkA: 9, unkB: 9, active: 2500 },
   0x367: { name: 'gruntling red', b: 2 }, 0x3BF: { name: 'gruntling blue', b: 1 }, 0x3C0: { name: 'gruntling black', b: 0 } };
-for (const k of [0x367, 0x3BF, 0x3C0]) { const t = TYPES[k], b = t.b; Object.assign(t, { unk0: 5 - b, unk4: 8 - b * 2, unk8: 6 - b, unk9: 0xC - b * 2, unkA: 0x10 - b * 3, unkB: 8 - b, alert: 1, active: 2500 }); }
+for (const k of [0x367, 0x3BF, 0x3C0]) { const t = TYPES[k], b = t.b; Object.assign(t, { owTurns: true, unk0: 5 - b, unk4: 8 - b * 2, unk8: 6 - b, unk9: 0xC - b * 2, unkA: 0x10 - b * 3, unkB: 8 - b, alert: 1, active: 2500 }); }
 class Humanoid extends Subaddie {
   // a = { id, pos, yaw, anims: [[asset, duration], ...] (ActorInfo animation list), start (state), radius }
   constructor(a, env) { super(a, env); const T = TYPES[a.id]; if (!T) throw new Error('not a humanoid baddie: 0x' + a.id.toString(16)); this.T = T; this.active = T.active; }
@@ -25,6 +25,8 @@ class Humanoid extends Subaddie {
   turnAround() { this.setState(ST.IDLE2); this.newSpeed(); this.randYaw(this.yawIdeal, Math.trunc(this.yaw + 160) % 360, Math.trunc(this.yaw + 200) % 360); this.u38_31 = 90; }   // func_802DAE40
   onTouchPlayer() { if (this.state === ST.CHASE && this.speed >= 3 && this.facingYaw(80, this.yawToPlayer())) this.turnAround(); }   // func_802DB440
   get hurtsPlayer() { return this.state !== ST.DIE && this.state !== ST.INVULN; }
+  ow() { if (this.T.owTurns) this.turnAround(); }                                                    // humanoidBaddie_ow (Gruntlings; Grublins have none)
+  die() { this.setStateDir(ST.DIE, 0); this.anim.once = true; this.collidable = false; }             // chGrublin_die / chGruntling_die
   // func_802DAFBC: move, and turn away from what it ran into
   stepMove() { let t = this.anim.t + 0.0333; if (t >= 1) t -= 1; const f = this.move(0x11); if (this.u38_31 === 0 && this.u38_0) this.u38_0 = false; if (f === 0 || this.u38_0) return false;
     if (f & 4) { /* another baddie: not simulated */ }
@@ -48,6 +50,7 @@ class Humanoid extends Subaddie {
         if (this.u10_12 === 0 || (this.u10_12 < this.T.alert && this.nearActive(0xFA))) { this.setState(ST.CHASE); this.speed = F(this.T.unkA); this.u38_31 = 0; }
         break;   // (func_80329078 territory ahead: always open here)
       case ST.CHASE: if (this.u38_31 === 0 && (g & 0xF) === 9) this.yawIdeal = F(this.yawToPlayer()); this.turn(this.T.unkB); this.stepMove(); break;
+      case ST.DIE: if (this.anim.stopped) this.dead = true; break;   // func_80326310: removed when the animation ends
       case ST.INVULN: if (this.lifetime > 0) { this.lifetime = F(this.lifetime - this.env.dt); break; } this.setStateDir(ST.EXIT_INVULN, 0); this.anim.once = true; break;
       case ST.EXIT_INVULN: if (this.anim.stopped) { this.setStateDir(ST.IDLE2, 0); this.anim.once = false; } break; } }
 }

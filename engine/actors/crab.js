@@ -15,13 +15,16 @@ class Crab extends Subaddie {
   turnAway() { this.setState(2); this.newSpeed(); this.randYaw(this.yawIdeal, 135, 175); this.u38_31 = 150; }               // __chCrab_802CB140
   onTouchPlayer() { if (this.state === 4 && this.facingYaw(80, this.yawToPlayer())) { this.turnAway(); this.setState(1); } }   // __chCrab_touch
   get hurtsPlayer() { return this.state >= 1 && this.state <= 4; }
+  ow() { this.lifetime = F(3); this.setState(6); this.anim.once = true; if (this.markerId === 0x13) this.markerId = 0x16B; if (this.markerId === 0xDD) this.markerId = 0xDE; }   // __chCrab_ow: flipped over
+  die() { this.lifetime = F(5); this.collidable = false; this.dead = true; }                                                             // __chCrab_die (despawns)
+  filter() { return !(this.black && !this.env.castleCode); }                                                                              // __chCrab_802CB76C
   steps() { const row = this.black ? 0xD : 0;
     switch (this.state) {
       case 1: if (this.maybe(2, 0.03)) this.newSpeed(); this.notice(); break;
       case 2: this.turn(1); if (this.move(row) && this.facing(3)) this.randYaw(Math.trunc(this.yaw), 90, 150); this.maybePos(1, 0, 0.0075); this.notice(); break;
       case 3: this.yawIdeal = F(this.yawToPlayer()); this.turn(4); if (this.facing(3)) { this.setState(4); this.speed = F(12); } break;
       case 4: if ((this.env.globalTimer & 0xF) === 9) this.yawIdeal = F(this.yawToPlayer()); this.turn(7); if (this.move(row)) this.turnAway(); break;
-      case 5: this.lifetime = F(Math.max(0, this.lifetime - this.env.dt)); if (this.lifetime === 0) { this.setState(7); this.anim.once = true; } break;
+      case 5: this.lifetime = F(Math.max(0, this.lifetime - this.env.dt)); if (this.lifetime === 0) { this.setState(7); this.anim.once = true; if (this.markerId === 0x16B) this.markerId = 0x13; if (this.markerId === 0xDE) this.markerId = 0xDD; } break;
       case 6: if (this.anim.stopped) { if (this.lifetime === 0) this.dead = true; else { this.setState(5); this.anim.once = false; } } break;
       case 7: if (this.anim.stopped) { this.setState(1); this.anim.once = false; } break; } }
 }

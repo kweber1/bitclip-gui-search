@@ -9,7 +9,7 @@ if (!(map >= 0) || !RP || !fs.existsSync(RP)) { console.log('usage: node tools/r
 const A = BA.open(RP); const S = A.setup(map); if (!S) { console.log('room 0x' + map.toString(16) + ' has no setup file'); process.exit(1); }
 const TAB = JSON.parse(fs.readFileSync(path.join(ROOT, 'research', 'actors', 'actor_table.json'), 'utf8'));
 const actors = [], models = {}, anims = {}; const want = new Set();
-for (const n of S.nodes) { if (n.cat !== 6) continue; const t = (TAB[n.actor] || [])[0]; const e = { id: n.actor, name: t ? t.actor.replace(/^ACTOR_[0-9A-F]+_/, '').replace(/_/g, ' ').toLowerCase() : 'actor 0x' + n.actor.toString(16), info: t ? t.info : null, update: t ? t.update : null, file: t ? t.file : null,
+for (const n of S.nodes) { if (n.cat !== 6) continue; const t = (TAB[n.actor] || [])[0]; const e = { id: n.actor, name: t ? t.actor.replace(/^ACTOR_[0-9A-F]+_/, '').replace(/_/g, ' ').toLowerCase() : 'actor 0x' + n.actor.toString(16), info: t ? t.info : null, marker: t && t.marker != null ? t.marker : null, flags: t ? t.flags || 0 : 0, update: t ? t.update : null, file: t ? t.file : null,
     pos: n.pos, yaw: n.yaw, scale: n.scale ? n.scale / 100 : 1, secondary: n.u31, selector: n.sel, model: t && t.model > 0 ? t.model : null, anims: t ? t.anims : [], start: t ? parseInt(t.startAnim) || 0 : 0 };
   actors.push(e); if (e.model) want.add(e.model); }
 for (const id of want) { const m = A.model(id); if (m) models[id] = m; }

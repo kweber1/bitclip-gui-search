@@ -641,8 +641,9 @@ function mdGL(id, d) { if (MD.gl[id]) return MD.gl[id]; const gl = V3.gl; bjInit
   const big = n > 65535; G.groups = d.groups.map(g => { const b = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, big ? new Uint32Array(g.idx) : new Uint16Array(g.idx), gl.STATIC_DRAW); return { b, n: g.idx.length, tex: g.tex, ws: WR[g.cms], wt: WR[g.cmt], cond: g.cond, u32: big }; });
   return MD.gl[id] = G; }
 // pose + place + draw one model: M = bone matrices (or null), at = [x, y, z], yaw degrees, scale, sel(ix) -> choice
-function mdDraw(vp, d, G, M, at, yaw, scale, sel) { const gl = V3.gl, P = G.pos, a = yaw * Math.PI / 180, s = Math.sin(a), c = Math.cos(a);
+function mdDraw(vp, d, G, M, at, yaw, scale, sel, roll) { const gl = V3.gl, P = G.pos, a = yaw * Math.PI / 180, s = Math.sin(a), c = Math.cos(a), rr = (roll || 0) * Math.PI / 180, rs = Math.sin(rr), rc = Math.cos(rr);
   d.verts.forEach((v, k) => { let x = v[0], y = v[1], z = v[2]; const m = M && v[9] >= 0 ? M[v[9]] : null; if (m) { const X = x * m[0] + y * m[4] + z * m[8] + m[12], Y = x * m[1] + y * m[5] + z * m[9] + m[13], Z = x * m[2] + y * m[6] + z * m[10] + m[14]; x = X; y = Y; z = Z; }
+    if (rr) { const X = x * rc - y * rs; y = x * rs + y * rc; x = X; }   // roll (the game turns roll, then pitch, then yaw)
     x *= scale; y *= scale; z *= scale; P[3 * k] = at[0] + x * c + z * s; P[3 * k + 1] = at[1] + y; P[3 * k + 2] = at[2] - x * s + z * c; });
   const B = BJ.gl0; gl.useProgram(B.p); gl.uniformMatrix4fv(B.uM, false, vp); gl.disable(gl.CULL_FACE); gl.uniform1f(B.uX, 0);
   gl.bindBuffer(gl.ARRAY_BUFFER, G.bP); gl.bufferData(gl.ARRAY_BUFFER, P, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(B.aP); gl.vertexAttribPointer(B.aP, 3, gl.FLOAT, false, 0, 0);
@@ -664,7 +665,11 @@ function acDraw(vp) { const R = V3.actors; if (!R || !$('#v3actors').checked) re
   R.actors.forEach((a, k) => { const d = a.model && R.models[a.model]; if (!d) return; const G = mdGL(a.model, d); let M = null; const L = live[k]; let pos = a.pos, yaw = a.yaw;
     if (L) { pos = [L[1], L[2], L[3]]; yaw = L[4]; const A = R.anims[L[5]] || (a.anim && R.anims[a.anim]); if (A && d.skel.bones.length) M = mdPose(d, A, L[6]); }
     else { const A = a.anim && R.anims[a.anim]; if (A && d.skel.bones.length) { const p = t / (a.animDur || 1); M = mdPose(d, A, p - Math.floor(p)); } }
-    const rule = ACSEL[a.id]; mdDraw(vp, d, G, M, pos, yaw, a.scale, rule ? ix => rule(a, ix) : () => 1); }); }
+    let roll = 0; const sw = SAW(a.id); if (sw !== null) { if (L && L[8] != null) roll = L[8]; else { pos = sawPos(a.pos); roll = ((a.yaw + sw * t) % 360 + 360) % 360; yaw = 0; } }   // Clanker's sawblades (src/CC/ch/sawblade.c)
+    const rule = ACSEL[a.id]; mdDraw(vp, d, G, M, pos, yaw, a.scale, rule ? ix => rule(a, ix) : () => 1, roll); }); }
+const SAWRATE = [-80, -160, -240, 80, 160, 240, -80, -160, -240, 80, 160, 240];
+function SAW(id) { return id >= 0x3D && id <= 0x42 ? SAWRATE[id - 0x3D] : id >= 0x290 && id <= 0x295 ? SAWRATE[id - 0x28A] : null; }
+function sawPos(p) { const q = p.map(v => { const x = v + (v >= 0 ? 50 : -50); return x - Math.trunc(x) % 100; }); if (V3.map === 0x21) q[2] += 64; return q; }
 // ---------- the room's real look (data/roommodel/0xNN.json): map models with every texture; optional parts as the game draws them
 // (mapModel.c selectors for a fresh file, the same table the lag model uses)
 const RMSEL = { 0x01: { 1: 0, 2: 1 }, 0x12: { 1: 0, 2: 1, 5: 0 }, 0x14: { 5: 0 }, 0x0E: { 1: 1, 5: 1 }, 0x47: { 1: 2, 5: 2 }, 0x48: { 1: 3, 5: 3 }, 0x30: { 1: 4, 5: 4 }, 0x4A: { 1: 5, 5: 5 }, 0x4B: { 1: 6, 5: 6 }, 0x4C: { 1: 7, 5: 7 }, 0x4D: { 1: 8, 5: 8 },

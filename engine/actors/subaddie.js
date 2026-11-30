@@ -45,6 +45,8 @@ class Subaddie {
   steps() { }
   animStep() { const a = this.anim; if (a.stopped || !(a.dur > 0)) return; a.t = F(a.t + F(this.env.dt / a.dur)); if (a.t >= 1) { if (a.once) { a.t = F(0.99999); a.stopped = true; } else while (a.t >= 1) a.t = F(a.t - 1); } }
   onTouchPlayer() { }        // the actor's own touch script (turn away etc.)
+  collide(t, P) { if (t === 0) this.onTouchPlayer(P); else if (t === 1) this.ow(P); else this.die(P); }   // marker_callCollisionFunc: touch / ow / die
+  ow() { } die() { this.dead = true; }
   get hurtsPlayer() { return true; }
   save() { const s = {}; for (const k of Object.keys(this)) { if (k === 'env' || k === 'anims' || k === 'T') continue; const v = this[k]; s[k] = Array.isArray(v) ? v.slice() : (v && typeof v === 'object') ? Object.assign({}, v) : v; } return s; }
   restore(s) { for (const k in s) { const v = s[k]; this[k] = Array.isArray(v) ? v.slice() : (v && typeof v === 'object') ? Object.assign({}, v) : v; } }

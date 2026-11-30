@@ -40,9 +40,37 @@ for f, t in src.items():
         if mdl is None:
             try: mdl = int(p[2], 0)
             except Exception: mdl = 0
-        tab.setdefault(str(aid), []).append(dict(info=m.group(1), actor=p[1], model=mdl, startAnim=p[3], anims=anims.get(p[4].lstrip('&'), []), update=p[5], update2=p[6], draw=p[7], file=os.path.relpath(f, D)))
+        mk = E.get(p[0]);
+        if mk is None:
+            try: mk = int(p[0], 0)
+            except Exception: mk = None
+        tab.setdefault(str(aid), []).append(dict(info=m.group(1), actor=p[1], marker=mk, model=mdl, startAnim=p[3], anims=anims.get(p[4].lstrip('&'), []), update=p[5], update2=p[6], draw=p[7], file=os.path.relpath(f, D)))
 HERE = os.path.dirname(os.path.abspath(__file__))
+# spawn flags (spawnableActorList_add(&info, spawn, ACTOR_FLAG_x | ...)); ACTOR_FLAG_UNKNOWN_5 (0x20) = its marker keeps bone matrices
+# (code_9E370.c: marker->unk20), which makes its hitboxes follow its animation (code_A5BC0.c func_80330974)
+AF = {m.group(1): eval(m.group(2).replace('<<', '<<')) for m in re.finditer(r'#define\s+(ACTOR_FLAG_\w+)\s+\(([^)]*)\)', open(D + '/include/actor.h').read())}
+for f, t in src.items():
+    for m in re.finditer(r'spawnableActorList_add\w*\(\s*&?(\w+)\s*,\s*\w+\s*,\s*([^,;)]*)', t):
+        fl = 0
+        for x in m.group(2).split('|'):
+            x = x.strip(); fl |= AF.get(x, 0) if not re.match(r'^(0x[\da-fA-F]+|\d+)$', x) else int(x, 0)
+        for L in tab.values():
+            for e in L:
+                if e['info'] == m.group(1): e['flags'] = e.get('flags', 0) | fl
+# core2/code_B62B0.c collision_table: marker -> [union, claw, roll, fast fall, peck, barge, buster, bomb, egg, wonderwing, croc bite, other contact]
+col = {}
+t = src[[f for f in src if f.endswith('core2/code_B62B0.c')][0]]
+for m in re.finditer(r'\{\s*(\w+)\s*,\s*(0x[\da-fA-F]+)\s*,\s*\{([^}]*)\}\s*\}', t):
+    mk = E.get(m.group(1));
+    if mk is None:
+        try: mk = int(m.group(1), 0)
+        except Exception: continue
+    v = [int(x.strip(), 0) for x in m.group(3).split(',') if x.strip()]
+    if len(v) == 11 and str(mk) not in col: col[str(mk)] = [int(m.group(2), 0)] + v
+json.dump(col, open(os.path.join(HERE, 'collision_table.json'), 'w'))
+print(len(col), 'collision table rows')
 json.dump(tab, open(os.path.join(HERE, 'actor_table.json'), 'w'), indent=0)
+
 print(len(tab), 'actor ids,', sum(len(v) for v in tab.values()), 'ActorInfo entries,', len(anims), 'animation lists')
 for k in ('4', '6', '5', '0x67'):
     print(k, tab.get(str(int(k, 0)), '-'))

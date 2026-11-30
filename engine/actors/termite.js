@@ -13,6 +13,7 @@ class Termite extends Subaddie {
     this.anim.dur = mapF(this.speed, 5, 12, 0.54, 0.36); }
   yawStep() { const t = Math.trunc(this.vel[1] + this.yaw); this.yaw = F(t >= 360 ? t - 360 : t < 0 ? t + 360 : t); }
   get hurtsPlayer() { return false; }
+  ow() { this.setStateFwd(6); } die() { this.dead = true; this.collidable = false; }   // __chTermite_ow, __chTermite_die (despawns)
   steps() { const g = this.env.globalTimer;
     switch (this.state) {
       case 1: if (this.maybePos(2, 0, 0.06)) { this.rRot(); this.rSpeed(); this.speed = 0; } return;
