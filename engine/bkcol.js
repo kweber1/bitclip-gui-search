@@ -141,7 +141,7 @@ class World {
     const [mn, mx] = cube_range(p1, p2, margin); const out = []; const add = (x, y, z) => { const g = this._groups.get(x + ',' + y + ',' + z); if (g) out.push(...g); };
     if (zyx) { for (let z = mn[2]; z <= mx[2]; z++) for (let y = mn[1]; y <= mx[1]; y++) for (let x = mn[0]; x <= mx[0]; x++) add(x, y, z); }
     else { for (let x = mn[0]; x <= mx[0]; x++) for (let y = mn[1]; y <= mx[1]; y++) for (let z = mn[2]; z <= mx[2]; z++) add(x, y, z); }
-    out.push(...this._global); return out;
+    out.push(...this._global); return this._anyOff ? out.filter(p => !p.off) : out;   // an actor that is gone (a broken boulder) switches its prop off
   }
   _storeBack(p) { if (this.stored) this.stored = this.stored.map(v => p.M.apply(v)); }
   _propLine(p, start, end, n, filt) {
