@@ -1,0 +1,349 @@
+{
+ "map": "0x93",
+ "room": "810 note door room (PAL)",
+ "version": "PAL",
+ "made": "2026-11-29",
+ "note": "cracks the PopB 9-move routes end on; clip windows from the simulator scan (palscan.js)",
+ "cases": [
+  {
+   "spot": 1,
+   "src": "s39 9-move route: cfL PZ cfUR tw+6 C1 tw+21 BT tw-44 C1",
+   "dist": 0.0,
+   "target": [
+    -111.135597,
+    0.0,
+    587.430237
+   ],
+   "kind": "clip",
+   "cancelUpdate": 2,
+   "aHoldUpdates": 10,
+   "lagUpdates": [
+    23
+   ],
+   "lagVIfromB": [
+    44
+   ],
+   "desc": "B, A held 10 updates"
+  },
+  {
+   "spot": 2,
+   "src": "s39 9-move route: cfUL tw+16 BR cfDR tw+45 BR cfU tw+1 C1",
+   "dist": 0.0,
+   "target": [
+    -74.2123566,
+    0.0,
+    630.106018
+   ],
+   "kind": "clip",
+   "cancelUpdate": 2,
+   "aHoldUpdates": 7,
+   "lagUpdates": [
+    23
+   ],
+   "lagVIfromB": [
+    44
+   ],
+   "desc": "B, A held 7 updates"
+  },
+  {
+   "spot": 2,
+   "src": "s39 9-move route: cfUL tw+16 BR cfDR tw+45 BR cfU tw+1 C1",
+   "dist": 0.0,
+   "target": [
+    -74.2123566,
+    0.0,
+    630.106018
+   ],
+   "kind": "clip",
+   "cancelUpdate": 2,
+   "aHoldUpdates": 10,
+   "lagUpdates": [
+    23
+   ],
+   "lagVIfromB": [
+    44
+   ],
+   "desc": "B, A held 10 updates"
+  },
+  {
+   "spot": 2,
+   "src": "s39 9-move route: cfUL tw+16 BR cfDR tw+45 BR cfU tw+1 C1",
+   "dist": 0.0,
+   "target": [
+    -74.2123566,
+    0.0,
+    630.106018
+   ],
+   "kind": "clip",
+   "cancelUpdate": 2,
+   "aHoldUpdates": 10,
+   "lagUpdates": [
+    24
+   ],
+   "lagVIfromB": [
+    46
+   ],
+   "desc": "B, A held 10 updates"
+  },
+  {
+   "spot": 2,
+   "src": "s39 9-move route: cfUL tw+16 BR cfDR tw+45 BR cfU tw+1 C1",
+   "dist": 0.0,
+   "target": [
+    -74.2123566,
+    0.0,
+    630.106018
+   ],
+   "kind": "clip",
+   "cancelUpdate": 2,
+   "aHoldUpdates": 10,
+   "lagUpdates": [
+    25
+   ],
+   "lagVIfromB": [
+    48
+   ],
+   "desc": "B, A held 10 updates"
+  },
+  {
+   "spot": 2,
+   "src": "s39 9-move route: cfUL tw+16 BR cfDR tw+45 BR cfU tw+1 C1",
+   "dist": 0.0,
+   "target": [
+    -74.2123566,
+    0.0,
+    630.106018
+   ],
+   "kind": "clip",
+   "cancelUpdate": 2,
+   "aHoldUpdates": 10,
+   "lagUpdates": [
+    26
+   ],
+   "lagVIfromB": [
+    50
+   ],
+   "desc": "B, A held 10 updates"
+  },
+  {
+   "spot": 3,
+   "src": "s39 9-move route: cfUR tw+34 BT tw+8 P tw-22 PZ tw+22 C1",
+   "dist": 0.0,
+   "target": [
+    -58.2814445,
+    0.0,
+    648.518921
+   ],
+   "kind": "clip",
+   "cancelUpdate": 2,
+   "aHoldUpdates": 10,
+   "lagUpdates": [
+    23
+   ],
+   "lagVIfromB": [
+    44
+   ],
+   "desc": "B, A held 10 updates"
+  },
+  {
+   "spot": 4,
+   "src": "s39 9-move route: tw+23 BR cfUL PZ cfDL PZ tw-44 PZ C1",
+   "dist": 0.0,
+   "target": [
+    -76.5213776,
+    0.0,
+    627.437256
+   ],
+   "kind": "clip",
+   "cancelUpdate": 2,
+   "aHoldUpdates": 10,
+   "lagUpdates": [
+    23
+   ],
+   "lagVIfromB": [
+    44
+   ],
+   "desc": "B, A held 10 updates"
+  },
+  {
+   "spot": 5,
+   "src": "s39 9-move route: tw+26 BT PZ tw-19 C1 tw-4 P tw+46 C1",
+   "dist": 0.0,
+   "target": [
+    -78.5080032,
+    0.0,
+    625.141113
+   ],
+   "kind": "clip",
+   "cancelUpdate": 2,
+   "aHoldUpdates": 10,
+   "lagUpdates": [
+    23
+   ],
+   "lagVIfromB": [
+    44
+   ],
+   "desc": "B, A held 10 updates"
+  },
+  {
+   "spot": 6,
+   "src": "s39 9-move route: tw+31 BR tw-1 PZ tw-26 BR cfL tw+33 C1",
+   "dist": 0.0,
+   "target": [
+    -73.8013992,
+    0.0,
+    630.580994
+   ],
+   "kind": "clip",
+   "cancelUpdate": 2,
+   "aHoldUpdates": 7,
+   "lagUpdates": [
+    23
+   ],
+   "lagVIfromB": [
+    44
+   ],
+   "desc": "B, A held 7 updates"
+  },
+  {
+   "spot": 6,
+   "src": "s39 9-move route: tw+31 BR tw-1 PZ tw-26 BR cfL tw+33 C1",
+   "dist": 0.0,
+   "target": [
+    -73.8013992,
+    0.0,
+    630.580994
+   ],
+   "kind": "clip",
+   "cancelUpdate": 2,
+   "aHoldUpdates": 10,
+   "lagUpdates": [
+    23
+   ],
+   "lagVIfromB": [
+    44
+   ],
+   "desc": "B, A held 10 updates"
+  },
+  {
+   "spot": 6,
+   "src": "s39 9-move route: tw+31 BR tw-1 PZ tw-26 BR cfL tw+33 C1",
+   "dist": 0.0,
+   "target": [
+    -73.8013992,
+    0.0,
+    630.580994
+   ],
+   "kind": "clip",
+   "cancelUpdate": 2,
+   "aHoldUpdates": 10,
+   "lagUpdates": [
+    24
+   ],
+   "lagVIfromB": [
+    46
+   ],
+   "desc": "B, A held 10 updates"
+  },
+  {
+   "spot": 6,
+   "src": "s39 9-move route: tw+31 BR tw-1 PZ tw-26 BR cfL tw+33 C1",
+   "dist": 0.0,
+   "target": [
+    -73.8013992,
+    0.0,
+    630.580994
+   ],
+   "kind": "clip",
+   "cancelUpdate": 2,
+   "aHoldUpdates": 10,
+   "lagUpdates": [
+    25
+   ],
+   "lagVIfromB": [
+    48
+   ],
+   "desc": "B, A held 10 updates"
+  },
+  {
+   "spot": 6,
+   "src": "s39 9-move route: tw+31 BR tw-1 PZ tw-26 BR cfL tw+33 C1",
+   "dist": 0.0,
+   "target": [
+    -73.8013992,
+    0.0,
+    630.580994
+   ],
+   "kind": "clip",
+   "cancelUpdate": 2,
+   "aHoldUpdates": 10,
+   "lagUpdates": [
+    26
+   ],
+   "lagVIfromB": [
+    50
+   ],
+   "desc": "B, A held 10 updates"
+  },
+  {
+   "spot": 7,
+   "src": "s39 9-move route: tw+31 PZ cfD tw-31 BT tw-13 PZ tw-32 C1",
+   "dist": 0.0,
+   "target": [
+    -59.6181183,
+    0.0,
+    646.973999
+   ],
+   "kind": "clip",
+   "cancelUpdate": 2,
+   "aHoldUpdates": 10,
+   "lagUpdates": [
+    23
+   ],
+   "lagVIfromB": [
+    44
+   ],
+   "desc": "B, A held 10 updates"
+  },
+  {
+   "spot": 8,
+   "src": "s39 9-move route: tw+32 BR cfUL tw+12 PZ tw-29 BR tw+20 C1",
+   "dist": 0.0,
+   "target": [
+    -105.611794,
+    0.0,
+    593.814636
+   ],
+   "kind": "clip",
+   "cancelUpdate": 2,
+   "aHoldUpdates": 10,
+   "lagUpdates": [
+    23
+   ],
+   "lagVIfromB": [
+    44
+   ],
+   "desc": "B, A held 10 updates"
+  },
+  {
+   "spot": 9,
+   "src": "s39 9-move route: tw-49 C1 C1 tw-23 BH tw-36 BR tw+34 C1",
+   "dist": 0.0,
+   "target": [
+    -62.6392975,
+    0.0,
+    643.482117
+   ],
+   "kind": "clip",
+   "cancelUpdate": 2,
+   "aHoldUpdates": 10,
+   "lagUpdates": [
+    23
+   ],
+   "lagVIfromB": [
+    44
+   ],
+   "desc": "B, A held 10 updates"
+  }
+ ]
+}

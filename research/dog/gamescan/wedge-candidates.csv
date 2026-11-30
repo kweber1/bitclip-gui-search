@@ -1,0 +1,71 @@
+map,name,part,x,y,z,bx,bz,ledge,angle,lean,under,beyond
+0x01,Spiral Mountain,opa,923,85,-3154,0.215,0.977,44,65,false,void,false
+0x01,Spiral Mountain,opa,3089,0,393,0.346,-0.938,50,102,false,void,false
+0x01,Spiral Mountain,opa,2840,0,1836,-0.833,0.553,50,77,false,void,false
+0x07,Treasure Trove Cove,opa,1532,5017,-2171,0.327,0.945,50,134,false,5000,false
+0x0D,Bubblegloop Swamp,opa,567,0,1349,-0.881,-0.472,100,88,true,void,true
+0x0D,Bubblegloop Swamp,opa,567,0,1349,-0.999,-0.039,100,40,true,void,true
+0x1B,Mad Monster Mansion,opa,-1350,475,-4460,-0.707,-0.707,94,90,false,void,false
+0x1B,Mad Monster Mansion,opa,450,175,-3360,0.581,0.814,75,71,false,void,true
+0x1B,Mad Monster Mansion,opa,-300,175,-2360,0.892,0.453,75,54,false,void,true
+0x1B,Mad Monster Mansion,opa,-300,175,-2360,0.995,0.101,75,84,false,void,true
+0x1B,Mad Monster Mansion,opa,-1050,175,-1310,0.931,-0.365,75,137,false,void,true
+0x1B,Mad Monster Mansion,opa,-1050,175,-1310,0.365,0.931,75,137,false,void,true
+0x1B,Mad Monster Mansion,opa,-1050,175,-1310,0.916,0.401,75,47,false,void,false
+0x1C,Church,opa,-1188,2250,-3200,0,-1,75,60,false,void,true
+0x1C,Church,opa,-1188,2250,-3200,1,0,75,60,false,void,false
+0x34,Engine Room,opa,-1900,809,-2525,0.707,0.707,73,90,false,void,true
+0x34,Engine Room,opa,-1900,809,-2500,0.707,0.707,35,90,false,void,true
+0x34,Engine Room,opa,-1900,809,-2500,0.707,-0.707,73,90,false,void,true
+0x34,Engine Room,opa,-1900,809,-2275,0.707,-0.707,73,90,false,void,true
+0x34,Engine Room,opa,-1900,809,-2300,0.707,-0.707,35,90,false,void,true
+0x34,Engine Room,opa,-1900,809,-2300,0.707,0.707,73,90,false,void,true
+0x37,Container 1,opa,-700,0,-210,0.707,0.707,105,90,false,void,false
+0x40,Hub,opa,-2015,0,-1300,0.707,0.707,49,90,false,void,false
+0x40,Hub,opa,-2015,0,1300,0.707,-0.707,49,90,false,void,false
+0x43,Spring,opa,1991,0,-4627,0.598,0.801,50,95,false,void,true
+0x43,Spring,opa,1991,0,-4627,-0.801,0.598,50,95,false,void,true
+0x43,Spring,opa,-905,0,2785,0.592,0.806,50,118,false,void,false
+0x43,Spring,opa,905,0,2785,-0.683,0.73,50,104,false,void,false
+0x43,Spring,opa,-936,0,6378,0.919,-0.394,50,98,false,void,false
+0x43,Spring,opa,-936,0,6378,0.978,-0.206,50,76,false,void,false
+0x43,Spring,opa,936,0,6378,-0.919,-0.394,50,98,false,void,false
+0x43,Spring,opa,936,0,6378,-0.978,-0.206,50,76,false,void,false
+0x44,Summer,opa,1991,0,-4627,0.571,0.821,90,92,false,void,true
+0x44,Summer,opa,1991,0,-4627,-0.821,0.571,90,92,false,void,true
+0x44,Summer,opa,-905,0,2785,0.592,0.806,90,118,false,void,false
+0x44,Summer,opa,905,0,2785,-0.683,0.73,90,104,false,void,false
+0x44,Summer,opa,-936,0,6378,0.919,-0.394,90,98,false,void,false
+0x44,Summer,opa,-936,0,6378,0.979,-0.206,90,76,false,void,false
+0x44,Summer,opa,936,0,6378,-0.919,-0.394,90,98,false,void,false
+0x44,Summer,opa,936,0,6378,-0.979,-0.206,90,76,false,void,false
+0x45,Autumn,opa,1991,0,-4627,0.583,0.812,50,93,false,void,true
+0x45,Autumn,opa,1991,0,-4627,-0.812,0.583,50,93,false,void,true
+0x45,Autumn,opa,-905,0,2785,0.592,0.806,50,118,false,void,false
+0x45,Autumn,opa,905,0,2785,-0.683,0.73,50,104,false,void,false
+0x45,Autumn,opa,-936,0,6378,0.919,-0.394,50,98,false,void,false
+0x45,Autumn,opa,-936,0,6378,0.979,-0.206,50,76,false,void,false
+0x45,Autumn,opa,936,0,6378,-0.919,-0.394,50,98,false,void,false
+0x45,Autumn,opa,936,0,6378,-0.979,-0.206,50,76,false,void,false
+0x79,Ccw Lobby,opa,-332,1000,-4032,0.707,-0.708,50,135,false,void,false
+0x79,Ccw Lobby,opa,-332,1000,-4032,-0.708,0.707,50,135,false,void,false
+0x79,Ccw Lobby,opa,-469,1000,-3700,0.037,0.999,50,139,false,void,false
+0x79,Ccw Lobby,opa,0,1000,-4169,1,0,50,135,false,void,false
+0x79,Ccw Lobby,opa,0,1000,-4169,-1,0,50,135,false,void,false
+0x79,Ccw Lobby,opa,469,1000,-3700,0,1,50,135,false,void,false
+0x79,Ccw Lobby,opa,332,1000,-4032,0.708,0.707,50,135,false,void,false
+0x79,Ccw Lobby,opa,332,1000,-4032,-0.707,-0.707,50,135,false,void,false
+0x79,Ccw Lobby,opa,-1600,0,-1000,0.251,0.968,26,103,false,void,false
+0x79,Ccw Lobby,opa,1600,0,-1000,-0.251,0.968,26,103,false,void,false
+0x79,Ccw Lobby,opa,-1990,0,1939,0.975,0.222,50,66,false,void,false
+0x79,Ccw Lobby,opa,-1990,0,1939,0.222,-0.975,50,66,false,void,false
+0x79,Ccw Lobby,opa,-1990,0,1939,0.051,-0.999,50,86,false,void,false
+0x79,Ccw Lobby,opa,1990,0,1939,-0.975,0.221,50,66,false,void,false
+0x79,Ccw Lobby,opa,1990,0,1939,-0.221,-0.975,50,66,false,void,false
+0x79,Ccw Lobby,opa,1990,0,1939,-0.051,-0.999,50,86,false,void,false
+0x79,Ccw Lobby,opa,-857,0,2539,0.151,-0.989,50,137,false,void,false
+0x79,Ccw Lobby,opa,857,0,2539,-0.149,-0.989,50,137,false,void,false
+0x8E,Furnace Fun,opa,2024,250,-3976,-0.39,0.921,46,90,false,void,false
+0x8E,Furnace Fun,opa,2150,250,-3666,-0.921,-0.39,46,90,false,void,false
+0x93,Dingpot,opa,1997,240,1086,-0.551,0.834,58,101,true,void,true
+0x93,Dingpot,opa,2213,240,1798,-0.906,-0.424,59,101,true,void,true

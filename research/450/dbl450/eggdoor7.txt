@@ -1,0 +1,15 @@
+431 f 6 8 15 1 E:/banjo/work/dbl450/rec-nat/u_65_40_11_w10_60.txt
+431 f 6 8 15 1 E:/banjo/work/dbl450/rec-nat/u_65_40_11_w20_60.txt
+431 f 6 8 15 1 E:/banjo/work/dbl450/rec-nat/u_65_40_11_w5_70.txt
+431 f 6 8 15 1 E:/banjo/work/dbl450/rec-nat/u_65_40_10_w10_60.txt
+431 f 6 8 15 1 E:/banjo/work/dbl450/rec-nat/u_65_40_10_w20_60.txt
+431 f 6 8 15 1 E:/banjo/work/dbl450/rec-nat/u_65_40_10_w5_70.txt
+431 f 6 8 15 1 E:/banjo/work/dbl450/rec-nat/u_60_35_11_w10_60.txt
+431 f 6 8 15 1 E:/banjo/work/dbl450/rec-nat/u_60_35_11_w20_60.txt
+431 f 6 8 15 1 E:/banjo/work/dbl450/rec-nat/u_60_35_11_w5_70.txt
+431 f 6 8 15 1 E:/banjo/work/dbl450/rec-nat/u_70_40_12_w10_60.txt
+431 f 6 8 15 1 E:/banjo/work/dbl450/rec-nat/u_70_40_12_w20_60.txt
+431 f 6 8 15 1 E:/banjo/work/dbl450/rec-nat/u_70_40_12_w5_70.txt
+431 f 6 8 15 1 E:/banjo/work/dbl450/rec-nat/u_65_35_11_w10_60.txt
+431 f 6 8 15 1 E:/banjo/work/dbl450/rec-nat/u_65_35_11_w20_60.txt
+431 f 6 8 15 1 E:/banjo/work/dbl450/rec-nat/u_65_35_11_w5_70.txt

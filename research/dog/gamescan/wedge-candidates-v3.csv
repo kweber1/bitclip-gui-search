@@ -1,0 +1,34 @@
+map,name,x,y,z,wall_ny,lean_ny,ledge,boundary_h,wall_src,partner,under,objects
+0x05,Ttc Blubbers Ship,-53,-750,-263,0.0,0.087,52,10.5,map,map,void,2
+0x1C,Mmm Church,-1777,0,1582,0.0,0.022,74,25.8,obj CA TEEHEE,none,void,11
+0x1C,Mmm Church,-1465,0,1083,0.0,0.022,74,25.8,obj CA TEEHEE,none,void,11
+0x1C,Mmm Church,1440,0,1148,-0.0,0.022,63,25.8,obj CA TEEHEE,none,void,11
+0x1C,Mmm Church,1685,0,1590,-0.0,0.022,63,25.8,obj CA TEEHEE,none,void,11
+0x1D,Mmm Cellar,-71,0,-1100,0.0,0.065,50,18.5,map,none,void,10
+0x1D,Mmm Cellar,-146,0,-1165,0.0,0.034,100,37.1,map,none,void,10
+0x2A,Mmm Feather Room,-456,0,449,0.0,0.031,75,34.2,map,map,void,2
+0x2A,Mmm Feather Room,-382,0,448,0.0184,0.031,75,16.4,map,none,void,2
+0x2A,Mmm Feather Room,382,0,448,0.0184,0.031,75,16.4,map,map,void,2
+0x2A,Mmm Feather Room,456,0,449,0.0,0.031,75,34.2,map,map,void,2
+0x6A,Gl Ttc And Cc Puzzle,-2017,700,-1396,0.002,0.146,75,6.2,map,none,void,5
+0x72,Gl Bgs Lobby,67,869,-6967,0.0,0.097,55,12.2,map,none,void,5
+0x7B,Cs Intro Gl Dingpot 1,2178,240,1809,0.0104,0.134,65,20.0,map,map,void,2
+0x7C,Cs Intro Banjos House 1,-176,0,301,0.0,0.036,100,59.3,map,map,void,0
+0x7C,Cs Intro Banjos House 1,176,0,301,0.0,0.036,100,59.3,map,map,void,0
+0x81,Cs Intro Gl Dingpot 2,2178,240,1809,0.0104,0.134,65,20.0,map,map,void,2
+0x82,Cs Entering Gl Machine Room,2178,240,1809,0.0104,0.134,65,20.0,map,map,void,4
+0x83,Cs Game Over Machine Room,2178,240,1809,0.0104,0.134,65,20.0,map,map,void,4
+0x84,Cs Unused Machine Room,2178,240,1809,0.0104,0.134,65,20.0,map,map,void,1
+0x89,Cs Intro Banjos House 2,-176,0,301,0.0,0.036,100,59.3,map,map,void,0
+0x89,Cs Intro Banjos House 2,176,0,301,0.0,0.036,100,59.3,map,map,void,0
+0x89,Cs Intro Banjos House 2,340,-2,-39,0.0,0.08,56,35.8,map,map,void,0
+0x8A,Cs Intro Banjos House 3,-176,0,301,0.0,0.036,100,59.3,map,map,void,1
+0x8A,Cs Intro Banjos House 3,176,0,301,0.0,0.036,100,59.3,map,map,void,1
+0x8A,Cs Intro Banjos House 3,340,-2,-39,0.0,0.08,56,35.8,map,map,void,1
+0x8C,Sm Banjos House,-176,0,301,0.0,0.036,100,59.3,map,map,void,1
+0x8C,Sm Banjos House,176,0,301,0.0,0.036,100,59.3,map,map,void,1
+0x8C,Sm Banjos House,340,-2,-39,0.0,0.08,56,35.8,map,map,void,1
+0x91,File Select,-176,0,301,0.0,0.036,100,59.3,map,map,void,4
+0x91,File Select,176,0,301,0.0,0.036,100,59.3,map,map,void,4
+0x91,File Select,340,-2,-39,0.0,0.08,56,35.8,map,map,void,4
+0x93,Gl Dingpot,2178,240,1809,0.0104,0.134,65,20.0,map,obj 2E5 LARGE_DOOR_TO_FINAL_BATTLE,void,14

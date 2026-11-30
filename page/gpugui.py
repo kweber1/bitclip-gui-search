@@ -3,7 +3,7 @@
 # Also: 810 door clip routes (work\s35 s37 search). A small web server on this PC only (http://127.0.0.1:8640). The page lets you pick a start (spot + untimed ledge moves), the camera
 # presses / twirls / swim sticks to try, queue the search (simulator stops -> swim76 v6 on the GPU -> rankings) and read every result
 # in x/25 windows. One job runs at a time, and a job waits while any other search (swim76.exe, cupsim.py, batch*.py ...) is running.
-# Start: double-click E:\banjo\Open GPU search page.pyw   (or: python launch_gpugui.py from mods\sc64-crack-brute)
+# Start: python start_page.py in the tool folder (or double-click "Open the tool page.pyw")
 # Files: work\gui\queue.json (queue + history), work\gui\jobs\<id>.json / .log (one job), work\gui\starts.json (starts made by the page),
 #        work\gui\server.log.  Jobs are run by guijob.py.  No console windows are opened (CREATE_NO_WINDOW everywhere).
 import os, sys, json, re, time, threading, subprocess
@@ -137,7 +137,7 @@ def catalog():
 
 
 # ------------------------------------------------------------------ 810 door clip routes (work\s35: s37 meet-in-the-middle search, PAL)
-S35 = J(C.WORK, 's35')
+S35 = C.S35
 def results810(q):
     run = q.get('run', [''])[0]; runs = []; rows = []
     try: fs = sorted(f for f in os.listdir(S35) if f.endswith('-hits.txt'))
@@ -241,7 +241,6 @@ def title(s):
     if s['type'] == 'confirm': return 'BizHawk check: %s — %s' % (st, ', '.join('%s %s' % (C.GNAME[i['group']][3], i['variant']) for i in s['items']))
     return 'Test move: ' + st
 def check_spec(s):
-    if not C.LEGACY and s.get('type') not in ('path', 'pathcheck'): raise ValueError('this copy of the tool has no 640 / 810 search programs (only Clips, Pathing and the BizHawk checks)')
     if s.get('type') == 'path':
         try:
             mp = int(s['map']); T = s['target']; tgt = dict(x=float(T['x']), z=float(T['z']))
@@ -381,8 +380,7 @@ class Hd(BaseHTTPRequestHandler):
         u = urlparse(self.path); q = parse_qs(u.query)
         try:
             if u.path in ('/', '/index.html'): return self.send(200, open(J(HERE, 'gui.html'), 'rb').read(), 'text/html; charset=utf-8')
-            if u.path == '/api/ping': return self.send(200, {'ok': True, 'app': 'gpugui', 'legacy': C.LEGACY})
-            if u.path in ('/api/catalog', '/api/results', '/api/results810') and not C.LEGACY: return self.send(200, {'available': False})
+            if u.path == '/api/ping': return self.send(200, {'ok': True, 'app': 'gpugui', 'legacy': True, 'layout': 'full' if C.LEGACY else 'standalone'})
             if u.path == '/api/catalog': return self.send(200, catalog())
             if u.path == '/api/results': return self.send(200, results(q))
             if u.path == '/api/results810': return self.send(200, results810(q))

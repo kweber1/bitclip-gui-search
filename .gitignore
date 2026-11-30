@@ -12,3 +12,5 @@ __pycache__/
 *.exe
 *.State
 *.z64
+research/pal810/s35/gui-*
+research/pal810/s35/*.log

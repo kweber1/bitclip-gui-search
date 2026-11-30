@@ -14,6 +14,8 @@ A tool you run on your own computer to find and check routes in Banjo-Kazooie on
 | `wss640/` | GPU search for the water switch skip in the 640 note door room (map 0x76), PAL and NTSC, with a fast and a full mode | NVIDIA GPU, CUDA 11.8, Visual Studio 2022 | `wss640/README.md` |
 | `ntsc810/` | The 810 note door clip work for NTSC (map 0x93): crack finder, GPU clip scan, route search, emulator checks | same, plus a C compiler for the route search | `ntsc810/README.md` |
 | `lag/` | PAL console lag model (how long a frame takes to draw) | Node, Python | `lag/README.md` |
+| `research/` | Everything else: PAL 810 (GPU route search, real-console tests), Door of Grunty skip, floor fall-through scans, the 450 door work, punch-cancel census source, results | varies | `research/README.md` |
+| `examples/` | Example Pathing jobs (single room and across rooms) and `wallslide450.js`, a self-check of the extra-height wall-slide jump | Node | comments in the files |
 
 Game-derived files kept here so the searches run without extra steps: `wss640/gpu/room.bin` (collision of map 0x76 packed for the GPU), `ntsc810/scan/col93.txt`, `door.txt`, `doorcl.txt` (collision of map 0x93 and its note door), and `engine/meshes.json`. They hold the same geometry as the room files already published by the Bit-Clip Lab.
 
@@ -27,7 +29,7 @@ Game-derived files kept here so the searches run without extra steps: `wss640/gp
 | **Clips** | a room | the published clip data for that room (hold / clip spots, punch-cancel spots, totals) |
 | **Checker** | a savestate and an input list (or a route from Pathing) | the emulator plays it; every game update is compared with the simulator bit for bit (Banjo, camera, floor height) |
 
-The page puts this behind buttons at `http://127.0.0.1:8640`.
+The page puts this behind buttons at `http://127.0.0.1:8640`. Its tabs: **Pathing**, **Clips**, the **640** water switch skip search (PAL; start, cameras, twirls, fast or full, results table) and the **810** clip route search (PAL). The two search tabs need the GPU programs built once: `python wss640/wss.py fetch`, `python wss640/wss.py build pal`, and `research/pal810/s35/build-s37wm.cmd`.
 
 ## Needs
 - Node.js 20 or newer (the engine and the searches).
@@ -57,8 +59,9 @@ The simulator is checked against the emulator update by update. In a walk / jump
 ## Folders
 - `engine/` movement, collision, camera and the chain search (from the Bit-Clip Lab, extended).
 - `check/` the checker: `bk_check.lua` (trace), `check.js` (compare), `run_check.py`, `survey.py`, `inputs/`.
-- `page/` the page and its small web server. `state/` the start maker. `tools/` helpers. `vendor/` fzstd (MIT), for zstd savestates on older Node.
-- `data/` room list, ways into each room, fetched room files.
+- `page/` the page (`gui.html`), its web server (`gpugui.py`), the job runner (`guijob.py`) and shared names (`guicat.py`). `state/` the start maker. `tools/` helpers. `vendor/` fzstd (MIT), for zstd savestates on older Node.
+- `data/` room list, ways into each room, room-change triggers (`warps.json`), fetched room files.
+- `tools/` also has `mkentries.py` (a savestate for every way into every room, needed for routes across rooms), `worldcheck.py` (play a cross-room route in BizHawk), `worldsurvey.py`, `ramprobe.py`.
 - `wss640/` the 640 water switch skip GPU search. `ntsc810/` the NTSC 810 note door tools. `lag/` the PAL lag model.
 - `jobs/`, `states/`, `logs/`, `work/` are created as you use it.
 

@@ -1,0 +1,6 @@
+ERROR [string "main"]:30: warp to MAP 76 failed
+stack traceback:
+	[C]: in function 'assert'
+	[string "main"]:30: in function <[string "main"]:21>
+	[C]: in function 'xpcall'
+	[string "main"]:21: in main chunk

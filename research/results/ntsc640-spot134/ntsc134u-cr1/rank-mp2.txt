@@ -1,0 +1,94 @@
+4/30 rel ntsc134u-cr1 R35 R172-179 D U k1 push [2, 2, 2, 3] W ['631-632', '608-609', '599-600', '581-583'] vy 4633-4699
+3/30 rel ntsc134u-cr1-flip L13 R184-189 D UR k3 push [2, 10, 2] W ['598-599', '585-594', '575-576'] vy 4833-4926
+3/30 rel ntsc134u-cr1 L165 R184-189 D UR k1 push [2, 4, 3] W ['640-641', '618-621', '615-617'] vy 4983-5096
+3/30 rel ntsc134u-cr1 R73 R184-189 D UR k1 push [2, 4, 3] W ['640-641', '618-621', '615-617'] vy 4983-5096
+3/30 rel ntsc134u-cr1-flip R35 R172-177 D UR k3 push [2, 3, 2] W ['662-663', '647-649', '622-623'] vy 4829-4883
+3/30 rel ntsc134u-cr1-flip L187 R180-185 D U k1 push [2, 2, 2] W ['564-565', '547-548', '531-532'] vy 4609-4623
+3/30 rel ntsc134u-cr1-flip R51 R180-185 D U k1 push [2, 2, 2] W ['564-565', '547-548', '531-532'] vy 4609-4623
+2/30 rel ntsc134u-cr1-flip L199 R180-183 D U k10 push [12, 2] W ['651-662', '628-629'] vy 5236-5316
+2/30 rel ntsc134u-cr1-flip R39 R180-183 D U k10 push [12, 2] W ['651-662', '628-629'] vy 5236-5316
+2/30 rel ntsc134u-cr1 L187 R180-183 D UR k3 push [6, 4] W ['595-600', '572-575'] vy 4773-4839
+2/30 rel ntsc134u-cr1 R51 R180-183 D UR k3 push [6, 4] W ['595-600', '572-575'] vy 4773-4839
+2/30 rel ntsc134u-cr1 L23 R192-195 D U k1 push [7, 2] W ['533-539', '520-521'] vy 4659-4699
+2/30 rel ntsc134u-cr1 L7 R186-189 D UR k3 push [7, 2] W ['574-580', '537-538'] vy 4773-4946
+2/30 rel ntsc134u-cr1 R33 R184-187 D UR k3 push [7, 2] W ['568-574', '544-545'] vy 4829-4916
+2/30 rel ntsc134u-cr1 L179 R188-191 D UR k3 push [2, 6] W ['564-565', '536-541'] vy 4813-4893
+2/30 rel ntsc134u-cr1 R59 R188-191 D UR k3 push [2, 6] W ['564-565', '536-541'] vy 4813-4893
+2/30 rel ntsc134u-cr1-flip L15 R190-193 D UR k1 push [5, 3] W ['548-552', '581-583'] vy 4763-5123
+2/30 rel ntsc134u-cr1 L21 R186-189 D UR k1 push [2, 5] W ['599-600', '605-609'] vy 4769-4956
+2/30 rel ntsc134u-cr1 R15 R178-181 D UR k0 push [2, 5] W ['610-611', '648-652'] vy 4793-5180
+2/30 rel ntsc134u-cr1-flip L171 R186-189 D U k0 push [5, 2] W ['606-610', '509-510'] vy 4596-5156
+2/30 rel ntsc134u-cr1-flip R67 R186-189 D U k0 push [5, 2] W ['606-610', '509-510'] vy 4596-5156
+2/30 rel ntsc134u-cr1 L13 R190-193 D U k1 push [3, 3] W ['518-520', '497-499'] vy 4616-4663
+2/30 rel ntsc134u-cr1 L165 R184-187 D U k1 push [3, 3] W ['578-580', '572-574'] vy 4616-4703
+2/30 rel ntsc134u-cr1 L169 R180-183 D UR k3 push [3, 3] W ['636-638', '613-615'] vy 4829-4869
+2/30 rel ntsc134u-cr1 L175 R188-191 D UR k3 push [2, 4] W ['551-552', '528-531'] vy 4839-4886
+2/30 rel ntsc134u-cr1 L191 R174-177 D UR k1 push [3, 3] W ['722-724', '676-678'] vy 4966-5126
+2/30 rel ntsc134u-cr1 R13 R188-191 D U k1 push [3, 3] W ['527-529', '502-504'] vy 4676-4749
+2/30 rel ntsc134u-cr1 R47 R174-177 D UR k1 push [3, 3] W ['722-724', '676-678'] vy 4966-5126
+2/30 rel ntsc134u-cr1 R63 R188-191 D UR k3 push [2, 4] W ['551-552', '528-531'] vy 4839-4886
+2/30 rel ntsc134u-cr1 R69 R180-183 D UR k3 push [3, 3] W ['636-638', '613-615'] vy 4829-4869
+2/30 rel ntsc134u-cr1 R7 R182-185 D UR k2 push [2, 4] W ['632-633', '611-614'] vy 4940-4960
+2/30 rel ntsc134u-cr1 R73 R184-187 D U k1 push [3, 3] W ['578-580', '572-574'] vy 4616-4703
+2/30 rel ntsc134u-cr1-flip L19 R186-189 D U k0 push [3, 3] W ['581-583', '638-640'] vy 4683-5163
+2/30 rel ntsc134u-cr1-flip R3 R192-195 D UR k1 push [3, 3] W ['543-545', '529-531'] vy 4970-5003
+2/30 rel ntsc134u-cr1 L151 R182-185 D UR k0 push [2, 3] W ['652-653', '635-637'] vy 4793-4819
+2/30 rel ntsc134u-cr1 L165 R194-197 D U k1 push [3, 2] W ['508-510', '490-491'] vy 4703-4729
+2/30 rel ntsc134u-cr1 L189 R188-191 D UR k2 push [3, 2] W ['545-547', '518-519'] vy 4869-4956
+2/30 rel ntsc134u-cr1 L23 R192-195 D UR k1 push [3, 2] W ['602-604', '580-581'] vy 5093-5133
+2/30 rel ntsc134u-cr1 R19 R178-181 D U k1 push [3, 2] W ['588-590', '627-628'] vy 4659-5033
+2/30 rel ntsc134u-cr1 R23 R168-171 DR UR k5 push [3, 2] W ['575-577', '552-553'] vy 4926-4940
+2/30 rel ntsc134u-cr1 R3 R168-171 DR U k16 push [2, 3] W ['644-645', '623-625'] vy 5086-5133
+2/30 rel ntsc134u-cr1 R49 R188-191 D UR k2 push [3, 2] W ['545-547', '518-519'] vy 4869-4956
+2/30 rel ntsc134u-cr1 R73 R194-197 D U k1 push [3, 2] W ['508-510', '490-491'] vy 4703-4729
+2/30 rel ntsc134u-cr1 R87 R182-185 D UR k0 push [2, 3] W ['652-653', '635-637'] vy 4793-4819
+2/30 rel ntsc134u-cr1-flip L155 R194-197 D UR k1 push [3, 2] W ['590-592', '573-574'] vy 5103-5116
+2/30 rel ntsc134u-cr1-flip L163 R180-183 D UR k3 push [2, 3] W ['643-644', '625-627'] vy 4803-4823
+2/30 rel ntsc134u-cr1-flip L173 R136-139 DR U k13 push [2, 3] W ['1166-1167', '1124-1126'] vy 5200-5220
+2/30 rel ntsc134u-cr1-flip L197 R184-187 D U k1 push [3, 2] W ['597-599', '519-520'] vy 4586-4993
+2/30 rel ntsc134u-cr1-flip R41 R184-187 D U k1 push [3, 2] W ['597-599', '519-520'] vy 4586-4993
+2/30 rel ntsc134u-cr1-flip R65 R136-139 DR U k13 push [2, 3] W ['1166-1167', '1124-1126'] vy 5200-5220
+2/30 rel ntsc134u-cr1-flip R75 R180-183 D UR k3 push [2, 3] W ['643-644', '625-627'] vy 4803-4823
+2/30 rel ntsc134u-cr1-flip R83 R194-197 D UR k1 push [3, 2] W ['590-592', '573-574'] vy 5103-5116
+2/30 rel ntsc134u-cr1 L171 R172-175 D UR k3 push [2, 2] W ['696-697', '677-678'] vy 4839-4853
+2/30 rel ntsc134u-cr1 L175 R194-197 D U k1 push [2, 2] W ['470-471', '503-504'] vy 4653-5026
+2/30 rel ntsc134u-cr1 L179 R168-171 DR U k13 push [2, 2] W ['660-661', '636-637'] vy 5213-5233
+2/30 rel ntsc134u-cr1 L181 R190-193 D UR k1 push [2, 2] W ['581-582', '566-567'] vy 5103-5130
+2/30 rel ntsc134u-cr1 L191 R176-179 D U k1 push [2, 2] W ['628-629', '605-606'] vy 4653-4686
+2/30 rel ntsc134u-cr1 R17 R170-173 D UR k1 push [2, 2] W ['718-719', '702-703'] vy 4970-5003
+2/30 rel ntsc134u-cr1 R19 R162-165 DR UR k6 push [2, 2] W ['629-630', '665-666'] vy 4799-5213
+2/30 rel ntsc134u-cr1 R21 R172-175 D UR k1 push [2, 2] W ['719-720', '688-689'] vy 4936-5003
+2/30 rel ntsc134u-cr1 R25 R176-179 D U k1 push [2, 2] W ['597-598', '559-560'] vy 4569-4683
+2/30 rel ntsc134u-cr1 R31 R160-163 DR U k13 push [2, 2] W ['702-703', '679-680'] vy 5206-5246
+2/30 rel ntsc134u-cr1 R35 R128-131 DR U k13 push [2, 2] W ['1252-1253', '1201-1202'] vy 5180-5246
+2/30 rel ntsc134u-cr1 R47 R176-179 D U k1 push [2, 2] W ['628-629', '605-606'] vy 4653-4686
+2/30 rel ntsc134u-cr1 R5 R180-183 D UR k3 push [2, 2] W ['616-617', '603-604'] vy 4816-4856
+2/30 rel ntsc134u-cr1 R57 R190-193 D UR k1 push [2, 2] W ['581-582', '566-567'] vy 5103-5130
+2/30 rel ntsc134u-cr1 R59 R168-171 DR U k13 push [2, 2] W ['660-661', '636-637'] vy 5213-5233
+2/30 rel ntsc134u-cr1 R63 R194-197 D U k1 push [2, 2] W ['470-471', '503-504'] vy 4653-5026
+2/30 rel ntsc134u-cr1 R67 R172-175 D UR k3 push [2, 2] W ['696-697', '677-678'] vy 4839-4853
+2/30 rel ntsc134u-cr1-flip L1 R174-177 D UR k1 push [2, 2] W ['696-697', '699-700'] vy 4953-5093
+2/30 rel ntsc134u-cr1-flip L15 R182-185 D U k0 push [2, 2] W ['598-599', '621-622'] vy 4656-4916
+2/30 rel ntsc134u-cr1-flip L165 R184-187 D UR k3 push [2, 2] W ['620-621', '586-587'] vy 4779-4886
+2/30 rel ntsc134u-cr1-flip L17 R138-141 DR U k14 push [2, 2] W ['1188-1189', '1141-1142'] vy 5146-5173
+2/30 rel ntsc134u-cr1-flip L173 R186-189 D UR k0 push [2, 2] W ['615-616', '541-542'] vy 4799-5186
+2/30 rel ntsc134u-cr1-flip L177 R168-171 DR U k14 push [2, 2] W ['670-671', '634-635'] vy 5200-5273
+2/30 rel ntsc134u-cr1-flip L179 R192-195 D U k0 push [2, 2] W ['499-500', '484-485'] vy 4689-4703
+2/30 rel ntsc134u-cr1-flip L187 R180-183 D UR k1 push [2, 2] W ['627-628', '620-621'] vy 5010-5090
+2/30 rel ntsc134u-cr1-flip L5 R172-175 D U k0 push [2, 2] W ['746-747', '727-728'] vy 5140-5160
+2/30 rel ntsc134u-cr1-flip L5 R150-153 DR U k10 push [2, 2] W ['878-879', '851-852'] vy 5060-5100
+2/30 rel ntsc134u-cr1-flip L7 R180-183 D U k6 push [2, 2] W ['586-587', '665-666'] vy 4643-5276
+2/30 rel ntsc134u-cr1-flip L9 R168-171 DR U k14 push [2, 2] W ['640-641', '611-612'] vy 5153-5180
+2/30 rel ntsc134u-cr1-flip N0 R147-150 DR U k2 push [2, 2] W ['698-699', '593-594'] vy 4699-5220
+2/30 rel ntsc134u-cr1-flip R1 R164-167 DR UR k0 push [2, 2] W ['658-659', '631-632'] vy 4873-4886
+2/30 rel ntsc134u-cr1-flip R25 R172-175 D UR k0 push [2, 2] W ['716-717', '635-636'] vy 4793-5166
+2/30 rel ntsc134u-cr1-flip R33 R190-193 D UR k1 push [2, 2] W ['536-537', '513-514'] vy 4966-5020
+2/30 rel ntsc134u-cr1-flip R33 R172-175 DR U k16 push [2, 2] W ['563-564', '531-532'] vy 5113-5193
+2/30 rel ntsc134u-cr1-flip R5 R172-175 D UR k2 push [2, 2] W ['712-713', '681-682'] vy 4853-4920
+2/30 rel ntsc134u-cr1-flip R5 R194-197 D UR k2 push [2, 2] W ['507-508', '490-491'] vy 4893-4906
+2/30 rel ntsc134u-cr1-flip R51 R180-183 D UR k1 push [2, 2] W ['627-628', '620-621'] vy 5010-5090
+2/30 rel ntsc134u-cr1-flip R59 R192-195 D U k0 push [2, 2] W ['499-500', '484-485'] vy 4689-4703
+2/30 rel ntsc134u-cr1-flip R61 R168-171 DR U k14 push [2, 2] W ['670-671', '634-635'] vy 5200-5273
+2/30 rel ntsc134u-cr1-flip R65 R186-189 D UR k0 push [2, 2] W ['615-616', '541-542'] vy 4799-5186
+2/30 rel ntsc134u-cr1-flip R73 R184-187 D UR k3 push [2, 2] W ['620-621', '586-587'] vy 4779-4886
+93 found

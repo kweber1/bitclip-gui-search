@@ -1,0 +1,48 @@
+map,name,x,y,z,points_in_spot,riser_top,riser_from,way1_640style_NTSC_of5,way1_640style_PAL_of5,way2_DoGstyle_NTSC_of7,way2_DoGstyle_PAL_of7,what_happens_after
+0x0D,Bubblegloop Swamp,-2580,0,-3100,1,100,map,0,0,1,0,water 1
+0x0D,Bubblegloop Swamp,73,0,3996,1,100,map,2,2,0,0,water 4
+0x0D,Bubblegloop Swamp,1037,0,2404,1,100,map,2,5,0,0,water 7
+0x1B,Mad Monster Mansion,-1375,475,-4660,3,69,map,3,3,0,0,lands 12 (lands 300 below)
+0x1B,Mad Monster Mansion,900,0,2280,1,75,map,1,1,0,0,void 2
+0x1C,Church,-1200,2250,-3538,1,75,map,0,0,1,0,lands 1 (lands 2250 below)
+0x1C,Church,-1200,2250,-2913,5,75,map,0,1,1,0,lands 6 (lands 714 below)
+0x1C,Church,1200,2250,-2913,4,75,map,0,1,1,0,lands 5 (lands 716 below)
+0x1C,Church,1200,2250,-3538,2,75,map,0,0,2,0,lands 3 (lands 2250 below)
+0x1C,Church,1200,2250,-2868,1,75,map,0,1,0,0,lands 1 (lands 714 below)
+0x1D,Cellar,-46,0,-1071,1,25,map,5,5,0,0,void 10
+0x31,Rusty Bucket Bay,-2440,-800,4300,1,350,map,0,0,1,0,void 1
+0x31,Rusty Bucket Bay,-2140,0,1100,1,400,map,4,5,0,0,water 9
+0x31,Rusty Bucket Bay,-2032,-800,4300,2,50,map,1,0,0,0,void 2
+0x31,Rusty Bucket Bay,-1785,-800,4300,1,50,map,1,0,0,0,void 1
+0x31,Rusty Bucket Bay,940,-400,-1100,1,400,map,4,5,0,0,water 9
+0x31,Rusty Bucket Bay,3400,-800,-3800,1,50,map,0,0,1,0,void 1
+0x31,Rusty Bucket Bay,3720,-800,-3000,1,500,map,1,0,0,0,void 1
+0x31,Rusty Bucket Bay,5200,-800,-3800,1,50,map,0,0,1,0,void 1
+0x37,Container 1,-527,525,-805,6,70,map,2,3,0,0,void 12; lands 6 (lands 385 below)
+0x37,Container 1,303,525,-805,3,70,map,2,2,0,0,lands 10 (lands 525 below)
+0x3E,Container 2,280,420,513,1,70,map,1,1,0,0,lands 2 (lands 420 below)
+0x3E,Container 2,623,280,0,5,70,map,2,2,0,0,lands 14 (lands 280 below)
+0x43,Spring,2136,0,-4599,1,300,map,4,4,0,0,void 8
+0x44,Summer,2136,0,-4599,1,300,map,4,4,0,0,void 8
+0x45,Autumn,2136,0,-4599,1,300,map,4,4,0,0,void 8
+0x75,Mmm Lobby,-208,153,339,11,76,map,2,2,0,1,lands 18 (lands 153 below)
+0x75,Mmm Lobby,-208,76,492,3,77,map,1,1,0,0,lands 3 (lands 76 below)
+0x75,Mmm Lobby,208,76,492,1,77,map,0,0,0,1,lands 1 (lands 76 below)
+0x75,Mmm Lobby,565,-884,6302,14,76,map,2,2,1,2,lands 25 (lands 138 below)
+0x76,640 Note Door,1395,1900,1205,2,63,map,5,5,0,0,water 15
+0x7A,Crypt,1250,200,180,1,50,map,0,0,1,0,lands 1 (lands 201 below)
+0x7A,Crypt,1250,200,-180,1,50,map,0,0,1,0,lands 1 (lands 201 below)
+0x93,Dingpot,-1530,0,3921,3,59,map,4,5,0,0,void 21
+0x93,Dingpot,-1503,0,3594,3,59,map,5,5,0,0,void 28
+0x93,Dingpot,-1352,0,4202,4,60,map,2,2,0,0,void 16
+0x93,Dingpot,-1076,0,4495,4,60,map,1,1,0,0,void 6
+0x93,Dingpot,1567,60,1217,1,60,map,4,0,0,0,void 4
+0x93,Dingpot,1652,0,1602,17,60,map,3,3,0,0,void 52
+0x93,Dingpot,1671,120,1185,1,60,map,4,0,0,0,void 4
+0x93,Dingpot,1786,180,1150,2,60,map,4,1,0,0,lands 1; void 4 (lands 181 below)
+0x93,Dingpot,1819,120,1947,1,60,map,1,1,0,0,lands 2 (lands 120 below)
+0x93,Dingpot,1934,180,1912,1,60,map,2,0,0,0,void 2
+0x93,Dingpot,2013,240,1129,1,533,obj:ACTOR_2E5_LARGE_DOOR_TO_FINAL_BATTLE,0,0,1,0,lands 1 (lands 240 below)
+0x93,Dingpot,2081,240,1253,2,250,obj:ACTOR_2E5_LARGE_DOOR_TO_FINAL_BATTLE,0,0,1,0,lands 2 (lands 240 below)
+0x93,Dingpot,2140,240,1443,6,250,obj:ACTOR_2E5_LARGE_DOOR_TO_FINAL_BATTLE,0,0,1,0,lands 6 (lands 240 below)
+0x93,Dingpot,2156,240,1816,8,60,map,5,4,2,0,void 27; lands 6 (lands 240 below)

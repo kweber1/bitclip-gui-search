@@ -11,6 +11,8 @@ Tools for finding and checking Banjo-Kazooie glitches on an exact copy of the ga
 | 640 water switch skip GPU search (PAL + NTSC) | `wss640/` | `python wss640/wss.py run ntsc 134` (`--fast` default, `--full`) |
 | NTSC 810 note door clip tools | `ntsc810/` | `cd ntsc810/run && python c810gpu.py verify` |
 | PAL console lag model | `lag/` | `node lag/drawtime.js <savestate> <rom>` |
+| Everything else, as used (PAL 810, DoG skip, fall-through scans, 450 door, census, results) | `research/` | see `research/README.md` |
+| Example jobs and a self-check | `examples/` | `node examples/wallslide450.js` |
 
 ## Words you will meet
 - **Update**: one step of the game's logic. PAL 25 per second, NTSC 30. A **frame** (VI) is 1/50 s on PAL, 1/60 s on NTSC. A normal update is 2 frames; a **lag** update is 3 or more.
@@ -54,9 +56,22 @@ page/        the page (gui.html) and its server (gpugui.py); guicat.py holds sha
 tools/       lua.py (run one Lua script in BizHawk, no windows), address finders for US 1.0
 wss640/      wss.py (everything), gpu/ (CUDA source), sim/pal, sim/ntsc (stop simulator), emu/ (NTSC emulator check)
 ntsc810/     scan/ (programs + data), run/ (launchers), lua/ (BizHawk scripts)
+research/    the rest of the work as used; examples/  example jobs and a self-check
 lag/         PAL draw-time and frame-pacer model
 docs/        STATUS.md: what the simulator gets exactly right and what it does not
 ```
+
+## What the simulator can do (and how it was checked)
+Walking, jumps, rolls, claw, barge, trot, backflip, beak buster; swimming on the surface, diving and underwater swimming; flight from flight pads; pole climbing; shock pads; the cameras for all of these; room changes through the game's triggers (`data/warps.json`, `worldpath.js`); wall contact that changes a jump (the wall-slide jump in `examples/wallslide450.js`). `docs/STATUS.md` has the list with what was matched against BizHawk update by update, and what is not simulated (enemies, scripted scenes, transformations, doors that open later).
+- Flight pads and poles are read from a savestate, so routes that fly or climb need a start made from a savestate, not a typed position.
+- Routes across rooms need the way-in savestates: `python tools/mkentries.py PAL` makes them with BizHawk (they cannot be shipped).
+- Quick self-checks that need no emulator: `node examples/wallslide450.js`, and a Pathing job with `"nav": true` (see `examples/jobs/`). Example jobs have `<your rom>.z64` and `<your savestate>.State` where your own files go.
+
+## The page
+`python start_page.py` serves `page/gui.html`. Jobs are queued and run one at a time by `page/guijob.py`. Outputs go to `work/`.
+- 640 tab: PAL only. Start files for the tested ledge moves ship in `wss640/sim/pal/start/`; the list of moves is in `wss640/moves/`. A search runs the stop simulator, then `wss640/gpu/swim76_pal.exe`, then the ranking. A brand-new move list needs one BizHawk run and your own lip savestate (the error message says where to put it). The "BizHawk check" button of this tab is not ported.
+- 810 tab: PAL only, runs `research/pal810/s35/s37wm.exe`.
+- NTSC water switch skip is command line only (`wss640/wss.py`).
 
 ## Version differences that matter
 - Most NTSC RAM addresses used here are the PAL ones minus `0x9D0` (for example player position PAL `0x37CF70`, NTSC `0x37C5A0`); a few differ. `addr.lua` has the table, `tools/` the finders.

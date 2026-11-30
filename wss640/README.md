@@ -36,6 +36,9 @@ Fast mode can miss a setup whose push window is only 1 wait wide or whose speed 
 - **Twirl** `N0`, `L27`, `R41`: no twirl, or a twirl left / right started on that frame, which changes the facing going in.
 - **Update**: one step of the game. PAL has 25 a second, NTSC 30. Windows are written as `2/25` or `2/30`: how many updates in a row work.
 
+## From the page
+`python start_page.py` (top folder) opens the page; its 640 tab runs this search for PAL with buttons: pick the lip spot and ledge moves, camera sets, twirl range, fast or full. It uses `sim/pal/start/*.csv` (one start file per tested ledge move), `moves/` (where each move ends) and writes to the top-level `work/` folder. NTSC is command line only.
+
 ## Reading the result
 Results are in `work/<ver><spot>-<set>/rank-mp1.txt`, `rank-mp2.txt`, `rank-mp3.txt` (push window at least 1, 2, 3 waits). The `-flip` folder is the same search with the game's 2-step timer on the other phase. One line is one setup:
 

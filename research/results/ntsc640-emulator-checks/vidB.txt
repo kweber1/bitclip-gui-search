@@ -1,0 +1,4 @@
+swim true state 2D pos -1.832 -420.981 -1345.000 vy 466.7 cam yaw 359.947 rail t 0.36653 speed 0.000 rate -0.007 look 139.973 -0.000
+   peak at 532.6 5082.2 -1278.7
+run,R 107,phase 1,W 788,after write: -69.6819 -446.9047 -1487.1945 vy 296.66 yaw 183.248 cam 10.285 t 0.46241 st 2D,push at -0.74 -1489.77 vy 2923.3,creep updates 740,slide vy 5390.0,launch 1,launch vy 5473,max y 5082.2,end -1331.0 0.0 0.0 st 98
+DONE

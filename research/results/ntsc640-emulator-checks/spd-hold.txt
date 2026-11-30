@@ -1,0 +1,46 @@
+swim true state 2D pos -1.832 -420.981 -1345.000 vy 466.7 cam yaw 359.947 rail t 0.36653 speed 0.000 rate -0.007 look 139.973 -0.000
+   peak at -1.9 -418.6 -1330.6 | lowest after 9999 | air hold | path 
+run,R 75,phase 0,W 1148,after write: -120.0954 -485.9589 -1327.3502 vy 243.33 yaw 175.447 cam 7.117 t 0.39028 st 2D,push at -1.03 -1329.85 vy 4070.0,creep updates 4,slide vy 4083.3,launch 0,launch vy 0,max y -418.6,end 0.8 -419.0 -1432.0 st 2E
+   peak at -1.9 -418.6 -1330.6 | lowest after 9999 | air hold | path 
+run,R 75,phase 1,W 1148,after write: -120.0954 -485.9589 -1327.3502 vy 243.33 yaw 175.447 cam 7.117 t 0.39028 st 2D,push at -1.03 -1329.85 vy 4070.0,creep updates 4,slide vy 4083.3,launch 0,launch vy 0,max y -418.6,end 0.8 -419.0 -1432.0 st 2E
+   peak at 34.8 3748.4 -1165.5 | lowest after -301 | air hold | path 8/1866/-1161 17/3123/-1165 30/3705/-1165 46/3611/-1159 63/2843/-1159 82/1401/-1153 95/-140/-1140 100/-297/-1141 120/-277/-1143 112/-215/-1133
+run,R 95,phase 0,W 914,after write: -87.0261 -454.3576 -1426.8540 vy 276.66 yaw 178.069 cam 10.932 t 0.43411 st 2D,push at 1.73 -1429.42 vy 3323.3,creep updates 349,slide vy 4486.6,launch 1,launch vy 4583,max y 3748.4,end 89.3 -118.5 -1147.2 st 2E
+   peak at -151.1 -72.6 -1158.0 | lowest after -96 | air hold | path -140/-79/-1161
+run,R 95,phase 1,W 914,after write: -87.0261 -454.3576 -1426.8540 vy 276.66 yaw 178.069 cam 10.932 t 0.43411 st 2D,push at 1.73 -1429.42 vy 3323.3,creep updates 349,slide vy 4486.6,launch 0,launch vy 0,max y -72.6,end -153.4 -80.6 -1157.1 st 4
+   peak at 14.6 -109.5 -1142.5 | lowest after 9999 | air hold | path 
+run,R 81,phase 0,W 1126,after write: -108.7204 -467.5017 -1357.0718 vy 253.33 yaw 174.919 cam 8.856 t 0.40301 st 2D,push at -0.25 -1359.60 vy 4006.6,creep updates 175,slide vy 4590.0,launch 0,launch vy 0,max y -109.5,end 102.7 -117.5 -1147.9 st 2E
+   peak at 31.7 3907.6 -1165.4 | lowest after -308 | air hold | path 8/1914/-1165 15/3217/-1165 26/3845/-1165 40/3799/-1159 55/3077/-1159 71/1681/-1161 87/-127/-1145 93/-290/-1140 120/-286/-1144 122/-229/-1136 93/-141/-1142
+run,R 81,phase 1,W 1126,after write: -108.7204 -467.5017 -1357.0718 vy 253.33 yaw 174.919 cam 8.856 t 0.40301 st 2D,push at -0.25 -1359.60 vy 4006.6,creep updates 175,slide vy 4590.0,launch 1,launch vy 4677,max y 3907.6,end 91.8 -118.8 -1146.0 st 2E
+   peak at 1.0 -418.9 -1337.6 | lowest after 9999 | air hold | path 
+run,R 75,phase 0,W 1236,after write: -117.8352 -485.9589 -1327.2141 vy 243.33 yaw 175.205 cam 6.832 t 0.39016 st 2D,push at 1.03 -1329.71 vy 4363.3,creep updates 4,slide vy 4376.6,launch 0,launch vy 0,max y -418.9,end -0.9 -419.0 -1426.4 st 2E
+   peak at 19.5 -106.9 -1138.6 | lowest after 9999 | air hold | path 
+run,R 75,phase 1,W 1236,after write: -117.8352 -485.9589 -1327.2141 vy 243.33 yaw 175.205 cam 6.832 t 0.39016 st 2D,push at 1.03 -1329.71 vy 4363.3,creep updates 78,slide vy 4623.3,launch 0,launch vy 0,max y -106.9,end 97.0 -117.5 -1147.2 st 2E
+   peak at 1.0 -255.6 -1365.7 | lowest after 9999 | air hold | path 
+run,R 75,phase 0,W 1278,after write: -117.8352 -485.9589 -1327.2141 vy 243.33 yaw 175.205 cam 6.832 t 0.39016 st 2D,push at 1.03 -1329.71 vy 4503.3,creep updates 4,slide vy 4516.6,launch 0,launch vy 0,max y -255.6,end 1.0 -418.9 -1421.9 st 2E
+   peak at 1.0 -418.9 -1335.5 | lowest after 9999 | air hold | path 
+run,R 75,phase 1,W 1278,after write: -117.8352 -485.9589 -1327.2141 vy 243.33 yaw 175.205 cam 6.832 t 0.39016 st 2D,push at 1.03 -1329.71 vy 4503.3,creep updates 4,slide vy 4516.6,launch 0,launch vy 0,max y -418.9,end 1.0 -418.9 -1421.9 st 2E
+   peak at 190.0 -84.0 -1146.1 | lowest after -123 | air hold | path 286/-120/-1139
+run,R 77,phase 0,W 1260,after write: -117.0102 -477.7368 -1337.1677 vy 246.66 yaw 174.978 cam 7.585 t 0.39442 st 2D,push at -0.99 -1339.68 vy 4446.6,creep updates 114,slide vy 4826.7,launch 0,launch vy 0,max y -84.0,end 336.3 -120.0 -1150.9 st 2E
+   peak at 586.8 4313.8 -1264.7 | lowest after -8183 | air hold | path 122/2026/-1165 298/3446/-1165 459/4191/-1193 674/4261/-1312 893/3656/-1430 1113/2376/-1546 1336/484/-1659 1566/-1516/-1754 1804/-3516/-1830 2045/-5516/-1894 2288/-7516/-1953 2369/-8183/-1972 2369/-8183/-1972
+run,R 77,phase 1,W 1260,after write: -117.0102 -477.7368 -1337.1677 vy 246.66 yaw 174.978 cam 7.585 t 0.39442 st 2D,push at -0.99 -1339.68 vy 4446.6,creep updates 114,slide vy 4826.7,launch 1,launch vy 4910,max y 4313.8,end -1331.0 0.0 0.0 st 98
+   peak at -18.0 4486.2 -1472.6 | lowest after -1316 | air hold | path 6/2075/-1165 0/3542/-1165 -10/4333/-1309 -22/4450/-1555 -35/3892/-1803 -48/2658/-2052 -61/795/-2302 -74/-252/-2560 -86/-523/-2794 -97/-1316/-3016 -97/-1316/-3016 -1331/0/0
+run,R 79,phase 0,W 1252,after write: -116.1454 -469.4035 -1347.1198 vy 250.00 yaw 174.881 cam 8.265 t 0.39871 st 2D,push at 1.50 -1349.64 vy 4423.3,creep updates 151,slide vy 4926.7,launch 1,launch vy 5003,max y 4486.2,end -1331.0 0.0 0.0 st 98
+   peak at -151.1 -72.7 -1157.9 | lowest after -90 | air hold | path -139/-79/-1161
+run,R 79,phase 1,W 1252,after write: -116.1454 -469.4035 -1347.1198 vy 250.00 yaw 174.881 cam 8.265 t 0.39871 st 2D,push at 1.50 -1349.64 vy 4423.3,creep updates 151,slide vy 4926.7,launch 0,launch vy 0,max y -72.7,end -153.4 -80.6 -1157.2 st 4
+   peak at 278.4 -26.2 -1165.5 | lowest after -155 | air hold | path 180/-94/-1148 216/-60/-1163 256/-41/-1163 323/-151/-1159
+run,R 80,phase 0,W 1284,after write: -109.5781 -467.5017 -1347.4978 vy 253.33 yaw 174.881 cam 8.972 t 0.39918 st 2D,push at -0.43 -1349.64 vy 4533.3,creep updates 154,slide vy 5046.7,launch 0,launch vy 0,max y -26.2,end 319.8 -120.0 -1161.1 st 2E
+   peak at -18.9 4708.9 -1535.4 | lowest after -1364 | air hold | path 6/2135/-1164 -0/3662/-1164 -10/4513/-1356 -22/4690/-1601 -35/4192/-1850 -48/3018/-2099 -61/1196/-2348 -75/-211/-2606 -88/-633/-2838 -97/-1364/-3013 -97/-1364/-3013
+run,R 80,phase 1,W 1284,after write: -109.5781 -467.5017 -1347.4978 vy 253.33 yaw 174.881 cam 8.972 t 0.39918 st 2D,push at -0.43 -1349.64 vy 4533.3,creep updates 154,slide vy 5046.7,launch 1,launch vy 5123,max y 4708.9,end -1331.0 0.0 0.0 st 98
+   peak at 1.8 -418.6 -1401.7 | lowest after 9999 | air hold | path 
+run,R 81,phase 0,W 1274,after write: -108.7204 -467.5017 -1357.0718 vy 253.33 yaw 174.919 cam 8.856 t 0.40301 st 2D,push at -0.25 -1359.60 vy 4500.0,creep updates 95,slide vy 4816.7,launch 0,launch vy 0,max y -418.6,end 1.2 -418.9 -1418.8 st 2E
+   peak at 57.6 4874.7 -1565.0 | lowest after -1650 | air hold | path 9/2180/-1164 21/3750/-1164 40/4645/-1370 62/4865/-1614 85/4410/-1862 108/3280/-2110 132/1490/-2359 157/-157/-2616 179/-764/-2845 196/-1650/-3020 196/-1650/-3020
+run,R 81,phase 1,W 1274,after write: -108.7204 -467.5017 -1357.0718 vy 253.33 yaw 174.919 cam 8.856 t 0.40301 st 2D,push at -0.25 -1359.60 vy 4500.0,creep updates 188,slide vy 5126.7,launch 1,launch vy 5210,max y 4874.7,end -1331.0 0.0 0.0 st 98
+   peak at 190.4 -84.7 -1145.8 | lowest after -122 | air hold | path 278/-117/-1133
+run,R 129,phase 0,W 673,after write: -35.1152 -433.0057 -1596.0387 vy 333.33 yaw 190.460 cam 6.595 t 0.51676 st 2D,push at -0.49 -1598.60 vy 2576.7,creep updates 797,slide vy 5233.3,launch 0,launch vy 0,max y -84.7,end 330.6 -120.0 -1151.1 st 2E
+   peak at 616.6 5023.6 -1349.1 | lowest after 0 | air hold | path 113/2224/-1165 286/3841/-1165 489/4783/-1277 617/5024/-1349 617/5024/-1349
+run,R 129,phase 1,W 673,after write: -35.1152 -433.0057 -1596.0387 vy 333.33 yaw 190.460 cam 6.595 t 0.51676 st 2D,push at -0.49 -1598.60 vy 2576.7,creep updates 797,slide vy 5233.3,launch 1,launch vy 5303,max y 5023.6,end -1331.0 0.0 0.0 st 98
+   peak at 186.5 -86.4 -1145.6 | lowest after -126 | air hold | path 279/-120/-1134
+run,R 97,phase 0,W 946,after write: -83.3617 -452.9460 -1436.8453 vy 280.00 yaw 178.770 cam 10.824 t 0.43871 st 2D,push at -0.35 -1439.41 vy 3433.3,creep updates 572,slide vy 5340.0,launch 0,launch vy 0,max y -86.4,end 333.3 -120.0 -1150.6 st 2E
+   peak at 547.5 5045.2 -1285.2 | lowest after 0 | air hold | path 121/2284/-1163 304/3961/-1172 518/4963/-1272 547/5045/-1285 547/5045/-1285
+run,R 97,phase 1,W 946,after write: -83.3617 -452.9460 -1436.8453 vy 280.00 yaw 178.770 cam 10.824 t 0.43871 st 2D,push at -0.35 -1439.41 vy 3433.3,creep updates 572,slide vy 5340.0,launch 1,launch vy 5423,max y 5045.2,end -1331.0 0.0 0.0 st 98
+DONE

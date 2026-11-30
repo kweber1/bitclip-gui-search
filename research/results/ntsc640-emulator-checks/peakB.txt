@@ -1,0 +1,14 @@
+swim true state 2D pos -1.832 -420.981 -1345.000 vy 466.7 cam yaw 359.947 rail t 0.36653 speed 0.000 rate -0.007 look 139.973 -0.000
+   peak at 187.5 -85.3 -1145.8
+run,R 107,phase 0,W 787,after write: -69.6819 -446.9047 -1487.1945 vy 296.66 yaw 183.248 cam 10.285 t 0.46241 st 2D,push at 1.19 -1489.77 vy 2920.0,creep updates 735,slide vy 5370.0,launch 0,launch vy 0,max y -85.3,end 338.0 -120.0 -1150.4 st 2E
+   peak at 186.1 -86.4 -1145.6
+run,R 107,phase 0,W 788,after write: -69.6819 -446.9047 -1487.1945 vy 296.66 yaw 183.248 cam 10.285 t 0.46241 st 2D,push at -0.74 -1489.77 vy 2923.3,creep updates 740,slide vy 5390.0,launch 0,launch vy 0,max y -86.4,end 332.8 -120.0 -1150.8 st 2E
+   peak at 184.9 -90.5 -1145.3
+run,R 107,phase 0,W 789,after write: -69.6819 -446.9047 -1487.1945 vy 296.66 yaw 183.248 cam 10.285 t 0.46241 st 2D,push at 1.19 -1489.77 vy 2926.7,creep updates 741,slide vy 5396.7,launch 0,launch vy 0,max y -90.5,end 329.6 -120.0 -1150.0 st 2E
+   peak at 190.2 -85.0 -1145.7
+run,R 107,phase 1,W 787,after write: -69.6819 -446.9047 -1487.1945 vy 296.66 yaw 183.248 cam 10.285 t 0.46241 st 2D,push at 1.19 -1489.77 vy 2920.0,creep updates 740,slide vy 5386.7,launch 0,launch vy 0,max y -85.0,end 332.2 -120.0 -1153.7 st 2E
+   peak at 532.6 5082.2 -1278.7
+run,R 107,phase 1,W 788,after write: -69.6819 -446.9047 -1487.1945 vy 296.66 yaw 183.248 cam 10.285 t 0.46241 st 2D,push at -0.74 -1489.77 vy 2923.3,creep updates 740,slide vy 5390.0,launch 1,launch vy 5473,max y 5082.2,end -1331.0 0.0 0.0 st 98
+   peak at 184.6 -84.6 -1146.9
+run,R 107,phase 1,W 789,after write: -69.6819 -446.9047 -1487.1945 vy 296.66 yaw 183.248 cam 10.285 t 0.46241 st 2D,push at 1.19 -1489.77 vy 2926.7,creep updates 741,slide vy 5396.7,launch 0,launch vy 0,max y -84.6,end 347.3 -120.0 -1145.0 st 2E
+DONE

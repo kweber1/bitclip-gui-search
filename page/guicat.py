@@ -3,9 +3,9 @@
 # camera groups, ledge moves, and where each start's files live.
 import os, json, re
 J = os.path.join; HERE = os.path.dirname(os.path.abspath(__file__))
-# Two ways to run: (1) inside the full work folder (...\mods\sc64-crack-brute\gpugui, with the 640 / 810 search tools next to it):
-# everything is on. (2) standalone, as <tool folder>\page\ of the universal tool (the GitHub layout): Clips, Pathing and the BizHawk
-# checks work; the 640 / 810 tabs are hidden because their search programs are not part of the tool folder.
+# Two ways to run: (1) inside the author's full work folder (...\mods\sc64-crack-brute\gpugui, with the search tools next to it).
+# (2) standalone, as <tool folder>\page\ of the universal tool (the GitHub layout): the 640 tab runs the packaged search in wss640\
+# (PAL), the 810 tab runs the PAL route search in research\pal810\s35, and everything is written under work\.
 def _legacy_root():
     e = os.environ.get('BANJO_ROOT')
     if e: return e
@@ -14,9 +14,22 @@ def _legacy_root():
 LROOT = _legacy_root(); LEGACY = LROOT is not None
 BKUNI = os.environ.get('BKUNI') or (J(LROOT, 'bkuni') if LEGACY else os.path.dirname(HERE))
 ROOT = LROOT if LEGACY else BKUNI
-WORK = J(ROOT, 'work'); CUP = J(ROOT, 'research', 'cupstrat'); GUI = J(WORK, 'gui'); JOBS = J(GUI, 'jobs')
-H = J(ROOT, 'mods', 'sc64-crack-brute'); START = J(H, 'port76', 'start')
-def R0(spot): return J(ROOT, 'research', 'rbb-lobby', 'claude-76-humanroute-20261022', 'restroute', 'v100ws450', 's%s-main' % spot)
+WORK = J(ROOT, 'work'); GUI = J(WORK, 'gui'); JOBS = J(GUI, 'jobs')
+if LEGACY:
+    CUP = J(ROOT, 'research', 'cupstrat'); H = J(ROOT, 'mods', 'sc64-crack-brute'); START = J(H, 'port76', 'start'); S35 = J(WORK, 's35'); SIM = J(H, 'port76'); LUA = J(ROOT, 'scripts')
+    def R0(spot): return J(ROOT, 'research', 'rbb-lobby', 'claude-76-humanroute-20261022', 'restroute', 'v100ws450', 's%s-main' % spot)
+else:
+    CUP = J(WORK, 'cupstrat'); H = J(ROOT, 'wss640'); SIM = J(H, 'sim', 'pal'); START = J(SIM, 'start'); S35 = J(ROOT, 'research', 'pal810', 's35'); LUA = J(H, 'emu')
+    def R0(spot): return J(CUP, 'base', 's%s-main' % spot)   # your own files for new starts: preledge.State (Banjo standing on the lip spot) and cfg.json (a BizHawk config)
+    def _seed_moves():   # the list of tested ledge moves ships in wss640\moves; copy it to the work folder once so new tests can be added next to it
+        import shutil
+        for sp in ('134', '143'):
+            src = J(H, 'moves', 'moves-' + sp); dst = J(CUP, 'moves-' + sp)
+            if os.path.isdir(src) and not os.path.isdir(dst):
+                os.makedirs(dst, exist_ok=True)
+                for f in os.listdir(src): shutil.copy(J(src, f), J(dst, f))
+    try: _seed_moves()
+    except OSError: pass
 SPOTS = ['134', '143']
 # short name, camera script (bk_cup_twdump / cupstops), hold R, words, number of presses
 GROUPS = [('nl', '', '0', 'No camera presses', 0), ('cl1', 'C Left:1', '0', 'C-Left ×1', 1), ('cr1', 'C Right:1', '0', 'C-Right ×1', 1),
