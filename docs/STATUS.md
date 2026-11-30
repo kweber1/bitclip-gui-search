@@ -67,3 +67,11 @@ barge, beak buster, peck, fast fall, wonderwing, plain contact): knockback or bo
 actor's touch / ow / die script. Approximations: Banjo's touch spheres sit at fixed heights (the game uses two points of his animated
 model); actors' walls are one moving-sphere test; territories (where an actor may walk) are not read, so they are open everywhere;
 actors do not bump into each other; random numbers drawn by particles and by other spawned actors (honeycombs, steam) are not counted.
+
+### First BizHawk check of the actors (2026-11-30, `check/bk_actors.lua` + `check/actors_check.js`)
+From a PAL savestate in Mumbo's Mountain (Banjo idle, 150 updates), every actor started as the savestate has it (`bkstate.js` now reads the
+actor array: position, state, facing, speed, counters, timers, health, animation): 10 of 11 matched on every update; the one grublin that was
+running matched exactly (position, facing, state) for 17 updates, up to its first random decision. The game draws about 20 random numbers
+every update for things not simulated (particles, sounds, other actors), so random decisions cannot follow the game's own draws: within the
+tool they are repeatable from the chosen seed, but they are not the game's. Everything between random decisions (movement, turning,
+falling, timers, animation) follows the game's code.

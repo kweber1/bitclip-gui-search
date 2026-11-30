@@ -12,6 +12,7 @@ class Sawblade {
     this.roll = F(a.yaw); this.yaw = 0; this.anim = { id: 0, t: 0 }; this.state = 1; this.dead = false; }
   update() { this.roll = F(this.roll + F(this.rate * this.env.dt)); if (this.roll < 0) this.roll = F(this.roll + 360); if (this.roll >= 360) this.roll = F(this.roll - 360); if (this.prop) this.place(); }
   get hurtsPlayer() { return true; } onTouchPlayer() { } collide() { }   // its scripts only play sounds (func_80389520, chSawblade_hitPlayer)
+  fromGame(g) { this.roll = F(g.roll); if (this.prop) this.place(); }
   save() { return { roll: this.roll }; } restore(s) { this.roll = s.roll; if (this.prop) this.place(); }
 }
 Sawblade.isSaw = isSaw;

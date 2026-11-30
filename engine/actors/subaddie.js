@@ -52,6 +52,10 @@ class Subaddie {
   collide(t, P) { if (t === 0) this.onTouchPlayer(P); else if (t === 1) this.ow(P); else this.die(P); }   // marker_callCollisionFunc: touch / ow / die
   ow() { } die() { this.dead = true; }
   get hurtsPlayer() { return true; }
+  // the actor as a savestate has it (bkstate.js actors[]): positions, state, counters, animation
+  fromGame(g) { this.pos = g.pos.map(F); this.yaw = F(g.yaw); this.yawIdeal = F(g.yawIdeal); this.state = g.state; this.speed = F(g.speed); this.u38_31 = g.u38_31; this.u38_0 = !!g.u38_0; this.u10_12 = g.u10_12;
+    this.lifetime = F(g.lifetime); this.soundT = F(g.soundT); this.vel = g.vel.map(F); this.health = [g.health[0], g.health[1], g.u166]; this.collidable = !!g.collidable; if (g.marker) this.markerId = g.marker; this.inited = !!g.initialized;
+    if (g.anim && g.anim.t != null) { const A = this.anim; A.id = g.anim.id; A.t = F(g.anim.t); A.dur = F(g.anim.dur); A.once = g.anim.type === 1; A.stopped = g.anim.type === 3; A.dir = g.anim.dir ? 1 : 0; } }
   save() { const s = {}; for (const k of Object.keys(this)) { if (k === 'env' || k === 'anims' || k === 'T') continue; const v = this[k]; s[k] = Array.isArray(v) ? v.slice() : (v && typeof v === 'object') ? Object.assign({}, v) : v; } return s; }
   restore(s) { for (const k in s) { const v = s[k]; this[k] = Array.isArray(v) ? v.slice() : (v && typeof v === 'object') ? Object.assign({}, v) : v; } }
 }

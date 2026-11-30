@@ -16,7 +16,8 @@ class GrilleChompa extends Subaddie {
     if (n === 5) Object.assign(sk, { id: 0x15B, p: 0, prev: 0, dur: F(2.0), behavior: 'once', loops: 0 });
     this.state = n; }
   get hurtsPlayer() { return this.state === 4 && this.attacking; }
-  get collidable() { return this.state === 4; }                               // actor_collisionOn only while attacking (chGrilleChompa_setNextState)
+  fromGame(g) { super.fromGame(g); const L = Buffer.from(g.local, 'hex'); this.wait = F(L.readFloatBE(0)); if (g.skel) { const k = g.skel; Object.assign(this.sk, { id: k.id, p: F(k.p), prev: F(k.prev), dur: F(k.dur), behavior: k.behavior === 2 ? 'once' : k.behavior === 4 ? 'stopped' : 'loop', loops: k.loops }); this.attacking = this.state === 4 && g.marker === 0x29; } }
+  get collidable() { return this.state === 4; } set collidable(v) { }                               // actor_collisionOn only while attacking (chGrilleChompa_setNextState)
   get markerId() { return this.state === 4 && this.attacking ? 0x29 : 0x1CF; } set markerId(v) { }   // MARKER_29 until 0.59 of the bite, then MARKER_1CF
   ow() { } die() { this.setNext(5); }                                         // func_80356BF4 (sound), func_80356C24
   update() { const dt = this.env.dt, p = this.env.player; const d = Math.hypot(this.pos[0] - p[0], this.pos[1] - p[1], this.pos[2] - p[2]); const s = this.scale;

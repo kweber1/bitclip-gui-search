@@ -23,6 +23,12 @@ function attachBaddies(world, R, o) { const list = []; const mapLine = (st, en, 
     list.push(hh);
     if (K === Sawblade && m && m.col) { const cl = BK.load_model(m.col, 'sawblade'); const pr = { name: 'sawblade', kind: 'actor', cl, pos: hh.pos, rot: [0, 0, 0], sc: F(1), cube: null, order: 0 };   // its collision turns with it
       hh.prop = pr; hh.place = () => { pr.rot = [0, 0, hh.roll]; pr.W = BK.w2m(pr.pos, pr.rot, pr.sc); pr.M = BK.m2w(pr.pos, pr.rot, pr.sc); pr.R = BK.m2w(null, pr.rot, F(1)); pr.gn = F(cl.global_norm); }; hh.place(); world.props = (world.props || []).concat([pr]); world._groups = null; } }
+  if (o.state && o.state.length) {   // a savestate's actors: match each to its setup actor (same id, nearest), take its values; the game updates the array from the end
+    const used = new Set(), idx = new Map();
+    for (const h of list) { let best = null, bd = 1e18; for (const g of o.state) { if (g.id !== h.id || used.has(g)) continue; const d = (g.pos[0] - h.pos[0]) ** 2 + (g.pos[1] - h.pos[1]) ** 2 + (g.pos[2] - h.pos[2]) ** 2; if (d < bd) { bd = d; best = g; } }
+      if (best) { used.add(best); idx.set(h, best.index); if (h.fromGame) h.fromGame(best); } else { h.dead = true; h.absent = true; } }   // not in the savestate: not spawned (far away) or gone
+    list.sort((a, b) => (idx.has(b) ? idx.get(b) : -1) - (idx.has(a) ? idx.get(a) : -1)); env.fromState = used.size;
+    return { list, env }; }
   return { list: list.reverse(), env }; }
 // touching Banjo (approximation of the marker collision): his two touch spheres (38 and 80 above his feet, radius 28 and 32, ba/marker.c)
 // against the enemy's sphere. A charging enemy that is facing him turns away (func_802DB440) and Banjo is hurt (BS_OW) unless he is in

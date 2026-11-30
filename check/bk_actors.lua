@@ -1,0 +1,19 @@
+-- bk_actors.lua -- Claude 2026-11-30: log the room's actors every frame from a savestate (for check/actors_check.js).
+-- env: CK_STATE (savestate), CK_OUT (text file), CK_FRAMES (frames to run, Banjo gets no input), CK_VER (PAL | NTSC), CK_ADDR (addr.lua).
+-- One line per frame: frame update-counter global-timer rng0 | then per live actor: index:id:state:x:y:z:yaw (floats as hex words).
+local D='RDRAM'
+local function u8(a) return memory.read_u8(a,D) end local function u32(a) return memory.read_u32_be(a,D) end
+local OUT=os.getenv('CK_OUT'); local ok,err=xpcall(function()
+  local A=dofile(os.getenv('CK_ADDR'))(os.getenv('CK_VER') or 'PAL')
+  client.unpause(); pcall(client.SetSoundOn,false); pcall(emu.limitframerate,false); pcall(client.invisibleemulation,true)
+  for i=1,60 do emu.frameadvance() end; if movie.isloaded() then movie.stop() end; savestate.load(os.getenv('CK_STATE'))
+  local o=assert(io.open(OUT,'w')); local N=tonumber(os.getenv('CK_FRAMES') or '300')
+  local function row(fr) local t={string.format('%d %d %d %08x %08x %08x %08x %08x |',fr,u32(A.upd),u32(A.gt),u32(A.rng),u32(A.pos),u32(A.pos+4),u32(A.pos+8),u32(A.state))}
+    local arr=u32(A.actorArr); if arr>0x80000000 and arr<0x80800000 then arr=arr-0x80000000; local n=u32(arr)
+      for i=0,math.min(n,400)-1 do local act=arr+8+i*0x180; local m=u32(act)
+        if m>0x80000000 and m<0x80800000 then local w44=u32(act+0x44); local id=(w44>>14)&0x3FF; local st=u32(act+0x10)>>26
+          t[#t+1]=string.format(' %d:%x:%d:%08x:%08x:%08x:%08x',i,id,st,u32(act+4),u32(act+8),u32(act+12),u32(act+0x50)) end end end
+    o:write(table.concat(t)..'\n') end
+  row(0); for fr=1,N do emu.frameadvance(); row(fr) end
+  o:close() end,debug.traceback)
+local h=io.open(OUT..'.done','w'); h:write(ok and 'ok\n' or ('ERROR '..tostring(err)..'\n')); h:close(); client.exit()
