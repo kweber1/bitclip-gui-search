@@ -20,6 +20,7 @@ function decodeTex(t) { const n = t.w * t.h, out = Buffer.alloc(n * 4), d = TEXD
   else if (t.type & 2) { const pal = []; for (let k = 0; k < 256; k++) pal.push(rgba16(u16(d + 2 * k))); px = d + 0x200; for (let k = 0; k < n; k++) out.set(pal[B[px + k]], 4 * k); t.pix = 0x200; }
   else if (t.type & 4) { for (let k = 0; k < n; k++) out.set(rgba16(u16(d + 2 * k)), 4 * k); t.pix = 0; }
   else if (t.type & 8) { B.copy(out, 0, d, d + 4 * n); t.pix = 0; }
+  else if (t.type & 0x10) { for (let k = 0; k < n; k++) { const v = B[d + k], i = (v >> 4) * 17, al = (v & 15) * 17; out.set([i, i, i, al], 4 * k); } t.pix = 0; }   // IA8 (1 byte a pixel: intensity, alpha)
   else { for (let k = 0; k < n; k++) out.set([200, 200, 200, 255], 4 * k); t.pix = 0; }
   return out; }
 const texData = TEX.map(t => ({ w: t.w, h: t.h, rgba: decodeTex(t).toString('base64') }));
