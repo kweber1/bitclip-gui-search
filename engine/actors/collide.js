@@ -72,7 +72,8 @@ function contacts(B, P) {
   const pp = P.pos.map(v => Math.trunc(v)); const done = new Set(); const pts = BP ? BP.points(P) : null;
   for (let si = 0; si < 2; si++) { const r = SPHERES[si][1];   // the marker sits at Banjo's position (whole units), its offset to the sphere centre is kept as s16
     const c = pts ? [0, 1, 2].map(k => pp[k] + Math.trunc(pts[si][k] - P.pos[k])) : [pp[0], pp[1] + SPHERES[si][0], pp[2]];
-    for (const h of B.list) { if (h.dead || h.collidable === false || done.has(h)) continue; if (!touches(h, c, r)) continue; done.add(h); resolve(B, P, h); } } }
+    const all = B.list.some(h => h.children && h.children.length) ? B.list.flatMap(h => h.children ? h.children.concat([h]) : [h]) : B.list;   // thrown things (a Sir Slush's snowballs) touch too
+    for (const h of all) { if (h.dead || h.collidable === false || done.has(h)) continue; if (!touches(h, c, r)) continue; done.add(h); resolve(B, P, h); } } }
 function resolve(B, P, h) {
   const env = B.env; if (h.filter && !h.filter(P)) return;
   const row = TABLE[h.markerId]; const hb = hitbox(P, h);

@@ -2,7 +2,7 @@
 // in the ground. They snap (animation 0x16B, 1.2 s) whenever Banjo is within 680 and active, then wait one random draw (randi2(0, 0))
 // and snap again; the head (bone 1) turns toward Banjo while he is within 1050 in front of it (160 x the side angle a second), and
 // back at 30 degrees a second otherwise. Not solid while Banjo is the bee. Touching it is the collision table's (MARKER_1F9).
-// Not modelled: the head turn moving its hitboxes (the bone's extra turn is applied after the animation in the game).
+// The head turn is the draw function's bone 1 override (func_8038E060); hitboxes and the 3D view follow it.
 (function (root) {
 const F = Math.fround; const BAD_DTOR = 3.141592654 / 180.0;
 const { Subaddie } = typeof require !== 'undefined' ? require('./subaddie.js') : root;
@@ -14,6 +14,7 @@ function sideAngle(pos, yaw, t) {   // func_80258A4C: horizontal distance and si
   let side = v ? F(F(F(dir[2] * d[0]) - F(dir[0] * d[2])) / v) : 0; if (fr < 0) side = side < 0 ? -1 : 1; return [h, fr, side]; }
 class Snarebear extends Subaddie {
   constructor(a, env) { super(a, env); this.name = 'snarebear'; this.head = 0; this.vinit = false; }
+  boneOvr() { return { 1: { rot: [0, this.head, 0] } }; }   // func_8038E060
   get form() { const P = this.env.P; return P && P.form ? P.form : 'banjo'; }
   steps() { if (!this.near(3000)) return; const dt = this.env.dt;
     if (!this.vinit) { this.vinit = true; this.head = 0; this.u38_31 = 0; }

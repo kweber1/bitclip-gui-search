@@ -36,12 +36,13 @@ function mat3OfQuat(q) { const l = q[0] * q[0] + q[1] * q[1] + q[2] * q[2] + q[3
 const slerp = (a, b, t) => { let d = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3]; const bb = d < 0 ? b.map(v => -v) : b; d = Math.abs(d);
   let wa = 1 - t, wb = t; if (d < 0.9995) { const th = Math.acos(d), s = Math.sin(th); wa = Math.sin((1 - t) * th) / s; wb = Math.sin(t * th) / s; } return a.map((v, i) => F(v * wa + bb[i] * wb)); };
 // bone id -> { q, s, t } from the current animation, the blend from the previous one (from = { A, prog, w }) and overrides
-// (ovr: bone -> { rot: [x, y, z] } and/or { scale: [x, y, z] | f(current) }, as func_8033A9A8 / boneTransformList_setBoneScale)
+// (ovr: bone -> { rot: [x, y, z] }, { move: [x, y, z] } and/or { scale: [x, y, z] | f(current) }, as func_8033A8F0 / func_8033A968 /
+// boneTransformList_setBoneScale; an actor's draw function sets these after the animation, e.g. a Snarebear's head turn)
 function boneList(A, prog, from, ovr) { const bt = boneTransforms(A, prog), out = {}; const mk = t => ({ q: quatOfEuler([t[0], t[1], t[2]]), s: [t[3], t[4], t[5]], t: [t[6], t[7], t[8]] });
   for (const k in bt) out[k] = mk(bt[k]);
   if (from && from.w > 0) { const bf = boneTransforms(from.A, from.prog); const keys = new Set([...Object.keys(out), ...Object.keys(bf)]); const w = 1 - from.w;
     for (const k of keys) { const a = bf[k] ? mk(bf[k]) : mk(DEF), b = out[k] || mk(DEF); out[k] = { q: slerp(a.q, b.q, w), s: a.s.map((v, i) => F(v + (b.s[i] - v) * w)), t: a.t.map((v, i) => F(v + (b.t[i] - v) * w)) }; } }
-  if (ovr) for (const k in ovr) { const o = ovr[k], cur = out[k] || mk(DEF); if (o.rot) cur.q = quatOfEuler(o.rot); if (o.scale) cur.s = typeof o.scale === 'function' ? o.scale(cur.s) : o.scale; out[k] = cur; }
+  if (ovr) for (const k in ovr) { const o = ovr[k], cur = out[k] || mk(DEF); if (o.rot) cur.q = quatOfEuler(o.rot); if (o.move) cur.t = o.move.map(F); if (o.scale) cur.s = typeof o.scale === 'function' ? o.scale(cur.s) : o.scale; out[k] = cur; }
   return out; }
 // animMtxList_setBoned: per entry of the model's bone list, M = parent; translate(pivot + scale * move); M = R * M; scale; translate(-pivot)
 function boneMatrices(skel, bl) { const M = []; const ID = { q: [0, 0, 0, 0], s: [1, 1, 1], t: [0, 0, 0] }; const sc = F(skel.scale);

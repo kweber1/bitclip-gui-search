@@ -611,7 +611,7 @@ function bjBT(A, prog) { const time = A.first + prog * (A.last - A.first), bt = 
 // from = { A, prog, w } blends the previous animation in (weight w); ovr = { bone: { rot: [x, y, z] } | { scale: f(current [x, y, z]) } }
 function bjPose(A, prog, from, ovr) { const d = BJ.d, bt = bjBT(A, prog);
   if (from && from.w > 0) { const bf = bjBT(from.A, from.prog); for (const k of new Set([...Object.keys(bt), ...Object.keys(bf)])) { const a = bt[k] || BJDEF, b = bf[k] || BJDEF; bt[k] = a.map((v, j) => { let x = b[j]; if (j < 3) { let dd = v - x; while (dd > 180) dd -= 360; while (dd < -180) dd += 360; return x + dd * (1 - from.w); } return x + (v - x) * (1 - from.w); }); } }
-  if (ovr) for (const k in ovr) { const t = bt[k] || (bt[k] = BJDEF.slice()); const o = ovr[k]; if (o.rot) { t[0] = o.rot[0]; t[1] = o.rot[1]; t[2] = o.rot[2]; } if (o.scale) { const sc = typeof o.scale === 'function' ? o.scale([t[3], t[4], t[5]]) : o.scale; t[3] = sc[0]; t[4] = sc[1]; t[5] = sc[2]; } }
+  if (ovr) for (const k in ovr) { const t = bt[k] || (bt[k] = BJDEF.slice()); const o = ovr[k]; if (o.rot) { t[0] = o.rot[0]; t[1] = o.rot[1]; t[2] = o.rot[2]; } if (o.move) { t[6] = o.move[0]; t[7] = o.move[1]; t[8] = o.move[2]; } if (o.scale) { const sc = typeof o.scale === 'function' ? o.scale([t[3], t[4], t[5]]) : o.scale; t[3] = sc[0]; t[4] = sc[1]; t[5] = sc[2]; } }
   const M = []; d.skel.bones.forEach((e, i) => { const t = bt[e.bone] || BJDEF; const m = e.parent < 0 ? bjI() : M[e.parent].slice(); const sc = d.skel.scale;
     bjTr(m, e.pivot[0] + sc * t[6], e.pivot[1] + sc * t[7], e.pivot[2] + sc * t[8]);
     const R = bjI(); bjRot(R, 'r', t[2]); bjRot(R, 'y', t[1]); bjRot(R, 'p', t[0]); const o = m.slice(); for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) m[r * 4 + c] = R[r * 4] * o[c] + R[r * 4 + 1] * o[4 + c] + R[r * 4 + 2] * o[8 + c];
@@ -669,9 +669,10 @@ function acDraw(vp) { const R = V3.actors; if (!R || !$('#v3actors').checked) re
   const row = V3.trace ? V3.trace[Math.min(V3.i, V3.trace.length - 1)] : null, live = {}; if (row && row[7] && row[7].b) for (const b of row[7].b) live[b[0]] = b;
   const gone = new Set(row && row[7] && row[7].x || []);
   R.actors.forEach((a, k) => { const d = a.model && R.models[a.model]; if (!d || gone.has(k) || (!row && a.id === 0x381)) return; const G = mdGL(a.model, d); let M = null; const L = live[k]; let pos = a.pos, yaw = a.yaw;
-    if (L) { pos = [L[1], L[2], L[3]]; yaw = L[4]; const A = R.anims[L[5]] || (a.anim && R.anims[a.anim]); if (A && d.skel.bones.length) M = mdPose(d, A, L[6]); }
+    if (L) { pos = [L[1], L[2], L[3]]; yaw = L[4]; const A = R.anims[L[5]] || (a.anim && R.anims[a.anim]); if (A && d.skel.bones.length) M = mdPose(d, A, L[6], null, L[11] || null); }
     else { const A = a.anim && R.anims[a.anim]; if (A && d.skel.bones.length) { const p = t / (a.animDur || 1); M = mdPose(d, A, p - Math.floor(p)); } }
     let roll = L && L[8] != null ? L[8] : 0; const sw = SAW(a.id); if (sw !== null) { if (L && L[8] != null) roll = L[8]; else { pos = sawPos(a.pos); roll = ((a.yaw + sw * t) % 360 + 360) % 360; yaw = 0; } }   // Clanker's sawblades (src/CC/ch/sawblade.c)
+    if (L && Array.isArray(L[9]) && L[9].length && L[9][0][4] === 'ball') { const bm = R.models[0x378]; if (bm) { const BG = mdGL(0x378, bm); for (const b of L[9]) mdDraw(vp, bm, BG, null, [pos[0] + b[0], pos[1] + b[1], pos[2] + b[2]], b[3], 1, () => 1, 0); } }   // Sir Slush's snowballs
     if (a.id === 0x34D) { const bees = L && L[9] ? L[9] : beeRest(a); for (const b of bees) mdDraw(vp, d, G, null, [pos[0] + b[0], pos[1] + b[1], pos[2] + b[2]], b[3] - 90, 0.25, () => 1, 0); return; }   // a bee swarm: each bee at a quarter size (chBeeSwarm_draw)
     const rule = ACSEL[a.id]; mdDraw(vp, d, G, M, pos, yaw, a.scale, rule ? ix => rule(a, ix) : () => 1, roll, L && L[10] ? L[10] : 0); }); }
 function beeRest(a) { if (!a._bees) { let r = 12345; const q = () => ((r = (r * 1103515245 + 12345) & 0x7FFFFFFF) / 0x7FFFFFFF) * 300 - 150; a._bees = Array.from({ length: a.selector || 10 }, () => [q(), q() + 250, q(), 0]); } return a._bees; }   // no replay: the bees spread round the swarm (250 above it, as it starts)
