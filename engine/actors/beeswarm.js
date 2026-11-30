@@ -60,12 +60,18 @@ class BeeSwarm extends Subaddie {
       case 5: if (dist(this.pos, this.target) < 50) this.state = 2; if (this.chaseOk()) this.state = 3; break;
       case 6: if (dist(this.pos, this.target) < 50) this.state = this.prev6; break;
     }
-    if (this.drawn) for (const b of this.bees) { steer(b.t, b.p, b.v, b.a[2], 150, dt, b.a); if (dist(b.p, b.t) < 50) this.beeTarget(b); } }   // chBeeSwarm_802CF434
+    if (this.drawn) for (const b of this.bees) { steer(b.t, b.p, b.v, b.a[2], 150, dt, b.a); if (dist(b.p, b.t) < 50) this.beeTarget(b); }   // chBeeSwarm_802CF434
+    this.drawn = false; }   // (local->unk5 = 0: the draw sets it again)
+  // chBeeSwarm_draw: each bee is a model drawn at the swarm + its offset (scale 0.25): any drawn sets local->unk5 (approximation: the bee's point in the view)
+  drawFx(V) { const VWm = require('../bkview.js'); const d = this._dr || {}; const ln = d.ln || 141, gn = d.gn || 141; const dd = (d.u58 & 4) && !((d.flags | 0) & 0x600) ? 3700 : 30000;   // __marker_draw: 3700 when unk58_2
+    if (process.env.BEE_TRACE) { const c = this.bees.map(b => [F(this.pos[0] + b.p[0]), F(this.pos[1] + b.p[1]), F(this.pos[2] + b.p[2])]); console.log('    bees draw gt ' + this.env.globalTimer + ' swarm ' + this.pos.map(Math.round) + ' n ' + this.bees.length + ' drawn ' + c.filter(p => VWm.modelDrawn(V, p, F(0.25), ln, gn, dd, F(1))).length + ' dd ' + dd + ' cam ' + V.pos.map(Math.round) + ' nearest ' + Math.min(...c.map(p => Math.hypot(p[0] - V.pos[0], p[1] - V.pos[1], p[2] - V.pos[2]))).toFixed(0)); }
+    let k = 0; for (const b of this.bees) { const p = [F(this.pos[0] + b.p[0]), F(this.pos[1] + b.p[1]), F(this.pos[2] + b.p[2])]; if (VWm.modelDrawn(V, p, F(0.25), ln, gn, k === 0 ? dd : 30000, F(1))) { this.drawn = true; return; } k++; } }   // (modelRender_reset after each draw puts the draw distance back to 30000: only the first bee has the marker's 3700)   // modelRender_draw(bee, scale 0.25)
   leave() { if (!this.chaseOk()) { this.state = 5; this.swarmTarget(this.home, 100); } }   // chBeeSwarm_802CF57C
   sting(P) { const e = this.env; if (!P || !P.hit || e.iframes > 0 || P.state === 0xE || P.state === 0x56) return; P.hit(this.pos.slice(), 0xD); e.iframes = F(1.0); e.hits = (e.hits || 0) + 1; e.lastTouch = { actor: this.roomIndex, sting: true }; }   // player_checkHazardInterrupt(0xD)
   findHive() { let best = null, bd = Infinity; for (const h of this.env.list || []) if (h.id === 0x12 && !h.dead) { const d = dist(this.pos, h.pos); if (d < bd) { bd = d; best = h; } } return bd <= 500 ? best : null; }   // actorArray_findClosestActorFromActorId
   fromGame(g) { super.fromGame(g); this.inited = true; this.vinited = !!g.volatileInit; const L = Buffer.from(g.local, 'hex'); this.n = L.readInt32BE(0); this.home = [0xC, 0x10, 0x14].map(o => F(L.readFloatBE(o))); this.shadowY = F(L.readFloatBE(0x18));
-    this.target = g.home.map(F); this.sp = F(g.speed); this.bees = []; for (let i = 0; i < this.n; i++) this.bees.push({ p: [0, 0, 0], v: [0, 0, 0], t: [0, 0, 0], a: [0, 0, 200] });   // the bees themselves live in a separate block (not read)
+    this.target = g.home.map(F); this.sp = F(g.speed); this.bees = []; for (let i = 0; i < this.n; i++) { const q = g.bees && g.bees[i]; this.bees.push(q ? { p: q.slice(0, 3).map(F), v: q.slice(3, 6).map(F), t: q.slice(6, 9).map(F), a: q.slice(9, 12).map(F) } : { p: [0, 0, 0], v: [0, 0, 0], t: [0, 0, 0], a: [0, 0, 200] }); }   // the bees (bkstate.js: local->unk8)
+    this.drawn = !!L[5];   // local->unk5: a bee was drawn (set by the draw, cleared at the end of the update)
     this.hive = this.findHive(); this.hiveState = this.hive ? this.hive.state : null; }
   snapExtra() { return this.bees.map(b => [Math.round(b.p[0]), Math.round(b.p[1]), Math.round(b.p[2]), Math.round(b.a[1])]); }
   save() { const s = super.save(); s.bees = JSON.parse(JSON.stringify(this.bees)); s.hive = undefined; return s; }

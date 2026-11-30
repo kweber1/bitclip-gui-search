@@ -19,7 +19,7 @@ const hf = (h) => { const b = Buffer.alloc(4); b.writeUInt32BE(parseInt(h, 16) >
   const world = new BK.World(BK.load_model(r.opa, 'opa'), r.xlu ? BK.load_model(r.xlu, 'xlu') : null, BK.load_props(props), map); world.rng = new RN.Rand(st.rng);
   if (st.meshes && st.meshes.some(e => e.xform === 3 || e.xform === 5 || e.vtx)) { try { require(path.join(E, 'bkmesh.js')).attach(world, JSON.parse(fs.readFileSync(path.join(E, 'meshes.json'), 'utf8')), map, { state: st.meshes }); } catch (e) { console.log('meshes not attached: ' + e.message); } }   // moved map parts (the tower-top hatch) and water as the savestate has them
   const h = '0x' + map.toString(16).toUpperCase().padStart(2, '0'); const R = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'actors', h + '.json'), 'utf8'));
-  const A = MA.attach(world, map, R, { globalTimer: (st.gtimer + 1) | 0, state: st.actors, version: process.env.CK_VER || 'PAL', cube: st.camCtl && st.camCtl.cube, clanker: st.clanker, playerPos: st.pos }); if (!A) { console.log('no simulated actors in this room'); return; }
+  const A = MA.attach(world, map, R, { globalTimer: (st.gtimer + 1) | 0, state: st.actors, version: process.env.CK_VER || 'PAL', cube: st.camCtl && st.camCtl.cube, clanker: st.clanker, snow: st.snow, playerPos: st.pos }); if (!A) { console.log('no simulated actors in this room'); return; }
   const sim = A.baddies.filter(b => !b.absent); const gi = new Map(); for (const b of sim) { const g = st.actors.find(x => x.id === b.id && Math.abs(x.pos[0] - b.pos[0]) < 0.01 && Math.abs(x.pos[2] - b.pos[2]) < 0.01); if (g) gi.set(b, g.index); }
   const P = new BM.Player(world, { map, pos: st.pos, vel: st.vel, yaw: st.yaw, cam: st.camYaw, version: st.version, grounded: true, gtimer: st.gtimer + 1, trackerRaw: st.tracker || undefined, anim: st.anim || undefined, idleSeq: st.idleSeq, health: st.health != null ? st.health : undefined }); if (st.eggs != null && st.eggs <= 200) P.eggs = st.eggs;
   // DRAW_PROF=<check/bk_drawprof.lua log>: the game's camera of each draw (V:x,y,z,pitch,yaw on the frame after the update) drives the
@@ -52,8 +52,8 @@ const hf = (h) => { const b = Buffer.alloc(4); b.writeUInt32BE(parseInt(h, 16) >
       // play the usual pad, and when Banjo then differs from the game (position, state, animation timer) and the other pad gives him exactly, keep that
       const okB = () => { for (let q = k; q <= kl; q++) { const r = rows[q]; if (Math.max(...[0, 1, 2].map(c => Math.abs(r.bpos[c] - P.pos[c]))) < 0.01 && r.bst === P.state && (r.bat == null || !P.anim || Math.abs(r.bat - P.anim.anim) < 1e-3)) return true; } return false; };
       if (row.pad !== prevRow.pad || row.vp !== prevRow.vp) { const P0 = BS.clone(P), A0 = world.actors.save(), cam0 = P.cam; tryStep(prevRow);
-        if (!okB()) { const P1 = BS.clone(P), A1 = world.actors.save(), cam1 = P.cam; Object.assign(P, P0); world.actors.restore(A0); P.cam = cam0; tryStep(row);
-          if (okB()) padAlt++; else { Object.assign(P, P1); world.actors.restore(A1); P.cam = cam1; } } }
+        if (!okB()) { const P1 = BS.clone(P), A1 = world.actors.save(), cam1 = P.cam; const L1 = world.rng.log ? world.rng.log.slice(l0) : null, c1 = world.rng.calls; Object.assign(P, P0); world.actors.restore(A0); P.cam = cam0; if (world.rng.log) world.rng.log.length = l0; world.rng.calls = c0; tryStep(row);   /* (the generator's log and count go back with the actors) */
+          if (okB()) padAlt++; else { Object.assign(P, P1); world.actors.restore(A1); P.cam = cam1; if (L1) { world.rng.log.length = l0; world.rng.log.push(...L1); } world.rng.calls = c1; } } }
       else tryStep(prevRow); }
     else P.step({}, frames); updates++; showDraw();
     // random numbers drawn this update: the game's (stepping its generator from the last logged words to these) against the simulator's

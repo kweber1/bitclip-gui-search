@@ -803,6 +803,10 @@ INIT[S.TROT_IDLE] = function () { this.anim.play(0x26, 1.2, LOOP); this.setUpdat
 UPDATE[S.TROT_IDLE] = function () { this.setState(this.trotNext(0)); };
 END[S.TROT_IDLE] = function () { this.trotEnd(); };
 INIT[S.TROT_WALK] = function () { this.anim.play(0x15, 0.53, LOOP); this.setUpdateTypes(1, 1, PHYS.NORMAL, 2); this.trotSetup(); this.trotAnimScale(); };
+// bs/walk.c func_802B6E44 (first thing in every walk update): on ice (floor type 4) the walk animation runs faster with Banjo's speed
+// (duration x 0.5..0.9 of his speed's share of the target), elsewhere unscaled (BizHawk: Freezeezy Peak)
+for (const id of [S.WALK_CREEP, S.WALK_SLOW, S.WALK, S.WALK_FAST, 0x7A]) { const u0 = UPDATE[id]; if (!u0) continue;
+  UPDATE[id] = function () { if (this.scaleAnimDur) this.scaleAnimDur(this.floorType === 4 ? ml_map_f(this.hvelPct(), 0, 1, 0.5, 0.9) : 1); return u0.call(this); }; }
 P.trotAnimScale = function () { if (!this.setAnimScale) return; this.setAnimScale(30, 700, 0.56, 0.34); this.scaleAnimDur(this.floorType === 4 ? ml_map_f(this.hvelPct(), 0, 1, 0.6, 0.9) : 1); };   // func_802A9054 (no turbo trainers, no dangerous ground: walk ranges)
 UPDATE[S.TROT_WALK] = function () {
   this.trotAnimScale(); this.trotTarget(); let n = 0; if (!this.stick.zone && this.slowerThan(1)) n = S.TROT_IDLE; if (this.shouldFall()) n = S.TROT_FALL;

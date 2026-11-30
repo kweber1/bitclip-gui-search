@@ -67,8 +67,9 @@ let meshFx = null; try { const MM = JSON.parse(fs.readFileSync(path.join(ROOT, '
   for (const r of [RP, process.env.BK_US_ROM, c.NTSC && c.NTSC.rom, c.PAL && c.PAL.rom].filter(Boolean)) { if (!MM || !fs.existsSync(r)) continue; const X = BA.open(r); const bo = X.asset(MM.opa); if (!bo || bo.readUInt32BE(0) !== 0xB) continue;
     const bx = MM.xlu ? X.asset(MM.xlu) : null; meshFx = { opa: meshUids(bo), xlu: bx ? meshUids(bx) : [] }; break; } } catch (e) { }
 for (const [id, m] of Object.entries(models)) { const u = meshUids(A.asset(+id)); if (u.length) m.meshUids = u; }   // actor models' meshes (code_C4F40.c func_8034BFF8)
+const weatherNorm = (() => { const m = A.model(0x8A1); return m && m.vhdr ? m.vhdr[11] : null; })();   // the snowflake model (code_72060.c 2D_light): its global norm is the draw's view test radius
 const cubeBounds = S.from && S.to ? { min: S.from, max: S.to } : null;
-fs.writeFileSync(path.join(od, '0x' + h + '.json'), JSON.stringify({ map, actors, models, anims, special, territories, mapHit, props, sprites, paths, drawInfo, cubeBounds, meshFx }));
+fs.writeFileSync(path.join(od, '0x' + h + '.json'), JSON.stringify({ map, actors, models, anims, special, territories, mapHit, props, sprites, paths, drawInfo, cubeBounds, meshFx, weatherNorm }));
 console.log('room 0x' + h + ': ' + actors.length + ' actors (' + actors.filter(a => a.model).length + ' with a model), ' + Object.keys(models).length + ' models, ' + Object.keys(anims).length + ' animations, ' + props.length + ' props (' + Object.keys(sprites).length + ' sprites) -> data/actors/0x' + h + '.json');
 const c = {}; for (const a of actors) c[a.name] = (c[a.name] || 0) + 1; console.log(Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 25).map(([k, v]) => v + ' ' + k).join(', '));
 console.log(paths.length + ' paths; on a path: ' + (actors.filter(a => a.path).map(a => a.name).join(', ') || 'none'));

@@ -42,10 +42,14 @@ function modelDrawn(V, pos, scale, ln, gn, dd, pct, frustum = true) {
 const GATE = { chScarabBeetle_draw: s => s !== 0, func_802CCA7C: s => s !== 0, chTrucker_draw: s => s !== 0, chGrilleChompa_draw: s => s !== 0,
   chgobi1_draw: s => s !== 0 && s !== 5, chJinxyHeadSandybutt_draw: s => s !== 1, chGobi3_draw: s => s !== 0 && s !== 1, chGobi2_draw: s => s !== 0 && s !== 1,
   func_802D94B4: s => s !== 1 && s !== 5 };
+// draw functions that never set marker unk14_21 (it is set by actor_draw's post-draw callback, actor_postdrawMethod / func_803257A4): their
+// actors are never "drawn" for the code that reads it (shadows, sparkles), though their draw function runs (the bee swarm's own bees)
+const NOFLAG = new Set(['chBeeSwarm_draw']), OWNDRAW = new Set(['chBeeSwarm_draw']);
 const FLAG8 = 0x100, FLAG9 = 0x200, FLAG10 = 0x400, FLAG17 = 0x20000;
 // __marker_draw + the draw function + modelRender_draw: does this actor's model get drawn (and its pre-draw callback run)?
 function actorDrawn(V, d) {
   if (!d.u124_7 || d.gone || !(d.u58 & 1) || d.propOn === 0) return false; const g = GATE[d.draw]; if (g && !g(d.state)) return false;
+  if (OWNDRAW.has(d.draw)) return true;   // a draw function that draws its own models (each with modelRender_draw's own tests): __marker_draw only checks the flags
   let dd = 30000; if ((d.u58 & 4) && !(d.flags & FLAG10) && !(d.flags & FLAG9)) dd = 3700;
   let pct = d.dd ? F(d.dd * (1 / 0x400)) : (d.flags & FLAG9 ? 2.0 : 1.0); if (d.draw === 'chGobi2_draw' && d.state === 6) pct = 2.0;
   if (d.draw === 'chGobi2_draw') return modelDrawn(V, d.pos, F(1), d.ln, d.gn, dd, F(pct));   // its own modelRender_draw with the model, scale 1
@@ -87,14 +91,15 @@ function itemDrawn(V, d) { if (d.sprite) { if (!d.u124_7 || d.gone || !(d.u58 & 
 // actors with ACTOR_FLAG_UNKNOWN_8 (one randf each in state 0), in draw order. Returns the drawn blinkers.
 // cubes: Map key -> drawables (kept in the game's list order: each pass sorts them farthest first, a stable sort like __cube_sort's).
 function drawPass(C, cubes, V, rand) { const drawn = [], later = [];
+  if (api.whyAt) { const ord = cubeOrder(C, V); for (const L of cubes.values()) for (const d of L) if (d.pos && Math.abs(d.pos[0] - api.whyAt[0]) < 60 && Math.abs(d.pos[2] - api.whyAt[1]) < 60) console.log('    why-pass key ' + d.key + ' inOrder ' + ord.includes(d.key) + ' cam ' + V.pos.map(v => v.toFixed(0)) + ' rot ' + V.rot.map(v => v.toFixed(1))); }
   for (const L of cubes.values()) for (const d of L) d.drawn = false;
   for (const key of cubeOrder(C, V)) { const L = cubes.get(key); if (!L || !L.length) continue;
     if (api.whyAt) for (const d of L) if (Math.abs(d.pos[0] - api.whyAt[0]) < 2 && Math.abs(d.pos[2] - api.whyAt[1]) < 2) { const c = [fsub(d.pos[0], V.pos[0]), fsub(d.pos[1], V.pos[1]), fsub(d.pos[2], V.pos[2])]; console.log('    why ' + key + ' cubeVis=' + (key === 'out' || key === 'global' || V.cube(key.split(',').map(Number))) + ' dist=' + Math.sqrt(dot3(c, c)).toFixed(1) + ' sphere=' + V.sphere(d.pos, fmul(fmul(F(d.gn), F(d.scale || 1)), F(d.scale || 1))) + ' u124_7=' + d.u124_7 + ' u58=' + d.u58 + ' propOn=' + d.propOn + ' gn=' + d.gn + ' ln=' + d.ln + ' dd=' + d.dd + ' fl=' + d.flags.toString(16) + ' drawn=' + itemDrawn(V, d)); }
     if (key !== 'out' && key !== 'global' && !V.cube(key.split(',').map(Number))) continue;
     if (L.length >= 2) { const dk = d => { const p = d.pos.map(v => Math.trunc(F(v)) << 16 >> 16); let s = 0; for (let k = 0; k < 3; k++) { const e = p[k] - V.w[k]; s = (s + Math.imul(e, e)) | 0; } return s; };   // s16 prop position vs vec3w
       const ks = new Map(L.map(d => [d, dk(d)])); L.sort((a, b) => ks.get(b) - ks.get(a)); }
-    for (const d of L) { if (d.flags & FLAG17) { later.push(d); continue; } d.drawn = itemDrawn(V, d); if (d.drawn && (d.flags & FLAG8) && !d.sprite) { drawn.push(d); d._pre = [d.blink | 0, d.blinkN | 0]; blink(d, rand); } if (d.drawn && d.h && d.h.drawFx) { const t = rand.tag; rand.tag = 'drawfx'; d.h.drawFx(V); rand.tag = t; } } }
-  for (const d of later) { d.drawn = itemDrawn(V, d); if (d.drawn && (d.flags & FLAG8) && !d.sprite) { drawn.push(d); d._pre = [d.blink | 0, d.blinkN | 0]; blink(d, rand); } if (d.drawn && d.h && d.h.drawFx) { const t = rand.tag; rand.tag = 'drawfx'; d.h.drawFx(V); rand.tag = t; } }   // ACTOR_FLAG_UNKNOWN_17 (marker unk40_22): drawn after the cubes (core2_A5BC0_drawUnknownMarkers)
+    for (const d of L) { if (d.flags & FLAG17) { later.push(d); continue; } const vis = itemDrawn(V, d); d.drawn = vis && !NOFLAG.has(d.draw); if (d.drawn && (d.flags & FLAG8) && !d.sprite) { drawn.push(d); d._pre = [d.blink | 0, d.blinkN | 0]; blink(d, rand); } if (vis && d.h && d.h.drawFx) { const t = rand.tag; rand.tag = 'drawfx'; d.h.drawFx(V); rand.tag = t; } } }
+  for (const d of later) { const vis = itemDrawn(V, d); d.drawn = vis && !NOFLAG.has(d.draw); if (d.drawn && (d.flags & FLAG8) && !d.sprite) { drawn.push(d); d._pre = [d.blink | 0, d.blinkN | 0]; blink(d, rand); } if (vis && d.h && d.h.drawFx) { const t = rand.tag; rand.tag = 'drawfx'; d.h.drawFx(V); rand.tag = t; } }   // ACTOR_FLAG_UNKNOWN_17 (marker unk40_22): drawn after the cubes (core2_A5BC0_drawUnknownMarkers)
   return drawn; }
 function blink(d, rand) { const t = rand.tag; rand.tag = 'blink';
   switch (d.blink | 0) { case 0: if (rand.f() < 0.03) d.blink = 1; break; case 1: if (d.blinkN === 3) d.blink = 2; else d.blinkN++; break; case 2: d.blinkN--; if (d.blinkN === 0) d.blink = 0; break; }
