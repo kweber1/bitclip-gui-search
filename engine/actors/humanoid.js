@@ -17,6 +17,8 @@ const TYPES = {   // actor id -> numbers from its _initialize (Humanoid_Baddies_
   0x006: { name: 'grublin', unk0: 1.5, unk4: 2.3, unk8: 5, unk9: 7, alert: 2, unkA: 9, unkB: 9, active: 2500 },
   0x350: { name: 'seaman grublin', unk0: 4, unk4: 8, unk8: 6, unk9: 0xA, unkA: 0xE, unkB: 9, alert: 1, active: 2500, owTurns: true },   // seamangrublin.c (Rusty Bucket Bay)
   0x375: { name: 'grublin hood', unk0: 5, unk4: 8, unk8: 6, unk9: 0xC, unkA: 0x10, unkB: 8, alert: 1, active: 2500, owTurns: true },      // grublinhood.c (Click Clock Wood)
+  0x34E: { name: 'limbo', unk0: 3, unk4: 6, unk8: 4, unk9: 8, unkA: 0xA, unkB: 7, alert: 1, active: 2500, invuln: true },                   // skeleton.c (Mad Monster Mansion): falls apart when hit, 3-6 s
+  0x34F: { name: 'mum-mum', unk0: 2, unk4: 4, unk8: 3, unk9: 6, unkA: 8, unkB: 4, alert: 0, active: 2500, invuln: true, invulnSolid: true },  // mummum.c (Gobi's Valley): curls into a ball (still solid, MARKER_298)
   0x367: { name: 'gruntling red', b: 2 }, 0x3BF: { name: 'gruntling blue', b: 1 }, 0x3C0: { name: 'gruntling black', b: 0 } };
 for (const k of [0x367, 0x3BF, 0x3C0]) { const t = TYPES[k], b = t.b; Object.assign(t, { owTurns: true, unk0: 5 - b, unk4: 8 - b * 2, unk8: 6 - b, unk9: 0xC - b * 2, unkA: 0x10 - b * 3, unkB: 8 - b, alert: 1, active: 2500 }); }
 class Humanoid extends Subaddie {
@@ -26,7 +28,9 @@ class Humanoid extends Subaddie {
   turnAround() { this.setState(ST.IDLE2); this.newSpeed(); this.randYaw(this.yawIdeal, Math.trunc(this.yaw + 160) % 360, Math.trunc(this.yaw + 200) % 360); this.u38_31 = 90; }   // func_802DAE40
   onTouchPlayer() { if (this.state === ST.CHASE && this.speed >= 3 && this.facingYaw(80, this.yawToPlayer())) this.turnAround(); }   // func_802DB440
   get hurtsPlayer() { return this.state !== ST.DIE && this.state !== ST.INVULN; }
-  ow() { if (this.T.owTurns) this.turnAround(); }                                                    // humanoidBaddie_ow (Gruntlings; Grublins have none)
+  ow() { if (this.T.invuln) { this.setStateDir(ST.INVULN, 0, 1); this.anim.once = true; this.collidable = !!this.T.invulnSolid; this.lifetime = F(this.rand.f2(3, 6)); return; }   // humanoidBaddie_enterInvulnerableState
+    if (this.T.owTurns) this.turnAround(); }
+  get markerId() { return this.id === 0x34F ? (this.state === ST.INVULN ? 0x298 : 0x219) : this._mk; } set markerId(v) { this._mk = v; }   // chMumMum_update                                                    // humanoidBaddie_ow (Gruntlings; Grublins have none)
   die() { this.setStateDir(ST.DIE, 0); this.anim.once = true; this.collidable = false; }             // chGrublin_die / chGruntling_die
   // func_802DAFBC: move, and turn away from what it ran into
   stepMove() { let t = this.anim.t + 0.0333; if (t >= 1) t -= 1; const f = this.move(0x11); if (this.u38_31 === 0 && this.u38_0) this.u38_0 = false; if (f === 0 || this.u38_0) return false;
@@ -57,7 +61,7 @@ class Humanoid extends Subaddie {
       case ST.CHASE: if (this.u38_31 === 0 && (g & 0xF) === 9) this.yawIdeal = F(this.yawToPlayer()); this.turn(this.T.unkB); this.stepMove(); break;
       case ST.DIE: if (this.anim.stopped) this.dead = true; break;   // func_80326310: removed when the animation ends
       case ST.INVULN: if (this.lifetime > 0) { this.lifetime = F(this.lifetime - this.env.dt); break; } this.setStateDir(ST.EXIT_INVULN, 0); this.anim.once = true; break;
-      case ST.EXIT_INVULN: if (this.anim.stopped) { this.setStateDir(ST.IDLE2, 0); this.anim.once = false; } break; } }
+      case ST.EXIT_INVULN: if (this.anim.stopped) { this.setStateDir(ST.IDLE2, 0, 1); this.anim.once = false; this.collidable = true; } break; } }
 }
 Humanoid.TYPES = TYPES; Humanoid.ST = ST;
 if (typeof module !== 'undefined' && module.exports) module.exports = { Humanoid }; else root.Humanoid = Humanoid;

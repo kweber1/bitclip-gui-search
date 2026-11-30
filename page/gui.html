@@ -645,9 +645,10 @@ function mdGL(id, d) { if (MD.gl[id]) return MD.gl[id]; const gl = V3.gl; bjInit
   const big = n > 65535; G.groups = d.groups.map(g => { const ix = keep(g); const b = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, big ? new Uint32Array(ix) : new Uint16Array(ix), gl.STATIC_DRAW); return { b, n: ix.length, tex: g.tex, ws: WR[g.cms], wt: WR[g.cmt], cond: g.cond, u32: big }; });
   return MD.gl[id] = G; }
 // pose + place + draw one model: M = bone matrices (or null), at = [x, y, z], yaw degrees, scale, sel(ix) -> choice
-function mdDraw(vp, d, G, M, at, yaw, scale, sel, roll) { const gl = V3.gl, P = G.pos, a = yaw * Math.PI / 180, s = Math.sin(a), c = Math.cos(a), rr = (roll || 0) * Math.PI / 180, rs = Math.sin(rr), rc = Math.cos(rr);
+function mdDraw(vp, d, G, M, at, yaw, scale, sel, roll, pitch) { const gl = V3.gl, P = G.pos, a = yaw * Math.PI / 180, s = Math.sin(a), c = Math.cos(a), rr = (roll || 0) * Math.PI / 180, rs = Math.sin(rr), rc = Math.cos(rr), pp = (pitch || 0) * Math.PI / 180, ps = Math.sin(pp), pc = Math.cos(pp);
   d.verts.forEach((v, k) => { let x = v[0], y = v[1], z = v[2]; const m = M && v[9] >= 0 ? M[v[9]] : null; if (m) { const X = x * m[0] + y * m[4] + z * m[8] + m[12], Y = x * m[1] + y * m[5] + z * m[9] + m[13], Z = x * m[2] + y * m[6] + z * m[10] + m[14]; x = X; y = Y; z = Z; }
     if (rr) { const X = x * rc - y * rs; y = x * rs + y * rc; x = X; }   // roll (the game turns roll, then pitch, then yaw)
+    if (pp) { const Y = y * pc - z * ps; z = y * ps + z * pc; y = Y; }
     x *= scale; y *= scale; z *= scale; P[3 * k] = at[0] + x * c + z * s; P[3 * k + 1] = at[1] + y; P[3 * k + 2] = at[2] - x * s + z * c; });
   const B = BJ.gl0; gl.useProgram(B.p); gl.uniformMatrix4fv(B.uM, false, vp); gl.disable(gl.CULL_FACE); gl.uniform1f(B.uX, 0);
   gl.bindBuffer(gl.ARRAY_BUFFER, G.bP); gl.bufferData(gl.ARRAY_BUFFER, P, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(B.aP); gl.vertexAttribPointer(B.aP, 3, gl.FLOAT, false, 0, 0);
@@ -672,7 +673,7 @@ function acDraw(vp) { const R = V3.actors; if (!R || !$('#v3actors').checked) re
     else { const A = a.anim && R.anims[a.anim]; if (A && d.skel.bones.length) { const p = t / (a.animDur || 1); M = mdPose(d, A, p - Math.floor(p)); } }
     let roll = L && L[8] != null ? L[8] : 0; const sw = SAW(a.id); if (sw !== null) { if (L && L[8] != null) roll = L[8]; else { pos = sawPos(a.pos); roll = ((a.yaw + sw * t) % 360 + 360) % 360; yaw = 0; } }   // Clanker's sawblades (src/CC/ch/sawblade.c)
     if (a.id === 0x34D) { const bees = L && L[9] ? L[9] : beeRest(a); for (const b of bees) mdDraw(vp, d, G, null, [pos[0] + b[0], pos[1] + b[1], pos[2] + b[2]], b[3] - 90, 0.25, () => 1, 0); return; }   // a bee swarm: each bee at a quarter size (chBeeSwarm_draw)
-    const rule = ACSEL[a.id]; mdDraw(vp, d, G, M, pos, yaw, a.scale, rule ? ix => rule(a, ix) : () => 1, roll); }); }
+    const rule = ACSEL[a.id]; mdDraw(vp, d, G, M, pos, yaw, a.scale, rule ? ix => rule(a, ix) : () => 1, roll, L && L[10] ? L[10] : 0); }); }
 function beeRest(a) { if (!a._bees) { let r = 12345; const q = () => ((r = (r * 1103515245 + 12345) & 0x7FFFFFFF) / 0x7FFFFFFF) * 300 - 150; a._bees = Array.from({ length: a.selector || 10 }, () => [q(), q() + 250, q(), 0]); } return a._bees; }   // no replay: the bees spread round the swarm (250 above it, as it starts)
 const SAWRATE = [-80, -160, -240, 80, 160, 240, -80, -160, -240, 80, 160, 240];
 function SAW(id) { return id >= 0x3D && id <= 0x42 ? SAWRATE[id - 0x3D] : id >= 0x290 && id <= 0x295 ? SAWRATE[id - 0x28A] : null; }

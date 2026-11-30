@@ -31,6 +31,10 @@ const territories = (() => { const ns = S.nodes.map((n, i) => [n, i]).filter(([n
   for (let a = 0; a < L.length; a++) for (let b = a + 1; b < L.length; b++) { const A = L[a], B = L[b]; if (A.g !== B.g || !A.c.length || !B.c.length) continue;
     if (A.c.some(x => B.c.some(y => (x[0] - y[0]) ** 2 + (x[2] - y[2]) ** 2 < (x[3] + y[3]) ** 2))) { A.c = A.c.concat(B.c); B.c = []; b = a; } }
   return L.filter(A => A.c.length); })();
-fs.writeFileSync(path.join(od, '0x' + h + '.json'), JSON.stringify({ map, actors, models, anims, special, territories }));
+// the room model's volumes (its BKModelUnk14List, e.g. where the water is: swimming enemies stay inside, mapModel.c func_80309D58). The room
+// models are only in the US 1.0 ROM's asset table (see room_model.js): read from the NTSC ROM in config.json when there is one.
+let mapHit = null; try { const MM = JSON.parse(fs.readFileSync(path.join(ROOT, 'research', 'actors', 'map_models.json'), 'utf8'))[map]; const c = JSON.parse(fs.readFileSync(path.join(ROOT, 'config.json'), 'utf8'));
+  for (const r of [RP, c.NTSC && c.NTSC.rom, c.PAL && c.PAL.rom].filter(Boolean)) { if (!MM || !fs.existsSync(r)) continue; const m = BA.open(r).model(MM.opa); if (m) { mapHit = m.hit || null; break; } } } catch (e) { }
+fs.writeFileSync(path.join(od, '0x' + h + '.json'), JSON.stringify({ map, actors, models, anims, special, territories, mapHit }));
 console.log('room 0x' + h + ': ' + actors.length + ' actors (' + actors.filter(a => a.model).length + ' with a model), ' + Object.keys(models).length + ' models, ' + Object.keys(anims).length + ' animations -> data/actors/0x' + h + '.json');
 const c = {}; for (const a of actors) c[a.name] = (c[a.name] || 0) + 1; console.log(Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 25).map(([k, v]) => v + ' ' + k).join(', '));

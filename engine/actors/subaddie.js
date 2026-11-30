@@ -5,13 +5,20 @@
 // Subclasses (humanoid.js, crab.js, termite.js) port each actor's own update function.
 (function (root) {
 const F = Math.fround; const BAD_DTOR = 3.141592654 / 180.0;
-let ACOSF = null, SIN = null; try { if (typeof require !== 'undefined') { const bk = require('../bkcol.js'); ACOSF = bk.ml_acosf; SIN = { lib_sinf: bk.lib_sinf, lib_cosf: bk.lib_cosf }; } } catch (e) { }
+let ACOSF = null, SIN = null, BKM = null; try { if (typeof require !== 'undefined') { const bk = require('../bkcol.js'); ACOSF = bk.ml_acosf; SIN = { lib_sinf: bk.lib_sinf, lib_cosf: bk.lib_cosf }; BKM = bk.Mtx; } } catch (e) { }
 function yawTo(x1, z1, x2, z2) { const dx = F(x2 - x1), dz = F(z2 - z1); const h = F(Math.sqrt(F(F(dz * dz) + F(dx * dx)))); if (!h) return 0;   // func_8025715C
   const s = F(F(100 * dx) / F(100 * h)); const t = ACOSF ? ACOSF(s) : F(Math.asin(Math.max(-1, Math.min(1, s))) * 180 / Math.PI);   // ml_acosf is a sine table
   if (dx >= 0) return dz < 0 ? F(180 - t) : t; return dz < 0 ? F(t + 180) : F(360 - t); }
 const mapF = (v, a, b, c, d) => { if (b === a) return d; const r = F(F(F(F(v - a) / F(b - a)) * F(d - c)) + c); return c < d ? Math.min(Math.max(r, c), d) : Math.max(Math.min(r, c), d); };   // ml_map_f
-// movement rows of D_8036E5D0 that these actors use: [forward, floor, actors, walls, -, territory]
-const ROWS = { 0x6: [1, 0, 0, 0, 0, 1], 0x0: [1, 1, 0, 1, 0, 1], 0x3: [1, 1, 0, 0, 0, 0], 0xD: [1, 1, 0, 1, 0, 1], 0x11: [1, 1, 1, 1, 0, 1] };
+// movement rows of D_8036E5D0 (code_A4D00.c): [forward, floor, actors, walls, -, territory]
+//   forward 1 = func_8032C404 (along the yaw), 2 = func_8032C2F0 (along yaw and pitch: swimmers and fliers)
+//   floor 1 = func_8032C4AC (fall onto the map floor), 2 = func_8032C660 (stay 130 under the water surface)
+//   actors 1 = func_8032C9C0 (bump into one of its own kind)
+//   walls 1 = func_8032C280 (func_8032BD88 where the territory circle allows), 2 = func_8032BD88 always, 3 = func_8032BC90 (not ported)
+//   territory 1 = func_8032C79C (stay inside the territory circles), 2 = func_8032C6E0 (stay inside the room model's volume, e.g. its water)
+const ROWS = { 0x0: [1, 1, 0, 1, 0, 1], 0x1: [1, 1, 0, 2, 0, 0], 0x2: [1, 1, 0, 0, 0, 1], 0x3: [1, 1, 0, 0, 0, 0], 0x4: [1, 0, 0, 1, 0, 1], 0x5: [1, 0, 0, 2, 0, 0], 0x6: [1, 0, 0, 0, 0, 1], 0x7: [1, 0, 0, 0, 0, 0],
+  0x8: [2, 2, 0, 1, 0, 1], 0x9: [2, 2, 0, 2, 0, 0], 0xA: [2, 2, 0, 1, 1, 1], 0xB: [2, 2, 0, 2, 1, 0], 0xC: [0, 0, 0, 3, 0, 0], 0xD: [2, 1, 0, 1, 0, 2], 0xE: [2, 2, 0, 0, 0, 2], 0xF: [2, 2, 0, 2, 0, 2],
+  0x10: [0, 0, 0, 3, 0, 2], 0x11: [1, 1, 1, 1, 0, 1], 0x12: [1, 1, 2, 1, 0, 1], 0x13: [1, 0, 0, 0, 0, 2] };
 class Subaddie {
   constructor(a, env) { this.env = env; this.id = a.id; this.pos = a.pos.map(F); this.yaw = F(a.yaw); this.yawIdeal = F(a.yaw); this.state = a.start || 1; this.speed = 0;
     this.u38_31 = 0; this.u38_0 = false; this.u10_12 = 0; this.u170 = F(-10); this.lifetime = 0; this.anims = a.anims || []; this.radius = F(a.radius || 50); this.vel = [0, 0, 0];
@@ -46,16 +53,46 @@ class Subaddie {
   atAnim(x) { const f2 = this.anim.t, s = this.soundT; if (f2 === s) return false; if (this.anim.dir !== 0) return s < f2 ? (s <= x && x < f2) : (s <= x || x < f2); return f2 < s ? (x <= s && f2 < x) : (x <= s || f2 < x); }   // actor_animationIsAt
   // func_8032CA80: returns the bits of the steps that hit something (0x8 walls, 0x20 territory, 0x4 another actor)
   move(row) { const R = ROWS[row] || ROWS[0]; const old = this.pos.slice(); let flags = 0; const W = this.env.world;
-    if (R[0]) { const a = F(F(this.yaw - 90) * BAD_DTOR); const c = SIN ? SIN.lib_cosf(a) : F(Math.cos(a)), sn = SIN ? SIN.lib_sinf(a) : F(Math.sin(a));   // func_8032C404 (ml_vec3f_yaw_rotate_copy)
+    if (R[0] === 1) { const a = F(F(this.yaw - 90) * BAD_DTOR); const c = SIN ? SIN.lib_cosf(a) : F(Math.cos(a)), sn = SIN ? SIN.lib_sinf(a) : F(Math.sin(a));   // func_8032C404 (ml_vec3f_yaw_rotate_copy)
       this.pos[0] = F(this.pos[0] + F(F(0 * sn) + F(this.speed * c))); this.pos[2] = F(this.pos[2] + F(F(0 * c) - F(this.speed * sn))); }
-    if (R[1] && W) { const h = F(this.radius / 3); const s = [this.pos[0], F(this.pos[1] + h), this.pos[2]], e = [this.pos[0], F(this.pos[1] + this.u170), this.pos[2]], n = [0, 0, 0];   // func_8032C4AC
+    else if (R[0] === 2) { const v = this.fwd3d(); this.pos[0] = F(this.pos[0] + v[0]); this.pos[1] = F(this.pos[1] + v[1]); this.pos[2] = F(this.pos[2] + v[2]); }   // func_8032C2F0
+    if (R[1] === 1 && W) { const h = F(this.radius / 3); const s = [this.pos[0], F(this.pos[1] + h), this.pos[2]], e = [this.pos[0], F(this.pos[1] + this.u170), this.pos[2]], n = [0, 0, 0];   // func_8032C4AC
       const dt = this.env.dt; const v = F(dt * (this.u170 * 40)); this.u170 = (-h < v) ? v : F(-h);
       const t = W.mapLine ? W.mapLine(s, e, n, 0x5E0000) : null; if (t) { this.u170 = F(-10); this.pos[0] = e[0]; this.pos[1] = e[1]; this.pos[2] = e[2]; } else this.pos[1] = F(Math.max(-100000, this.pos[1] + this.u170)); }
+    else if (R[1] === 2) { const w = F(this.waterY(this.pos) - 130); if (!(w > this.pos[1])) this.pos[1] = w; if (w === this.pos[1]) flags |= 2; }   // func_8032C660
     if (R[2] && this.env.bump) { if (this.env.bump(this, old)) flags |= 4; }                                       // func_8032C9C0: another actor of the same kind
     const wallsHere = !this.t25 || !!((this.env.terr[this.t25 - 1] || { c: [] }).c[this.t18 - 1] || [])[4];   // func_8032C280 (func_80307390)
-    if (R[3] && wallsHere && W && W.moving_sphere) { if (this.wallStep(old, !!R[1])) flags |= 8; }
-    if (R[5] && this.t25) { const k = this.terrIndex(this.pos, this.t25 - 1, this.t18 - 1); if (k === -1) { this.pos = old.slice(); flags |= 0x20; } else this.t18 = k + 1; }   // func_8032C79C: stay inside the territory
+    if (((R[3] === 1 && wallsHere) || R[3] === 2) && W && W.moving_sphere) { if (this.wallStep(old, R[1] === 1)) flags |= 8; }
+    if (R[5] === 1 && this.t25) { const k = this.terrIndex(this.pos, this.t25 - 1, this.t18 - 1); if (k === -1) { this.pos = old.slice(); flags |= 0x20; } else this.t18 = k + 1; }   // func_8032C79C: stay inside the territory
+    else if (R[5] === 2) { const v = this.volume(this.pos, this.t18); if (this.t18 === 0) this.t18 = v; if (v === 0 && this.t18 !== 0) { this.pos = old.slice(); flags |= 0x20; } }   // func_8032C6E0
     return flags; }
+  // func_8032C2F0: speed along the facing and pitch (core1_3250_guRotateRPYF(roll, 90 - yaw, pitch), first column)
+  fwd3d() { const d = F(3.1415926 / 180.0); const r = F((this.roll || 0) * d), p = F(F(90 - this.yaw) * d), h = F((this.pitch || 0) * d); const s = this.speed;
+    const sr = SIN ? SIN.lib_sinf(r) : F(Math.sin(r)), cr = SIN ? SIN.lib_cosf(r) : F(Math.cos(r)), sp = SIN ? SIN.lib_sinf(p) : F(Math.sin(p)), cp = SIN ? SIN.lib_cosf(p) : F(Math.cos(p)), sh = SIN ? SIN.lib_sinf(h) : F(Math.sin(h)), ch = SIN ? SIN.lib_cosf(h) : F(Math.cos(h));
+    return [F(F(cp * ch) * s), F(F(F(F(sr * sp) * ch) - F(cr * sh)) * s), F(F(F(F(cr * sp) * ch) + F(sr * sh)) * s)]; }
+  // mapModel_getWaterSurfaceY: the floor search with the water filter (0xF800FF0F), retries with random offsets when the first line misses
+  waterY(p) { const W = this.env.world; if (!W || !W.mapLine) return F(p[1] + 1e6); const s = [p[0], F(p[1] + 200), p[2]], e = [p[0], F(p[1] - 2000), p[2]];
+    if (W.mapLine(s, e, [0, 0, 0], 0xF800FF0F)) return e[1];
+    for (let up = 150, dn = 1000; dn !== 51000; dn += 2000, up += 300) { const s2 = [F(p[0] + F(this.rand.f2(-1, 1))), F(p[1] + up), F(p[2] + F(this.rand.f2(-1, 1)))], e2 = [F(p[0] + F(this.rand.f2(-1, 1))), F(p[1] - dn), F(p[2] + F(this.rand.f2(-1, 1)))]; if (W.mapLine(s2, e2, [0, 0, 0], 0xF800FF0F)) return e2[1]; }
+    return 0; }
+  // func_80309D58: which of the room model's volumes (its BKModelUnk14List: boxes, cylinders, spheres) holds p (0 = none); k = only that one
+  volume(p, k) { const H = this.env.mapHit; if (!H) return k || 1; const ok = v => v !== 0 && (k === 0 || k === v);
+    for (const b of H.box) { if (!ok(b.v)) continue; const M = new BKM(); M.translate(b.c[0], b.c[1], b.c[2]); M.yaw(-b.rot[1]).pitch(-b.rot[0]).roll(-b.rot[2]); M.translate(-b.c[0], -b.c[1], -b.c[2]); const q = M.apply(p);
+      let j = 0; for (; j < 3; j++) if (q[j] <= b.min[j] || b.max[j] <= q[j]) break; if (j === 3) return b.v; }
+    for (const y of H.cyl) { if (!ok(y.v)) continue; const M = new BKM(); M.yaw(-y.rot[1]).pitch(-y.rot[0]).roll(-y.rot[2]); M.translate(-y.c[0], -y.c[1], -y.c[2]); const q = M.apply(p); const hh = F(y.h / 2);
+      if (!(hh <= q[2]) && !(q[2] <= -hh) && !(F(y.r * y.r) <= F(F(q[0] * q[0]) + F(q[1] * q[1])))) return y.v; }
+    for (const s of H.sph) { if (!ok(s.v)) continue; if (Math.hypot(s.c[0] - p[0], s.c[1] - p[1], s.c[2] - p[2]) < s.r) return s.v; }
+    return 0; }
+  turnPitch(rate) { const y = this.yaw, yi = this.yawIdeal; this.yaw = this.pitch || 0; this.yawIdeal = this.pitchIdeal || 0; this.turn(rate); this.pitch = this.yaw; this.yaw = y; this.yawIdeal = yi; }   // func_80328FF0 (func_80328DCC on the pitch)
+  setYawIdeal(a) { a = Math.trunc(a); while (a < 0) a += 360; while (a >= 360) a -= 360; this.yawIdeal = a; }   // subaddie_set_ideal_yaw
+  setPitchIdeal(a) { a = Math.trunc(a); while (a < 0) a += 360; while (a >= 360) a -= 360; this.pitchIdeal = a; }   // func_80328CA8
+  atYaw() { const v = Math.trunc(this.yaw - this.yawIdeal); return -3 <= v && v <= 3; }                       // func_80329480
+  atPitch() { const v = Math.trunc((this.pitch || 0) - (this.pitchIdeal || 0)); return -3 <= v && v <= 3; }   // func_8032944C
+  anglesToPlayer() { const p = this.env.feet || this.env.player; const dx = F(p[0] - this.pos[0]), dy = F(p[1] - this.pos[1]), dz = F(p[2] - this.pos[2]);   // func_803297FC (ml_horizontal_and_vertical_angles)
+    const ft2 = F(F(dx * dx) + F(dz * dz)), h = F(Math.sqrt(ft2)); const acos = v => ACOSF ? ACOSF(v) : F(Math.acos(v) * 180 / Math.PI); let yaw = 0, pit = 0;
+    if (h > 0.01) { yaw = acos(F(dx / h)); if (dz < 0) yaw = F(180 - yaw); if (dx < 0) yaw = F(360 - yaw); }
+    const d = F(Math.sqrt(F(F(dy * dy) + ft2))); if (d > 0.01) { pit = acos(F(dy / d)); if (h < 0) pit = F(180 - pit); if (dy < 0) pit = F(360 - pit); }
+    return [F(360 - pit), yaw]; }
   // func_8032BD88: the walls. A sphere (radius 0.6 x the actor's size, at its middle height) is pushed out of anything it overlaps at the
   // start, then slid from the start to the new place through up to three passes (line probe, moving sphere, func_802451A4 turns the
   // move along the wall). Three hits in a row: it stays where it was. Returns whether it hit a wall it was walking into (< 20 degrees off).
@@ -99,7 +136,7 @@ class Subaddie {
   ow() { } die() { this.dead = true; }
   get hurtsPlayer() { return true; }
   // the actor as a savestate has it (bkstate.js actors[]): positions, state, counters, animation
-  fromGame(g) { this.pos = g.pos.map(F); this.yaw = F(g.yaw); this.yawIdeal = F(g.yawIdeal); this.state = g.state; this.speed = F(g.speed); this.u38_31 = g.u38_31; this.u38_0 = !!g.u38_0; this.u10_12 = g.u10_12;
+  fromGame(g) { this.pos = g.pos.map(F); this.yaw = F(g.yaw); if (g.pitch != null) this.pitch = F(g.pitch); if (g.pitchIdeal != null) this.pitchIdeal = F(g.pitchIdeal); this.yawIdeal = F(g.yawIdeal); this.state = g.state; this.speed = F(g.speed); this.u38_31 = g.u38_31; this.u38_0 = !!g.u38_0; this.u10_12 = g.u10_12;
     this.lifetime = F(g.lifetime); this.soundT = F(g.soundT); if (g.t25 != null) { this.t25 = g.t25; this.t18 = g.t18; } this.vel = g.vel.map(F); this.health = [g.health[0], g.health[1], g.u166]; this.seen = true; this.collidable = !!g.collidable; if (g.marker) this.markerId = g.marker; this.inited = !!g.initialized;
     if (g.anim && g.anim.t != null) { const A = this.anim; A.id = g.anim.id; A.t = F(g.anim.t); A.dur = F(g.anim.dur); A.once = g.anim.type === 1; A.stopped = g.anim.type === 3; A.dir = g.anim.dir ? 1 : 0; } }
   save() { const s = {}; for (const k of Object.keys(this)) { if (k === 'env' || k === 'anims' || k === 'T') continue; const v = this[k]; s[k] = Array.isArray(v) ? v.slice() : (v && typeof v === 'object') ? Object.assign({}, v) : v; } return s; }
