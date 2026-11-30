@@ -33,6 +33,7 @@ def ensure_state(spot, combo, si):
     """The savestate after the ledge moves (standing still). New move lists are run once in BizHawk."""
     if si['state'] and os.path.exists(si['state']): return
     if combo == '': raise RuntimeError('the savestate of this spot is missing: ' + (si['state'] or 'not set'))
+    if not C.spot_state(spot): raise RuntimeError('ledge moves need a spot added from a savestate: a typed spot has no savestate to play the moves from. Use "No move", or add the spot from a savestate.')
     if si['known'] and spot in C.BUILTIN_SPOTS and C.LEGACY: raise RuntimeError('missing savestate ' + si['state'])
     if not os.path.exists(C.spot_state(spot)) or not os.path.exists(C.spot_cfg(spot) or ''):
         raise RuntimeError('this start has to be played in BizHawk once. It needs the spot\'s savestate (%s) and a BizHawk config (set "bizhawk_config" with  python bksetup.py). For the two built-in spots put your own preledge.State and cfg.json in %s, or add the place as your own spot.' % (C.spot_state(spot) or 'not set', C.R0(spot)))
@@ -68,40 +69,44 @@ def ensure_start(spot, combo):
     open(si['csv'], 'w').write(''.join(L))
     reg.setdefault(spot, {})[combo] = dict(code=si['code'], csv=si['csvname'], wait1=wait1, made=time.strftime('%Y-%m-%d %H:%M')); C.reg_save(reg)
     log('start file made: %s (%.0f s)' % (si['csvname'], time.time() - t)); return C.start_info(spot, combo, reg)
-def top_rows(name, n=5):
-    f = J(C.WORK, name, 'rank-mp2.txt')
-    return [l.strip()[:170] for l in open(f) if re.match(r'^\d+/25 rel', l)][:n] if os.path.exists(f) else []
-def gpu_stage(O, name, fast):
-    """Stops folder O -> GPU search -> work\\<name>\\rank-mp1/2/3.txt."""
+def top_rows(name, n=5, ver='PAL'):
+    f = J(WV(ver), name, 'rank-mp2.txt')
+    return [l.strip()[:170] for l in open(f) if re.match(r'^\d+/\d+ rel', l)][:n] if os.path.exists(f) else []
+def WV(ver): return J(C.WORK, 'ntsc') if ver == 'NTSC' else C.WORK
+def gpu_stage(O, name, fast, ver='PAL'):
+    """Stops folder O -> GPU search -> <work>\\<name>\\rank-mp1/2/3.txt (work\\ for PAL, work\\ntsc\\ for NTSC)."""
     if C.LEGACY:
+        if ver != 'PAL': raise RuntimeError('NTSC searches run from the GitHub layout of the tool, not from this work folder')
         import cupgpu6; return cupgpu6.gpu_stage(O, name, log, fast=fast)
-    os.environ['WSS_WORK'] = C.WORK; os.environ['WSS_FAST'] = '1' if fast else '0'
+    os.environ['WSS_WORK'] = WV(ver); os.environ['WSS_FAST'] = '1' if fast else '0'; v = ver.lower()
     import wss
-    if not os.path.exists(J(wss.GPU, 'swim76_pal.exe')): raise RuntimeError('the GPU search program is not built yet: run  python wss640\\wss.py build pal  (needs an NVIDIA GPU, CUDA and Visual Studio)')
-    t = time.time(); n = wss.gpu_stage('pal', O, name)
+    if not os.path.exists(J(wss.GPU, 'swim76_%s.exe' % v)): raise RuntimeError('the GPU search program is not built yet: run  python wss640\\wss.py build %s  (needs an NVIDIA GPU, CUDA and Visual Studio)' % v)
+    t = time.time(); n = wss.gpu_stage(v, O, name)
     for mp in (1, 2, 3):
-        if os.path.isdir(J(C.WORK, 'exits', name)): wss.rank('pal', name, mp)
+        if os.path.isdir(J(WV(ver), 'exits', name)): wss.rank(v, name, mp)
     log('GPU + ranking done %s: %d searches, %.0f s' % (name, n, time.time() - t)); return n
 def search(job):
-    if not C.LEGACY and not os.path.exists(J(C.SIM, 'data', 'map0x76.gz.wasm')): raise RuntimeError('the room file is missing: run  python wss640\\wss.py fetch  once')
+    ver = job.get('version', 'PAL'); SIMV = C.SIM if (ver == 'PAL' or C.LEGACY) else J(C.H, 'sim', 'ntsc'); CUPV = C.CUP if ver == 'PAL' else J(C.CUP, 'ntsc')
+    if not C.LEGACY and not os.path.exists(J(SIMV, 'data', 'map0x76.gz.wasm')): raise RuntimeError('the room file is missing: run  python wss640\\wss.py fetch  once')
     si = ensure_start(job['spot'], job['combo']); T0 = time.time()
     V = (['N 0 %s' % sk for sk in job['sticks']] if job.get('noTwirl') else []) + ['%s %d %s' % (job['twirlDir'], f, sk) for sk in job['sticks'] for f in range(job['twirlFrom'], job['twirlTo'] + 1) if f % 2 == 1]
     log('%d dives per camera set (%s), start %s, tag %s' % (len(V), 'fast' if job['fast'] else 'full', si['csvname'], si['tag'])); G = job['groups']; total = 0
     for i, g in enumerate(G):
         _, cam, rd, words, _ = C.GNAME[g]; prog(i, len(G), 'camera: ' + words); t = time.time()
-        O = J(C.CUP, ('sim-%s%s' % (si['tag'], g)) if job['fast'] else ('simf-%s-%s' % (job['id'], g))); os.makedirs(O, exist_ok=True)
+        O = J(CUPV, ('sim-%s%s' % (si['tag'], g)) if job['fast'] else ('simf-%s-%s' % (job['id'], g))); os.makedirs(O, exist_ok=True)
         vf = J(O, 'vgui-%s.txt' % job['id']); open(vf, 'w').write(''.join(v + '\n' for v in V)); NP = min(16, max(1, len(V) // 4))
-        P = [subprocess.Popen([NODE, J(C.SIM, 'tools', 'port76', 'cupstops.js'), si['csv'], O, cam, rd, vf, '%d/%d' % (k, NP)], cwd=C.SIM, stdout=subprocess.DEVNULL, stderr=open(J(O, 'err%d.txt' % k), 'w'), creationflags=NOWIN) for k in range(NP)]
+        P = [subprocess.Popen([NODE, J(SIMV, 'tools', 'port76', 'cupstops.js'), si['csv'], O, cam, rd, vf, '%d/%d' % (k, NP)], cwd=SIMV, stdout=subprocess.DEVNULL, stderr=open(J(O, 'err%d.txt' % k), 'w'), creationflags=NOWIN) for k in range(NP)]
         for p in P: p.wait()
         err = ''.join(open(J(O, 'err%d.txt' % k)).read()[:300] for k in range(NP)).strip()
         if err: log('simulator message: ' + err[:400])
         nd = sum(1 for v in V if os.path.exists(J(O, 'states-%s.txt' % v.replace(' ', ''))) and os.path.getsize(J(O, 'states-%s.txt' % v.replace(' ', ''))) > 0)
         name = ('wssim-' if job['fast'] else 'wsfull-') + si['tag'] + g
-        gpu_stage(O, name, job['fast'])
-        rows = top_rows(name, 3); total += len(top_rows(name, 10 ** 6))
-        log('%s: %d of %d dives reach the tunnel, %.0f s%s' % (words, nd, len(V), time.time() - t, '' if rows else '; no setup with push 2/25+'))
+        gpu_stage(O, name, job['fast'], ver)
+        rows = top_rows(name, 3, ver); total += len(top_rows(name, 10 ** 6, ver))
+        log('%s: %d of %d dives reach the tunnel, %.0f s%s' % (words, nd, len(V), time.time() - t, '' if rows else '; no setup with push 2+'))
         for r in rows: log('    ' + r)
-    prog(len(G), len(G), 'done'); log('SEARCH DONE: %d camera sets, %.0f s, %d setups with push 2/25 or more on every release update (see the Results table)' % (len(G), time.time() - T0, total))
+    if ver == 'NTSC': log('NTSC: launches from the stop onward were confirmed on the emulator; the swim from the ledge to the stop uses the same inputs as PAL at NTSC timing and is not confirmed.')
+    prog(len(G), len(G), 'done'); log('SEARCH DONE: %d camera sets, %.0f s, %d setups with push 2 or more on every release update (see the Results table)' % (len(G), time.time() - T0, total))
 def confirm(job):
     si = ensure_start(job['spot'], job['combo'])
     if not C.LEGACY: return confirm_here(job, si)

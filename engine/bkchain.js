@@ -81,12 +81,12 @@ const CHAIN_UI = [['walk', 'Walk', 1], ['pause', 'Pause', 0], ['turn', 'Crouch t
 function attachCam(P, cam) { P._cam = cam; P.step = function (u, fr) { const r = BM.Player.prototype.step.call(this, u, fr); this.cam = this._cam.update(this.camView(u), fr || 2); return r; }; }
 const still = P => (P.grounded && (P.state === S.IDLE || P.state === S.LANDING) && P.vel[0] === 0 && P.vel[2] === 0) || (P.state === S.SWIM_IDLE && P.vel[0] === 0 && P.vel[2] === 0);
 // play inputs, then nothing until Banjo stands still; null if he never settles or falls away
-function play(P, ins, maxSettle = 60, rows) {
+function play(P, ins, maxSettle = 60, rows, fr = 2) {   // fr: frames per update while he comes to rest (3 = the move is done in lag)
   const y0 = P.pos[1]; let n = 0;
   const uw0 = DIVE_STATES.has(P.state);
   for (const u of ins) { const r = P.step(u, u.frames || 2); n++; if (rows) rows.push(r); if (!uw0 && !DIVE_STATES.has(P.state) && P.pos[1] < y0 - 400) return null; }
   if (DIVE_STATES.has(P.state)) return n;   // underwater there is no standing still: the next move starts from here
-  for (let i = 0; i < (P.inWater ? Math.max(maxSettle, 240) : maxSettle); i++) { if (still(P) && (P.state === S.IDLE || P.state === S.SWIM_IDLE)) return n; const r = P.step({}, 2); n++; if (rows) rows.push(r); if (P.pos[1] < y0 - 400) return null; }   // in water he coasts much longer before he is still
+  for (let i = 0; i < (P.inWater ? Math.max(maxSettle, 240) : maxSettle); i++) { if (still(P) && (P.state === S.IDLE || P.state === S.SWIM_IDLE)) return n; const r = P.step({}, fr); n++; if (rows) rows.push(r); if (P.pos[1] < y0 - 400) return null; }   // in water he coasts much longer before he is still
   return still(P) ? n : null;
 }
 // the standing state that matters for what comes next: position, facing (actual, ideal and target), action state, timers,
@@ -121,6 +121,10 @@ function setup(o) {
       const fine = (k === 'fptwirl' && !TW_COARSE.has(Math.abs(p.m))) || (k === 'creep' && !(p.mag >= 0.2 && (p.n === 1 || p.n === 3)));
       const dyn = (follow || dynCam) && DIR_KINDS.includes(k) && p.d != null;
       variants.push({ k, p, label: CHAIN[k].label, desc: CHAIN[k].desc(p), ins: dyn ? null : CHAIN[k].inputs(p, ctx0), dyn, fine }); } }
+  // o.lagMoves = { move: true }: the same move done while the game lags (every update 3 frames, e.g. eggs on screen). o.lagOnly = { move: true } drops the normal-speed one.
+  const LAG3 = (ins) => ins.map(u => Object.assign({}, u, { frames: 3 }));
+  if (o.lagMoves) { const base = variants.slice(); for (const v of base) if (o.lagMoves[v.k] && v.k !== 'fptwirl' && !CAM_KINDS.has(v.k)) variants.push(Object.assign({}, v, { lag: true, label: v.label + ' (in lag)', desc: v.desc + ' (in lag)', ins: v.ins ? LAG3(v.ins) : null }));
+    if (o.lagOnly) for (let i = variants.length - 1; i >= 0; i--) if (!variants[i].lag && o.lagOnly[variants[i].k]) variants.splice(i, 1); }
   if (cfOn) { const base = variants.filter(v => ['punch', 'cancel', 'punchZ', 'barge', 'bargeZ', 'bargeB'].includes(v.k));
     for (const v of base) for (let d = 0; d < 8; d++) variants.push({ k: v.k, p: Object.assign({}, v.p, { cf: d }), label: v.label, cf: d, base: v, desc: `crouch-face ${EXm.DN[d]}, ${v.desc}`, ins: null, fine: v.fine }); }
   // final move variants (bksearch finishing moves; stick 'keep' = toward the target from where Banjo stands)
@@ -205,8 +209,9 @@ function setup(o) {
       let vins = v.ins, y = null, desc = null;
       if (v.cf != null) { y = CAM.cfyaw(cv, v.cf); if (Math.abs(EXm.adiff(P.yaw, y)) < 8) continue; vins = [{ face: y }].concat(v.base.ins || CHAIN[v.base.k].inputs(v.base.p, ctxC || ctx0)); desc = `crouch-face ${EXm.DN[v.cf]} (facing ${y.toFixed(6)}°), ${v.base.desc}`; }
       else if (v.dyn) vins = CHAIN[v.k].inputs(v.p, ctxC);
+      if (v.lag && vins !== v.ins) vins = LAG3(vins);
       if (follow) vins = vins.map((u, i) => i === 0 ? Object.assign({}, u, { cam: cv }) : u);  // the camera of this move (for replays)
-      const Q = BS.clone(P); if (follow) Q.cam = cv; const rows = []; const n = play(Q, vins, 60, rows); sims += rows.length; if (n == null) continue; if (dynCam && Q._cam && Q._cam.unsim) continue; if (Q.padRisk) continue;   /* a jump taken right at a pad's edge: pad jump or not depends on Banjo's animation, not vouched for */   // the camera went somewhere the simulator does not follow (C-Left / C-Right / R, climbing ...): not vouched for, dropped
+      const Q = BS.clone(P); if (follow) Q.cam = cv; const rows = []; const n = play(Q, vins, 60, rows, v.lag ? 3 : 2); sims += rows.length; if (n == null) continue; if (dynCam && Q._cam && Q._cam.unsim) continue; if (Q.padRisk) continue;   /* a jump taken right at a pad's edge: pad jump or not depends on Banjo's animation, not vouched for */   // the camera went somewhere the simulator does not follow (C-Left / C-Right / R, climbing ...): not vouched for, dropped
       const camN = dynCam ? Q.cam : camOn ? CAM.camnext(cv, Q.pos[0], Q.pos[2]) : null;
       const c = { vi, n, key: keyOf(Q, camN), pos: Q.pos.slice(), yaw: Q.yaw, cam: camN, H: H(Q, camN ?? 0) };
       if (vins !== v.ins) c.ins = vins; if (desc) c.desc = desc;
@@ -275,7 +280,7 @@ async function chainSearch(o) {
   // nodes: {id, parent, vi, n, ins? (dynamic inputs), desc?, pos, yaw, cam, H, depth, counts, km (still on the known route), owner, expanded, fin}
   let nextId = 1; const nodes = new Map(); const local = new Map();  // local: id -> Player (LRU, no threads)
   const remember = (id, Q) => { local.set(id, Q); if (local.size > 30000) local.delete(local.keys().next().value); };
-  const insOf = (nd) => { const parts = []; for (let x = nd; x && x.parent; x = x.parent) { const v = variants[x.vi]; const vins = x.ins || v.ins; parts.push(vins.concat(Array.from({ length: x.n - vins.length }, () => ({})))); } return C.settleIns.concat(...parts.reverse()); };
+  const insOf = (nd) => { const parts = []; for (let x = nd; x && x.parent; x = x.parent) { const v = variants[x.vi]; const vins = x.ins || v.ins; parts.push(vins.concat(Array.from({ length: x.n - vins.length }, () => (v.lag ? { frames: 3 } : {})))); } return C.settleIns.concat(...parts.reverse()); };
   const stepsOf = (nd) => { const s = []; for (let x = nd; x && x.parent; x = x.parent) s.push(x.desc || variants[x.vi].desc); return s.reverse(); };
   const pathOf = (nd) => { const s = []; for (let x = nd; x; x = x.parent) s.push(x.pos); return s.reverse(); };
   const normK = (t) => String(t).toLowerCase().replace(/\s+/g, ' ').replace(/^\s*(\d+[.)]\s*)?/, '').trim(); const known = (o.known || []).map(normK).filter(Boolean);

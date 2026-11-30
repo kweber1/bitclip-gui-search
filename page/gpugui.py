@@ -26,7 +26,7 @@ NODE = _node()
 
 # ------------------------------------------------------------------ results (rank-mp1/2/3.txt of every search folder)
 DIRRE = re.compile(r'^ws(sim|conf|cup|full)-(134|143|u\d+)(.*)$')
-ROWRE = re.compile(r'^(\d+)/25 rel (\S+) ([LRN])(\d+)(UL|UR|U) R(\d+)-(\d+) (\S+) (\S+) k(\d+) push \[([\d, ]+)\] W \[(.*?)\] vy (\d+)-(\d+)')
+ROWRE = re.compile(r'^(\d+)/(?:25|30) rel (\S+) ([LRN])(\d+)(UL|UR|U) R(\d+)-(\d+) (\S+) (\S+) k(\d+) push \[([\d, ]+)\] W \[(.*?)\] vy (\d+)-(\d+)')
 GLONG = sorted(C.GNAME, key=len, reverse=True)
 def parse_dir(name, codes):
     m = DIRRE.match(name)
@@ -58,28 +58,31 @@ def read_rank(path, codes):
                              push=push, W=re.findall(r"'([\d-]+)'", m.group(12)), vy0=int(m.group(13)), vy1=int(m.group(14))))
     except OSError: pass
     _fcache[path] = (mt, rows); return rows
-_scan = {'t': 0, 'dirs': [], 'conf': {}}
-def scan():
-    """Search folders under work\\ (listed again at most every 5 s)."""
+def WV(ver): return J(C.WORK, 'ntsc') if ver == 'NTSC' else C.WORK   # NTSC searches keep their folders under work\\ntsc
+def qver(q): return 'NTSC' if (q.get('ver', ['PAL'])[0] == 'NTSC') else 'PAL'
+_scans = {}
+def scan(ver='PAL'):
+    """Search folders of one game version (listed again at most every 5 s)."""
     with LOCK:
+        _scan = _scans.setdefault(ver, {'t': 0, 'dirs': [], 'conf': {}}); W = WV(ver)
         if time.time() - _scan['t'] < 5: return _scan
         codes = C.all_codes(); dirs = []; conf = {}
-        try: names = os.listdir(C.WORK)
+        try: names = os.listdir(W)
         except OSError: names = []
         for nm in names:
             d = parse_dir(nm, codes)
             if not d: continue
             d['name'] = nm; dirs.append(d)
             if d['kind'] == 'conf':   # variants that were dumped in BizHawk
-                try: vs = [v for v in os.listdir(J(C.WORK, nm)) if re.match(r'^[LRN]\d+U[LR]?$', v)]
+                try: vs = [v for v in os.listdir(J(W, nm)) if re.match(r'^[LRN]\d+U[LR]?$', v)]
                 except OSError: vs = []
                 conf.setdefault((d['spot'], d['code'], d['group']), set()).update(vs)
         _scan.update(t=time.time(), dirs=dirs, conf=conf, codes=codes); return _scan
-def all_rows(mp):
-    S = scan(); rows = []
+def all_rows(mp, ver='PAL'):
+    S = scan(ver); rows = []
     for d in S['dirs']:
         if d['flip']: continue
-        rows += read_rank(J(C.WORK, d['name'], 'rank-mp%d.txt' % mp), S['codes'])
+        rows += read_rank(J(WV(ver), d['name'], 'rank-mp%d.txt' % mp), S['codes'])
     # one row per setup: a simulator row is replaced by the BizHawk rows of the same variant when that variant was dumped in BizHawk
     out = []
     for r in rows:
@@ -90,7 +93,7 @@ def results(q):
     mp = min(3, max(1, int(q.get('mp', ['2'])[0]))); minrel = int(q.get('minrel', ['1'])[0]); timer = q.get('timer', ['any'])[0]; spot = q.get('spot', [''])[0]
     combo = q.get('combo', [None])[0]; maxcam = int(q.get('maxcam', ['9'])[0]); src = q.get('src', ['any'])[0]; limit = min(1000, int(q.get('limit', ['200'])[0]))
     rows = []; hist = {}
-    for r in all_rows(mp):
+    for r in all_rows(mp, qver(q)):
         if spot and r['spot'] != spot: continue
         if combo is not None and r['combo'] != combo: continue
         if timer == 'normal' and r['flip'] or timer == 'flipped' and not r['flip']: continue
@@ -103,14 +106,14 @@ def results(q):
         key = (r['spot'], r['code'], r['group'], r['flip'], r['tw'], r['sw'], r['R0'], r['ps'], r['pl'], r['k'], r['kind'] in ('conf', 'cup'))
         if key in seen: continue
         seen.add(key); uniq.append(r)
-    return dict(total=len(uniq), rows=uniq[:limit], hist=hist, mp=mp)
+    return dict(total=len(uniq), rows=uniq[:limit], hist=hist, mp=mp, rate=30 if qver(q) == 'NTSC' else 25)
 
 # ------------------------------------------------------------------ catalog (spots, moves, cameras, what was searched)
-def catalog():
-    S = scan(); reg = C.reg_load(); best = {}; ng = {}
+def catalog(q={}):
+    ver = qver(q); S = scan(ver); reg = C.reg_load(); best = {}; ng = {}
     for d in S['dirs']:
-        if not d['flip'] and d['kind'] in ('sim', 'cup', 'full') and os.path.exists(J(C.WORK, d['name'], 'rank-mp2.txt')): ng.setdefault((d['spot'], d['code']), set()).add(d['group'])
-    for r in all_rows(2):
+        if not d['flip'] and d['kind'] in ('sim', 'cup', 'full') and os.path.exists(J(WV(ver), d['name'], 'rank-mp2.txt')): ng.setdefault((d['spot'], d['code']), set()).add(d['group'])
+    for r in all_rows(2, ver):
         b = best.setdefault((r['spot'], r['code']), [0, 0]); b[1] += 1; b[0] = max(b[0], r['n'])
     spots = {}
     for sp in C.SPOTS:
@@ -239,27 +242,40 @@ def lib_del(body):
         if k in d: d[k] = [x for x in d[k] if x.get('name') != body.get('name')]; lib_save(d)
     return d
 def spot_add(body):
-    """Your own spot for the water launch search: a PAL savestate with Banjo standing on the ledge (before the Talon Trot)."""
+    """Your own spot for the water launch search. Either typed values (Banjo standing still in Talon Trot on the ledge: x, y, z, facing, and the camera angle),
+    which need no emulator, or a PAL savestate standing on the ledge (played once in BizHawk; ledge moves can then be added)."""
     name = str(body.get('name', '')).strip()[:40]; st = str(body.get('state', '')).strip().strip('"')
     if not name: raise ValueError('give the spot a name')
-    if not os.path.isfile(st): raise ValueError('savestate file not found: ' + st)
-    e = dict(name=name, state=st, added=time.strftime('%Y-%m-%d %H:%M'))
-    try:
-        rom = (C._conf().get('PAL') or {}).get('rom') or ''
-        if os.path.isfile(rom):
-            r = read_state(dict(state=st, rom=rom))
-            if r.get('map') not in (None, 0x76): raise ValueError('this savestate is in room 0x%X, not the 640 note door room (0x76)' % r['map'])
-            if r.get('pos'): e.update(pos=r['pos'], facing=r.get('yaw'))
-    except ValueError as x:
-        if 'not the 640' in str(x): raise
+    e = dict(name=name, added=time.strftime('%Y-%m-%d %H:%M'))
+    if st:
+        if not os.path.isfile(st): raise ValueError('savestate file not found: ' + st)
+        e['state'] = st
+        try:
+            rom = (C._conf().get('PAL') or {}).get('rom') or ''
+            if os.path.isfile(rom):
+                r = read_state(dict(state=st, rom=rom))
+                if r.get('map') not in (None, 0x76): raise ValueError('this savestate is in room 0x%X, not the 640 note door room (0x76)' % r['map'])
+                if r.get('pos'): e.update(pos=r['pos'], facing=r.get('yaw'))
+        except ValueError as x:
+            if 'not the 640' in str(x): raise
+    else:
+        try: v = [float(body[k]) for k in ('x', 'y', 'z', 'facing', 'cam')]
+        except Exception: raise ValueError('type x, y, z, facing and the camera angle (or give a savestate)')
+        e.update(typed=True, pos=v[:3], facing=v[3], cam=v[4])
     with LOCK:
         d = C.spots_load(); n = 1
         while 'u%d' % n in d: n += 1
-        d['u%d' % n] = e; C.spots_save(d); _scan['t'] = 0
-    return dict(id='u%d' % n, spot=e)
+        sid = 'u%d' % n
+        if e.get('typed'):   # the simulator's start file is written straight away from the typed values (wss640\\sim\\mkstart.js)
+            os.makedirs(C.START, exist_ok=True); out = J(C.START, 'cup%ss.csv' % sid); tpl = J(C.START, 'cup134.csv')
+            r = subprocess.run([NODE, J(C.H, 'sim', 'mkstart.js') if not C.LEGACY else J(BKUNI, 'wss640', 'sim', 'mkstart.js'), tpl, out] + [repr(x) for x in e['pos'] + [e['facing'], e['cam']]], capture_output=True, text=True, timeout=60, creationflags=NOWIN if WIN else 0)
+            if not os.path.exists(out): raise ValueError('could not make the start file: ' + (r.stderr or r.stdout)[-300:])
+            reg = C.reg_load(); reg.setdefault(sid, {})[''] = dict(code='s', csv='cup%ss' % sid, wait1=0, made=time.strftime('%Y-%m-%d %H:%M')); C.reg_save(reg)
+        d[sid] = e; C.spots_save(d); _scans.clear()
+    return dict(id=sid, spot=e)
 def spot_del(body):
     with LOCK:
-        d = C.spots_load(); d.pop(str(body.get('id')), None); C.spots_save(d); _scan['t'] = 0
+        d = C.spots_load(); d.pop(str(body.get('id')), None); C.spots_save(d); _scans.clear()
     return dict(ok=True)
 def lag_predict(body):
     """PAL: how long the real console needs to draw the view a savestate shows (lag\\drawtime.js). 40 ms or more is a lag frame."""
@@ -361,7 +377,7 @@ def title(s):
     st = '%s, %s' % (C.spot_name(s['spot']), C.combo_words(s['combo']).lower())
     if s['type'] == 'search':
         tw = ('twirl %s %d–%d' % ({'L': 'Left', 'R': 'Right'}[s['twirlDir']], s['twirlFrom'], s['twirlTo'])) + (' + no twirl' if s.get('noTwirl') else '')
-        return 'Search: %s — %d camera set%s, %s, swim %s, %s' % (st, len(s['groups']), '' if len(s['groups']) == 1 else 's', tw, '/'.join(s['sticks']), 'fast' if s['fast'] else 'full')
+        return 'Search (%s): %s — %d camera set%s, %s, swim %s, %s' % (s.get('version', 'PAL'), st, len(s['groups']), '' if len(s['groups']) == 1 else 's', tw, '/'.join(s['sticks']), 'fast' if s['fast'] else 'full')
     if s['type'] == 'confirm': return 'BizHawk check: %s — %s' % (st, ', '.join('%s %s' % (C.GNAME[i['group']][3], i['variant']) for i in s['items']))
     return 'Test move: ' + st
 def check_spec(s):
@@ -380,6 +396,8 @@ def check_spec(s):
         mu = {k: int(v) for k, v in (s.get('maxUse') or {}).items() if k in PATH_MOVES and str(v).strip() != '' and int(v) >= 0}
         out = dict(type='path', version='NTSC' if s.get('version') == 'NTSC' else 'PAL', map=mp, start=start, target=tgt, goal='clip' if s.get('goal') == 'clip' else 'reach', reachTol=float(s.get('reachTol', 1)),
                    moves=mv, maxUse=mu, depth=max(1, min(8, int(s.get('depth', 3)))), beam=max(10, min(2000, int(s.get('beam', 120)))), seconds=max(10, min(7200, int(s.get('seconds', 120)))), objective='time' if s.get('objective') == 'time' else 'moves', dive=bool(s.get('dive')))
+        lm = {k: True for k, v in (s.get('lagMoves') or {}).items() if v and k in PATH_MOVES}; lo = {k: True for k, v in (s.get('lagOnly') or {}).items() if v and k in lm}
+        if lm: out.update(lagMoves=lm, lagOnly=lo)
         if s.get('reachFacing') not in (None, ''): out.update(reachFacing=float(s['reachFacing']), reachFacingTol=float(s.get('reachFacingTol', 1)))
         return out
     if s.get('type') == 'pathcheck':
@@ -415,7 +433,8 @@ def check_spec(s):
     if s.get('spot') not in C.SPOTS: raise ValueError('unknown spot')
     c = s.get('combo', '')
     if not isinstance(c, str) or not C.combo_ok(c) or len(c.split('_')) > 4: raise ValueError('bad move list (at most 4 moves)')
-    out = dict(type=s['type'], spot=s['spot'], combo=c)
+    out = dict(type=s['type'], spot=s['spot'], combo=c, version='NTSC' if s.get('version') == 'NTSC' else 'PAL')
+    if out['version'] == 'NTSC' and s['type'] != 'search': raise ValueError('BizHawk steps (new ledge moves, the BizHawk check) are PAL only for now')
     if s['type'] == 'search':
         g = [x for x in s.get('groups', []) if x in C.GNAME]; st = [x for x in s.get('sticks', []) if x in ('U', 'UR', 'UL')]
         if not g: raise ValueError('pick at least one camera set')
@@ -520,7 +539,7 @@ class Hd(BaseHTTPRequestHandler):
         try:
             if u.path in ('/', '/index.html'): return self.send(200, open(J(HERE, 'gui.html'), 'rb').read(), 'text/html; charset=utf-8')
             if u.path == '/api/ping': return self.send(200, {'ok': True, 'app': 'gpugui', 'legacy': True, 'layout': 'full' if C.LEGACY else 'standalone'})
-            if u.path == '/api/catalog': return self.send(200, catalog())
+            if u.path == '/api/catalog': return self.send(200, catalog(q))
             if u.path == '/api/results': return self.send(200, results(q))
             if u.path == '/api/results810': return self.send(200, results810(q))
             if u.path == '/api/resultsn': return self.send(200, resultsn(q))

@@ -91,26 +91,19 @@ details summary { cursor:pointer; color:var(--mut); } .seq { display:inline-flex
 </aside>
 <main>
 <section id="tab-setup" class="hide">
- <div id="wsn" class="hide">
-  <div class="note">NTSC results are launches from the stop under water onward: those were confirmed on the NTSC emulator. The swim from the ledge to the stop uses PAL inputs stretched to NTSC timing and is not confirmed, so treat every NTSC setup as unfinished until a real NTSC start is recorded.</div>
-  <div class="card"><h2><span class="num">1</span>Start</h2>
-    <div class="row"><label class="lab">Spot</label><div class="seg" id="wnspot"><button data-v="134" class="on">Spot 134</button><button data-v="143">Spot 143</button></div><span class="mut">own spots are PAL only for now</span></div></div>
-  <div class="card"><h2><span class="num">2</span>What to try</h2>
-    <p class="hint">Each camera set is searched with no twirl and every odd twirl length left and right, both timers. Names: cl / cr = C-Left / C-Right, z = zoom (C-Down), d = dive variants, rd = R held, rt = R tap; the number is how many presses.</p>
-    <div class="row"><label class="lab">Camera sets</label><button class="btn" data-wn="all">All 34</button><button class="btn" data-wn="none">Clear</button></div>
-    <div class="cams" id="wnsets" style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr))"></div>
-    <div class="row" style="margin-top:12px"><label class="lab">Speed</label><div class="seg" id="wnspeed"><button data-v="1" class="on">Fast</button><button data-v="0">Full</button></div><span class="mut">fast: launch speeds 4300 and up, every 2nd wait. About 10 minutes a camera set on an RTX 4090.</span></div>
-    <div class="row"><button class="btn go" id="wngo">Add to the queue</button><span id="wnmsg"></span></div></div>
- </div>
+ <div class="note ntsconly hide">NTSC: launches from the stop under water onward were confirmed on the NTSC emulator. The swim from the ledge to the stop uses the same inputs as PAL at NTSC timing and is not confirmed yet, so treat an NTSC setup as unfinished until it is checked on an emulator. New ledge moves and the BizHawk check are PAL only for now.</div>
  <div id="wsp">
   <div class="card"><h2><span class="num">1</span>Start: where he stands on the ledge</h2>
     <p class="hint"><b>Goal:</b> the 640 water switch skip from the red-eye ledge (C-Up dive), reaching the door top (exit VY 4273 or more).</p>
-    <p class="hint">Pick a spot (the two red-eye spots are built in, or add your own), then the untimed moves done on the ledge before the Talon Trot. Each move must finish (he stops moving) before the next.</p>
+    <p class="hint">Pick a spot: the two red-eye spots are built in, or add your own by typing its coordinates and camera angle. Then pick the untimed moves done on the ledge before the Talon Trot. Each move must finish (he stops moving) before the next.</p>
     <div class="row"><label class="lab">Spot</label><div class="seg" id="spots"></div><button class="btn" id="spotdel" title="Remove this spot of yours from the list">Remove this spot</button></div>
-    <details id="ownspot"><summary>Add your own spot</summary>
-      <p class="hint" style="margin-top:8px">Any place on the ledge works. Make a PAL BizHawk savestate with Banjo standing still there (before the Talon Trot), then name it here. The first search plays it once in BizHawk to make the start for the simulator. Needs BizHawk, your ROM and a BizHawk config set with <b>python bksetup.py</b>.</p>
+    <details id="ownspot"><summary>Add your own spot (type the coordinates, or use a savestate)</summary>
+      <p class="hint" style="margin-top:8px"><b>Typed:</b> stand still in Talon Trot on the ledge and read the practice ROM: position, facing and the camera angle (camera RY). No emulator needed, and it works for PAL and NTSC. The camera is taken as settled at that angle.</p>
       <div class="row"><label class="lab">Name</label><input type="text" id="osname" placeholder="e.g. left of the eye" style="width:240px"></div>
-      <div class="row"><label class="lab">Savestate</label><input type="text" id="osstate" placeholder="full path of the .State file" style="flex:1;min-width:320px"><button class="btn" id="osadd">Add spot</button><span id="osmsg"></span></div>
+      <div class="row"><label class="lab">Banjo</label><span>x</span><input type="number" id="osx" step="any" style="width:118px"><span>y</span><input type="number" id="osy" step="any" style="width:108px"><span>z</span><input type="number" id="osz" step="any" style="width:118px"><span>facing</span><input type="number" id="osf" step="any" style="width:108px"></div>
+      <div class="row"><label class="lab">Camera angle</label><input type="number" id="osc" step="any" style="width:118px"><button class="btn" id="osadd">Add spot</button><span id="osmsg"></span></div>
+      <p class="hint" style="margin-top:10px"><b>Or a savestate</b> (PAL): Banjo standing still on the ledge before the Talon Trot. It is played once in BizHawk to make the start, and ledge moves (punch, barge, ...) can then be added. Needs BizHawk, your ROM and a BizHawk config set with <b>python bksetup.py</b>. Leave the numbers above empty.</p>
+      <div class="row"><label class="lab">Savestate</label><input type="text" id="osstate" placeholder="full path of the .State file" style="flex:1;min-width:320px"></div>
     </details>
     <div class="grid" id="moves"></div>
     <div class="row"><button class="link" id="showdead">Show the moves that fall in the water</button></div>
@@ -139,12 +132,6 @@ details summary { cursor:pointer; color:var(--mut); } .seq { display:inline-flex
   <div class="card"><h2>Finished</h2><div id="history"></div></div>
 </section>
 <section id="tab-results" class="hide">
- <div id="rsn" class="hide">
-  <div class="card"><h2>NTSC results</h2>
-    <p class="hint">From the stop onward only (see the note on the Water launch tab). Release and push are windows in updates of 1/30 s. Launches faster than about 5290 hit the height limit and reset Banjo.</p>
-    <div class="row"><label class="lab">Push at least</label><select id="nmp"><option value="2" selected>2/30</option><option value="3">3/30</option></select><span id="ncnt" class="mut"></span></div>
-    <div class="tw"><table><thead><tr><th>Release</th><th>Push per release update</th><th>Search</th><th>Twirl / dive</th><th>Swim rows</th><th>Creep</th><th>Pull</th><th>Waits (updates)</th><th>Exit speed</th><th>From</th></tr></thead><tbody id="nrows"></tbody></table></div></div>
- </div>
  <div id="rsp">
   <div class="card"><h2>Results</h2>
     <p class="hint">Every setup found so far, widest release first. Click a row for the full recipe.</p>
@@ -158,6 +145,12 @@ details summary { cursor:pointer; color:var(--mut); } .seq { display:inline-flex
     <div id="rmsg" class="mut"></div>
     <div class="tw"><table><thead><tr><th>Release</th><th>Push on each release update</th><th>Start</th><th>Camera</th><th>Timer</th><th>Twirl</th><th>Swim</th><th>Push / pull stick</th><th>Exit VY</th><th>Checked</th></tr></thead><tbody id="rows"></tbody></table></div>
   </div>
+ </div>
+ <div id="rsn" class="hide">
+  <div class="card"><h2>Earlier NTSC results (command-line search, spot 134)</h2>
+    <p class="hint">From the stop onward only. These came from the long command-line search and use its own camera-set names. Release and push are windows in updates of 1/30 s. Launches faster than about 5290 hit the height limit and reset Banjo.</p>
+    <div class="row"><label class="lab">Push at least</label><select id="nmp"><option value="2" selected>2/30</option><option value="3">3/30</option></select><span id="ncnt" class="mut"></span></div>
+    <div class="tw"><table><thead><tr><th>Release</th><th>Push per release update</th><th>Search</th><th>Twirl / dive</th><th>Swim rows</th><th>Creep</th><th>Pull</th><th>Waits (updates)</th><th>Exit speed</th><th>From</th></tr></thead><tbody id="nrows"></tbody></table></div></div>
  </div>
 </section>
 <section id="tab-clips" class="hide">
@@ -194,6 +187,7 @@ details summary { cursor:pointer; color:var(--mut); } .seq { display:inline-flex
   <div class="card"><h2><span class="num">3</span>Moves allowed</h2>
     <p class="hint">Tick the moves a route may use. "At most" limits how many times each may appear (empty = no limit). Each move is played to its end and Banjo stands still before the next.</p>
     <div class="row"><label class="lab">Presets</label><button class="btn" data-pp="human">Human (no frame counting)</button><button class="btn" data-pp="tas">TAS (everything)</button><button class="btn" data-pp="none">Clear</button></div>
+    <p class="hint">Every move can be done at normal speed, in lag, or both: tick the move for normal speed and "in lag" for the lagging version (untick the move and keep "in lag" for lag only). Lag here means every update of that move takes 3 frames. The same for PAL and NTSC.</p>
     <div class="cams" id="pmoves" style="grid-template-columns:repeat(auto-fill,minmax(330px,1fr))"></div>
     <div class="row" style="margin-top:12px"><label class="lab">Moves in a route</label><span>up to</span><select id="pdepth"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select>
       <label class="lab" style="min-width:0;margin-left:14px">Search for</label><select id="psecs"><option value="30">30 seconds</option><option value="120" selected>2 minutes</option><option value="600">10 minutes</option><option value="1800">30 minutes</option></select>
@@ -242,10 +236,8 @@ details summary { cursor:pointer; color:var(--mut); } .seq { display:inline-flex
     <div class="row"><label class="lab">Savestate</label><input type="text" id="n8state" placeholder="any NTSC 1.0 savestate standing in the 810 room (.State)" style="flex:1;min-width:320px"><span class="mut">supplies the room's camera and objects; Banjo is moved to the position above</span></div>
   </div>
   <div class="card"><h2><span class="num">2</span>Moves</h2>
-    <p class="hint">Tick what a route may use. This search knows twirls, crouch turns, punch cancels and one first move (a full punch or a short barge); for every other move use Route search with the NTSC switch on. A search up to N moves is complete only up to N - 1, so go one higher than you care about. 13 moves took about 20 seconds, 14 moves about 11 minutes.</p>
-    <div class="row"><label class="lab">Punch cancels</label><div class="seg" id="n8lag"><button data-v="1" class="on">In lag</button><button data-v="0">No lag</button></div><span class="mut">the cancels that walk him to the spot. The last cancel, the clip itself, always needs lag.</span></div>
-    <div class="row"><label class="lab">Turns</label><label class="chk"><input type="checkbox" id="n8tw" checked>Twirls</label><label class="chk"><input type="checkbox" id="n8cr" checked>Crouch turns</label></div>
-    <div class="row"><label class="lab">First move</label><label class="chk"><input type="checkbox" class="n8fm" value="punch_lag" checked>Full punch, in lag</label><label class="chk"><input type="checkbox" class="n8fm" value="punch_nolag" checked>Full punch, no lag</label><label class="chk"><input type="checkbox" class="n8fm" value="barge_lag" checked>Short barge, in lag</label><label class="chk"><input type="checkbox" class="n8fm" value="barge_nolag" checked>Short barge, no lag</label></div>
+    <p class="hint">A search up to N moves is complete only up to N - 1, so go one higher than you care about. 13 moves took about 20 seconds, 14 moves about 11 minutes.</p>
+    <div class="mv810" data-ver="NTSC"></div>
     <div class="row"><label class="lab">At most</label><input type="number" id="n8mt" min="0" max="15" placeholder="any"><span>twirls in a route</span></div>
     <div class="row"><label class="lab">Moves in a route</label><span>from</span><input type="number" id="n8a" min="1" max="15" value="10"><span>to</span><input type="number" id="n8b" min="1" max="15" value="13"></div>
     <div class="row"><button class="btn go" id="n8go">Add to the queue</button><span id="n8msg"></span></div>
@@ -268,8 +260,7 @@ details summary { cursor:pointer; color:var(--mut); } .seq { display:inline-flex
   </div>
   <div class="card"><h2><span class="num">3</span>Moves</h2>
     <p class="hint">The search tries every order of: first-person twirl (ended with a pause), crouch-face to a notch, punch, punch cancel, punch + Z, tapped barge, barge-release, barge with B held. No Talon Trot. Shortest routes are found first.</p>
-    <div class="row"><label class="lab">Moves to use</label><label class="chk"><input type="checkbox" checked disabled>Punch cancel</label><label class="chk"><input type="checkbox" class="c8mv" value="1" checked>Punch</label><label class="chk"><input type="checkbox" class="c8mv" value="4" checked>Punch + Z</label><label class="chk"><input type="checkbox" class="c8mv" value="8" checked>Tapped barge</label><label class="chk"><input type="checkbox" class="c8mv" value="16" checked>Barge-release</label><label class="chk"><input type="checkbox" class="c8mv" value="32" checked>Barge, B held</label></div>
-    <p class="hint">Unticking a move rebuilds the search program for that choice the first time (about a minute).</p>
+    <div class="mv810" data-ver="PAL"></div>
     <div class="row"><label class="lab">Moves from the start</label><select id="c8d"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option></select>
       <label class="lab" style="min-width:0;margin-left:14px">plus moves into the crack</label><select id="c8r"><option>1</option><option selected>2</option></select>
       <label class="lab" style="min-width:0;margin-left:14px">Stop after</label><select id="c8m"><option value="10">10 minutes</option><option value="30" selected>30 minutes</option><option value="60">1 hour</option><option value="180">3 hours</option><option value="480">8 hours</option></select></div>
@@ -318,7 +309,7 @@ details summary { cursor:pointer; color:var(--mut); } .seq { display:inline-flex
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const api = async (p, body) => { const r = await fetch(p, body ? { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-GUI': '1' }, body: JSON.stringify(body) } : {}); const j = await r.json(); if (!r.ok) throw new Error(j.error || r.status); return j; };
-let GVER = 'PAL', LIB = { starts: [], targets: [] };
+let RATE = 25, GVER = 'PAL', LIB = { starts: [], targets: [] };
 const spotName = sp => (CAT && CAT.names && CAT.names[sp]) || 'Spot ' + sp;
 let CAT = null, SEL = { spot: '134', combo: '' }, SEQ = [], DEAD = false, FAST = true, TWDIR = 'L', OPEN = null, ROWS = [], LASTDONE = '';
 const STICK = { U: 'Up', UR: 'Up-Right', UL: 'Up-Left', D: 'Down', DR: 'Down-Right', DL: 'Down-Left', L: 'Left', R: 'Right' };
@@ -337,7 +328,7 @@ function renderStart() {
   const L = CAT.spots[SEL.spot] || []; let h = '';
   for (const m of L) { if (!m.standing && !DEAD) continue;
     const pos = (m.x || m.y || m.z) ? `x ${m.x.toFixed(1)}, y ${m.y.toFixed(1)}, z ${m.z.toFixed(1)}, facing ${m.facing.toFixed(1)}°` : 'where your savestate stands';
-    const tag = !m.standing ? '<span class="tag bad">falls in the water</span>' : m.groups ? `<span class="tag ok">searched (${m.groups} camera${m.groups > 1 ? 's' : ''})${m.best ? ' · best release ' + m.best + '/25' : ' · nothing with push 2/25'}</span>` : '<span class="tag new">not searched yet</span>';
+    const tag = !m.standing ? '<span class="tag bad">falls in the water</span>' : m.groups ? `<span class="tag ok">searched (${m.groups} camera${m.groups > 1 ? 's' : ''})${m.best ? ' · best release ' + m.best + '/' + RATE : ' · nothing with push 2/' + RATE}</span>` : '<span class="tag new">not searched yet</span>';
     h += `<button class="mv ${m.combo === SEL.combo ? 'on' : ''} ${m.standing ? '' : 'dead'}" data-c="${esc(m.combo)}" ${m.standing ? '' : 'disabled'}><b>${esc(m.words)}${m.far ? ' (lands on the far side)' : ''}</b><small>${pos}</small>${tag}</button>`; }
   if (!mvOf(SEL.spot, SEL.combo)) h += `<button class="mv on" data-c="${esc(SEL.combo)}"><b>${esc(words(SEL.combo))}</b><small>new move list: where he ends is not known yet</small><span class="tag new">will be tested first</span></button>`;
   $('#moves').innerHTML = h; $('#showdead').textContent = DEAD ? 'Hide the moves that fall in the water' : 'Show the moves that fall in the water';
@@ -350,12 +341,12 @@ function renderTok() { const d = ['U', 'UR', 'R', 'DR', 'D', 'DL', 'L', 'UL'];
 // ---------- 2. what to try
 function renderCams() { $('#cams').innerHTML = CAT.groups.map(g => `<label class="chk"><input type="checkbox" class="cam" value="${g.id}" checked>${esc(g.words)}</label>`).join(''); }
 function spec() { let a = +$('#twa').value || 1, b = +$('#twb').value || 199;
-  return { type: 'search', spot: SEL.spot, combo: SEL.combo, groups: $$('.cam:checked').map(e => e.value), sticks: $$('.stk:checked').map(e => e.value), twirlDir: TWDIR, twirlFrom: a, twirlTo: b, noTwirl: $('#notw').checked, fast: FAST }; }
+  return { type: 'search', version: GVER, spot: SEL.spot, combo: SEL.combo, groups: $$('.cam:checked').map(e => e.value), sticks: $$('.stk:checked').map(e => e.value), twirlDir: TWDIR, twirlFrom: a, twirlTo: b, noTwirl: $('#notw').checked, fast: FAST }; }
 function renderSummary() { if (!CAT) return; const s = spec(); let n = 0; for (let f = s.twirlFrom; f <= s.twirlTo; f++) if (f % 2) n++; const per = (n + (s.noTwirl ? 1 : 0)) * s.sticks.length, tot = per * s.groups.length;
   const m = mvOf(s.spot, s.combo); let t = s.groups.length * (4 + (s.fast ? 30 : 115) * per / 300); let extra = '';
   if (!m) { t += 360; extra = ' This is a new move list, so it is run in BizHawk first.'; } else if (!m.ready) { t += 150; extra = ' The first search of a start needs one short BizHawk run.'; }
   const ok = s.groups.length && s.sticks.length && s.twirlFrom <= s.twirlTo && n + (s.noTwirl ? 1 : 0) > 0;
-  $('#speedhint').textContent = s.fast ? 'finds every setup whose pushes are all 2/25 or wider' : 'also lists every 1/25 (frame-perfect) push; about 4 times slower';
+  $('#speedhint').textContent = s.fast ? 'finds every setup whose pushes are all 2/' + RATE + ' or wider' : 'also lists every 1/' + RATE + ' (frame-perfect) push; about 4 times slower';
   $('#summary').innerHTML = ok ? `<b>${esc(spotName(s.spot))}, ${esc(words(s.combo).toLowerCase())}.</b> ${s.groups.length} camera set${s.groups.length > 1 ? 's' : ''} × ${n + (s.noTwirl ? 1 : 0)} twirl${n > 1 ? 's' : ''} × ${s.sticks.length} swim stick${s.sticks.length > 1 ? 's' : ''} = <b>${tot.toLocaleString()} dives</b>, each on both timers. About <b>${fmtT(t)}</b> once it starts.${extra}` + (m && m.groups >= 17 && s.fast ? '<br><span class="mut">This start was already searched with the usual settings. Dives done before are skipped, so a repeat takes seconds.</span>' : '')
     : '<span class="err">Pick at least one camera set, one swim stick and a twirl range.</span>';
   $('#go').disabled = !ok; }
@@ -384,31 +375,31 @@ async function poll() { let s; try { s = await api('/api/status'); } catch (e) {
 function fillStartFilter() { const cur = $('#fstart').value; let h = '<option value="">every start</option>';
   for (const sp of Object.keys(CAT.spots)) for (const m of CAT.spots[sp]) if (m.groups) h += `<option value="${sp}|${esc(m.combo)}">${esc(spotName(sp))}: ${esc(m.words.toLowerCase())}</option>`;
   $('#fstart').innerHTML = h; if ([...$('#fstart').options].some(o => o.value === cur)) $('#fstart').value = cur; }
-async function loadResults() { const q = new URLSearchParams({ mp: $('#fmp').value, minrel: $('#frel').value || '1', timer: $('#ftimer').value, maxcam: $('#fcam').value, src: $('#fsrc').checked ? 'bizhawk' : 'any', limit: '300' });
+async function loadResults() { const q = new URLSearchParams({ ver: GVER, mp: $('#fmp').value, minrel: $('#frel').value || '1', timer: $('#ftimer').value, maxcam: $('#fcam').value, src: $('#fsrc').checked ? 'bizhawk' : 'any', limit: '300' });
   const st = $('#fstart').value; if (st) { const [sp, c] = st.split('|'); q.set('spot', sp); q.set('combo', c); }
   let r; try { r = await api('/api/results?' + q); } catch (e) { $('#rmsg').innerHTML = '<span class="err">' + esc(e.message) + '</span>'; return; }
   ROWS = r.rows; OPEN = null; const ns = Object.keys(r.hist).map(Number).sort((a, b) => b - a);
-  $('#hist').innerHTML = ns.length ? ns.map(n => `<span><b>${n}/25</b> release: ${r.hist[n].toLocaleString()}</span>`).join('') : '';
-  $('#rmsg').textContent = r.total ? `${r.total.toLocaleString()} setups match` + (r.total > ROWS.length ? ` (showing the best ${ROWS.length})` : '') + (r.mp === 1 ? '. Note: fast searches do not list every 1/25 push.' : '.') : 'Nothing matches these filters.';
+  $('#hist').innerHTML = ns.length ? ns.map(n => `<span><b>${n}/${RATE}</b> release: ${r.hist[n].toLocaleString()}</span>`).join('') : '';
+  $('#rmsg').textContent = r.total ? `${r.total.toLocaleString()} setups match` + (r.total > ROWS.length ? ` (showing the best ${ROWS.length})` : '') + (r.mp === 1 ? '. Note: fast searches do not list every 1/' + RATE + ' push.' : '.') : 'Nothing matches these filters.';
   drawRows(); }
 function drawRows() { let h = '';
   ROWS.forEach((r, i) => { const biz = r.kind === 'conf' || r.kind === 'cup';
-    h += `<tr data-i="${i}" class="${OPEN === i ? 'open' : ''}"><td class="big">${r.n}/25</td><td>${r.push.map(p => p + '/25').join(', ')}</td><td>${esc(spotName(r.spot))}<br><span class="mut">${esc(words(r.combo).toLowerCase())}</span></td><td>${esc(gname(r.group))}</td><td>${r.flip ? 'flipped' : 'normal'}</td><td>${r.tw[0] === 'N' ? 'none' : (r.tw[0] === 'L' ? 'Left ' : 'Right ') + r.tw.slice(1)}</td><td>${STICK[r.sw]}</td><td>${STICK[r.ps] || r.ps} / ${STICK[r.pl] || r.pl}</td><td>${r.vy0}–${r.vy1}</td><td>${biz ? '<span class="tag ok">BizHawk</span>' : '<span class="tag">simulator</span>'}</td></tr>`;
+    h += `<tr data-i="${i}" class="${OPEN === i ? 'open' : ''}"><td class="big">${r.n}/${RATE}</td><td>${r.push.map(p => p + '/' + RATE).join(', ')}</td><td>${esc(spotName(r.spot))}<br><span class="mut">${esc(words(r.combo).toLowerCase())}</span></td><td>${esc(gname(r.group))}</td><td>${r.flip ? 'flipped' : 'normal'}</td><td>${r.tw[0] === 'N' ? 'none' : (r.tw[0] === 'L' ? 'Left ' : 'Right ') + r.tw.slice(1)}</td><td>${STICK[r.sw]}</td><td>${STICK[r.ps] || r.ps} / ${STICK[r.pl] || r.pl}</td><td>${r.vy0}–${r.vy1}</td><td>${biz ? '<span class="tag ok">BizHawk</span>' : '<span class="tag">simulator</span>'}</td></tr>`;
     if (OPEN === i) h += detail(r, biz); });
   $('#rows').innerHTML = h; }
 function detail(r, biz) { let t = '';
   r.push.forEach((p, i) => { const w = (r.W[i] || '').split('-').map(Number), a = r.R0 + 2 * i;
-    t += `<tr><td>${i + 1}</td><td>R${a}–${a + 1}</td><td>${w[0]}${w[1] !== w[0] ? '–' + w[1] : ''} updates (${(w[0] / 25).toFixed(2)}${w[1] !== w[0] ? '–' + (w[1] / 25).toFixed(2) : ''} s)</td><td>${p}/25</td></tr>`; });
+    t += `<tr><td>${i + 1}</td><td>R${a}–${a + 1}</td><td>${w[0]}${w[1] !== w[0] ? '–' + w[1] : ''} updates (${(w[0] / RATE).toFixed(2)}${w[1] !== w[0] ? '–' + (w[1] / RATE).toFixed(2) : ''} s)</td><td>${p}/${RATE}</td></tr>`; });
   return `<tr class="det"><td colspan="10"><dl>
     <dt>Start</dt><dd>${esc(spotName(r.spot))}: ${esc(words(r.combo).toLowerCase())}${r.combo ? ' (let each move finish), then the Talon Trot entry' : ', then the Talon Trot entry'}.</dd>
     <dt>Camera</dt><dd>${esc(gname(r.group))}</dd>
     <dt>Twirl</dt><dd>${r.tw[0] === 'N' ? 'None' : (r.tw[0] === 'L' ? 'Left' : 'Right') + ', ' + r.tw.slice(1) + ' frames'}</dd>
     <dt>Dive and swim</dt><dd>C-Up dive, then hold ${STICK[r.sw]}.</dd>
     <dt>Timer</dt><dd>${r.flip ? 'Flipped' : 'Normal'}</dd>
-    <dt>Release</dt><dd><b>${r.n}/25</b>: let go on any of ${r.n} update${r.n > 1 ? 's' : ''} (swim frames R${r.R0}–${r.R1}${biz ? ', BizHawk' : ', simulator: can be 1–2 frames off BizHawk'}).</dd>
+    <dt>Release</dt><dd><b>${r.n}/${RATE}</b>: let go on any of ${r.n} update${r.n > 1 ? 's' : ''} (swim frames R${r.R0}–${r.R1}${biz ? ', BizHawk' : ', simulator: can be 1–2 frames off BizHawk'}).</dd>
     <dt>Push</dt><dd>Stick neutral for the wait below, then push <b>${STICK[r.ps] || r.ps}</b>. Each release update has its own wait:</dd></dl>
     <table><thead><tr><th>Release update</th><th>Swim frames</th><th>Wait before the push</th><th>Push window</th></tr></thead><tbody>${t}</tbody></table>
-    <dl><dt>Pull</dt><dd><b>${STICK[r.pl] || r.pl}</b>, ${r.k} update${r.k === 1 ? '' : 's'} after the slide starts.</dd><dt>Exit VY</dt><dd>${r.vy0}–${r.vy1} (door top needs 4273)</dd><dt>Folder</dt><dd class="mut">work\\${esc(r.dir)}\\${r.tw}${r.sw}</dd></dl>
+    <dl><dt>Pull</dt><dd><b>${STICK[r.pl] || r.pl}</b>, ${r.k} update${r.k === 1 ? '' : 's'} after the slide starts.</dd><dt>Exit VY</dt><dd>${r.vy0}–${r.vy1} (door top needs 4273${RATE === 30 ? '; above about 5290 he hits the height limit and is reset' : ''})</dd><dt>Folder</dt><dd class="mut">work\\${esc(r.dir)}\\${r.tw}${r.sw}</dd></dl>
     <button class="btn" data-pdfw="${ROWS.indexOf(r)}">Make a PDF sheet</button> ${biz ? '<span class="tag ok">Checked in BizHawk</span>' : `<button class="btn" data-conf="${ROWS.indexOf(r)}">Check this setup in BizHawk</button> <span class="mut">about 5 minutes; the row then shows BizHawk's frames</span>`} <span id="cmsg"></span></td></tr>`; }
 
 // ---------- clips
@@ -432,13 +423,14 @@ const PMV = { walk: ['Walk / swim (stick held a set number of updates)', 0], pau
   camL: ['Camera: C-Left (needs a savestate start)', 0], camR: ['Camera: C-Right (needs a savestate start)', 0], camZ: ['Camera: C-Down zoom (needs a savestate start)', 0], camB: ['Camera: hold R, behind Banjo (needs a savestate start)', 0] };
 let PVER = 'PAL', PGOAL = 'reach', PROOMS = [], PSTATE = null, PRES = null, POPEN = null;
 const pv = id => { const v = $('#' + id).value.trim(); return v === '' ? null : +v; };
-function pMoves() { $('#pmoves').innerHTML = Object.entries(PMV).map(([k, v]) => `<label class="chk" style="justify-content:space-between"><span style="display:flex;gap:7px;align-items:center"><input type="checkbox" class="pmv" value="${k}" ${v[1] ? 'checked' : ''}>${esc(v[0])}</span><span class="mut">at most <input type="number" class="pmax" data-k="${k}" min="0" style="width:58px;padding:2px 6px"></span></label>`).join(''); }
+const NOLAG = ['fptwirl', 'camL', 'camR', 'camZ', 'camB', 'pause'];
+function pMoves() { $('#pmoves').innerHTML = Object.entries(PMV).map(([k, v]) => `<div class="chk" style="justify-content:space-between;cursor:default"><span style="display:flex;gap:7px;align-items:center"><label style="display:flex;gap:7px;align-items:center;cursor:pointer"><input type="checkbox" class="pmv" value="${k}" ${v[1] ? 'checked' : ''}>${esc(v[0])}</label></span><span class="mut" style="display:flex;gap:8px;align-items:center;white-space:nowrap">${NOLAG.includes(k) ? '' : `<label style="display:flex;gap:4px;align-items:center;cursor:pointer" title="Also try this move while the game lags (every update 3 frames, for example with eggs on screen)"><input type="checkbox" class="pmlag" value="${k}">in lag</label>`}at most <input type="number" class="pmax" data-k="${k}" min="0" style="width:54px;padding:2px 6px"></span></div>`).join(''); }
 async function pInit() { try { const r = await api('/api/rooms'); PROOMS = r.rooms; let g = '', h = ''; for (const x of PROOMS) { if (x.group !== g) { if (g) h += '</optgroup>'; g = x.group; h += `<optgroup label="${esc(g)}">`; } h += `<option value="${x.map}">${esc(x.name)} (0x${x.map.toString(16).toUpperCase()})</option>`; } $('#proom').innerHTML = h + '</optgroup>'; $('#croom').innerHTML = h + '</optgroup>'; } catch (e) {}
   try { $('#pstate').value = localStorage.getItem('bk-state') || ''; $('#prom').value = localStorage.getItem('bk-rom') || ''; $('#lgstate').value = $('#pstate').value; $('#lgrom').value = $('#prom').value; $('#n8state').value = localStorage.getItem('bk-n8state') || ''; } catch (e) {} pMoves(); pResults(); }
 function pSpec() { const useState = PSTATE && PSTATE.state === $('#pstate').value.trim() && ['psx', 'psy', 'psz', 'psf', 'psc'].every(id => +$('#' + id).value === PSTATE.vals[id]);
-  const moves = {}, maxUse = {}; for (const c of $$('.pmv')) moves[c.value] = c.checked; for (const m of $$('.pmax')) if (m.value !== '') maxUse[m.dataset.k] = +m.value;
+  const moves = {}, maxUse = {}, lagMoves = {}, lagOnly = {}; for (const c of $$('.pmv')) moves[c.value] = c.checked; for (const c of $$('.pmlag')) if (c.checked) { lagMoves[c.value] = true; if (!moves[c.value]) { lagOnly[c.value] = true; moves[c.value] = true; } } for (const m of $$('.pmax')) if (m.value !== '') maxUse[m.dataset.k] = +m.value;
   return { type: 'path', version: PVER, map: +$('#proom').value, start: useState ? { state: $('#pstate').value.trim(), rom: $('#prom').value.trim() } : { pos: [pv('psx'), pv('psy'), pv('psz')], yaw: pv('psf'), cam: pv('psc') },
-    target: { x: pv('ptx'), y: pv('pty'), z: pv('ptz') }, goal: PGOAL, reachTol: pv('ptol') ?? 1, reachFacing: pv('pface'), reachFacingTol: pv('pfacetol') ?? 1, moves, maxUse, dive: $('#pdive').checked, depth: +$('#pdepth').value, seconds: +$('#psecs').value, objective: $('#pobj').value }; }
+    target: { x: pv('ptx'), y: pv('pty'), z: pv('ptz') }, goal: PGOAL, reachTol: pv('ptol') ?? 1, reachFacing: pv('pface'), reachFacingTol: pv('pfacetol') ?? 1, moves, maxUse, lagMoves, lagOnly, dive: $('#pdive').checked, depth: +$('#pdepth').value, seconds: +$('#psecs').value, objective: $('#pobj').value }; }
 async function pResults(keep) { const cur = keep || $('#pjob').value; let r; try { r = await api('/api/pathresults'); } catch (e) { return; }
   const nm = m => (PROOMS.find(x => x.map === m) || { name: 'room 0x' + (m || 0).toString(16) }).name;
   $('#pjob').innerHTML = r.jobs.length ? r.jobs.map(j => `<option value="${esc(j.id)}">${esc(j.id)} · ${esc(nm(j.map))} · ${j.found} route${j.found === 1 ? '' : 's'}</option>`).join('') : '<option value="">no searches yet</option>';
@@ -468,7 +460,7 @@ function draw810() { let h = ''; C8ROWS.forEach((r, i) => { h += `<tr data-c8="$
 // ---------- version switch, my starts and targets, own spots, NTSC 810
 function setVer(v) { GVER = v; PVER = v; CVER = v; try { localStorage.setItem('bk-ver', v); } catch (e) {}
   for (const id of ['gver', 'pver', 'cver']) for (const b of $$('#' + id + ' button')) b.classList.toggle('on', b.dataset.v === v);
-  for (const e of $$('.ntsconly')) e.classList.toggle('hide', v !== 'NTSC'); for (const [n, p] of [['wsn', 'wsp'], ['rsn', 'rsp']]) { $('#' + n).classList.toggle('hide', v !== 'NTSC'); $('#' + p).classList.toggle('hide', v === 'NTSC'); } if (v === 'NTSC') loadN(); $('#c8ntsc').classList.toggle('hide', v !== 'NTSC'); $('#c8pal').classList.toggle('hide', v === 'NTSC'); }
+  for (const e of $$('.ntsconly')) e.classList.toggle('hide', v !== 'NTSC'); $('#rsn').classList.toggle('hide', v !== 'NTSC'); if (v === 'NTSC') loadN(); RATE = v === 'NTSC' ? 30 : 25; $('#frel').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8].map(n => `<option value="${n}">${n}/${RATE}</option>`).join(''); $('#frel').value = '2'; $('#fmp').innerHTML = `<option value="1">1/${RATE} (frame perfect)</option><option value="2" selected>2/${RATE}</option><option value="3">3/${RATE}</option>`; if (CAT) loadCat().then(() => loadResults()).catch(() => {}); $('#c8ntsc').classList.toggle('hide', v !== 'NTSC'); $('#c8pal').classList.toggle('hide', v === 'NTSC'); }
 const roomName = m => (PROOMS.find(x => x.map === m) || { name: 'room 0x' + (+m || 0).toString(16).toUpperCase() }).name;
 const f3 = v => v == null ? '' : (+v).toFixed(3);
 function drawLib() {
@@ -484,12 +476,18 @@ function useStart(x) { setVer(x.version); $('#proom').value = x.map; const P = x
 function useTarget(x) { setVer(x.version); $('#proom').value = x.map; $('#ptx').value = x.x ?? ''; $('#pty').value = x.y ?? ''; $('#ptz').value = x.z ?? ''; PGOAL = x.goal === 'clip' ? 'clip' : 'reach'; for (const b of $$('#pgoal button')) b.classList.toggle('on', b.dataset.v === PGOAL); $('#ptname').value = x.name; }
 let WNSPOT = '134', WNFAST = true;
 async function loadN() { let r; try { r = await api('/api/resultsn?mp=' + $('#nmp').value); } catch (e) { $('#ncnt').textContent = e.message; return; }
-  if (!$('#wnsets').children.length) $('#wnsets').innerHTML = r.sets.map((x, i) => `<label class="chk"><input type="checkbox" class="wnset" value="${x}" ${i < 3 ? 'checked' : ''}>${x}</label>`).join('');
   $('#ncnt').textContent = r.total ? r.total.toLocaleString() + ' setups' + (r.total > r.rows.length ? ' (showing the best ' + r.rows.length + ')' : '') : 'No NTSC results yet.';
   $('#nrows').innerHTML = r.rows.map(x => `<tr><td class="big">${x.n}/30</td><td>${x.push.map(p => p + '/30').join(', ')}</td><td>${esc(x.dir)}</td><td>${esc(x.tw)}</td><td>R${x.R0}–${x.R1}</td><td>${STICK[x.creep] || x.creep}</td><td>${STICK[x.pull] || x.pull}, ${x.k} after the slide</td><td>${x.W.join(', ')}</td><td>${x.vy0}–${x.vy1}${x.vy1 > 5290 ? ' <span class="tag bad">may reset</span>' : ''}</td><td class="mut">${x.src}</td></tr>`).join(''); }
 async function loadN810() { let r; try { r = await api('/api/results810n'); } catch (e) { $('#n8cnt').textContent = e.message; return; }
   $('#n8cnt').textContent = r.runs.length ? r.total + ' confirmed route' + (r.total === 1 ? '' : 's') + ' in ' + r.runs.length + ' search' + (r.runs.length === 1 ? '' : 'es') + '.' : 'No searches yet.';
   N8ROWS = r.rows; $('#n8rows').innerHTML = r.rows.map((x, i) => `<tr><td class="big">${x.moves || ''}</td><td>${x.cols.map(esc).join(' <span class="mut">|</span> ')}</td><td class="mut">${esc(x.run)} <button class="btn" data-pdfn="${i}">PDF</button></td></tr>`).join(''); }
+
+// ---------- 810: the same move table for PAL and NTSC. [id, name, PAL normal, PAL lag, NTSC normal, NTSC lag]; 1 = can be chosen, 2 = always used, 0 = not in that version's search program yet
+const MV810 = [['tw', 'First-person twirl', 2, 0, 1, 0], ['cr', 'Crouch turn / crouch-face', 2, 0, 1, 0], ['pc', 'Punch cancel', 2, 0, 1, 1], ['p', 'Punch', 1, 0, 1, 1], ['pz', 'Punch + Z', 1, 0, 0, 0], ['bt', 'Tapped (short) barge', 1, 0, 1, 1], ['br', 'Barge-release', 1, 0, 0, 0], ['bh', 'Barge, B held', 1, 0, 0, 0]];
+function render810() { for (const box of $$('.mv810')) { const N = box.dataset.ver === 'NTSC'; const cell = (id, col, m) => m === 0 ? '<td class="mut" title="Not in this version\'s search program yet">not yet</td>' : `<td><input type="checkbox" class="m8" data-ver="${box.dataset.ver}" data-id="${id}" data-col="${col}" ${m === 2 ? 'checked disabled' : (col === 'n' || id === 'pc' ? 'checked' : (N ? 'checked' : ''))}></td>`;
+    box.innerHTML = `<div class="tw" style="max-width:640px"><table><thead><tr><th>Move</th><th>Normal speed</th><th>In lag</th></tr></thead><tbody>${MV810.map(r => `<tr style="cursor:default"><td>${r[1]}${N && (r[0] === 'p' || r[0] === 'bt') ? ' <span class="mut">(as the first move)</span>' : ''}</td>${cell(r[0], 'n', N ? r[4] : r[2])}${cell(r[0], 'l', N ? r[5] : r[3])}</tr>`).join('')}</tbody></table></div>
+      <p class="hint" style="margin-top:8px">The table is the same for PAL and NTSC. "not yet" means that version's fast search program does not model that move${N ? '' : ' in lag'}; ${N ? 'on NTSC the punch cancels are done either all in lag or all at normal speed (ticking both searches in lag)' : 'the PAL program has no lag model, so its routes are normal speed and the clip itself still needs one lag update'}. To use <b>any</b> move, in lag or not, on either version, use Route search: pick this room, send a clip spot there from Clip spots, and set the goal to "End with a clip move there".</p>`; } }
+const m8 = (ver, id, col) => { const e = $(`.m8[data-ver="${ver}"][data-id="${id}"][data-col="${col}"]`); return !!(e && e.checked); };
 
 // ---------- PDF sheets (printed by the browser: "Save as PDF")
 let PDFCTX = null;
@@ -550,7 +548,7 @@ async function mapLoad() { const mp = +$('#proom').value; $('#mapmsg').textConte
 
 // ---------- wiring
 let LEGACY = true;
-async function loadCat() { if (!LEGACY) return; CAT = await api('/api/catalog'); renderStart(); }
+async function loadCat() { CAT = await api('/api/catalog?ver=' + GVER); renderStart(); }
 document.addEventListener('click', async e => { const t = e.target.closest('button, tr'); if (!t) return;
   if (t.closest('#nav')) { for (const b of $$('#nav button')) b.classList.toggle('on', b === t); for (const s of $$('main > section')) s.classList.toggle('hide', s.id !== 'tab-' + t.dataset.tab); if (t.dataset.tab === 'results') loadResults(); if (t.dataset.tab === 'c810') { load810(); loadN810(); } if (t.dataset.tab === 'lib') loadLib(); if (t.dataset.tab === 'path') pResults(); return; }
   if (t.closest('#gver')) { setVer(t.dataset.v); return; }
@@ -575,7 +573,7 @@ document.addEventListener('click', async e => { const t = e.target.closest('butt
     t.textContent = 'PDF'; const lands = /lands \d+ \d+ \(([-\d.]+), ([-\d.]+)\)/.exec(r.cols.join(' '));
     return openPdf({ bit: true, title: '810 note door, NTSC 1.0: bitclip setup', meta: (m.lag === false ? 'Approach punch cancels without lag.' : 'Approach punch cancels in lag.'), what: 'To the clip', start: { x: m.x, y: m.y, z: m.z, facing: m.facing, cam: m.cam }, rows, steps: [],
       clip: { move: 'Punch cancel (lag), hold A, pause on update 20', x: lands ? 'falls through at about ' + (+lands[1]).toFixed(2) + ', ' + (+lands[2]).toFixed(2) : null }, note: 'Replayed on the full simulator with the exact camera. Lag is assumed, not measured: confirm on the emulator, then on a console.' }); }
-  if (t.dataset.pdfw !== undefined) { const r = ROWS[+t.dataset.pdfw]; const tb = r.push.map((p, i) => { const w = (r.W[i] || '').split('-').map(Number), a = r.R0 + 2 * i; return `<tr><td>${i + 1}</td><td>R${a}–${a + 1}</td><td>${w[0]}${w[1] !== w[0] ? '–' + w[1] : ''} updates</td><td>${p}/25</td></tr>`; }).join('');
+  if (t.dataset.pdfw !== undefined) { const r = ROWS[+t.dataset.pdfw]; const tb = r.push.map((p, i) => { const w = (r.W[i] || '').split('-').map(Number), a = r.R0 + 2 * i; return `<tr><td>${i + 1}</td><td>R${a}–${a + 1}</td><td>${w[0]}${w[1] !== w[0] ? '–' + w[1] : ''} updates</td><td>${p}/${RATE}</td></tr>`; }).join('');
     return openPdf({ title: '640 water launch setup', meta: spotName(r.spot) + ', ' + words(r.combo).toLowerCase() + ', timer ' + (r.flip ? 'flipped' : 'normal'), start: {},
       steps: [spotName(r.spot) + ': ' + words(r.combo).toLowerCase() + ', then the Talon Trot entry', 'Camera: ' + gname(r.group), 'Twirl: ' + (r.tw[0] === 'N' ? 'none' : (r.tw[0] === 'L' ? 'left' : 'right') + ', ' + r.tw.slice(1) + ' frames'), 'C-Up dive, then hold ' + STICK[r.sw], 'Release on any of ' + r.n + ' update(s): swim frames R' + r.R0 + '–' + r.R1, 'Stick neutral for the wait in the table, then push ' + (STICK[r.ps] || r.ps), 'Pull ' + (STICK[r.pl] || r.pl) + ', ' + r.k + ' update(s) after the slide starts'],
       extra: [['Wait before the push, per release update', '<table><tr><th>Release update</th><th>Swim frames</th><th>Wait</th><th>Push window</th></tr>' + tb + '</table>']], end: 'Exit speed ' + r.vy0 + '–' + r.vy1 + ' (the door top needs 4273)', endLabel: 'Launch', note: (r.kind === 'conf' || r.kind === 'cup') ? 'Checked in BizHawk.' : 'Simulator result: release frames can be 1–2 off BizHawk.' }); }
@@ -585,14 +583,14 @@ document.addEventListener('click', async e => { const t = e.target.closest('butt
   if (t.id === 'lggo') { $('#lgout').innerHTML = '<p class="mut">Drawing the view…</p>'; try { const r = await api('/api/lag', { state: $('#lgstate').value, rom: $('#lgrom').value }); try { localStorage.setItem('bk-state', $('#lgstate').value); localStorage.setItem('bk-rom', $('#lgrom').value); } catch (e) {}
       const v = r.ms >= 42 ? ['Lag', 'bad'] : r.ms >= 38 ? ['Too close to call', ''] : ['No lag from drawing', 'ok'];
       $('#lgout').innerHTML = `<div class="sum"><span class="tag ${v[1]}" style="margin:0 10px 0 0">${v[0]}</span><b style="font-size:20px;font-variant-numeric:tabular-nums">${r.ms.toFixed(1)} ms</b> <span class="mut">to draw this view (lag line: 40 ms)</span></div><pre class="log">${esc(r.lines.join('\n'))}</pre>`; } catch (er) { $('#lgout').innerHTML = '<span class="err">' + esc(er.message) + '</span>'; } return; }
-  if (t.id === 'osadd') { try { const r = await api('/api/spots', { name: $('#osname').value, state: $('#osstate').value }); await loadCat(); SEL = { spot: r.id, combo: '' }; renderStart(); drawLib(); $('#osmsg').innerHTML = '<span class="good">Added.</span> It is selected above.'; } catch (er) { $('#osmsg').innerHTML = '<span class="err">' + esc(er.message) + '</span>'; } return; }
+  if (t.id === 'osadd') { try { const r = await api('/api/spots', { name: $('#osname').value, state: $('#osstate').value, x: $('#osx').value, y: $('#osy').value, z: $('#osz').value, facing: $('#osf').value, cam: $('#osc').value }); await loadCat(); SEL = { spot: r.id, combo: '' }; renderStart(); drawLib(); $('#osmsg').innerHTML = '<span class="good">Added.</span> It is selected above.'; } catch (er) { $('#osmsg').innerHTML = '<span class="err">' + esc(er.message) + '</span>'; } return; }
   if (t.id === 'spotdel') { try { await api('/api/spots/delete', { id: SEL.spot }); await loadCat(); } catch (er) {} return; }
   if (t.closest('#wnspot')) { WNSPOT = t.dataset.v; for (const b of $$('#wnspot button')) b.classList.toggle('on', b === t); return; }
   if (t.closest('#wnspeed')) { WNFAST = t.dataset.v === '1'; for (const b of $$('#wnspeed button')) b.classList.toggle('on', b === t); return; }
   if (t.dataset.wn) { for (const c of $$('.wnset')) c.checked = t.dataset.wn === 'all'; return; }
   if (t.id === 'wngo') { try { await api('/api/run', { type: 'searchn', spot: WNSPOT, sets: $$('.wnset:checked').map(e => e.value), fast: WNFAST }); $('#wnmsg').innerHTML = '<span class="good">Added.</span> See the Queue tab.'; poll(); } catch (er) { $('#wnmsg').innerHTML = '<span class="err">' + esc(er.message) + '</span>'; } return; }
   if (t.closest('#n8lag')) { N8LAG = t.dataset.v === '1'; for (const b of $$('#n8lag button')) b.classList.toggle('on', b === t); return; }
-  if (t.id === 'n8go') { try { try { localStorage.setItem('bk-n8state', $('#n8state').value); } catch (e) {} await api('/api/run', { type: 'clip810n', x: $('#n8x').value, z: $('#n8z').value, facing: $('#n8f').value, y: $('#n8y').value, cam: $('#n8c').value, state: $('#n8state').value, bmin: +$('#n8a').value, bmax: +$('#n8b').value, maxTwirl: $('#n8tw').checked ? $('#n8mt').value : 0, crouch: $('#n8cr').checked, lag: N8LAG, first: $$('.n8fm:checked').map(e => e.value).concat(['none']) }); $('#n8msg').innerHTML = '<span class="good">Added.</span> See the Queue tab.'; poll(); } catch (er) { $('#n8msg').innerHTML = '<span class="err">' + esc(er.message) + '</span>'; } return; }
+  if (t.id === 'n8go') { try { try { localStorage.setItem('bk-n8state', $('#n8state').value); } catch (e) {} await api('/api/run', { type: 'clip810n', x: $('#n8x').value, z: $('#n8z').value, facing: $('#n8f').value, y: $('#n8y').value, cam: $('#n8c').value, state: $('#n8state').value, bmin: +$('#n8a').value, bmax: +$('#n8b').value, maxTwirl: m8('NTSC', 'tw', 'n') ? $('#n8mt').value : 0, crouch: m8('NTSC', 'cr', 'n'), lag: m8('NTSC', 'pc', 'l') || !m8('NTSC', 'pc', 'n'), first: [m8('NTSC', 'p', 'l') && 'punch_lag', m8('NTSC', 'p', 'n') && 'punch_nolag', m8('NTSC', 'bt', 'l') && 'barge_lag', m8('NTSC', 'bt', 'n') && 'barge_nolag'].filter(Boolean) }); $('#n8msg').innerHTML = '<span class="good">Added.</span> See the Queue tab.'; poll(); } catch (er) { $('#n8msg').innerHTML = '<span class="err">' + esc(er.message) + '</span>'; } return; }
   if (t.closest('#spots')) { SEL.spot = t.dataset.v; if (!mvOf(SEL.spot, SEL.combo) || !mvOf(SEL.spot, SEL.combo).standing) SEL.combo = ''; return renderStart(); }
   if (t.closest('#moves') && !t.disabled) { SEL.combo = t.dataset.c; return renderStart(); }
   if (t.id === 'showdead') { DEAD = !DEAD; return renderStart(); }
@@ -620,15 +618,15 @@ document.addEventListener('click', async e => { const t = e.target.closest('butt
   if (t.dataset.pck) { try { await api('/api/run', { type: 'pathcheck', pathId: PRES.id, route: +t.dataset.pck }); $('#pckmsg').innerHTML = '<span class="good">Added to the queue.</span>'; poll(); } catch (er) { $('#pckmsg').innerHTML = '<span class="err">' + esc(er.message) + '</span>'; } return; }
   if (t.tagName === 'TR' && t.dataset.pr !== undefined) { POPEN = POPEN === +t.dataset.pr ? null : +t.dataset.pr; pDraw(); return mapDraw(); }
   if (t.closest('#c8start')) { C8START = t.dataset.v; for (const b of $$('#c8start button')) b.classList.toggle('on', b === t); $('#c8custom').classList.toggle('hide', C8START !== 'custom'); return; }
-  if (t.id === 'c8go') { const s = { type: 'clip810', start: C8START, targets: $('input[name=c8t]:checked').value, dmax: +$('#c8d').value, rmax: +$('#c8r').value, minutes: +$('#c8m').value, mask: 2 + $$('.c8mv:checked').reduce((a, e) => a + +e.value, 0) };
+  if (t.id === 'c8go') { const s = { type: 'clip810', start: C8START, targets: $('input[name=c8t]:checked').value, dmax: +$('#c8d').value, rmax: +$('#c8r').value, minutes: +$('#c8m').value, mask: 2 + (m8('PAL', 'p', 'n') ? 1 : 0) + (m8('PAL', 'pz', 'n') ? 4 : 0) + (m8('PAL', 'bt', 'n') ? 8 : 0) + (m8('PAL', 'br', 'n') ? 16 : 0) + (m8('PAL', 'bh', 'n') ? 32 : 0) };
     if (C8START === 'custom') Object.assign(s, { x: $('#c8x').value, z: $('#c8z').value, facing: $('#c8f').value, cam: $('#c8c').value });
     try { await api('/api/run', s); $('#c8msg').innerHTML = '<span class="good">Added.</span> See the Queue tab.'; poll(); } catch (er) { $('#c8msg').innerHTML = '<span class="err">' + esc(er.message) + '</span>'; } return; }
   if (t.tagName === 'TR' && t.dataset.c8 !== undefined) { C8OPEN = C8OPEN === +t.dataset.c8 ? null : +t.dataset.c8; return draw810(); }
   if (t.tagName === 'TR' && t.dataset.i !== undefined) { OPEN = OPEN === +t.dataset.i ? null : +t.dataset.i; return drawRows(); } });
 document.addEventListener('change', e => { if (e.target.id === 'mapspots' || e.target.id === 'mapobj') mapDraw(); if (e.target.closest('#tab-path') && e.target.type === 'number') mapDraw(); if (e.target.id === 'pdfpre') $('#pdfprebox').classList.toggle('hide', !e.target.checked); if (e.target.closest('#wsp')) renderSummary(); if (e.target.id === 'nmp') return loadN(); if (e.target.closest('#rsp')) loadResults(); if (e.target.id === 'c8run') load810(); if (e.target.id === 'pjob') pResults(); if (e.target.id === 'plib' && e.target.value !== '') { useStart(LIB.starts[+e.target.value]); e.target.value = ''; } if (e.target.id === 'tlib' && e.target.value !== '') { useTarget(LIB.targets[+e.target.value]); e.target.value = ''; } });
 document.addEventListener('input', e => { if (e.target.closest('#wsp')) renderSummary(); });
-(async () => { $('#frel').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8].map(n => `<option value="${n}">${n}/25</option>`).join(''); $('#frel').value = '2';
-  await pInit(); let v0 = 'PAL'; try { v0 = localStorage.getItem('bk-ver') || 'PAL'; } catch (e) {} setVer(v0); loadLib();
+(async () => {
+  render810(); await pInit(); let v0 = 'PAL'; try { v0 = localStorage.getItem('bk-ver') || 'PAL'; } catch (e) {} setVer(v0); loadLib();
   try { const pg = await api('/api/ping'); LEGACY = pg.legacy !== false; } catch (e) {}
   if (LEGACY) try { await loadCat(); renderTok(); renderCams(); renderSummary(); } catch (e) { $('#summary').innerHTML = '<span class="err">Could not read the search folders: ' + esc(e.message) + '</span>'; }
   poll(); setInterval(poll, 3000); })();

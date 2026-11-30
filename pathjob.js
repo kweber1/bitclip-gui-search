@@ -51,6 +51,7 @@ function inputFile(ins, tail = 120) { // per-update inputs -> the checker's inpu
  depth: job.depth ?? 3, beam: job.beam ?? 120, seconds: job.seconds ?? 120, objective: job.objective || 'moves', threads: 0,
     onProgress: (f, t) => { if (Date.now() - lastP > 1500) { lastP = Date.now(); console.log('PROGRESS ' + Math.round(f * 100) + '/100 ' + String(t).slice(0, 160)); } } });
   if (job.final) o.final = job.final;
+  if (job.lagMoves) { o.lagMoves = job.lagMoves; if (job.lagOnly) o.lagOnly = job.lagOnly; }   /* moves also tried (or only tried) with every update lagging: 3 frames */
   log(`room 0x${map.toString(16)} ${ver}: ${job.goal === 'clip' ? 'route + final move onto' : 'route to'} (${T.x}, ${T.y.toFixed ? T.y.toFixed(2) : T.y}, ${T.z}), up to ${o.depth} moves, ${o.seconds} s`);
   if (job.nav) o.nav = job.nav === true ? {} : job.nav; if (o.nav && !o.nav.box && !o.nav.point) o.nav.point = { x: T.x, y: T.y, z: T.z, tol: job.reachTol ?? 40 };   /* Claude 2026-11-24: job.nav = the long-distance navigator (engine/bknav.js) instead of the chain search */
   const res = o.nav ? require(path.join(E, 'bknav.js')).navSearch(o, CH, BS, BM) : await CH.chainSearch(o); const out = res.results.sort((a, b) => (a.moves - b.moves) || (a.updates - b.updates)).slice(0, 50).map((x, i) => { const uw = /^underwater|^dive/.test(String((x.chain || []).slice(-1)[0] || '').replace(/^[^:]*: /, '')) || /underwater/.test(String((x.chain || []).slice(-1)[0] || '')); const inp = inputFile(x.allInputs || [], uw ? 12 : 120);
