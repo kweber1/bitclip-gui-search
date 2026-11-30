@@ -116,6 +116,7 @@ Route searches (`pathjob.js`, any room) run the room's actors every update from 
 | Grabba | `grabba.js` | rises when Banjo is 1380-1560 away, hides after Banjo is near for a while |
 | Chimpy | `chimpy.js` | idle, 2 % jump roll, noise rolls within 700 of Banjo (the orange hand-in is not simulated) |
 | Honeycombs (empty and full) | `honeycomb.js` | turn 200 degrees a second, 4 sparkle rolls every update (exact in BizHawk) |
+| Yellow Flibbits' fight + its controller | `yellowflibbit.js` | frogs hide; Banjo in the fight's territory (below y 500) starts it (dialog closes at once), two frogs out at a time hop at him (210 a hop), the rest wait; simulator only |
 | Gnawty (swimming) | `gnawty.js` | treads water and turns to Banjo (30 x side angle an update), bubble rolls at 10 random loop points |
 | Leaky | `leaky.js` | 2.5 s idle, a random pitch roll at each of his six lid claps |
 | Blubber | `blubber.js` | walks at 4 after his first cry, turns away when blocked, 0.7 % cry roll, 78 % walk-again roll (no gold bullions) |
@@ -143,7 +144,7 @@ gap is 3 to 8 numbers an update: jiggy sparkles (4 rolls per jiggy, only when it
 Fixed 2026-11-30: `research/actors/make_table.py` dropped `{NULL, NULL}` rows of animation lists, so Clam, Nipper, the Lockups,
 Blubber, Leaky and the Salad vegetables had their animations one state off; the table is rebuilt.
 
-Not ported yet: Boss Boom Box (RBB), the yellow Flibbit (frog minigame), Zubbas, Gnawty's boulder and house, Mr. Vile, Tiptup's choir, Bottles' moles, the
+Not ported yet: Boss Boom Box (RBB), Zubbas, Gnawty's boulder and house, Mr. Vile, Tiptup's choir, Bottles' moles, the
 final fight, and anything that follows a spline path (actor_update_func_80326224 with a path, e.g. Gloop): those stand still.
 Touching (`engine/actors/collide.js`): Banjo's two touch spheres against each model's hitboxes (boxes, cylinders, spheres, following the
 bones for animated actors) or its centre sphere; the game's collision table picks what happens for Banjo's active move (claw, roll,
