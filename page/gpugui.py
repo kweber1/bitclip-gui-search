@@ -502,6 +502,8 @@ def check_spec(s):
                    moves=mv, maxUse=mu, depth=max(1, min(8, int(s.get('depth', 3)))), beam=max(10, min(2000, int(s.get('beam', 120)))), seconds=max(10, min(7200, int(s.get('seconds', 120)))), objective='time' if s.get('objective') == 'time' else 'moves', dive=bool(s.get('dive')))
         lm = {k: True for k, v in (s.get('lagMoves') or {}).items() if v and k in PATH_MOVES}; lo = {k: True for k, v in (s.get('lagOnly') or {}).items() if v and k in lm}
         if lm: out.update(lagMoves=lm, lagOnly=lo)
+        if s.get('seed') not in (None, ''): out['seed'] = max(0, min(10**9, int(s['seed'])))   # rand_seed(n): the generator n draws after power-on
+        if s.get('rng'): out['rng'] = [int(v) & 0xFFFFFFFF if int(v) >= 0 else int(v) for v in s['rng']][:3]
         if s.get('nav'): out['nav'] = True   # long-distance navigator (walk and jump across the room) instead of the exact move chain
         if s.get('reachFacing') not in (None, ''): out.update(reachFacing=float(s['reachFacing']), reachFacingTol=float(s.get('reachFacingTol', 1)))
         return out
