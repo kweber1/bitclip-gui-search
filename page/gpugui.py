@@ -229,6 +229,37 @@ def sheet810n(body):
         if q: rows.append(dict(label=q.group(1).strip(), x=float(q.group(2)), z=float(q.group(3)), facing=float(q.group(4)), cam=float(q.group(5))))
     if not rows: raise ValueError('could not replay the route: ' + (r.stderr or r.stdout)[-300:])
     return dict(rows=rows, meta=m)
+def replay810(body):
+    """One PAL 810 route played update by update for the 3D viewer (research\\pal810\\s35\\replay810.js: the GPU search's own float math)."""
+    run = str(body.get('run', '')); start = str(body.get('start', '')); route = str(body.get('route', ''))
+    if not re.match(r'^[\w-]+$', run) or not re.match(r'^\w+$', start) or not re.match(r'^[\w+\-|() ]*$', route): raise ValueError('bad route')
+    fs = sorted(f for f in os.listdir(C.S35) if f.startswith('anchors_') and f.endswith('.txt')); fs.sort(key=lambda f: f != 'anchors_%s.txt' % start.lower())
+    cands = [f for f in [run + '-anchors.txt'] + fs if os.path.exists(J(C.S35, f)) and any(l.split()[:1] == [start] for l in open(J(C.S35, f), errors='replace'))]
+    if not cands: raise ValueError('the start %s is not in any anchors file' % start)
+    line = '%s | %s -> crack %r %r facing %r' % (start, route, float(body.get('cx', 0)), float(body.get('cz', 0)), float(body.get('facing', 0)))
+    tf = J(C.GUI, 'replay'); os.makedirs(tf, exist_ok=True); first = None
+    for anch in cands:   # several anchor files can use the same start name: the right one is the one that ends on the crack
+        of = J(tf, '810p-' + hashlib.md5((anch + '|' + line).encode()).hexdigest()[:16] + '.json')
+        if not os.path.exists(of): r = subprocess.run([NODE, J(BKUNI, 'research', 'pal810', 's35', 'replay810.js'), J(C.S35, anch), line, of], capture_output=True, text=True, timeout=120, creationflags=NOWIN if WIN else 0)
+        if not os.path.exists(of): continue
+        b = open(of, 'rb').read(); first = first or b
+        if json.loads(b).get('same'): return b
+    if first is None: raise ValueError('could not replay the route')
+    return first
+def replay810n(body):
+    """One NTSC 810 route played update by update for the 3D viewer (routesim.js with C810_TRACE: same start, camera and lag as the search)."""
+    run = str(body.get('run', '')); pre = str(body.get('pre', '')); toks = str(body.get('toks', ''))
+    if not re.match(r'^gui\w+-b\d+$', run) or not re.match(r'^[\w+\- ]*$', pre + toks): raise ValueError('bad route')
+    try: m = json.load(open(J(N810, run.rsplit('-b', 1)[0] + '-meta.json')))
+    except Exception: raise ValueError('the search settings of this run are missing')
+    cf = C._conf().get('NTSC') or {}; st = '%r %r %r' % (m['x'], m['z'], m['facing']) + (' %r' % m['y'] if m.get('y') is not None else '')
+    od = J(C.GUI, 'replay'); os.makedirs(od, exist_ok=True); of = J(od, '810n-' + hashlib.md5((run + '|' + pre + '|' + toks).encode()).hexdigest()[:16] + '.json')
+    if not os.path.exists(of):
+        env = dict(os.environ, C810_START=st, C810_NOFP='1', C810_STATE=m.get('state') or cf.get('state810') or J(N810, 'c810-start.State'), C810_ROM=cf.get('rom') or '', LAGC='1' if m.get('lag', True) else '0', C810_TRACE=of)
+        if m.get('cam') is not None: env['C810_CAMSET'] = repr(m['cam'])
+        r = subprocess.run([NODE, 'routesim.js', pre, toks], cwd=N810, capture_output=True, text=True, timeout=300, env=env, creationflags=NOWIN if WIN else 0)
+        if not os.path.exists(of): raise ValueError('could not replay the route: ' + (r.stderr or r.stdout)[-300:])
+    return open(of, 'rb').read()
 LIBF = J(C.GUI, 'library.json')
 def lib_load():
     try: d = json.load(open(LIBF, encoding='utf-8'))
@@ -610,6 +641,8 @@ class Hd(BaseHTTPRequestHandler):
             if self.path == '/api/run': return self.send(200, {'ok': True, 'job': q_add(check_spec(body))})
             if self.path == '/api/readstate': return self.send(200, read_state(body))
             if self.path == '/api/sheet810n': return self.send(200, sheet810n(body))
+            if self.path == '/api/replay810n': return self.send(200, replay810n(body))
+            if self.path == '/api/replay810': return self.send(200, replay810(body))
             if self.path == '/api/lag': return self.send(200, lag_predict(body))
             if self.path == '/api/library': return self.send(200, lib_put(body))
             if self.path == '/api/library/delete': return self.send(200, lib_del(body))
