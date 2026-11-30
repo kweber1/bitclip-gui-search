@@ -94,7 +94,9 @@ Setup props (2026-11-30): the 3D viewer draws every prop in the room's setup fil
 drawn like `propModelList_drawModel` (yaw, roll, scale). Sprite props (notes, eggs, feathers, grass, flowers) are decoded from the game's
 BKSprite format (CI4, CI8, I8, IA8, RGBA16, RGBA32; `tools/bkasset.js` `sprite()`) and drawn like `propModelList_drawSprite`: a quad facing
 the camera, the frame origin at the prop, the sprite's world size times its scale, tinted by its colour bits. Notes and eggs turn through
-their frames by `func_8032CD60`. Collected notes are not taken away yet.
+their frames by `func_8032CD60`. Notes, blue eggs and feathers are picked up when one of Banjo's two touch spheres reaches the prop's
+sphere (radius = half the larger side of the sprite's frame-0 box, centred that far above the prop; `func_803322F0`), and vanish from
+the replay from that update.
 Actors whose asset is a sprite (Mumbo tokens, extra lives, blue eggs, red and gold feathers) are drawn the same way. Jiggies,
 honeycombs, oranges and gold bullion turn at the game's rates when the simulator does not run them.
 

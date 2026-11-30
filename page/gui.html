@@ -717,8 +717,8 @@ function spTex(id, f, fr) { const k = id + ':' + f; if (SP.tex[k]) return SP.tex
 const SPIN = { 0x46: 230, 0x47: 200, 0x50: 200, 0x29: 25, 0x2A: 25 };   // degrees a second: jiggy (chjiggy_updateRotation), honeycombs (chHoneycomb_update, +/-200 by a random roll), orange and gold bullion (func_802D83EC)
 function acProps(vp) { const R = V3.actors; if (!R || !R.props || !R.props.length) return; const gl = V3.gl; R.bake = R.bake || {};
   R.props.forEach((q, i) => { if (q.kind !== 'model') return; const d = R.models[q.model]; if (!d) return; mdDraw(vp, d, mdGL(q.model, d), null, q.pos, q.yaw, q.scale, () => 1, q.roll, 0, R.bake[i] = R.bake[i] || {}); });
-  const sps = R.props.filter(q => q.kind === 'sprite' && R.sprites[q.sprite]);
-  const row = V3.trace ? V3.trace[Math.min(V3.i, V3.trace.length - 1)] : null, gone = new Set(row && row[7] && row[7].x || []);   // actors drawn as a sprite (Mumbo tokens)
+  const row = V3.trace ? V3.trace[Math.min(V3.i, V3.trace.length - 1)] : null, gone = new Set(row && row[7] && row[7].x || []), took = new Set(row && row[7] && row[7].p || []);   // notes, eggs, feathers Banjo has picked up
+  const sps = R.props.filter((q, i) => q.kind === 'sprite' && R.sprites[q.sprite] && !took.has(i));   // actors drawn as a sprite (Mumbo tokens)
   R.actors.forEach((a, k) => { if (a.sprite && R.sprites[a.sprite] && !gone.has(k)) sps.push({ sprite: a.sprite, pos: [a.pos[0], a.pos[1], a.pos[2]], scale: a.scale || 1, rgb: [0, 0, 0], mirror: 0, frame: 0, phase: 0 }); });
   if (!sps.length) return;
   const { e } = v3cam(), fw = [V3.tgt[0] - e[0], V3.tgt[1] - e[1], V3.tgt[2] - e[2]], fl = Math.hypot(...fw) || 1; fw.forEach((x, k) => fw[k] = x / fl);

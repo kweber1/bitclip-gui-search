@@ -95,6 +95,12 @@ function hit(h, P, p) {   // code_9E370.c func_8032B5C0 (its own test of Banjo's
   if (ns === 0) { if (hits <= 0) hits = 1; }
   if (hits) { h.health[ns] = Math.max(0, h.health[ns] - Math.trunc(100 / hits));
     if (h.health[ns] === 0 || (ns !== 0 && h.dieOnAny)) { if (h.health[ns] !== 0) ns -= 1; if (ns !== 2) h.health[ns] = 0x63; h.collide(ns, P); } } }
-const api = { contacts, touches, hitbox, dec, HB, TABLE, SPHERES };
+// notes, eggs and feathers lying in the room (setup sprite props): picked up when one of Banjo's two spheres reaches the prop's sphere,
+// which sits its radius above the prop (code_A5BC0.c func_803322F0, sprite branch). env.pickups: [{ i, pos, r, gone }].
+function pickups(B, P) { const L = B.env.pickups; if (!P || !L || !L.length || P.state === 0x56) return; const pp = P.pos.map(v => Math.trunc(v)); const pts = BP ? BP.points(P) : null;
+  for (let si = 0; si < 2; si++) { const r = SPHERES[si][1]; const c = pts ? [0, 1, 2].map(k => pp[k] + Math.trunc(pts[si][k] - P.pos[k])) : [pp[0], pp[1] + SPHERES[si][0], pp[2]];
+    for (const q of L) { if (q.gone) continue; const dx = F(q.pos[0] - c[0]), dy = F(F(q.pos[1] - c[1]) + q.r), dz = F(q.pos[2] - c[2]), R = F(q.r + r);
+      if (F(F(F(dx * dx) + F(dy * dy)) + F(dz * dz)) < F(R * R)) q.gone = true; } } }
+const api = { contacts, pickups, touches, hitbox, dec, HB, TABLE, SPHERES };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.BKCollide = api;
 })(typeof self !== 'undefined' ? self : this);

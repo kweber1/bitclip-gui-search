@@ -131,7 +131,10 @@ function sprite(id) { const b = asset(id); if (!b || b.length < 0x14) return nul
         out.set(px, 4 * (Y * w + X)); }
       p = d + (cw * ch * nib >> 1); }
     frames.push({ ox, oy, w, h, rgba: out.toString('base64') }); } } catch (e) { return null; }
-  return { type, ww: b.readInt16BE(8), wh: b.readInt16BE(10), anim: [c >>> 28, (c >>> 25) & 7, (c >>> 23) & 3, (c >>> 21) & 3], frames }; }
+  // touch radius (code_A5BC0.c func_80331D20 / func_80332220): half the larger side of frame 0's box (frame header 0xC..0x12) in world units
+  const f0 = base + b.readInt32BE(0x10), ww = b.readInt16BE(8), wh = b.readInt16BE(10), fw = b.readInt16BE(f0 + 4), fh = b.readInt16BE(f0 + 6);
+  const ex = Math.trunc((b.readInt16BE(f0 + 16) - b.readInt16BE(f0 + 12) + 1) * ww / fw), ey = Math.trunc((b.readInt16BE(f0 + 18) - b.readInt16BE(f0 + 14) + 1) * wh / fh), m = Math.max(ex, ey);
+  return { type, ww, wh, rad: (m <= 0 ? 1 : m) * 0.5, anim: [c >>> 28, (c >>> 25) & 7, (c >>> 23) & 3, (c >>> 21) & 3], frames }; }
 return { asset, model, anim, setup, sprite, count: NA }; }
 function romPath(ROOT) { const path = require('path'); try { const c = JSON.parse(fs.readFileSync(path.join(ROOT, 'config.json'), 'utf8')); return (c.PAL && c.PAL.rom) || (c.NTSC && c.NTSC.rom) || ''; } catch (e) { return ''; } }
 module.exports = { open, romPath };
