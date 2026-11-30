@@ -64,20 +64,48 @@ function dust(M, pos, vel /* , size from, size to: no random numbers */) { retur
 // func_802927E0(yaw, speed): dust at Banjo + 10 up, moving along yaw at speed x 0.51, 40 up
 function func_802927E0(M, ppos, yaw, speed) { speed = F(speed * 0.51); const y = F(F(yaw) * BAD_DTOR);
   return dust(M, [ppos[0], F(ppos[1] + 10.0), ppos[2]], [F(BK.lib_sinf(y) * speed), F(40), F(BK.lib_cosf(y) * speed)]); }
-// a footstep (func_8029AE74): the floor's sound type, then randf2 for the volume when it has a sound
+// a footstep (func_8029AE74 -> func_802F4690): the floor's sound type, randf2 for the volume when it has a sound (types 1..15), then its callback
+// func_8029AB14: on types 4 / 0xB a splash (func_8029AA3C: a ripple under Banjo (type 2, 0 in the MMM bathroom), then 5 drops (engine/bkpart.js))
 function footstep(M, q, surface_type) { let t = 0;
-  if (q.flags) { const f0 = F(q.floorY - q.pos[1]); t = (0.0 < f0 && f0 < 60.0) ? 4 : surface_type(q.map, q.flags); }
+  if (q.flags) { const f0 = F(fy(q) - q.pos[1]); t = (0.0 < f0 && f0 < 60.0) ? 4 : surface_type(q.map, q.flags); }
   if (t >= 1 && t <= 15) M._r('step');
-  if (t === 4 || t === 0xB) M.unsupported = (M.unsupported || 0) + 1;   // the splash (func_8029AA3C: an emitter of 5 particles) is not simulated yet
+  if (typeof process !== 'undefined' && process.env && process.env.FX_TRACE) console.log('    footstep t=' + t + ' flags=' + (q.flags >>> 0).toString(16) + ' waterY=' + fy(q) + ' y=' + q.pos[1] + ' map=' + q.map + ' inWater=' + q.inWater);
+  if (t === 4 || t === 0xB) splashStep(M, q);
   return t; }
-// a landing (func_8029AE1C -> func_802F46F4): the sound table D_80368F30 has types 1..12; its callback's splash (types 4 / 0xB or in water) is not simulated yet
+// a landing (func_8029AE1C -> func_802F46F4): for the floor types of the table D_80368F30 (1..12) its callback func_8029AC34 first (a splash on
+// types 4 / 0xB or in water: func_8029A990, a ripple (type 1) and 10 drops), then randf2 for the sound
 function landing(M, q, surface_type) { let t = 0;
-  if (q.flags) { const f0 = F(q.floorY - q.pos[1]); t = (0.0 < f0 && f0 < 60.0) ? 4 : surface_type(q.map, q.flags); }
-  if (t === 4 || t === 0xB || q.inWater) M.unsupported = (M.unsupported || 0) + 1;
-  if (t >= 1 && t <= 12) M._r('land');
+  if (q.flags) { const f0 = F(fy(q) - q.pos[1]); t = (0.0 < f0 && f0 < 60.0) ? 4 : surface_type(q.map, q.flags); }
+  if (t >= 1 && t <= 12) { if (t === 4 || t === 0xB || q.inWater) splashLand(M, q); M._r('land'); }
   return t; }
+// floor_getCurrentFloorYPosition: the tracker's posY (the water surface it found), not the solid floor (engine/bkcol.js Tracker)
+const fy = q => q.waterY != null ? q.waterY : q.floorY;
+const PARTF = () => root.BKPART || (typeof require !== 'undefined' ? require('./bkpart.js') : null);
+function splashStep(M, q) { const PE = M.env.pem, PT = PARTF(); if (!PE || !PT) { M.unsupported = (M.unsupported || 0) + 1; return; }
+  const at = [q.pos[0], F(fy(q)), q.pos[2]]; const ft = q.at ? [q.at[0], F(fy(q)), q.at[2]] : at;   /* the ripple under Banjo, the drops from his foot */ const r = PT.ripple(PE, q.map === 0x2C ? 0 : 2, at, true); if (r) r.emitN(1);
+  let h = F(q.hvel || 0); const s = F(F(F(h - 0) / F(500 - 0)) * F(250 - 70) + 70); const sp = h <= 0 ? F(70) : h >= 500 ? F(250) : s;   // ml_map_f(speed, 0, 500, 70, 250)
+  const e = PT.splash(PE, ft, 8.0); e.vel = [F(-sp), F(300), F(-sp), sp, F(350), sp]; e.spherical = false; e.emitN(5); }
+function splashLand(M, q) { const PE = M.env.pem, PT = PARTF(); if (!PE || !PT) { M.unsupported = (M.unsupported || 0) + 1; return; }
+  const at = [q.pos[0], F(fy(q)), q.pos[2]]; const r = PT.ripple(PE, q.map === 0x2C ? 0 : 1, at, true); if (r) r.emitN(1);
+  const e = PT.splash(PE, at, 25.0); e.vel = [F(-350), F(300), F(-350), F(350), F(500), F(350)]; e.spherical = false; e.emitN(10); }
+// bs/swim.c bsswim_idle_update: on every 8th update a 50 % roll for a ripple (func_8029C304(1)), then a 50 % roll for a bubble
+// (__bsswim_createBubble: only with water found (unk59): a roll for the foot, func_8029B950 = bubbles rising to the water surface, 1)
+function swimIdle(M, q) { const gt = M.env.globalTimer | 0; const PE = M.env.pem, PT = PARTF(); if ((gt & 7) !== 0) return;
+  if (M._r('swim') < 0.5) { if (PE && PT) { const r = PT.ripple(PE, 1, [q.pos[0], F(fy(q)), q.pos[2]], true); if (r) r.emitN(1); } else M.unsupported = (M.unsupported || 0) + 1; }
+  if (M._r('swim') < 0.5 && q.u59) { const hb = M._r('swim') > 0.5 ? (q.h8 || q.pos) : (q.h7 || q.pos); if (PE && PT) { const e = PT.bubbles(PE, hb, 0.0, fy(q)); e.vel = [F(-60), F(-100), F(-60), F(60), 0, F(60)]; e.spherical = false; e.emitN(1); } } }
+// code_14420.c func_8029C4E4 (a stroke): with water found, 3 + 2 drops thrown forward (spherical velocities around Banjo's facing)
+function paddle(M, q) { if (!q.u59) return; const PE = M.env.pem, PT = PARTF(); if (!PE || !PT) { M.unsupported = (M.unsupported || 0) + 1; return; }
+  const y = F(q.yaw); const h = q.at || q.pos; const e = PT.splash(PE, [h[0], F(fy(q)), h[2]], 8.0); e.spherical = true;
+  e.vel = [F(-140), F(y - 35), F(200), F(-120), F(y + 35), F(250)]; e.emitN(3); e.vel = [F(-100), F(y - 35), F(300), F(-90), F(y + 35), F(400)]; e.emitN(2); }
+// code_14420.c func_8029C0D0 (falling into water): ripple 3 (where there is water), 10 + 10 drops, the splash sprite (code_6D270.c), 8 bubbles going down
+function waterSplash(M, q) { if (!q.u59) return; const PE = M.env.pem, PT = PARTF(); if (!PE || !PT) { M.unsupported = (M.unsupported || 0) + 1; return; }
+  const wy = F(fy(q)); const at = [q.pos[0], wy, q.pos[2]]; const e = PT.splash(PE, at, 35.0); const r = PT.ripple(PE, 3, at, false); if (r) r.emitN(1);
+  e.spherical = false; e.vel = [F(-350), F(300), F(-350), F(350), F(500), F(350)]; e.emitN(10); e.vel = [F(-150), F(500), F(-150), F(150), F(800), F(150)]; e.emitN(10);
+  const s = PE.get('splashsprite', 3); Object.assign(s, { fadeIn: 0, fadeOut: F(0.78), frames: [0, 0], rate: [F(25.7142868), F(25.7142868)], life: [F(0.7), F(0.7)], scale0: [F(0.8), F(0.8)], scale1: [F(0.8), F(0.8)], pos: [q.pos[0], F(wy + 14.0), q.pos[2]] }); s.emitN(1);
+  const b = PT.bubbles(PE, [q.pos[0], F(wy - 30.0), q.pos[2]], 20.0, wy); b.spherical = false; b.vel = [F(-60), F(-250), F(-60), F(60), F(-150), F(60)]; b.emitN(8); }
 // run Banjo's queued effects (engine/bkmove_fx.js) in order
 function runQueue(M, Q, surface_type) { for (const e of Q) { M.env.playerPos = e.pos;
+  if (e.k === 'swimIdle') swimIdle(M, e); else if (e.k === 'paddle') paddle(M, e); else if (e.k === 'waterSplash') waterSplash(M, e); else
   if (e.k === 'step') footstep(M, e, surface_type); else if (e.k === 'land') landing(M, e, surface_type); else if (e.k === 'dust') func_802927E0(M, e.pos, e.yaw, e.speed); } }
 const api = { CommonParticles, func_802927E0, dust, sparkle, shine, footstep, landing, runQueue, TYPES };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.BKFX = api;

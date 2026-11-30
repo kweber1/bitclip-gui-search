@@ -1,6 +1,6 @@
 // crab.js -- Claude 2026-11-30: Snippets (Treasure Trove Cove, Clanker's Cavern), black Snippet, Mutie Snippets; ported from the
 // decompilation's src/core2/ch/crab.c (chCrab_update). States: 1 idle, 2 wander, 3 turn to Banjo, 4 charge, 5 upside down,
-// 6 flipping over, 7 flipping back. Notices Banjo within 1500 (after its 150-update cool-down), charges at 12 per update, turns away
+// 6 flipping over, 7 flipping back. Runs its AI only with Banjo within 1900 (ActorInfo unk18). Notices Banjo within 1500 (after its 150-update cool-down), charges at 12 per update, turns away
 // (135-175 deg) when it hits a wall or touches Banjo while facing him. Same simplifications as subaddie.js (walls).
 // Not simulated: the black Snippet waiting for the castle code, Mutie Snippet dialogs, being flipped by Banjo.
 (function (root) {
@@ -8,7 +8,7 @@ const F = Math.fround;
 const { Subaddie } = typeof require !== 'undefined' ? require('./subaddie.js') : root;
 const TYPES = { 0x67: 'snippet', 0xF2: 'black snippet', 0xF5: 'mutie snippet' };
 class Crab extends Subaddie {
-  constructor(a, env) { super(a, env); this.active = 2500; this.black = a.id === 0xF2; this.name = TYPES[a.id]; }
+  constructor(a, env) { super(a, env); this.active = 1900; this.black = a.id === 0xF2; this.name = TYPES[a.id]; }
   newSpeed() { this.speed = F(this.rand.f2(1.5, 2.3)); }                                                                    // __chCrab_802CB040
   notice() { if (this.black && !this.env.castleCode) return; if (this.u38_31) { this.u38_31--; return; }                     // __chCrab_802CB078
     if (this.nearActive(1500) && (this.black || this.playerInTerr())) { this.speed = 0; this.setState(3); } }

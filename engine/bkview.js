@@ -89,6 +89,7 @@ function itemDrawn(V, d) { if (d.sprite) { if (!d.u124_7 || d.gone || !(d.u58 & 
 function drawPass(C, cubes, V, rand) { const drawn = [], later = [];
   for (const L of cubes.values()) for (const d of L) d.drawn = false;
   for (const key of cubeOrder(C, V)) { const L = cubes.get(key); if (!L || !L.length) continue;
+    if (api.whyAt) for (const d of L) if (Math.abs(d.pos[0] - api.whyAt[0]) < 2 && Math.abs(d.pos[2] - api.whyAt[1]) < 2) { const c = [fsub(d.pos[0], V.pos[0]), fsub(d.pos[1], V.pos[1]), fsub(d.pos[2], V.pos[2])]; console.log('    why ' + key + ' cubeVis=' + (key === 'out' || key === 'global' || V.cube(key.split(',').map(Number))) + ' dist=' + Math.sqrt(dot3(c, c)).toFixed(1) + ' sphere=' + V.sphere(d.pos, fmul(fmul(F(d.gn), F(d.scale || 1)), F(d.scale || 1))) + ' u124_7=' + d.u124_7 + ' u58=' + d.u58 + ' propOn=' + d.propOn + ' gn=' + d.gn + ' ln=' + d.ln + ' dd=' + d.dd + ' fl=' + d.flags.toString(16) + ' drawn=' + itemDrawn(V, d)); }
     if (key !== 'out' && key !== 'global' && !V.cube(key.split(',').map(Number))) continue;
     if (L.length >= 2) { const dk = d => { const p = d.pos.map(v => Math.trunc(F(v)) << 16 >> 16); let s = 0; for (let k = 0; k < 3; k++) { const e = p[k] - V.w[k]; s = (s + Math.imul(e, e)) | 0; } return s; };   // s16 prop position vs vec3w
       const ks = new Map(L.map(d => [d, dk(d)])); L.sort((a, b) => ks.get(b) - ks.get(a)); }

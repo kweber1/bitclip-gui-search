@@ -1,5 +1,5 @@
 // room_actors.js -- Claude 2026-11-30: the actors a room spawns (its setup file in YOUR ROM), with their real models and animations, for
-// the page's 3D viewer.   node tools/room_actors.js <map, e.g. 0x02> [ROM]   ->   data/actors/0xNN.json (not in the repository)
+// the page's 3D viewer.   node tools/room_actors.js <map, e.g. 0x02> [ROM]   ->   data/actors/0xNN.json (not in the repository)   (env BK_US_ROM: a US 1.0 ROM for the room models when the given ROM is not one)
 // Actor id -> model and animation list: research/actors/actor_table.json (made from the decompilation by research/actors/make_table.py).
 // Position, yaw (degrees) and scale (percent, 0 = 100) are the setup file's; secondaryId / selector are kept for the actors' own code.
 'use strict';
@@ -52,15 +52,23 @@ const territories = (() => { const ns = S.nodes.map((n, i) => [n, i]).filter(([n
 // the room model's volumes (its BKModelUnk14List, e.g. where the water is: swimming enemies stay inside, mapModel.c func_80309D58). The room
 // models are only in the US 1.0 ROM's asset table (see room_model.js): read from the NTSC ROM in config.json when there is one.
 let mapHit = null; try { const MM = JSON.parse(fs.readFileSync(path.join(ROOT, 'research', 'actors', 'map_models.json'), 'utf8'))[map]; const c = JSON.parse(fs.readFileSync(path.join(ROOT, 'config.json'), 'utf8'));
-  for (const r of [RP, c.NTSC && c.NTSC.rom, c.PAL && c.PAL.rom].filter(Boolean)) { if (!MM || !fs.existsSync(r)) continue; const m = BA.open(r).model(MM.opa); if (m) { mapHit = m.hit || null; break; } } } catch (e) { }
+  for (const r of [RP, process.env.BK_US_ROM, c.NTSC && c.NTSC.rom, c.PAL && c.PAL.rom].filter(Boolean)) { if (!MM || !fs.existsSync(r)) continue; const m = BA.open(r).model(MM.opa); if (m) { mapHit = m.hit || null; break; } } } catch (e) { }
 // Claude 2026-11-30: the actor kinds that blink (spawned with ACTOR_FLAG_UNKNOWN_8): what engine/bkview.js needs to know whether one is drawn
 // (spawn flags, ActorInfo draw function and draw_distance, the model's local_norm / global_norm), and the room's cube grid (the setup file's)
 const roomIds = new Set(actors.map(e => String(e.id)));   // the room's own actor kinds (any), and every kind that blinks
 const drawInfo = {}; for (const [id, L] of Object.entries(TAB)) { const t = L[0]; if (!t || !(t.model > 0) || !(((t.flags || 0) & 0x100) || roomIds.has(id))) continue;
   const m = models[t.model] || A.model(t.model); if (m && m.vhdr) { drawInfo[id] = { flags: t.flags || 0, draw: t.draw, dd: t.drawDist || 0, ln: m.vhdr[9], gn: m.vhdr[11] }; continue; }
   const sp = sprites[t.model] || A.sprite(t.model); if (sp && sp.ww != null) drawInfo[id] = { flags: t.flags || 0, draw: t.draw, sprite: true, sw: sp.ww, sh: sp.wh }; }   // sprite actors (Mumbo tokens, ...): code_BD100.c func_80344138
+// the meshes with an id (BKModelBin mesh list, header +0x24: s16 count, then s16 uid, s16 vertex count, the vertex indices): ids 200-299 are
+// lights that flicker (code_C5440.c func_8034C6DC / code_C4F40.c: xform 0, code_C5F00.c func_8034CF90: one randf2 every update each)
+function meshUids(b) { if (!b || b.length < 0x2C) return []; const o = b.readInt32BE(0x24); if (!o || o + 2 > b.length) return []; const n = b.readInt16BE(o); const out = []; let p = o + 2;
+  for (let i = 0; i < n && p + 4 <= b.length; i++) { const uid = b.readInt16BE(p), vc = b.readInt16BE(p + 2); out.push(uid); p += 4 + 2 * vc; } return out; }
+let meshFx = null; try { const MM = JSON.parse(fs.readFileSync(path.join(ROOT, 'research', 'actors', 'map_models.json'), 'utf8'))[map]; let c = {}; try { c = JSON.parse(fs.readFileSync(path.join(ROOT, 'config.json'), 'utf8')); } catch (e) { }
+  for (const r of [RP, process.env.BK_US_ROM, c.NTSC && c.NTSC.rom, c.PAL && c.PAL.rom].filter(Boolean)) { if (!MM || !fs.existsSync(r)) continue; const X = BA.open(r); const bo = X.asset(MM.opa); if (!bo || bo.readUInt32BE(0) !== 0xB) continue;
+    const bx = MM.xlu ? X.asset(MM.xlu) : null; meshFx = { opa: meshUids(bo), xlu: bx ? meshUids(bx) : [] }; break; } } catch (e) { }
+for (const [id, m] of Object.entries(models)) { const u = meshUids(A.asset(+id)); if (u.length) m.meshUids = u; }   // actor models' meshes (code_C4F40.c func_8034BFF8)
 const cubeBounds = S.from && S.to ? { min: S.from, max: S.to } : null;
-fs.writeFileSync(path.join(od, '0x' + h + '.json'), JSON.stringify({ map, actors, models, anims, special, territories, mapHit, props, sprites, paths, drawInfo, cubeBounds }));
+fs.writeFileSync(path.join(od, '0x' + h + '.json'), JSON.stringify({ map, actors, models, anims, special, territories, mapHit, props, sprites, paths, drawInfo, cubeBounds, meshFx }));
 console.log('room 0x' + h + ': ' + actors.length + ' actors (' + actors.filter(a => a.model).length + ' with a model), ' + Object.keys(models).length + ' models, ' + Object.keys(anims).length + ' animations, ' + props.length + ' props (' + Object.keys(sprites).length + ' sprites) -> data/actors/0x' + h + '.json');
 const c = {}; for (const a of actors) c[a.name] = (c[a.name] || 0) + 1; console.log(Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 25).map(([k, v]) => v + ' ' + k).join(', '));
 console.log(paths.length + ' paths; on a path: ' + (actors.filter(a => a.path).map(a => a.name).join(', ') || 'none'));

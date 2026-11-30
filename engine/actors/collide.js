@@ -77,18 +77,21 @@ function contacts(B, P) {
     const c = cs ? cs[si] : [pp[0], pp[1] + SPHERES[si][0], pp[2]];
     const all = B.list.some(h => h.children && h.children.length) ? B.list.flatMap(h => h.children ? h.children.concat([h]) : [h]) : B.list;   // thrown things (a Sir Slush's snowballs) touch too
     for (const h of all) { if (h.dead || h.collidable === false || done.has(h)) continue; if (h.bundle && !h.bundle.u2C) continue;   /* marker.c: a bundle in flight (func_802C9C14) touches nothing */ const tv = touches(h, c, r); if (!tv) continue; done.add(h); resolve(B, P, h, tv); } } }
+// ba/marker.c baMarker_8028D71C: Banjo hurt by an actor spawned with ACTOR_FLAG_UNKNOWN_24 / 25 (unk16C_2 / unk16C_1): a dust puff 3/4 of the way
+// up to his model point 5 (engine/bkpart.js dustEmit: its random numbers)
+function hurtDust(env, h, P) { if (!h.dust || !env.pem) return; const PART = require('../bkpart.js'); const p = P.pos.map(F); PART.dustEmit(env.pem, 0, p, null, 0.75, 0.0, 0x7D, 0xFA); }
 // the knock / bounce source is the actor marker's whole-unit position (code_EF50.c func_802960C4 case 0: func_80330FCC)
 function resolve(B, P, h, part) {
   const env = B.env; if (h.filter && !h.filter(P)) return;
   if (h.markerFor) h.markerId = h.markerFor(part);   // func_803300C0: the marker id by the hitbox part touched (Nipper, Sir Slush)
   const row = TABLE[h.markerId]; const hb = hitbox(P, h);
-  if (!row) { const hurts = h.hurtsPlayer; h.onTouchPlayer(P); if (hurts && env.iframes <= 0 && P.hit && P.state !== 0xE) { P.hit((h.mpos || h.pos).map(v => Math.trunc(v)), 4); env.iframes = F(1.0); env.hits = (env.hits || 0) + 1; } return; }
+  if (!row) { const hurts = h.hurtsPlayer; h.onTouchPlayer(P); if (hurts && env.iframes <= 0 && P.hit && P.state !== 0xE) { P.hit((h.mpos || h.pos).map(v => Math.trunc(v)), 4); env.iframes = F(1.0); env.hits = (env.hits || 0) + 1; hurtDust(env, h, P); } return; }
   for (let k = 0; k < 11; k++) { const v = k < 10 ? row[1 + k] | row[0] : row[1 + k]; if (!v) continue; const c = COLS[k];
     const ok = c === 'other' ? hb !== HB.WW : c === 'egg' ? false : hb === c; if (!ok) continue;
     const p = dec(v); const free = env.iframes <= 0 && P.state !== 0xE && P.state !== 0x56;   // baiFrame_getState() != 3 && the state can be interrupted
     if (free || !p.dmg) hit(h, P, p);   // func_8032B5C0 (the actor) runs first (func_8033D410), then Banjo's baMarker_8028D7B8
     if (free || !p.dmg) {
-      if (0 < p.pi && p.pi < 6 && P.hit && env.iframes <= 0) {   /* BS_INTR_21: the hurt interrupt is refused while the invincibility frames run (code_EF50.c func_80296608), even when the table says no damage */ P.hit((h.mpos || h.pos).map(v => Math.trunc(v)), Math.min(p.pi, 5) + 2); env.iframes = F(1.0); env.hits = (env.hits || 0) + 1; }
+      if (0 < p.pi && p.pi < 6 && P.hit && env.iframes <= 0) {   /* BS_INTR_21: the hurt interrupt is refused while the invincibility frames run (code_EF50.c func_80296608), even when the table says no damage */ P.hit((h.mpos || h.pos).map(v => Math.trunc(v)), Math.min(p.pi, 5) + 2); env.iframes = F(1.0); env.hits = (env.hits || 0) + 1; hurtDust(env, h, P); }
       else if (6 < p.pi && p.pi < 0xC && (p.hits <= 1 || (h.health && h.health[p.ns]))) {   // bounce off it: BS_INTR_24 -> BS_56_RECOIL (bs/rebound.c) or the form's bounce
         const bf = P.form && P.form !== 'banjo' && P.bounce ? P.bounce : (P.recoil || P.bounce); if (bf) bf.call(P, h.pos.map(v => Math.trunc(v)), Math.max(Math.min(p.pi, 0xB), 7) + 1); }
       }

@@ -5,7 +5,7 @@
 -- who draws the game's random numbers. From a savestate (US 1.0 or PAL addresses from the decompilation's link maps; inputs as bk_actors.lua),
 -- an execute callback on randf (0x8034A390) records each call's return address; calls through randf2 / randi2 / func_8034A6FC /
 -- rand_shuffle are followed one frame up the stack to their caller. One line per frame: frame update-counter | addr addr ...
--- (wrapper calls as wrapper>caller). env: CK_STATE, CK_OUT, CK_FRAMES, CK_INPUTS, CK_UPD (hex address of the update counter), CK_VER (PAL: PAL addresses)
+-- (wrapper calls as wrapper>caller). CK_PROBE=hex,hex: P:function>caller at those function entries. env: CK_STATE, CK_OUT, CK_FRAMES, CK_INPUTS, CK_UPD (hex address of the update counter), CK_VER (PAL: PAL addresses)
 local D='RDRAM'
 local function u32(a) return memory.read_u32_be(a,D) end
 local BN={A='A',B='B',Z='Z',Start='Start',S='Start',L='L',R='R',Cu='C Up',Cd='C Down',Cl='C Left',Cr='C Right',Du='D Up',Dd='D Down',Dl='D Left',Dr='D Right'}
@@ -36,6 +36,9 @@ local OUT=os.getenv('CK_OUT'); local ok,err=xpcall(function()
     local a=emu.getregisters()['s0_lo'] & 0x7FFFFF; calls[#calls+1]=string.format('A:%.0f,%.0f',f32(a+4),f32(a+12)) end, pc, 'act'..pc, 'System Bus') end
   event.onmemoryexecute(function()
     calls[#calls+1]=string.format('V:%.3f,%.3f,%.3f,%.4f,%.4f',f32(VP),f32(VP+4),f32(VP+8),f32(VP+16),f32(VP+20)) end, CUBES, 'cubes', 'System Bus')
+  -- CK_PROBE=addr,addr,...: at each function entry P:addr>ra (who called it), e.g. the particle emitters' callers
+  for a in (os.getenv('CK_PROBE') or ''):gmatch('[%x]+') do local pc=tonumber(a,16); event.onmemoryexecute(function()
+    calls[#calls+1]=string.format('P:%x>%x',pc,emu.getregisters()['ra_lo'] & 0xFFFFFFFF) end, pc, 'probe'..a, 'System Bus') end
   local function row(fr) o:write(fr..' '..(UPD>0 and u32(UPD) or 0)..' | '..table.concat(calls,' ')..'\n'); calls={} end
   local segs={}; if os.getenv('CK_INPUTS') and os.getenv('CK_INPUTS')~='' then
     for l in io.lines(os.getenv('CK_INPUTS')) do local n,b,sx,sy=l:match('^%s*(%d+)%s+(%S+)%s+(-?%d+)%s+(-?%d+)')

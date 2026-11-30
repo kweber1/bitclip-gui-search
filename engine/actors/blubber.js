@@ -3,6 +3,7 @@
 // turning 3 degrees an update; when his step is blocked and he faces his target he picks a new way 120-180 degrees round (func_80328CEC).
 // Each walking update has a 0.7 % roll to stop and cry (state 2, 2 s); at the end of a cry a 78 % roll sends him walking again.
 // Meeting him (Banjo within 250 but not 80, no gold bullions) opens his dialog (state 3); here it closes at once and he cries.
+// His footsteps (animation 0.14 / 0.68 while walking) draw a randf2 each.
 // The gold bullion hand-in, dance and run (states 4, 5) are not simulated.
 (function (root) {
 const F = Math.fround;
@@ -15,7 +16,8 @@ class Blubber extends Subaddie {
     if (this.nearActive(250) && !this.nearActive(80) && !this.met) { this.met = true; this.setStateFwd(3); this.talk = true; }
     switch (this.state) {
       case 1: if (this.maybePos(2, 0, 0.007, 1)) break;
-        this.turn(3); if (this.move(0) !== 0 && this.atYaw()) this.randYaw(Math.trunc(this.yawIdeal), 120, 180); break;
+        this.turn(3); if (this.move(0) !== 0 && this.atYaw()) this.randYaw(Math.trunc(this.yawIdeal), 120, 180);
+        if (this.atAnim(0.14) || this.atAnim(0.68)) { const ph = this.u10_12 ? 0.75 : 0.85; this.rand.f2(F(ph - 0.025), F(ph + 0.025)); this.u10_12 = this.u10_12 ? 0 : 1; } break;   // __func_80387830: his step sound (code_599E0.c func_802E0970: randf2 pitch, alternating)
       case 2: if (this.atAnim(0.99) && this.maybePos(1, 0, 0.78, 1)) { this.speed = F(4); } break;
       case 3: if (this.talk) { this.talk = false; this.setStateDir(2, 0, 1); } break; } }
 }

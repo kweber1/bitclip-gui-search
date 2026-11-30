@@ -301,7 +301,9 @@ class Player {
     this.pitchStep(); // pitch_update (roll is cosmetic)
     this.yawStep();
     this.anim.update(this.dt);
+    const wasIn = !!this.inWater;
     this.inWater = this.waterBelow && res[1] < (this.inWater ? fadd(fsub(wy, 50), 2) : fsub(fsub(wy, 50), 2)); // func_8028B59C
+    if (!wasIn && this.inWater && this.map !== 6 && this.vel[1] < -40.0 && this.fxEvent) this.fxEvent({ k: 'waterSplash', u59: !!(this.tracker && this.tracker.unk59) });   // func_8028B59C -> func_8029C0D0 (engine/bkfx.js)
     this.stable = this.grounded; // func_8028B71C
     if (this.inWater) this.wasWater = true; else if (this.isStable() || CAMFLY.has(this.state) || this.state === 0x4F || this.state === 0x50 || this.state === 0x9E) this.wasWater = false;   // func_8028B534: 'in or just out of water' (the camera reads it)
     if (this.isStable() || this.inWater) { this.hasPecked = false; this.hasFlapped = false; } // func_80294E60

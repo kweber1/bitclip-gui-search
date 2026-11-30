@@ -12,6 +12,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/RBB/rbbspawnqueue.c",
 "flags": 0
 }
@@ -29,6 +30,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/RBB/rbbspawnqueue.c",
 "flags": 34304
 }
@@ -46,6 +48,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/RBB/rbbspawnqueue.c",
 "flags": 0
 }
@@ -63,6 +66,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/RBB/rbbspawnqueue.c",
 "flags": 0
 }
@@ -80,6 +84,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/RBB/rbbspawnqueue.c",
 "flags": 34304
 }
@@ -114,6 +119,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/RBB/rbbspawnqueue.c",
 "flags": 8
 }
@@ -131,6 +137,7 @@
 "draw": "func_80386B9C",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/RBB/rbbspawnqueue.c",
 "flags": 34304
 }
@@ -148,6 +155,7 @@
 "draw": "func_80386B9C",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/RBB/rbbspawnqueue.c",
 "flags": 34304
 }
@@ -165,6 +173,7 @@
 "draw": "func_80325340",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/RBB/code_9670.c",
 "flags": 128
 }
@@ -182,6 +191,7 @@
 "draw": "func_80325340",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/RBB/code_9840.c",
 "flags": 128
 }
@@ -199,6 +209,7 @@
 "draw": "func_80325340",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/RBB/code_9840.c",
 "flags": 128
 }
@@ -216,6 +227,7 @@
 "draw": "func_80325340",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/RBB/code_CA0.c",
 "flags": 128
 }
@@ -233,6 +245,7 @@
 "draw": "func_80325340",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/RBB/code_1570.c",
 "flags": 128
 }
@@ -250,6 +263,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/RBB/ch/enginefanswitch.c",
 "flags": 0
 }
@@ -267,6 +281,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/RBB/ch/rarewareflag.c",
 "flags": 2176
 }
@@ -284,6 +299,7 @@
 "draw": "func_80325340",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/RBB/ch/eggtoll1.c",
 "flags": 0
 }
@@ -301,6 +317,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/RBB/ch/enginefan.c",
 "flags": 1024
 }
@@ -318,6 +335,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/RBB/ch/enginefan.c",
 "flags": 1024
 }
@@ -335,6 +353,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/RBB/ch/enginefan.c",
 "flags": 1024
 }
@@ -352,6 +371,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/RBB/ch/propellor.c",
 "flags": 128
 }
@@ -369,6 +389,7 @@
 "draw": "chPropellorSwitch_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/RBB/ch/propellorswitch.c",
 "flags": 128
 }
@@ -386,6 +407,7 @@
 "draw": "func_80325340",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/RBB/ch/whistlectrl.c",
 "flags": 128
 }
@@ -403,6 +425,7 @@
 "draw": "chBossBoomBox_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/RBB/ch/bossboombox.c",
 "flags": 3116
 }
@@ -420,6 +443,7 @@
 "draw": "chBossBoomBox_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/RBB/ch/bossboombox.c",
 "flags": 3116
 }
@@ -437,6 +461,7 @@
 "draw": "chBossBoomBox_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/RBB/ch/bossboombox.c",
 "flags": 3116
 }
@@ -454,6 +479,7 @@
 "draw": "chBossBoomBox_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/RBB/ch/bossboombox.c",
 "flags": 3116
 }
@@ -471,6 +497,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/RBB/ch/rowboat.c",
 "flags": 134235264
 }
@@ -488,6 +515,7 @@
 "draw": "chRBBWhistleSwitch_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/RBB/ch/whistleswitch.c",
 "flags": 128
 }
@@ -505,6 +533,7 @@
 "draw": "chRBBWhistleSwitch_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/RBB/ch/whistleswitch.c",
 "flags": 128
 }
@@ -522,6 +551,7 @@
 "draw": "chRBBWhistleSwitch_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/RBB/ch/whistleswitch.c",
 "flags": 128
 }
@@ -539,6 +569,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/RBB/ch/engineparts.c",
 "flags": 25736
 }
@@ -556,6 +587,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/RBB/ch/engineparts.c",
 "flags": 25736
 }
@@ -573,6 +605,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/RBB/ch/engineparts.c",
 "flags": 25736
 }
@@ -590,6 +623,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/RBB/ch/engineparts.c",
 "flags": 25736
 }
@@ -607,6 +641,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/RBB/ch/bellbuoy.c",
 "flags": 18560
 }
@@ -624,6 +659,7 @@
 "draw": "chRBBWhistle_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/RBB/ch/whistle.c",
 "flags": 2176
 }
@@ -641,6 +677,7 @@
 "draw": "chRBBWhistle_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/RBB/ch/whistle.c",
 "flags": 2176
 }
@@ -658,6 +695,7 @@
 "draw": "chRBBWhistle_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/RBB/ch/whistle.c",
 "flags": 2176
 }
@@ -675,6 +713,7 @@
 "draw": "chBoomBox_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/RBB/ch/boombox.c",
 "flags": 33556617
 }
@@ -692,6 +731,7 @@
 "draw": "chBoomBox_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/RBB/ch/boombox.c",
 "flags": 33556617
 }
@@ -709,6 +749,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/RBB/ch/anchorswitch.c",
 "flags": 128
 }
@@ -726,6 +767,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/RBB/ch/dolphin.c",
 "flags": 2248
 }
@@ -743,6 +785,7 @@
 "draw": "func_80325340",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/RBB/ch/anchorctrl.c",
 "flags": 128
 }
@@ -760,6 +803,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/RBB/ch/anchor.c",
 "flags": 3200
 }
@@ -777,6 +821,7 @@
 "draw": "chGrimlet_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/RBB/ch/grimlet.c",
 "flags": 2474
 }
@@ -794,6 +839,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/RBB/ch/cog.c",
 "flags": 25608
 }
@@ -811,6 +857,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/RBB/ch/cog.c",
 "flags": 25608
 }
@@ -828,6 +875,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/RBB/ch/cog.c",
 "flags": 25608
 }
@@ -845,6 +893,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/RBB/ch/axle.c",
 "flags": 25608
 }
@@ -862,6 +911,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/RBB/ch/axle.c",
 "flags": 25608
 }
@@ -879,6 +929,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/RBB/ch/axle.c",
 "flags": 25608
 }
@@ -896,6 +947,7 @@
 "draw": "func_80325340",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/RBB/ch/bossboomboxctrl.c",
 "flags": 128
 }
@@ -913,6 +965,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 5.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 64
 }
@@ -930,6 +983,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 8192
 }
@@ -947,6 +1001,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 8192
 }
@@ -964,6 +1019,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 5.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 320
 }
@@ -981,6 +1037,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 3.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 256
 }
@@ -998,6 +1055,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 8
 }
@@ -1015,6 +1073,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 72
 }
@@ -1032,6 +1091,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 0
 }
@@ -1049,6 +1109,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 0
 }
@@ -1066,6 +1127,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 0
 }
@@ -1083,6 +1145,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 0
 }
@@ -1100,6 +1163,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 0
 }
@@ -1117,6 +1181,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 0
 }
@@ -1134,6 +1199,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 3.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 0
 }
@@ -1151,6 +1217,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.4,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 0
 }
@@ -1168,6 +1235,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 4.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 0
 }
@@ -1185,6 +1253,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 34376
 }
@@ -1202,6 +1271,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 0
 }
@@ -1219,6 +1289,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 0
 }
@@ -1236,6 +1307,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 0
 }
@@ -1253,6 +1325,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 8200
 }
@@ -1270,6 +1343,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 0
 }
@@ -1287,6 +1361,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 328
 }
@@ -1304,6 +1379,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.5,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 0
 }
@@ -1321,6 +1397,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 34632
 }
@@ -1338,6 +1415,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 320
 }
@@ -1355,6 +1433,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 8
 }
@@ -1372,6 +1451,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 8
 }
@@ -1389,6 +1469,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 8
 }
@@ -1406,6 +1487,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 34312
 }
@@ -1423,6 +1505,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 0
 }
@@ -1440,6 +1523,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 34632
 }
@@ -1457,6 +1541,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 12296
 }
@@ -1474,6 +1559,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 320
 }
@@ -1491,6 +1577,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 64
 }
@@ -1508,6 +1595,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 4096
 }
@@ -1525,6 +1613,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 320
 }
@@ -1542,6 +1631,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 8
 }
@@ -1559,6 +1649,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 34312
 }
@@ -1576,6 +1667,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 34312
 }
@@ -1593,6 +1685,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 64
 }
@@ -1610,6 +1703,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 8
 }
@@ -1627,6 +1721,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 0
 }
@@ -1644,6 +1739,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 256
 }
@@ -1661,6 +1757,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 0
 }
@@ -1678,6 +1775,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 0
 }
@@ -1695,6 +1793,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 34312
 }
@@ -1712,6 +1811,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 0
 }
@@ -1729,6 +1829,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 34312
 }
@@ -1746,6 +1847,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 256
 }
@@ -1763,6 +1865,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 4168
 }
@@ -1780,6 +1883,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 256
 }
@@ -1797,6 +1901,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 320
 }
@@ -1814,6 +1919,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 64
 }
@@ -1831,6 +1937,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 4096
 }
@@ -1848,6 +1955,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 64
 }
@@ -1865,6 +1973,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 38408
 }
@@ -1882,6 +1991,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 256
 }
@@ -1899,6 +2009,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 64
 }
@@ -1916,6 +2027,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 64
 }
@@ -1933,6 +2045,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 0
 }
@@ -1950,6 +2063,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 256
 }
@@ -1967,6 +2081,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 38400
 }
@@ -1984,6 +2099,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 0
 }
@@ -2001,6 +2117,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 34632
 }
@@ -2018,6 +2135,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 34312
 }
@@ -2035,6 +2153,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 0
 }
@@ -2052,6 +2171,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 0
 }
@@ -2069,6 +2189,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 0
 }
@@ -2086,6 +2207,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 0
 }
@@ -2103,6 +2225,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 0
 }
@@ -2120,6 +2243,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 0
 }
@@ -2137,6 +2261,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 0
 }
@@ -2154,6 +2279,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/cutscenesspawnqueue.c",
 "flags": 0
 }
@@ -2184,6 +2310,7 @@
 "draw": "func_8038CBCC",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/code_6730.c",
 "flags": 2
 }
@@ -2201,6 +2328,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 40960,
+"shadow": 0.0,
 "file": "src/cutscenes/code_69F0.c",
 "flags": 34376
 }
@@ -2231,6 +2359,7 @@
 "draw": "func_8038D13C",
 "unk18": 3000,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/cutscenes/code_6C90.c",
 "flags": 2
 }
@@ -2253,6 +2382,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 2048,
+"shadow": 1.0,
 "file": "src/fight/chstonejinjo.c",
 "flags": 131076
 }
@@ -2270,6 +2400,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 2048,
+"shadow": 0.0,
 "file": "src/fight/chbossjinjobase.c",
 "flags": 134221836
 }
@@ -2287,6 +2418,7 @@
 "draw": "chBossShadow_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/fight/chbossshadow.c",
 "flags": 1049604
 }
@@ -2329,6 +2461,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 1.0,
 "file": "src/fight/chbossjinjo.c",
 "flags": 33892
 }
@@ -2371,6 +2504,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 1.0,
 "file": "src/fight/chbossjinjo.c",
 "flags": 33892
 }
@@ -2413,6 +2547,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 1.0,
 "file": "src/fight/chbossjinjo.c",
 "flags": 33892
 }
@@ -2455,6 +2590,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 1.0,
 "file": "src/fight/chbossjinjo.c",
 "flags": 33892
 }
@@ -2472,6 +2608,7 @@
 "draw": "chGreenBlast_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 1.0,
 "file": "src/fight/chgreenblast.c",
 "flags": 1082436
 }
@@ -2489,6 +2626,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 1.0,
 "file": "src/fight/chspellfireball.c",
 "flags": 1082436
 }
@@ -2506,6 +2644,7 @@
 "draw": "func_80325CAC",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 1.0,
 "file": "src/fight/chspellfireball.c",
 "flags": 1082436
 }
@@ -2523,6 +2662,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 2048,
+"shadow": 0.0,
 "file": "src/fight/chjinjonatorbase.c",
 "flags": 134255620
 }
@@ -2540,6 +2680,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/fight/chspellbarrier.c",
 "flags": 1053700
 }
@@ -2610,6 +2751,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 1.0,
 "file": "src/fight/chjinjonator.c",
 "flags": 37988
 }
@@ -2804,6 +2946,7 @@
 "draw": "chfinalboss_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/fight/chfinalboss.c",
 "flags": 3146856
 }
@@ -2821,6 +2964,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/MMM/mmmspawnqueue.c",
 "flags": 0
 }
@@ -2838,6 +2982,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/MMM/mmmspawnqueue.c",
 "flags": 0
 }
@@ -2855,6 +3000,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/MMM/mmmspawnqueue.c",
 "flags": 0
 }
@@ -2872,6 +3018,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/MMM/mmmspawnqueue.c",
 "flags": 0
 }
@@ -2889,6 +3036,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/MMM/mmmspawnqueue.c",
 "flags": 34304
 }
@@ -2906,6 +3054,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/MMM/mmmspawnqueue.c",
 "flags": 0
 }
@@ -2923,6 +3072,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/MMM/mmmspawnqueue.c",
 "flags": 0
 }
@@ -2940,6 +3090,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/MMM/mmmspawnqueue.c",
 "flags": 34304
 }
@@ -2957,6 +3108,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/MMM/mmmspawnqueue.c",
 "flags": 34304
 }
@@ -2974,6 +3126,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/MMM/mmmspawnqueue.c",
 "flags": 34304
 }
@@ -3028,6 +3181,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/MMM/mmmspawnqueue.c",
 "flags": 8
 }
@@ -3045,6 +3199,7 @@
 "draw": "chMMMGate_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/MMM/mmmspawnqueue.c",
 "flags": 64
 }
@@ -3062,6 +3217,7 @@
 "draw": "chMMMGate_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/MMM/mmmspawnqueue.c",
 "flags": 64
 }
@@ -3079,6 +3235,7 @@
 "draw": "chMMMGate_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/MMM/mmmspawnqueue.c",
 "flags": 1088
 }
@@ -3109,6 +3266,7 @@
 "draw": "actor_draw",
 "unk18": 1000,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/MMM/ch/loggo.c",
 "flags": 264
 }
@@ -3139,6 +3297,7 @@
 "draw": "chPortrait_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/MMM/ch/portrait.c",
 "flags": 8388672
 }
@@ -3169,6 +3328,7 @@
 "draw": "chPortrait_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/MMM/ch/portrait.c",
 "flags": 8388672
 }
@@ -3199,6 +3359,7 @@
 "draw": "chPortrait_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/MMM/ch/portrait.c",
 "flags": 8388672
 }
@@ -3229,6 +3390,7 @@
 "draw": "chPortrait_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/MMM/ch/portrait.c",
 "flags": 8388672
 }
@@ -3259,6 +3421,7 @@
 "draw": "chPortrait_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/MMM/ch/portrait.c",
 "flags": 8388672
 }
@@ -3289,6 +3452,7 @@
 "draw": "chPortrait_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/MMM/ch/portrait.c",
 "flags": 8388672
 }
@@ -3306,6 +3470,7 @@
 "draw": "chChompa_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/MMM/ch/portraitchompa.c",
 "flags": 41945440
 }
@@ -3323,6 +3488,7 @@
 "draw": "chnapper_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/MMM/ch/napper.c",
 "flags": 6304
 }
@@ -3353,6 +3519,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/MMM/ch/cemetarypot.c",
 "flags": 256
 }
@@ -3370,6 +3537,7 @@
 "draw": "chMotzhand_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/MMM/ch/motzhand.c",
 "flags": 133248
 }
@@ -3387,6 +3555,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 1.0,
 "file": "src/CCW/code_950.c",
 "flags": 33556492
 }
@@ -3404,6 +3573,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/CCW/ccwspawnqueue.c",
 "flags": 0
 }
@@ -3421,6 +3591,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/CCW/ccwspawnqueue.c",
 "flags": 0
 }
@@ -3438,6 +3609,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/CCW/ccwspawnqueue.c",
 "flags": 0
 }
@@ -3455,6 +3627,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/CCW/ccwspawnqueue.c",
 "flags": 0
 }
@@ -3472,6 +3645,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/CCW/ccwspawnqueue.c",
 "flags": 1024
 }
@@ -3489,6 +3663,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/CCW/ccwspawnqueue.c",
 "flags": 1024
 }
@@ -3506,6 +3681,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/CCW/ccwspawnqueue.c",
 "flags": 1024
 }
@@ -3523,6 +3699,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/CCW/ccwspawnqueue.c",
 "flags": 1024
 }
@@ -3540,6 +3717,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/CCW/ccwspawnqueue.c",
 "flags": 1024
 }
@@ -3557,6 +3735,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/CCW/ccwspawnqueue.c",
 "flags": 1024
 }
@@ -3574,6 +3753,7 @@
 "draw": "func_80325340",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/CCW/ccwspawnqueue.c",
 "flags": 128
 }
@@ -3591,6 +3771,7 @@
 "draw": "chEyrieBaby_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/CCW/code_3310.c",
 "flags": 543786
 }
@@ -3608,6 +3789,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/CCW/code_5BF0.c",
 "flags": 128
 }
@@ -3625,6 +3807,7 @@
 "draw": "func_8038C380",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/CCW/code_5BF0.c",
 "flags": 2184
 }
@@ -3642,6 +3825,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/CCW/code_5BF0.c",
 "flags": 2184
 }
@@ -3659,6 +3843,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/CCW/code_5BF0.c",
 "flags": 128
 }
@@ -3676,6 +3861,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 2.0,
 "file": "src/CCW/code_5BF0.c",
 "flags": 2440
 }
@@ -3693,6 +3879,7 @@
 "draw": "func_8038C380",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/CCW/code_5BF0.c",
 "flags": 2184
 }
@@ -3710,6 +3897,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 1.0,
 "file": "src/CCW/code_14B0.c",
 "flags": 2184
 }
@@ -3727,6 +3915,7 @@
 "draw": "chEyrieAdult_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/CCW/ch/adulteyrie.c",
 "flags": 527744
 }
@@ -3744,6 +3933,7 @@
 "draw": "chcaterpillar_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 1.0,
 "file": "src/CCW/ch/caterpillar.c",
 "flags": 2177
 }
@@ -3761,6 +3951,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/CCW/ch/zubbadoor.c",
 "flags": 128
 }
@@ -3778,6 +3969,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/CCW/ch/zubbadoor.c",
 "flags": 128
 }
@@ -3795,6 +3987,7 @@
 "draw": "chCCWBeanstalk_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 1.0,
 "file": "src/CCW/ch/beanstalk.c",
 "flags": 609416
 }
@@ -3812,6 +4005,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.8,
 "file": "src/CCW/ch/acorn.c",
 "flags": 2176
 }
@@ -3829,6 +4023,7 @@
 "draw": "chGnawtySwimming_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 2.2,
 "file": "src/CCW/ch/swimminggnawty.c",
 "flags": 2442
 }
@@ -3846,6 +4041,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/CCW/ch/zubbahoneylump.c",
 "flags": 384
 }
@@ -3863,6 +4059,7 @@
 "draw": "__chAutumnOutsideNabnut_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 1.2,
 "file": "src/CCW/ch/outsideautumnnabnut.c",
 "flags": 2313
 }
@@ -3880,6 +4077,7 @@
 "draw": "func_80325340",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/CCW/ch/vacationtexttrigger.c",
 "flags": 0
 }
@@ -3934,6 +4132,7 @@
 "draw": "chgrublinhood_draw",
 "unk18": 2500,
 "drawDist": 0,
+"shadow": 1.0,
 "file": "src/CCW/ch/grublinhood.c",
 "flags": 33620257
 }
@@ -3951,6 +4150,7 @@
 "draw": "chGobiCCW_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 1.0,
 "file": "src/CCW/ch/ccwgobi.c",
 "flags": 526760
 }
@@ -3968,6 +4168,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 2.2,
 "file": "src/CCW/ch/gnawtyboulder.c",
 "flags": 128
 }
@@ -3985,6 +4186,7 @@
 "draw": "chEyrieEgg_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/CCW/ch/eyrieegg.c",
 "flags": 3200
 }
@@ -4002,6 +4204,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/CCW/ch/snore.c",
 "flags": 2052
 }
@@ -4019,6 +4222,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 2.2,
 "file": "src/CCW/ch/summeroutsidegnawty.c",
 "flags": 2440
 }
@@ -4036,6 +4240,7 @@
 "draw": "chIndoorsGnawty_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 2.2,
 "file": "src/CCW/ch/indoorsgnawty.c",
 "flags": 2440
 }
@@ -4053,6 +4258,7 @@
 "draw": "chCutsceneAdultEyrie_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/CCW/ch/cutsceneadulteyrie.c",
 "flags": 3456
 }
@@ -4070,6 +4276,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/CCW/ch/springnabnut.c",
 "flags": 2441
 }
@@ -4087,6 +4294,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 16384,
+"shadow": 0.0,
 "file": "src/CCW/ch/seasonswitchdoors.c",
 "flags": 1024
 }
@@ -4129,6 +4337,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/CCW/ch/seasonswitchdoors.c",
 "flags": 0
 }
@@ -4146,6 +4355,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 16384,
+"shadow": 0.0,
 "file": "src/CCW/ch/seasonswitchdoors.c",
 "flags": 1024
 }
@@ -4188,6 +4398,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/CCW/ch/seasonswitchdoors.c",
 "flags": 0
 }
@@ -4205,6 +4416,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 16384,
+"shadow": 0.0,
 "file": "src/CCW/ch/seasonswitchdoors.c",
 "flags": 1024
 }
@@ -4247,6 +4459,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/CCW/ch/seasonswitchdoors.c",
 "flags": 0
 }
@@ -4264,6 +4477,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 16384,
+"shadow": 0.0,
 "file": "src/CCW/ch/seasonswitchdoors.c",
 "flags": 1024
 }
@@ -4306,6 +4520,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/CCW/ch/seasonswitchdoors.c",
 "flags": 0
 }
@@ -4336,6 +4551,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/CCW/ch/snarebear.c",
 "flags": 8
 }
@@ -4353,6 +4569,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 1.0,
 "file": "src/CCW/ch/deadbeanstalk.c",
 "flags": 543880
 }
@@ -4370,6 +4587,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 2.0,
 "file": "src/CCW/ch/bellyfullnabnut.c",
 "flags": 2441
 }
@@ -4396,6 +4614,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/CCW/ch/deadsnarebear.c",
 "flags": 8
 }
@@ -4413,6 +4632,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 2000,
 "drawDist": 0,
+"shadow": 5.0,
 "file": "src/SM/code_5B0.c",
 "flags": 33554816
 }
@@ -4439,6 +4659,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/SM/code_5B0.c",
 "flags": 1024
 }
@@ -4456,6 +4677,7 @@
 "draw": "func_80325340",
 "unk18": 2000,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/SM/code_BF0.c",
 "flags": 128
 }
@@ -4473,6 +4695,7 @@
 "draw": "func_80325340",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/SM/code_44D0.c",
 "flags": 0
 }
@@ -4499,6 +4722,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/SM/code_3FC0.c",
 "flags": 1736
 }
@@ -4525,6 +4749,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/SM/code_3FC0.c",
 "flags": 1736
 }
@@ -4551,6 +4776,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/SM/code_3FC0.c",
 "flags": 1736
 }
@@ -4568,6 +4794,7 @@
 "draw": "func_80325340",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/SM/ch/attacktutorial.c",
 "flags": 0
 }
@@ -4610,6 +4837,7 @@
 "draw": "func_802D94B4",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/SM/ch/smbottles.c",
 "flags": 256
 }
@@ -4648,6 +4876,7 @@
 "draw": "__chVegetables_draw",
 "unk18": 2000,
 "drawDist": 0,
+"shadow": 1.0,
 "file": "src/SM/ch/vegetables.c",
 "flags": 33554721
 }
@@ -4686,6 +4915,7 @@
 "draw": "__chVegetables_draw",
 "unk18": 2000,
 "drawDist": 0,
+"shadow": 1.0,
 "file": "src/SM/ch/vegetables.c",
 "flags": 33554721
 }
@@ -4724,6 +4954,7 @@
 "draw": "__chVegetables_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 1.0,
 "file": "src/SM/ch/vegetables.c",
 "flags": 33554721
 }
@@ -4762,6 +4993,7 @@
 "draw": "__chVegetables_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 1.0,
 "file": "src/SM/ch/vegetables.c",
 "flags": 33554721
 }
@@ -4800,6 +5032,7 @@
 "draw": "__chVegetables_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 2.0,
 "file": "src/SM/ch/vegetables.c",
 "flags": 35651873
 }
@@ -4838,6 +5071,7 @@
 "draw": "__chVegetables_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 2.0,
 "file": "src/SM/ch/vegetables.c",
 "flags": 35651873
 }
@@ -4855,6 +5089,7 @@
 "draw": "func_80325340",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/SM/ch/jumptutorial.c",
 "flags": 0
 }
@@ -4872,6 +5107,7 @@
 "draw": "func_80325340",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/lair/code_AD70.c",
 "flags": 68
 }
@@ -4889,6 +5125,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/lair/jigsawpicture.c",
 "flags": 660608
 }
@@ -4906,6 +5143,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/lair/jigsawpicture.c",
 "flags": 660608
 }
@@ -4923,6 +5161,7 @@
 "draw": "func_80325340",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/lair/code_A430.c",
 "flags": 128
 }
@@ -4940,6 +5179,7 @@
 "draw": "func_80325340",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/lair/code_C6C0.c",
 "flags": 0
 }
@@ -4957,6 +5197,7 @@
 "draw": "func_80325340",
 "unk18": 3000,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/lair/code_A810.c",
 "flags": 0
 }
@@ -4974,6 +5215,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/lair/lairspawnqueue.c",
 "flags": 131072
 }
@@ -5104,6 +5346,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/lair/lairspawnqueue.c",
 "flags": 34312
 }
@@ -5234,6 +5477,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/lair/lairspawnqueue.c",
 "flags": 34312
 }
@@ -5364,6 +5608,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/lair/lairspawnqueue.c",
 "flags": 34312
 }
@@ -5494,6 +5739,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/lair/lairspawnqueue.c",
 "flags": 34312
 }
@@ -5624,6 +5870,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/lair/lairspawnqueue.c",
 "flags": 34312
 }
@@ -5754,6 +6001,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/lair/lairspawnqueue.c",
 "flags": 34312
 }
@@ -5884,6 +6132,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/lair/lairspawnqueue.c",
 "flags": 34312
 }
@@ -6014,6 +6263,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/lair/lairspawnqueue.c",
 "flags": 34312
 }
@@ -6144,6 +6394,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/lair/lairspawnqueue.c",
 "flags": 34312
 }
@@ -6274,6 +6525,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/lair/lairspawnqueue.c",
 "flags": 34304
 }
@@ -6404,6 +6656,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/lair/lairspawnqueue.c",
 "flags": 34312
 }
@@ -6534,6 +6787,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/lair/lairspawnqueue.c",
 "flags": 99880
 }
@@ -6664,6 +6918,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/lair/lairspawnqueue.c",
 "flags": 99848
 }
@@ -6681,6 +6936,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/lair/lairspawnqueue.c",
 "flags": 34304
 }
@@ -6698,6 +6954,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/lair/lairspawnqueue.c",
 "flags": 34304
 }
@@ -6715,6 +6972,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/lair/lairspawnqueue.c",
 "flags": 34304
 }
@@ -6732,6 +6990,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/lair/lairspawnqueue.c",
 "flags": 34304
 }
@@ -6749,6 +7008,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/lair/lairspawnqueue.c",
 "flags": 34304
 }
@@ -6766,6 +7026,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/lair/lairspawnqueue.c",
 "flags": 34304
 }
@@ -6783,6 +7044,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/lair/lairspawnqueue.c",
 "flags": 34308
 }
@@ -6800,6 +7062,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/lair/lairspawnqueue.c",
 "flags": 34432
 }
@@ -6817,6 +7080,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/lair/lairspawnqueue.c",
 "flags": 50816
 }
@@ -6834,6 +7098,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/lair/lairspawnqueue.c",
 "flags": 34304
 }
@@ -6851,6 +7116,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/lair/lairspawnqueue.c",
 "flags": 34304
 }
@@ -6868,6 +7134,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/lair/lairspawnqueue.c",
 "flags": 0
 }
@@ -6885,6 +7152,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/lair/lairspawnqueue.c",
 "flags": 34304
 }
@@ -6902,6 +7170,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/lair/lairspawnqueue.c",
 "flags": 34304
 }
@@ -6919,6 +7188,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/lair/lairspawnqueue.c",
 "flags": 34304
 }
@@ -6936,6 +7206,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/lair/lairspawnqueue.c",
 "flags": 34304
 }
@@ -6953,6 +7224,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/lair/lairspawnqueue.c",
 "flags": 165376
 }
@@ -6970,6 +7242,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/lair/lairspawnqueue.c",
 "flags": 34304
 }
@@ -6987,6 +7260,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/lair/lairspawnqueue.c",
 "flags": 34304
 }
@@ -7004,6 +7278,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/lair/lairspawnqueue.c",
 "flags": 34304
 }
@@ -7021,6 +7296,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/lair/lairspawnqueue.c",
 "flags": 34304
 }
@@ -7038,6 +7314,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/lair/lairspawnqueue.c",
 "flags": 34304
 }
@@ -7055,6 +7332,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/lair/lairspawnqueue.c",
 "flags": 34304
 }
@@ -7072,6 +7350,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/lair/lairspawnqueue.c",
 "flags": 34304
 }
@@ -7089,6 +7368,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/lair/lairspawnqueue.c",
 "flags": 34304
 }
@@ -7106,6 +7386,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/lair/lairspawnqueue.c",
 "flags": 34304
 }
@@ -7123,6 +7404,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/lair/lairspawnqueue.c",
 "flags": 34304
 }
@@ -7140,6 +7422,7 @@
 "draw": "lair_func_80387560",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/lair/lairspawnqueue.c",
 "flags": 34306
 }
@@ -7157,6 +7440,7 @@
 "draw": "func_80389E10",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/lair/lairspawnqueue.c",
 "flags": 34368
 }
@@ -7287,6 +7571,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/lair/lairspawnqueue.c",
 "flags": 34304
 }
@@ -7417,6 +7702,7 @@
 "draw": "func_8038664C",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/lair/lairspawnqueue.c",
 "flags": 34304
 }
@@ -7547,6 +7833,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/lair/lairspawnqueue.c",
 "flags": 34312
 }
@@ -7677,6 +7964,7 @@
 "draw": "func_80387DA8",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/lair/lairspawnqueue.c",
 "flags": 38592
 }
@@ -7739,6 +8027,7 @@
 "draw": "actor_draw",
 "unk18": 2500,
 "drawDist": 0,
+"shadow": 1.0,
 "file": "src/lair/ch/gruntling.c",
 "flags": 33620265
 }
@@ -7801,6 +8090,7 @@
 "draw": "actor_draw",
 "unk18": 2500,
 "drawDist": 0,
+"shadow": 1.0,
 "file": "src/lair/ch/gruntling.c",
 "flags": 33620265
 }
@@ -7863,6 +8153,7 @@
 "draw": "actor_draw",
 "unk18": 2500,
 "drawDist": 0,
+"shadow": 1.0,
 "file": "src/lair/ch/gruntling.c",
 "flags": 33620265
 }
@@ -7897,6 +8188,7 @@
 "draw": "actor_draw",
 "unk18": 2000,
 "drawDist": 0,
+"shadow": 2.0,
 "file": "src/lair/ch/brentilda.c",
 "flags": 320
 }
@@ -7939,6 +8231,7 @@
 "draw": "func_803925B0",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 3.0,
 "file": "src/lair/ch/lairgruntilda.c",
 "flags": 525576
 }
@@ -7965,6 +8258,7 @@
 "draw": "func_80390030",
 "unk18": 2500,
 "drawDist": 0,
+"shadow": 1.2,
 "file": "src/lair/ch/cheato.c",
 "flags": 416
 }
@@ -7991,6 +8285,7 @@
 "draw": "func_80390030",
 "unk18": 2500,
 "drawDist": 0,
+"shadow": 1.2,
 "file": "src/lair/ch/cheato.c",
 "flags": 416
 }
@@ -8017,6 +8312,7 @@
 "draw": "func_80390030",
 "unk18": 2500,
 "drawDist": 0,
+"shadow": 1.2,
 "file": "src/lair/ch/cheato.c",
 "flags": 416
 }
@@ -8067,6 +8363,7 @@
 "draw": "chWarpCauldron_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 3.0,
 "file": "src/lair/ch/cauldron.c",
 "flags": 38826
 }
@@ -8117,6 +8414,7 @@
 "draw": "chWarpCauldron_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 3.0,
 "file": "src/lair/ch/cauldron.c",
 "flags": 34730
 }
@@ -8143,6 +8441,7 @@
 "draw": "func_80390560",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.7,
 "file": "src/lair/ch/refillpillow.c",
 "flags": 4288
 }
@@ -8169,6 +8468,7 @@
 "draw": "func_80390560",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.5,
 "file": "src/lair/ch/refillpillow.c",
 "flags": 200
 }
@@ -8195,6 +8495,7 @@
 "draw": "func_80390560",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.5,
 "file": "src/lair/ch/refillpillow.c",
 "flags": 200
 }
@@ -8249,6 +8550,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 3.0,
 "file": "src/lair/ch/furnacefunprizes.c",
 "flags": 1024
 }
@@ -8303,6 +8605,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 1.0,
 "file": "src/lair/ch/furnacefunprizes.c",
 "flags": 1024
 }
@@ -8357,6 +8660,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 3.0,
 "file": "src/lair/ch/furnacefunprizes.c",
 "flags": 1024
 }
@@ -8411,6 +8715,7 @@
 "draw": "func_80391FC0",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 1.0,
 "file": "src/lair/ch/furnacefunprizes.c",
 "flags": 1280
 }
@@ -8428,6 +8733,7 @@
 "draw": "func_80325340",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/BGS/mrvileminigame.c",
 "flags": 0
 }
@@ -8445,6 +8751,7 @@
 "draw": "chFlibbit_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 1.0,
 "file": "src/BGS/ch/flibbit.c",
 "flags": 33622177
 }
@@ -8479,6 +8786,7 @@
 "draw": "chPinkEgg_draw",
 "unk18": 0,
 "drawDist": 716,
+"shadow": 6.0,
 "file": "src/BGS/ch/pinkegg.c",
 "flags": 1024
 }
@@ -8513,6 +8821,7 @@
 "draw": "chPinkEgg_draw",
 "unk18": 0,
 "drawDist": 716,
+"shadow": 5.0,
 "file": "src/BGS/ch/pinkegg.c",
 "flags": 1024
 }
@@ -8547,6 +8856,7 @@
 "draw": "chPinkEgg_draw",
 "unk18": 0,
 "drawDist": 716,
+"shadow": 4.0,
 "file": "src/BGS/ch/pinkegg.c",
 "flags": 1024
 }
@@ -8581,6 +8891,7 @@
 "draw": "chPinkEgg_draw",
 "unk18": 0,
 "drawDist": 716,
+"shadow": 3.0,
 "file": "src/BGS/ch/pinkegg.c",
 "flags": 1024
 }
@@ -8615,6 +8926,7 @@
 "draw": "chPinkEgg_draw",
 "unk18": 0,
 "drawDist": 716,
+"shadow": 2.0,
 "file": "src/BGS/ch/pinkegg.c",
 "flags": 1024
 }
@@ -8632,6 +8944,7 @@
 "draw": "chYumblie_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/BGS/ch/yumblie.c",
 "flags": 2176
 }
@@ -8649,6 +8962,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 2.5,
 "file": "src/BGS/ch/tiptup.c",
 "flags": 2184
 }
@@ -8666,6 +8980,7 @@
 "draw": "chChoirTurtle_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 1.5,
 "file": "src/BGS/ch/choirturtle.c",
 "flags": 2472
 }
@@ -8683,6 +8998,7 @@
 "draw": "chChoirTurtle_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 1.5,
 "file": "src/BGS/ch/choirturtle.c",
 "flags": 2472
 }
@@ -8700,6 +9016,7 @@
 "draw": "chChoirTurtle_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 1.5,
 "file": "src/BGS/ch/choirturtle.c",
 "flags": 2472
 }
@@ -8717,6 +9034,7 @@
 "draw": "chChoirTurtle_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 1.5,
 "file": "src/BGS/ch/choirturtle.c",
 "flags": 2472
 }
@@ -8734,6 +9052,7 @@
 "draw": "chChoirTurtle_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 1.5,
 "file": "src/BGS/ch/choirturtle.c",
 "flags": 2472
 }
@@ -8751,6 +9070,7 @@
 "draw": "chChoirTurtle_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 1.5,
 "file": "src/BGS/ch/choirturtle.c",
 "flags": 2472
 }
@@ -8785,6 +9105,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 128,
+"shadow": 0.0,
 "file": "src/BGS/ch/tanktup.c",
 "flags": 67110216
 }
@@ -8802,6 +9123,7 @@
 "draw": "chLeafBoat_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/BGS/ch/leafboat.c",
 "flags": 16384
 }
@@ -8852,6 +9174,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/BGS/ch/swampswitch.c",
 "flags": 8
 }
@@ -8902,6 +9225,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/BGS/ch/swampswitch.c",
 "flags": 8
 }
@@ -8919,6 +9243,7 @@
 "draw": "chMrVile_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/BGS/ch/mrvile.c",
 "flags": 2466
 }
@@ -8953,6 +9278,7 @@
 "draw": "chMudHut_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/BGS/ch/mudhut.c",
 "flags": 0
 }
@@ -8970,6 +9296,7 @@
 "draw": "func_80325340",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/BGS/ch/frogminigame.c",
 "flags": 129
 }
@@ -8987,6 +9314,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/BGS/ch/bigalligator.c",
 "flags": 1408
 }
@@ -9033,6 +9361,7 @@
 "draw": "chCroctus_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/BGS/ch/croctus.c",
 "flags": 136
 }
@@ -9063,6 +9392,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 358,
+"shadow": 0.0,
 "file": "src/BGS/ch/tanktuplegs.c",
 "flags": 67109932
 }
@@ -9093,6 +9423,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 358,
+"shadow": 0.0,
 "file": "src/BGS/ch/tanktuplegs.c",
 "flags": 67109932
 }
@@ -9123,6 +9454,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 358,
+"shadow": 0.0,
 "file": "src/BGS/ch/tanktuplegs.c",
 "flags": 67109932
 }
@@ -9153,6 +9485,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 358,
+"shadow": 0.0,
 "file": "src/BGS/ch/tanktuplegs.c",
 "flags": 67109932
 }
@@ -9170,6 +9503,7 @@
 "draw": "chYellowFlibbit_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 1.0,
 "file": "src/BGS/ch/yellowflibbit.c",
 "flags": 33622177
 }
@@ -9224,6 +9558,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 819,
+"shadow": 0.0,
 "file": "src/MM/ch/conga.c",
 "flags": 33554784
 }
@@ -9241,6 +9576,7 @@
 "draw": "chjujuhitbox_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/MM/ch/jujuhitbox.c",
 "flags": 0
 }
@@ -9258,6 +9594,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/MM/ch/chimpystump.c",
 "flags": 0
 }
@@ -9275,6 +9612,7 @@
 "draw": "chorange_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.6,
 "file": "src/MM/ch/orange.c",
 "flags": 0
 }
@@ -9292,6 +9630,7 @@
 "draw": "chjuju_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/MM/ch/juju.c",
 "flags": 16388
 }
@@ -9354,6 +9693,7 @@
 "draw": "actor_draw",
 "unk18": 2500,
 "drawDist": 0,
+"shadow": 1.0,
 "file": "src/MM/ch/grublin.c",
 "flags": 33554721
 }
@@ -9371,6 +9711,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/MM/ch/orangepad.c",
 "flags": 64
 }
@@ -9401,6 +9742,7 @@
 "draw": "chhut_draw",
 "unk18": 0,
 "drawDist": 256,
+"shadow": 0.0,
 "file": "src/MM/ch/hut.c",
 "flags": 1024
 }
@@ -9439,6 +9781,7 @@
 "draw": "actor_draw",
 "unk18": 2500,
 "drawDist": 0,
+"shadow": 0.8,
 "file": "src/MM/ch/lmonkey.c",
 "flags": 256
 }
@@ -9456,6 +9799,7 @@
 "draw": "func_80325340",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/FP/code_A1C0.c",
 "flags": 134218752
 }
@@ -9473,6 +9817,7 @@
 "draw": "actor_draw",
 "unk18": 3000,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/FP/fpspawnqueue.c",
 "flags": 64
 }
@@ -9490,6 +9835,7 @@
 "draw": "actor_draw",
 "unk18": 3000,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/FP/fpspawnqueue.c",
 "flags": 64
 }
@@ -9507,6 +9853,7 @@
 "draw": "actor_draw",
 "unk18": 3000,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/FP/fpspawnqueue.c",
 "flags": 64
 }
@@ -9524,6 +9871,7 @@
 "draw": "actor_draw",
 "unk18": 3000,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/FP/fpspawnqueue.c",
 "flags": 64
 }
@@ -9541,6 +9889,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/FP/fpspawnqueue.c",
 "flags": 1024
 }
@@ -9558,6 +9907,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/FP/fpspawnqueue.c",
 "flags": 1024
 }
@@ -9575,6 +9925,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/FP/fpspawnqueue.c",
 "flags": 1028
 }
@@ -9592,6 +9943,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/FP/fpspawnqueue.c",
 "flags": 1028
 }
@@ -9609,6 +9961,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/FP/fpspawnqueue.c",
 "flags": 1028
 }
@@ -9626,6 +9979,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/FP/fpspawnqueue.c",
 "flags": 131076
 }
@@ -9643,6 +9997,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/FP/fpspawnqueue.c",
 "flags": 4
 }
@@ -9660,6 +10015,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/FP/fpspawnqueue.c",
 "flags": 131076
 }
@@ -9677,6 +10033,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/FP/fpspawnqueue.c",
 "flags": 131076
 }
@@ -9694,6 +10051,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/FP/fpspawnqueue.c",
 "flags": 1024
 }
@@ -9711,6 +10069,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/FP/fpspawnqueue.c",
 "flags": 1024
 }
@@ -9728,6 +10087,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/FP/fpspawnqueue.c",
 "flags": 1024
 }
@@ -9745,6 +10105,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/FP/fpspawnqueue.c",
 "flags": 1024
 }
@@ -9762,6 +10123,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/FP/fpspawnqueue.c",
 "flags": 1024
 }
@@ -9788,6 +10150,7 @@
 "draw": "func_80390290",
 "unk18": 2500,
 "drawDist": 0,
+"shadow": 1.0,
 "file": "src/FP/ch/boggy3.c",
 "flags": 168
 }
@@ -9805,6 +10168,7 @@
 "draw": "chXmasTree_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/FP/ch/xmastree.c",
 "flags": 132096
 }
@@ -9835,6 +10199,7 @@
 "draw": "func_80387DD0",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.35,
 "file": "src/FP/ch/boggyraceflag1.c",
 "flags": 1572996
 }
@@ -9852,6 +10217,7 @@
 "draw": "chXmasTreeStar_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/FP/ch/xmastreestar.c",
 "flags": 1092
 }
@@ -9922,6 +10288,7 @@
 "draw": "chWozza_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 1.6,
 "file": "src/FP/ch/wozza.c",
 "flags": 524552
 }
@@ -9992,6 +10359,7 @@
 "draw": "chWozzaJiggy_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/FP/ch/wozzasjig.c",
 "flags": 68
 }
@@ -10009,6 +10377,7 @@
 "draw": "func_80325340",
 "unk18": 2000,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/FP/ch/xmastreeeggtoll.c",
 "flags": 0
 }
@@ -10043,6 +10412,7 @@
 "draw": "func_80386B80",
 "unk18": 0,
 "drawDist": 2048,
+"shadow": 0.0,
 "file": "src/FP/ch/snowmanbutton.c",
 "flags": 1536
 }
@@ -10060,6 +10430,7 @@
 "draw": "chXmasTreeIce_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 1.0,
 "file": "src/FP/ch/xmastreeice.c",
 "flags": 131072
 }
@@ -10086,6 +10457,7 @@
 "draw": "func_8038F0F0",
 "unk18": 2500,
 "drawDist": 0,
+"shadow": 1.2,
 "file": "src/FP/ch/present.c",
 "flags": 8
 }
@@ -10112,6 +10484,7 @@
 "draw": "func_8038F0F0",
 "unk18": 2500,
 "drawDist": 0,
+"shadow": 1.2,
 "file": "src/FP/ch/present.c",
 "flags": 8
 }
@@ -10138,6 +10511,7 @@
 "draw": "func_8038F0F0",
 "unk18": 2500,
 "drawDist": 0,
+"shadow": 1.2,
 "file": "src/FP/ch/present.c",
 "flags": 8
 }
@@ -10184,6 +10558,7 @@
 "draw": "chTwinkly_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 1.0,
 "file": "src/FP/ch/twinkly.c",
 "flags": 135180
 }
@@ -10230,6 +10605,7 @@
 "draw": "chTwinkly_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 1.0,
 "file": "src/FP/ch/twinkly.c",
 "flags": 135180
 }
@@ -10276,6 +10652,7 @@
 "draw": "chTwinkly_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 1.0,
 "file": "src/FP/ch/twinkly.c",
 "flags": 135180
 }
@@ -10322,6 +10699,7 @@
 "draw": "chTwinkly_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 1.0,
 "file": "src/FP/ch/twinkly.c",
 "flags": 135180
 }
@@ -10392,6 +10770,7 @@
 "draw": "func_80388740",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 1.4,
 "file": "src/FP/ch/boggy2.c",
 "flags": 131118
 }
@@ -10426,6 +10805,7 @@
 "draw": "actor_draw",
 "unk18": 1000,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/FP/ch/scarfsled.c",
 "flags": 0
 }
@@ -10452,6 +10832,7 @@
 "draw": "actor_draw",
 "unk18": 2500,
 "drawDist": 0,
+"shadow": 1.6,
 "file": "src/FP/ch/cavewozza.c",
 "flags": 264
 }
@@ -10486,6 +10867,7 @@
 "draw": "chRaceSled_draw",
 "unk18": 1000,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/FP/ch/racesled.c",
 "flags": 32
 }
@@ -10516,6 +10898,7 @@
 "draw": "func_803883E0",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.35,
 "file": "src/FP/ch/boggyraceflag2.c",
 "flags": 1572996
 }
@@ -10554,6 +10937,7 @@
 "draw": "chTwinklyBox_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/FP/ch/twinklybox.c",
 "flags": 1032
 }
@@ -10604,6 +10988,7 @@
 "draw": "chTwinklyMuncher_draw",
 "unk18": 2500,
 "drawDist": 0,
+"shadow": 1.0,
 "file": "src/FP/ch/twinklymuncher.c",
 "flags": 16777324
 }
@@ -10646,6 +11031,7 @@
 "draw": "func_803875E0",
 "unk18": 2500,
 "drawDist": 0,
+"shadow": 1.4,
 "file": "src/FP/ch/boggy1.c",
 "flags": 42
 }
@@ -10676,6 +11062,7 @@
 "draw": "actor_draw",
 "unk18": 2500,
 "drawDist": 0,
+"shadow": 1.2,
 "file": "src/FP/ch/bearcub.c",
 "flags": 256
 }
@@ -10706,6 +11093,7 @@
 "draw": "actor_draw",
 "unk18": 2500,
 "drawDist": 0,
+"shadow": 1.2,
 "file": "src/FP/ch/bearcub.c",
 "flags": 256
 }
@@ -10736,6 +11124,7 @@
 "draw": "actor_draw",
 "unk18": 2500,
 "drawDist": 0,
+"shadow": 1.2,
 "file": "src/FP/ch/bearcub.c",
 "flags": 256
 }
@@ -10770,6 +11159,7 @@
 "draw": "chXmasTreeSwitch_draw",
 "unk18": 4500,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/FP/ch/xmastreeswitch.c",
 "flags": 4
 }
@@ -10787,6 +11177,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/TTC/code_26D0.c",
 "flags": 0
 }
@@ -10804,6 +11195,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/TTC/code_26D0.c",
 "flags": 0
 }
@@ -10821,6 +11213,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/TTC/code_26D0.c",
 "flags": 34432
 }
@@ -10838,6 +11231,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/TTC/code_26D0.c",
 "flags": 1024
 }
@@ -10855,6 +11249,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/TTC/code_26D0.c",
 "flags": 132100
 }
@@ -10872,6 +11267,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/TTC/code_26D0.c",
 "flags": 1024
 }
@@ -10889,6 +11285,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/TTC/code_26D0.c",
 "flags": 1024
 }
@@ -10906,6 +11303,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/TTC/code_26D0.c",
 "flags": 1024
 }
@@ -10940,6 +11338,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 1.7,
 "file": "src/TTC/ch/treasure.c",
 "flags": 33554504
 }
@@ -10957,6 +11356,7 @@
 "draw": "__chTreasurehunt_animFunc",
 "unk18": 0,
 "drawDist": 1024,
+"shadow": 0.0,
 "file": "src/TTC/ch/treasurehunt.c",
 "flags": 1024
 }
@@ -10974,6 +11374,7 @@
 "draw": "__chTreasurehunt_animFunc",
 "unk18": 0,
 "drawDist": 1024,
+"shadow": 0.0,
 "file": "src/TTC/ch/treasurehunt.c",
 "flags": 1024
 }
@@ -10991,6 +11392,7 @@
 "draw": "__chTreasurehunt_animFunc",
 "unk18": 0,
 "drawDist": 1024,
+"shadow": 0.0,
 "file": "src/TTC/ch/treasurehunt.c",
 "flags": 1024
 }
@@ -11033,6 +11435,7 @@
 "draw": "__chBlubber_drawFunc",
 "unk18": 0,
 "drawDist": 921,
+"shadow": 1.8,
 "file": "src/TTC/ch/blubber.c",
 "flags": 67109121
 }
@@ -11063,6 +11466,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/TTC/ch/leaky.c",
 "flags": 392
 }
@@ -11097,6 +11501,7 @@
 "draw": "actor_draw",
 "unk18": 4500,
 "drawDist": 870,
+"shadow": 1.6,
 "file": "src/TTC/ch/clam.c",
 "flags": 33554497
 }
@@ -11147,6 +11552,7 @@
 "draw": "__chNipper_animFunc",
 "unk18": 0,
 "drawDist": 665,
+"shadow": 10.0,
 "file": "src/TTC/ch/nipper.c",
 "flags": 68157800
 }
@@ -11189,6 +11595,7 @@
 "draw": "chLockup_draw",
 "unk18": 2500,
 "drawDist": 870,
+"shadow": 0.0,
 "file": "src/TTC/ch/lockup.c",
 "flags": 328
 }
@@ -11231,6 +11638,7 @@
 "draw": "chLockup_draw",
 "unk18": 2500,
 "drawDist": 870,
+"shadow": 0.0,
 "file": "src/TTC/ch/lockup.c",
 "flags": 328
 }
@@ -11273,6 +11681,7 @@
 "draw": "chLockup_draw",
 "unk18": 2500,
 "drawDist": 870,
+"shadow": 0.0,
 "file": "src/TTC/ch/lockup.c",
 "flags": 328
 }
@@ -11290,6 +11699,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/CC/ch/ccgrates.c",
 "flags": 65664
 }
@@ -11307,6 +11717,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/CC/ch/ccgrates.c",
 "flags": 65664
 }
@@ -11324,6 +11735,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/CC/ch/ccgrates.c",
 "flags": 65664
 }
@@ -11341,6 +11753,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/CC/ch/clankerscrew.c",
 "flags": 16512
 }
@@ -11358,6 +11771,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/CC/ch/clankerkey.c",
 "flags": 128
 }
@@ -11375,6 +11789,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/CC/ch/tooth.c",
 "flags": 128
 }
@@ -11392,6 +11807,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/CC/ch/tooth.c",
 "flags": 128
 }
@@ -11409,6 +11825,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/CC/ch/sawblade.c",
 "flags": 9352
 }
@@ -11426,6 +11843,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/CC/ch/sawblade.c",
 "flags": 9352
 }
@@ -11443,6 +11861,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/CC/ch/sawblade.c",
 "flags": 9352
 }
@@ -11460,6 +11879,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/CC/ch/sawblade.c",
 "flags": 9352
 }
@@ -11477,6 +11897,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/CC/ch/sawblade.c",
 "flags": 9352
 }
@@ -11494,6 +11915,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/CC/ch/sawblade.c",
 "flags": 9352
 }
@@ -11511,6 +11933,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/CC/ch/sawblade.c",
 "flags": 9352
 }
@@ -11528,6 +11951,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/CC/ch/sawblade.c",
 "flags": 9352
 }
@@ -11545,6 +11969,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/CC/ch/sawblade.c",
 "flags": 9352
 }
@@ -11562,6 +11987,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/CC/ch/sawblade.c",
 "flags": 9352
 }
@@ -11579,6 +12005,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/CC/ch/sawblade.c",
 "flags": 9352
 }
@@ -11596,6 +12023,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/CC/ch/sawblade.c",
 "flags": 9352
 }
@@ -11613,6 +12041,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/CC/ch/clankertoothext.c",
 "flags": 128
 }
@@ -11630,6 +12059,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/CC/ch/clankertoothext.c",
 "flags": 128
 }
@@ -11656,6 +12086,7 @@
 "draw": "func_8038A7A0",
 "unk18": 2500,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/GV/code_43B0.c",
 "flags": 16456
 }
@@ -11682,6 +12113,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 256,
+"shadow": 0.0,
 "file": "src/GV/code_7FC0.c",
 "flags": 1280
 }
@@ -11708,6 +12140,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 256,
+"shadow": 0.0,
 "file": "src/GV/code_7FC0.c",
 "flags": 1280
 }
@@ -11725,6 +12158,7 @@
 "draw": "chJinxyHeadSandybutt_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/GV/code_6370.c",
 "flags": 526728
 }
@@ -11742,6 +12176,7 @@
 "draw": "chJinxyHeadSandybutt_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/GV/code_6370.c",
 "flags": 526728
 }
@@ -11759,6 +12194,7 @@
 "draw": "chJinxyHeadSandybutt_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/GV/code_6370.c",
 "flags": 526728
 }
@@ -11801,6 +12237,7 @@
 "draw": "actor_draw",
 "unk18": 2500,
 "drawDist": 0,
+"shadow": 1.6,
 "file": "src/GV/code_3630.c",
 "flags": 384
 }
@@ -11827,6 +12264,7 @@
 "draw": "chMagicCarpetShadow_draw",
 "unk18": 2500,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/GV/magiccarpetshadow.c",
 "flags": 16388
 }
@@ -11865,6 +12303,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/GV/code_7060.c",
 "flags": 1280
 }
@@ -11907,6 +12346,7 @@
 "draw": "GV_func_8038C5D0",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/GV/code_61E0.c",
 "flags": 8
 }
@@ -11937,6 +12377,7 @@
 "draw": "actor_draw",
 "unk18": 2500,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/GV/code_7DB0.c",
 "flags": 1304
 }
@@ -11991,6 +12432,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/GV/gvspawnqueue.c",
 "flags": 8
 }
@@ -12045,6 +12487,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/GV/gvspawnqueue.c",
 "flags": 8
 }
@@ -12099,6 +12542,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/GV/gvspawnqueue.c",
 "flags": 8
 }
@@ -12153,6 +12597,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/GV/gvspawnqueue.c",
 "flags": 1032
 }
@@ -12170,6 +12615,7 @@
 "draw": "func_80325F2C",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/GV/gvspawnqueue.c",
 "flags": 1024
 }
@@ -12187,6 +12633,7 @@
 "draw": "func_80325F2C",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/GV/gvspawnqueue.c",
 "flags": 1024
 }
@@ -12204,6 +12651,7 @@
 "draw": "func_80325F2C",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/GV/gvspawnqueue.c",
 "flags": 1024
 }
@@ -12221,6 +12669,7 @@
 "draw": "func_80325F2C",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/GV/gvspawnqueue.c",
 "flags": 1024
 }
@@ -12238,6 +12687,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 1024,
+"shadow": 0.0,
 "file": "src/GV/gvspawnqueue.c",
 "flags": 1024
 }
@@ -12255,6 +12705,7 @@
 "draw": "func_80325F2C",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/GV/gvspawnqueue.c",
 "flags": 1024
 }
@@ -12272,6 +12723,7 @@
 "draw": "func_80325F2C",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/GV/gvspawnqueue.c",
 "flags": 1024
 }
@@ -12289,6 +12741,7 @@
 "draw": "func_80325340",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/GV/sandybutteggtoll.c",
 "flags": 128
 }
@@ -12306,6 +12759,7 @@
 "draw": "func_80325340",
 "unk18": 2000,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/GV/code_3BB0.c",
 "flags": 0
 }
@@ -12348,6 +12802,7 @@
 "draw": "chmagiccarpet2_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/GV/magiccarpet2.c",
 "flags": 16456
 }
@@ -12394,6 +12849,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/GV/ch/grabba.c",
 "flags": 72
 }
@@ -12411,6 +12867,7 @@
 "draw": "func_80325340",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/GV/ch/mazectrl.c",
 "flags": 0
 }
@@ -12428,6 +12885,7 @@
 "draw": "chgobi1_draw",
 "unk18": 0,
 "drawDist": 1331,
+"shadow": 0.0,
 "file": "src/GV/ch/gobi1.c",
 "flags": 2472
 }
@@ -12445,6 +12903,7 @@
 "draw": "chGobi3_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/GV/ch/gobi3.c",
 "flags": 2472
 }
@@ -12462,6 +12921,7 @@
 "draw": "actor_draw",
 "unk18": 2500,
 "drawDist": 0,
+"shadow": 0.9,
 "file": "src/GV/ch/eggpot.c",
 "flags": 128
 }
@@ -12479,6 +12939,7 @@
 "draw": "chBuriedPyramid_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/GV/ch/buriedpyramid.c",
 "flags": 1024
 }
@@ -12513,6 +12974,7 @@
 "draw": "chAncientOne_draw",
 "unk18": 0,
 "drawDist": 256,
+"shadow": 0.0,
 "file": "src/GV/ch/ancientone.c",
 "flags": 1418
 }
@@ -12530,6 +12992,7 @@
 "draw": "chGobi2_draw",
 "unk18": 0,
 "drawDist": 1331,
+"shadow": 0.0,
 "file": "src/GV/ch/gobi2.c",
 "flags": 3496
 }
@@ -12547,6 +13010,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 1331,
+"shadow": 0.0,
 "file": "src/GV/ch/gobirope.c",
 "flags": 2176
 }
@@ -12564,6 +13028,7 @@
 "draw": "chTrucker_draw",
 "unk18": 0,
 "drawDist": 1433,
+"shadow": 2.0,
 "file": "src/GV/ch/trunker.c",
 "flags": 3456
 }
@@ -12581,6 +13046,7 @@
 "draw": "chGobiRock_draw",
 "unk18": 0,
 "drawDist": 1331,
+"shadow": 0.0,
 "file": "src/GV/ch/gobirock.c",
 "flags": 128
 }
@@ -12623,6 +13089,7 @@
 "draw": "actor_draw",
 "unk18": 2500,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/GV/ch/sarcophagus.c",
 "flags": 1096
 }
@@ -12665,6 +13132,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/GV/ch/sarcophagus.c",
 "flags": 72
 }
@@ -12699,6 +13167,7 @@
 "draw": "actor_draw",
 "unk18": 2000,
 "drawDist": 0,
+"shadow": 0.5,
 "file": "src/GV/ch/toots.c",
 "flags": 384
 }
@@ -12761,6 +13230,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/GV/ch/slappa.c",
 "flags": 65641
 }
@@ -12807,6 +13277,7 @@
 "draw": "func_8038DA18",
 "unk18": 2500,
 "drawDist": 0,
+"shadow": 1.7,
 "file": "src/GV/ch/histup.c",
 "flags": 1930
 }
@@ -12824,6 +13295,7 @@
 "draw": "func_802D745C",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_50490.c",
 "flags": 4
 }
@@ -12841,6 +13313,7 @@
 "draw": "func_802D745C",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_50490.c",
 "flags": 4
 }
@@ -12858,6 +13331,7 @@
 "draw": "func_802D745C",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_50490.c",
 "flags": 4
 }
@@ -12875,6 +13349,7 @@
 "draw": "func_802C8484",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_41460.c",
 "flags": 4
 }
@@ -12892,6 +13367,7 @@
 "draw": "func_802C8484",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_41460.c",
 "flags": 4
 }
@@ -12909,6 +13385,7 @@
 "draw": "func_802C8484",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_41460.c",
 "flags": 4
 }
@@ -12926,6 +13403,7 @@
 "draw": "func_802C8484",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_41460.c",
 "flags": 4
 }
@@ -12943,6 +13421,7 @@
 "draw": "func_802C8484",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_41460.c",
 "flags": 4
 }
@@ -12960,6 +13439,7 @@
 "draw": "func_802C8484",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_41460.c",
 "flags": 4
 }
@@ -12977,6 +13457,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/mumbosign.c",
 "flags": 0
 }
@@ -12994,6 +13475,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/mumbosign.c",
 "flags": 0
 }
@@ -13011,6 +13493,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/mumbosign.c",
 "flags": 0
 }
@@ -13028,6 +13511,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/mumbosign.c",
 "flags": 0
 }
@@ -13045,6 +13529,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/mumbosign.c",
 "flags": 0
 }
@@ -13071,6 +13556,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_59780.c",
 "flags": 131072
 }
@@ -13088,6 +13574,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_59780.c",
 "flags": 200
 }
@@ -13105,6 +13592,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_59780.c",
 "flags": 0
 }
@@ -13122,6 +13610,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_59780.c",
 "flags": 384
 }
@@ -13139,6 +13628,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_59780.c",
 "flags": 0
 }
@@ -13156,6 +13646,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_59780.c",
 "flags": 0
 }
@@ -13173,6 +13664,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_59780.c",
 "flags": 0
 }
@@ -13190,6 +13682,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_59780.c",
 "flags": 0
 }
@@ -13207,6 +13700,7 @@
 "draw": "func_802E0738",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_59780.c",
 "flags": 0
 }
@@ -13224,6 +13718,7 @@
 "draw": "func_80325340",
 "unk18": 3000,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_55180.c",
 "flags": 0
 }
@@ -13241,6 +13736,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_4C020.c",
 "flags": 4096
 }
@@ -13258,6 +13754,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_4C020.c",
 "flags": 4096
 }
@@ -13275,6 +13772,7 @@
 "draw": "actor_drawFullDepth",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_4C020.c",
 "flags": 34304
 }
@@ -13357,6 +13855,7 @@
 "draw": "chMumboSwitch_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_4C020.c",
 "flags": 34432
 }
@@ -13374,6 +13873,7 @@
 "draw": "func_80325340",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_4C020.c",
 "flags": 34432
 }
@@ -13391,6 +13891,7 @@
 "draw": "chSnsEgg_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_4C020.c",
 "flags": 34304
 }
@@ -13408,6 +13909,7 @@
 "draw": "gWorldExitPad_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_4C020.c",
 "flags": 34304
 }
@@ -13490,6 +13992,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_4C020.c",
 "flags": 0
 }
@@ -13572,6 +14075,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_4C020.c",
 "flags": 0
 }
@@ -13654,6 +14158,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_4C020.c",
 "flags": 0
 }
@@ -13736,6 +14241,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_4C020.c",
 "flags": 0
 }
@@ -13818,6 +14324,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_4C020.c",
 "flags": 0
 }
@@ -13900,6 +14407,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_4C020.c",
 "flags": 0
 }
@@ -13982,6 +14490,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_4C020.c",
 "flags": 0
 }
@@ -14064,6 +14573,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_4C020.c",
 "flags": 0
 }
@@ -14146,6 +14656,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_4C020.c",
 "flags": 1024
 }
@@ -14163,6 +14674,7 @@
 "draw": "func_802CA7BC",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_43800.c",
 "flags": 131076
 }
@@ -14180,6 +14692,7 @@
 "draw": "func_80325340",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_4BE10.c",
 "flags": 64
 }
@@ -14197,6 +14710,7 @@
 "draw": "func_80325340",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_DC4B0.c",
 "flags": 524288
 }
@@ -14214,6 +14728,7 @@
 "draw": "fxTouchSparkle_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_51950.c",
 "flags": 4
 }
@@ -14231,6 +14746,7 @@
 "draw": "fxTouchSparkle_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_51950.c",
 "flags": 4
 }
@@ -14248,6 +14764,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.6,
 "file": "src/core2/levelcollectible.c",
 "flags": 2
 }
@@ -14265,6 +14782,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.6,
 "file": "src/core2/levelcollectible.c",
 "flags": 64
 }
@@ -14307,6 +14825,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 1.8,
 "file": "src/core2/levelcollectible.c",
 "flags": 8
 }
@@ -14349,6 +14868,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 1.4,
 "file": "src/core2/levelcollectible.c",
 "flags": 8
 }
@@ -14391,6 +14911,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 1.4,
 "file": "src/core2/levelcollectible.c",
 "flags": 8
 }
@@ -14408,6 +14929,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_43A40.c",
 "flags": 0
 }
@@ -14425,6 +14947,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_43A40.c",
 "flags": 0
 }
@@ -14442,6 +14965,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_43A40.c",
 "flags": 1049604
 }
@@ -14459,6 +14983,7 @@
 "draw": "func_80325340",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_43250.c",
 "flags": 0
 }
@@ -14476,6 +15001,7 @@
 "draw": "func_80325340",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_DA760.c",
 "flags": 0
 }
@@ -14493,6 +15019,7 @@
 "draw": "func_80325340",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_D2180.c",
 "flags": 128
 }
@@ -14510,6 +15037,7 @@
 "draw": "func_80325340",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_D2180.c",
 "flags": 128
 }
@@ -14527,6 +15055,7 @@
 "draw": "func_80325340",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_D2180.c",
 "flags": 128
 }
@@ -14544,6 +15073,7 @@
 "draw": "func_80325340",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_D2180.c",
 "flags": 128
 }
@@ -14561,6 +15091,7 @@
 "draw": "func_80325340",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_D2180.c",
 "flags": 128
 }
@@ -14578,6 +15109,7 @@
 "draw": "func_80325340",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_D2180.c",
 "flags": 128
 }
@@ -14595,6 +15127,7 @@
 "draw": "func_80325340",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_D2180.c",
 "flags": 129
 }
@@ -14612,6 +15145,7 @@
 "draw": "func_80325340",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_D2180.c",
 "flags": 129
 }
@@ -14629,6 +15163,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.8,
 "file": "src/core2/code_42CB0.c",
 "flags": 2097216
 }
@@ -14646,6 +15181,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.8,
 "file": "src/core2/code_42CB0.c",
 "flags": 2097216
 }
@@ -14663,6 +15199,7 @@
 "draw": "func_80325340",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_53A10.c",
 "flags": 0
 }
@@ -14680,6 +15217,7 @@
 "draw": "func_80325340",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/minigame.c",
 "flags": 128
 }
@@ -14697,6 +15235,7 @@
 "draw": "func_802CCA7C",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 1.0,
 "file": "src/core2/code_45310.c",
 "flags": 33556905
 }
@@ -14714,6 +15253,7 @@
 "draw": "func_80325340",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_581D0.c",
 "flags": 5281284
 }
@@ -14731,6 +15271,7 @@
 "draw": "func_80325340",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_54D50.c",
 "flags": 1024
 }
@@ -14748,6 +15289,7 @@
 "draw": "fxTouchSparkle_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.7,
 "file": "src/core2/code_41F30.c",
 "flags": 2097152
 }
@@ -14765,6 +15307,7 @@
 "draw": "func_80325340",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/code_DB010.c",
 "flags": 0
 }
@@ -14782,6 +15325,7 @@
 "draw": "fxTouchSparkle_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/fx/shoesparkle.c",
 "flags": 4
 }
@@ -14799,6 +15343,7 @@
 "draw": "fxTouchSparkle_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/fx/shoesparkle.c",
 "flags": 4
 }
@@ -14845,6 +15390,7 @@
 "draw": "actor_draw",
 "unk18": 2000,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/ch/termite.c",
 "flags": 33620225
 }
@@ -14862,6 +15408,7 @@
 "draw": "chflotsam_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 1.0,
 "file": "src/core2/ch/flotsam.c",
 "flags": 33622401
 }
@@ -14879,6 +15426,7 @@
 "draw": "func_80325340",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/ch/climbBase.c",
 "flags": 128
 }
@@ -14913,6 +15461,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 819,
+"shadow": 0.0,
 "file": "src/core2/ch/beehive.c",
 "flags": 33554696
 }
@@ -14930,6 +15479,7 @@
 "draw": "fxTouchSparkle_draw",
 "unk18": 2000,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/ch/mumbotoken.c",
 "flags": 64
 }
@@ -14972,6 +15522,7 @@
 "draw": "__chJigsawDance_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/ch/jigsawdance.c",
 "flags": 4
 }
@@ -14989,6 +15540,7 @@
 "draw": "chCollectible_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.7,
 "file": "src/core2/ch/collectible.c",
 "flags": 2097152
 }
@@ -15006,6 +15558,7 @@
 "draw": "chCollectible_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.5,
 "file": "src/core2/ch/collectible.c",
 "flags": 2097152
 }
@@ -15023,6 +15576,7 @@
 "draw": "chCollectible_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.5,
 "file": "src/core2/ch/collectible.c",
 "flags": 2097152
 }
@@ -15057,6 +15611,7 @@
 "draw": "chwadingboots_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/ch/wadingboots.c",
 "flags": 0
 }
@@ -15074,6 +15629,7 @@
 "draw": "func_80325340",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/ch/soundsource.c",
 "flags": 524420
 }
@@ -15104,6 +15660,7 @@
 "draw": "chOverlayNoController_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/ch/overlaynocontroller.c",
 "flags": 5277188
 }
@@ -15162,6 +15719,7 @@
 "draw": "actor_draw",
 "unk18": 1900,
 "drawDist": 0,
+"shadow": 0.8,
 "file": "src/core2/ch/crab.c",
 "flags": 50331937
 }
@@ -15220,6 +15778,7 @@
 "draw": "actor_draw",
 "unk18": 1900,
 "drawDist": 0,
+"shadow": 0.8,
 "file": "src/core2/ch/crab.c",
 "flags": 50331808
 }
@@ -15278,6 +15837,7 @@
 "draw": "actor_draw",
 "unk18": 1900,
 "drawDist": 0,
+"shadow": 0.8,
 "file": "src/core2/ch/crab.c",
 "flags": 50335777
 }
@@ -15295,6 +15855,7 @@
 "draw": "chClucker_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/ch/clucker.c",
 "flags": 41945120
 }
@@ -15312,6 +15873,7 @@
 "draw": "func_80325340",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/ch/explosionripple.c",
 "flags": 4
 }
@@ -15329,6 +15891,7 @@
 "draw": "func_80325340",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/ch/bubble.c",
 "flags": 4
 }
@@ -15391,6 +15954,7 @@
 "draw": "actor_draw",
 "unk18": 2500,
 "drawDist": 0,
+"shadow": 1.0,
 "file": "src/core2/ch/mummum.c",
 "flags": 50397481
 }
@@ -15437,6 +16001,7 @@
 "draw": "actor_draw",
 "unk18": 6500,
 "drawDist": 0,
+"shadow": 0.9,
 "file": "src/core2/ch/ghost.c",
 "flags": 135593
 }
@@ -15483,6 +16048,7 @@
 "draw": "actor_draw",
 "unk18": 6500,
 "drawDist": 0,
+"shadow": 0.9,
 "file": "src/core2/ch/ghost.c",
 "flags": 659881
 }
@@ -15500,6 +16066,7 @@
 "draw": "chBeeSwarm_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 1.0,
 "file": "src/core2/ch/beeswarm.c",
 "flags": 131073
 }
@@ -15558,6 +16125,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/ch/jinjo.c",
 "flags": 320
 }
@@ -15616,6 +16184,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/ch/jinjo.c",
 "flags": 320
 }
@@ -15674,6 +16243,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/ch/jinjo.c",
 "flags": 320
 }
@@ -15732,6 +16302,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/ch/jinjo.c",
 "flags": 320
 }
@@ -15790,6 +16361,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/ch/jinjo.c",
 "flags": 320
 }
@@ -15807,6 +16379,7 @@
 "draw": "chBadShad_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/ch/badShad.c",
 "flags": 4
 }
@@ -15837,6 +16410,7 @@
 "draw": "chjiggy_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.9,
 "file": "src/core2/ch/jiggy.c",
 "flags": 2097344
 }
@@ -15871,6 +16445,7 @@
 "draw": "chSnowman_draw",
 "unk18": 0,
 "drawDist": 409,
+"shadow": 0.0,
 "file": "src/core2/ch/snowman.c",
 "flags": 33555552
 }
@@ -15888,6 +16463,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/ch/clankerwhipcrack.c",
 "flags": 8390824
 }
@@ -15905,6 +16481,7 @@
 "draw": "chSnowball_draw",
 "unk18": 0,
 "drawDist": 2048,
+"shadow": 0.8,
 "file": "src/core2/ch/snowball.c",
 "flags": 1048644
 }
@@ -15922,6 +16499,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/ch/betavent.c",
 "flags": 2176
 }
@@ -15939,6 +16517,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/ch/betavent.c",
 "flags": 2176
 }
@@ -15956,6 +16535,7 @@
 "draw": "chGrilleChompa_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/ch/grillechompa.c",
 "flags": 41945440
 }
@@ -16018,6 +16598,7 @@
 "draw": "actor_draw",
 "unk18": 2500,
 "drawDist": 0,
+"shadow": 1.0,
 "file": "src/core2/ch/skeleton.c",
 "flags": 50397473
 }
@@ -16068,6 +16649,7 @@
 "draw": "chgravestone_draw",
 "unk18": 3500,
 "drawDist": 0,
+"shadow": 1.2,
 "file": "src/core2/ch/gravestone.c",
 "flags": 33619969
 }
@@ -16118,6 +16700,7 @@
 "draw": "chgravestone_draw",
 "unk18": 14000,
 "drawDist": 0,
+"shadow": 3.2,
 "file": "src/core2/ch/gravestone.c",
 "flags": 33620993
 }
@@ -16168,6 +16751,7 @@
 "draw": "actor_draw",
 "unk18": 3000,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/ch/chumpfish.c",
 "flags": 33554753
 }
@@ -16206,6 +16790,7 @@
 "draw": "gameSelect_zoomboxDraw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/ch/gameSelect.c",
 "flags": 132224
 }
@@ -16244,6 +16829,7 @@
 "draw": "gameSelect_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/ch/gameSelect.c",
 "flags": 132224
 }
@@ -16282,6 +16868,7 @@
 "draw": "gameSelect_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/ch/gameSelect.c",
 "flags": 132224
 }
@@ -16299,6 +16886,7 @@
 "draw": "func_80325340",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/ch/piranhaWaterParticles.c",
 "flags": 4
 }
@@ -16316,6 +16904,7 @@
 "draw": "func_802DC7E0",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/ch/overlaycopyright.c",
 "flags": 5277188
 }
@@ -16346,6 +16935,7 @@
 "draw": "chOverlayPressStart_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/ch/overlaypressstart.c",
 "flags": 5277188
 }
@@ -16404,6 +16994,7 @@
 "draw": "chMumbo_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/ch/mumbo.c",
 "flags": 386
 }
@@ -16421,6 +17012,7 @@
 "draw": "func_80325340",
 "unk18": 5000,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/ch/drips.c",
 "flags": 1024
 }
@@ -16438,6 +17030,7 @@
 "draw": "fxTouchSparkle_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.6,
 "file": "src/core2/ch/musicnote.c",
 "flags": 2097152
 }
@@ -16484,6 +17077,7 @@
 "draw": "actor_draw",
 "unk18": 2500,
 "drawDist": 819,
+"shadow": 0.0,
 "file": "src/core2/ch/shrapnel.c",
 "flags": 33554689
 }
@@ -16526,6 +17120,7 @@
 "draw": "chBottlesBonus_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/ch/bottlesbonus.c",
 "flags": 5281284
 }
@@ -16543,6 +17138,7 @@
 "draw": "chScarabBeetle_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 1.0,
 "file": "src/core2/ch/scarabbeetle.c",
 "flags": 33556865
 }
@@ -16585,6 +17181,7 @@
 "draw": "chicecube_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/ch/icecube.c",
 "flags": 33685825
 }
@@ -16627,6 +17224,7 @@
 "draw": "chicecube_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/ch/icecube.c",
 "flags": 33685825
 }
@@ -16644,6 +17242,7 @@
 "draw": "actor_draw",
 "unk18": 4500,
 "drawDist": 0,
+"shadow": 1.0,
 "file": "src/core2/ch/snowmanhat.c",
 "flags": 4
 }
@@ -16661,6 +17260,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/ch/firefx.c",
 "flags": 0
 }
@@ -16678,6 +17278,7 @@
 "draw": "func_80325340",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/ch/code_468E0.c",
 "flags": 0
 }
@@ -16695,6 +17296,7 @@
 "draw": "func_80325340",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/ch/code_468E0.c",
 "flags": 0
 }
@@ -16729,6 +17331,7 @@
 "draw": "func_802DA560",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/ch/molehill.c",
 "flags": 68
 }
@@ -16771,6 +17374,7 @@
 "draw": "func_802D94B4",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/ch/mole.c",
 "flags": 384
 }
@@ -16788,6 +17392,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/ch/whipcrack.c",
 "flags": 41945256
 }
@@ -16822,6 +17427,7 @@
 "draw": "chtrainers_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/ch/trainers.c",
 "flags": 0
 }
@@ -16876,6 +17482,7 @@
 "draw": "actor_draw",
 "unk18": 2500,
 "drawDist": 0,
+"shadow": 0.9,
 "file": "src/core2/ch/bat.c",
 "flags": 35651617
 }
@@ -16934,6 +17541,7 @@
 "draw": "func_80325340",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/ch/bottlesbonuscursor.c",
 "flags": 5277252
 }
@@ -16992,6 +17600,7 @@
 "draw": "actor_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/ch/snacker.c",
 "flags": 65540
 }
@@ -17074,6 +17683,7 @@
 "draw": "chbull_draw",
 "unk18": 3200,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/ch/bigbutt.c",
 "flags": 33620227
 }
@@ -17156,6 +17766,7 @@
 "draw": "chbull_draw",
 "unk18": 3200,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/ch/bigbutt.c",
 "flags": 259
 }
@@ -17202,6 +17813,7 @@
 "draw": "chgloop_draw",
 "unk18": 1900,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/ch/gloop.c",
 "flags": 138
 }
@@ -17240,6 +17852,7 @@
 "draw": "chMumbosHandWithPicture_draw",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/ch/mumboshandwithpicture.c",
 "flags": 5277188
 }
@@ -17302,6 +17915,7 @@
 "draw": "actor_draw",
 "unk18": 2500,
 "drawDist": 0,
+"shadow": 1.0,
 "file": "src/core2/ch/seamangrublin.c",
 "flags": 33620257
 }
@@ -17319,6 +17933,7 @@
 "draw": "func_802DC320",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/gc/theendsign.c",
 "flags": 5277188
 }
@@ -17336,6 +17951,7 @@
 "draw": "func_802DC7E0",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/gc/banjokazooiesign.c",
 "flags": 5277188
 }
@@ -17353,6 +17969,7 @@
 "draw": "func_802DC320",
 "unk18": 0,
 "drawDist": 0,
+"shadow": 0.0,
 "file": "src/core2/gc/gameoversign.c",
 "flags": 5277188
 }
