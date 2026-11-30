@@ -270,6 +270,7 @@ class Player {
     if (this.stateTimer5 > 0) this.stateTimer5 = ml_max_f(0, fsub(this.stateTimer5, this.dt)); if (this.stateTimer6 > 0) this.stateTimer6 = ml_max_f(0, fsub(this.stateTimer6, this.dt));
     this.readInput(inp);
     if (this.diveCd !== 0) this.diveCd = ml_max_f(fsub(this.diveCd, this.dt), 0); // bainput_update
+    if (this.fxPre) this.fxPre();   // engine/bkmove_fx.js: footsteps / dust (their random numbers)
     const u = this.UPDATE[this.state]; if (u) { this._wt = WATER_TO[this.state] || null; u.call(this); this._wt = null; }
     const tgt = this.physics();
     this.canJumpOut = false; // D_8037C27E

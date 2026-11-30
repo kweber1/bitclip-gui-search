@@ -27,6 +27,12 @@ for f, t in src.items():
         for a in re.finditer(r'\{\s*([\w]+)\s*,\s*([-\d.e]+f?|NULL)\s*\}', m.group(2)):   # {NULL, NULL} entries count too (state 0)
             nm = a.group(1); v = a.group(2).rstrip('f'); L.append([int(nm, 0) if re.match(r'^(0x[\da-fA-F]+|\d+)$', nm) else E.get(nm, 0), 0.0 if v == 'NULL' else float(v)])
         anims[m.group(1)] = L
+def num(x):   # ActorInfo.unk18 / draw_distance (0 = the default; code_A5BC0.c __marker_draw: draw_distance / 0x400)
+    x = x.strip().rstrip('f')
+    try: return int(x, 0)
+    except Exception:
+        try: return int(float(x))
+        except Exception: return E.get(x, 0)
 tab = {}
 for f, t in src.items():
     for m in re.finditer(r'ActorInfo\s+(\w+)\s*=\s*\{(.*?)\};', t, re.S):
@@ -44,7 +50,7 @@ for f, t in src.items():
         if mk is None:
             try: mk = int(p[0], 0)
             except Exception: mk = None
-        tab.setdefault(str(aid), []).append(dict(info=m.group(1), actor=p[1], marker=mk, model=mdl, startAnim=p[3], anims=anims.get(p[4].lstrip('&'), []), update=p[5], update2=p[6], draw=p[7], file=os.path.relpath(f, D)))
+        tab.setdefault(str(aid), []).append(dict(info=m.group(1), actor=p[1], marker=mk, model=mdl, startAnim=p[3], anims=anims.get(p[4].lstrip('&'), []), update=p[5], update2=p[6], draw=p[7], unk18=num(p[8]), drawDist=num(p[9]), file=os.path.relpath(f, D)))
 HERE = os.path.dirname(os.path.abspath(__file__))
 # spawn flags (spawnableActorList_add(&info, spawn, ACTOR_FLAG_x | ...)); ACTOR_FLAG_UNKNOWN_5 (0x20) = its marker keeps bone matrices
 # (code_9E370.c: marker->unk20), which makes its hitboxes follow its animation (code_A5BC0.c func_80330974)

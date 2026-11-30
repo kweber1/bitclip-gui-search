@@ -8,7 +8,7 @@
 //   Rubee's egg pot (0x11D, src/GV/ch/eggpot.c): goes round its path at 100 (+ 40 per egg in it; none here), not solid.
 (function (root) {
 const F = Math.fround;
-const { PathMover } = typeof require !== 'undefined' ? require('./pathmover.js') : root;
+const { PathMover } = typeof require !== 'undefined' ? require('./pathmover.js') : root; const { Subaddie } = typeof require !== 'undefined' ? require('./subaddie.js') : root;
 class Gloop extends PathMover {
   constructor(a, env) { super(a, env); this.name = 'gloop'; this.collidable = false; this.vinit = false; }
   update() { if (this.dead) return; if (!this.vinit) this.vinit = true; this.stepPath();
@@ -34,7 +34,7 @@ class BlinkPlatform extends PathMover {
       for (let k = 0; k < 3; k++) this.pos[k] = F(this.pos[k] + F(F(F(L.u3C[k] + L.u24[k]) + L.u18[k])));
       L.u0[2] = F(L.u0[2] + F((L.uC[2] - L.u0[2]) * 0.075)); L.u0[0] = F(L.u0[0] + F((L.uC[0] - L.u0[0]) * 0.075)); L.u24[1] = F(L.u24[1] + F((L.u30[1] - L.u24[1]) * 0.2));
       const r = [F(F(L.u48[0] + this.w[0]) + L.u0[0]), F(F(L.u48[1] + this.w[1]) + L.u0[1]), F(F(L.u48[2] + this.w[2]) + L.u0[2])]; this.pitch = F(this.pitch + r[0]); this.yaw = F(this.yaw + r[1]); this.roll = F((this.roll || 0) + r[2]); }
-    else this.pitch = 0;
+    else { this.pitch = 0; if (this.shadow) { const y = this.floorAt(this.pos); this.shadow.pos = [this.pos[0], F(y + 60.0), this.pos[2]]; this.shadow.yaw = this.yaw; } }   // the shadow under the carpet (magiccarpet2.c: mapModel_getFloorY + 60; its random retries when the line misses)
     this.hidden = this.leaf ? !(this.shown && this.alpha > 0x80) : !this.shown; this.placeProp(); this.animStep(); }
   fromGame(g) { PathMover.prototype.fromGame.call(this, g); this.vinit = !!g.volatileInit || !!g.initialized; this.cnt = F(g.vel[0]); if (g.alpha != null) this.alpha = g.alpha; this.roll = F(g.roll || 0);
     if (this.leaf) { const b = Buffer.from(g.local, 'hex'); const v = o => [F(b.readFloatBE(o)), F(b.readFloatBE(o + 4)), F(b.readFloatBE(o + 8))]; const L = this.L;
@@ -42,11 +42,19 @@ class BlinkPlatform extends PathMover {
     this.shown = this.state === 3 ? 0 : 1; }
 }
 BlinkPlatform.MOVING_SOLID = true;
+// the magic carpet's shadow (src/GV/magiccarpetshadow.c, actor 0x122): the carpet places it; it is an actor of its own in the actor array
+// (its marker changes cube in its own turn of the update loop: engine/actors/mapactors.js moveCube)
+class CarpetShadow extends Subaddie {
+  constructor(a, env) { super(a, env); this.name = 'carpet shadow'; this.collidable = false; }
+  update() { }
+}
+Object.defineProperty(CarpetShadow.prototype, 'hurtsPlayer', { get() { return false; } });
 class EggPot extends PathMover {
   constructor(a, env) { super(a, env); this.name = "rubee's egg pot"; this.solid = false; this.collidable = false; }
   update() { if (this.dead) return; this.speed = F(100 + 40 * (this.env.eggPot | 0)); this.stepPath(); this.animStep(); }
 }
 for (const K of [Gloop, BlinkPlatform, EggPot]) Object.defineProperty(K.prototype, 'hurtsPlayer', { get() { return false; } });   // touching them does not hurt Banjo
+const SHADOW = { CarpetShadow };
 const PATH_CLASSES = { 0xE6: Gloop, 0x123: BlinkPlatform, 0xF1: BlinkPlatform, 0x11D: EggPot };
-if (typeof module !== 'undefined' && module.exports) module.exports = { Gloop, BlinkPlatform, EggPot, PATH_CLASSES }; else Object.assign(root, { Gloop, BlinkPlatform, EggPot });
+if (typeof module !== 'undefined' && module.exports) module.exports = { Gloop, BlinkPlatform, EggPot, PATH_CLASSES, CarpetShadow }; else Object.assign(root, { Gloop, BlinkPlatform, EggPot });
 })(typeof self !== 'undefined' ? self : this);

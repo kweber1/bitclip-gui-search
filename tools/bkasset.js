@@ -109,7 +109,7 @@ function setup(map) { const b = asset(0x71C + map); if (!b) return null; let p =
           if (f & 2) list.push({ kind: 'model', model: (q.readUInt16BE(0) >> 4) + 0x2D1, yaw: q[2] * 2, roll: q[3] * 2, pos, scale: q[10] / 100, cube: [x, y, z] });
           else { const w = q.readUInt32BE(0), h = q.readUInt16BE(10); list.push({ kind: 'sprite', sprite: (w >>> 20) + 0x572, scale: ((w >>> 2) & 0xFF) / 100, mirror: (w >>> 1) & 1, rgb: [(w >>> 16) & 7, (w >>> 13) & 7, (w >>> 10) & 7], pos, frame: h >>> 11, phase: (h >>> 6) & 31, cube: [x, y, z] }); } }
           props += c2; } } } } }
-  return { nodes, props, list }; }
+  return { nodes, props, list, from, to }; }
 // BKSprite (structs.h, sprite.c sprite_getFramePtr, code_AEDA0.c): header 0x10 (frameCnt, type, -, -, world w, world h, anim bits), frame offsets,
 // frames of 0x14 bytes (origin x, origin y, w, h, chunk count), a CI palette 8-aligned after it, chunks (x, y, w, h, pixels 8-aligned).
 // Placed like func_80344138 + code_AEDA0: the frame origin at the position, w x h pixels spread over the header's world w x h, facing the camera.

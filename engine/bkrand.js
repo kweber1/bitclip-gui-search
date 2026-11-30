@@ -11,7 +11,7 @@ class Rand {
   static seeded(n) { const r = new Rand(); for (let i = 0; i < n; i++) r.f(); r.calls = 0; return r; }
   state() { return [this.e0, this.e4, this.e8]; }
   clone() { const r = new Rand([this.e0, this.e4, this.e8]); r.calls = this.calls; return r; }
-  f() { this.calls++; let out;
+  f() { this.calls++; if (this.log) this.log.push(this.tag || '?'); let out;   // log / tag: who drew it (check/actors_check.js RNG_PROF)
     if (this.e4 & 3) { const e8 = this.e8; this.e8 = (this.e8 + 1) | 0; this.e4 = (e8 + (this.e4 >> 2) + (this.e0 >> 6)) | 0; out = (((this.e0 + this.e4) | 0) % 0x2710) / 10000.0; }
     else { this.e0 = (Math.imul(this.e0, 0xCDD) / 100) | 0;   /* s32 multiply (wraps), then signed divide towards zero */
       this.e4 = (this.e4 + (this.e0 >> 8) + (this.e8 >> 13)) | 0; this.e8 = Math.imul(this.e8, this.e4 & 0x30f1); this.e8 = (this.e8 ^ 0x3fffffff) >> 2; this.e8 &= 0x7fffff;
@@ -19,7 +19,8 @@ class Rand {
     return F(out); }
   f2(min, max) { min = F(min); max = F(max); return F(min + F(this.f() * F(max - min))); }
   i2(min, max) { return Math.trunc(F(min + F(this.f() * F(max - min)))); }
-  shuffle() { const start = Math.trunc(F(this.f() * 3.0)); for (let i = 2 + start; i !== 0; i--) this.f(); }
+  shuffle() { const t = this.tag; this.tag = 'shuffle'; this._shuffle(); this.tag = t; }
+  _shuffle() { const start = Math.trunc(F(this.f() * 3.0)); for (let i = 2 + start; i !== 0; i--) this.f(); }
 }
 const api = { Rand, ADDR: { PAL: 0x386AC0, NTSC: 0x3860E0 } };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.BKRAND = api;

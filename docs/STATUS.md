@@ -170,6 +170,29 @@ Thrown things (snowballs, oranges) and Snacker are children of the actor that ma
 particles and by actors that are not simulated (and by things only drawn on screen) are not counted, so random decisions do not
 follow the game's draws (see below); actors that need the camera or "on screen" take it as true; texts and cutscenes do not run.
 
+### Fifth round (2026-11-30): the game's random numbers one for one
+Every update the game draws random numbers for more than the enemies' decisions; the simulator now draws the same ones in the same order,
+so the enemies' random choices follow the game's own numbers. Added:
+- `game_update`'s `rand_shuffle` (3 to 5 numbers) at the start of every update, `joy_update` (one, in Banjo's update after the actors).
+- `engine/bkview.js`: what gets drawn. The camera's frustum planes (`viewport_update`), the 1000-unit cubes in the game's draw order
+  (`func_80302C94`), each cube's actors farthest first, `__marker_draw` (draw distance 3700, or 30000 for global / flag-9 actors,
+  `ActorInfo.draw_distance`), `modelRender_draw`'s distance and frustum-sphere tests, the actors' own draw functions that skip a state.
+  Every drawn actor spawned with ACTOR_FLAG_UNKNOWN_8 blinks (`func_803255FC`: one random number in state 0). The camera comes from
+  `world.actors.view = { pos, rot }` (the check takes the game's; the page's camera simulation can give its own).
+- Actors in cubes (`engine/actors/mapactors.js`): each actor's cube and place in its cube's list (from the savestate); moving to another
+  cube after its update draws one number (`func_8032F21C`). The savestate's actors that blink but are not simulated stand still and blink.
+- Banjo's own (`engine/bkmove_fx.js`, `engine/bkfx.js`): footstep sounds at the walk / trot / claw animation times (a random volume
+  when the floor has a sound type), landing sounds, the dust puffs (walk start from standing, the skid) as common particles with
+  their marker, their colour and turn numbers, their rise and their cube changes; queued and drawn after `joy_update` as in the game.
+- Gobi at his rock (`gobi.js`: random 2-10 s waits), the magic carpets' shadows (placed on the floor under the carpet by its update,
+  with `mapModel_getFloorY`'s random retries; their own cube changes).
+BizHawk (`check/bk_drawprof.lua` logs every number's caller, the camera of each draw, each blink and each new prop; `check/rngprof_names.js`
+names the callers; `DRAW_PROF=` / `RNG_PROF=` / `DRAW_TRACE=` in `check/actors_check.js`): Gobi's Valley, Banjo walking and turning
+the camera for 600 frames (`check/inputs/walkcam.txt`), without resetting the generator: game 2474 numbers, simulator 2474, the
+generator's state equal after 299 of the 300 updates (the other is a draw that the game finished one frame late), every enemy matched
+300/300. Not yet: splash particles, particle emitters, the wonderwing sparkles, Mumbo tokens' and honeycombs' sparkles (Clanker's
+Cavern), Buzzbomb / Flibbit / Croctus differences in Bubblegloop Swamp.
+
 ### Fourth round (2026-11-30): the final fight against BizHawk
 Logs from `e90-1.State` (tower top, PAL): Banjo idle for 3000 frames (`work/act-e90L.txt`), and Banjo firing eggs at Gruntilda
 (`check/inputs/fight-eggs.txt`: Z held, C-Up every 10 frames, 3000 frames). `check/bk_actors.lua` now also logs the egg count and Banjo's
