@@ -72,6 +72,27 @@ class ZubbaFight extends Subaddie {
   restore(s) { const c = s.children, q = s.queue, z = s.zubba; super.restore(Object.assign({}, s, { children: undefined, queue: undefined, zubba: undefined })); this.queue = JSON.parse(q || '[]'); this.env.zubba = Object.assign({}, z);
     this.children = (c || []).map(x => { const k = new Zubba(x.pos, this.env); k.restore(x); k.mdl = this.childMdl || null; return k; }); }
 }
+// the docile Zubbas of the spring and autumn hives (0x29C, src/CCW/code_14B0.c chZubbaDocile_update): each flies toward a random point
+// (x -500..500, y 400..900, z -400..700; up to 10 tries for one more than 800 away) with an acceleration of 2 x (8 x within 500) its top
+// speed randf2(500, 1000), turning toward it (140 x side angle a second), and picks a new point within 100 of it. Harmless (no touch).
+class ZubbaDocile extends Subaddie {
+  constructor(a, env) { super(Object.assign({}, a, { anims: [] }), env); this.name = 'zubba (docile)'; this.vinit = false; this.sk = new Skel(); this.tgt = [0, 0, 0]; this.v = [0, 0, 0]; this.top = 500; this.collidable = false; this.anim = { id: 0x16F, t: 0, dur: 0.65, stopped: false }; }
+  ow() { } die() { } onTouchPlayer() { }
+  pick() { if (this.sk.id !== 0x16F) this.sk.set(0x16F, 0.1, 0.65);
+    for (let i = 0; i < 10; i++) { this.tgt = [F(this.rand.f2(-500, 500)), F(this.rand.f2(400, 900)), F(this.rand.f2(-400, 700))]; if (dist(this.pos, this.tgt) > 800) break; }
+    this.top = F(this.rand.f2(500, 1000)); this.state = 1; }
+  update() { const dt = this.env.dt; const fin = () => { this.sk.update(dt); this.anim = { id: this.sk.id, t: this.sk.p, dur: this.sk.dur, stopped: false }; };
+    if (!this.vinit) { this.vinit = true; this.v = [0, 0, 0]; this.pick(); return fin(); }
+    const d = [F(this.tgt[0] - this.pos[0]), F(this.tgt[1] - this.pos[1]), F(this.tgt[2] - this.pos[2])]; const L = dist(this.pos, this.tgt) < 500 ? F(this.top * 8) : F(this.top * 2);
+    { const m = dist(d, [0, 0, 0]); if (m !== 0) { const k = F(L / m); for (let i = 0; i < 3; i++) d[i] = F(d[i] * k); } }
+    for (let i = 0; i < 3; i++) this.pos[i] = F(this.pos[i] + F(F(this.v[i] * dt) + F(F(d[i] * dt) * dt)));
+    for (let i = 0; i < 3; i++) this.v[i] = F(this.v[i] + F(d[i] * dt));
+    { const m = dist(this.v, [0, 0, 0]); if (this.top < m) { const k = F(this.top / m); for (let i = 0; i < 3; i++) this.v[i] = F(this.v[i] * k); } }
+    const [, , side] = Subaddie.sideAngle(this.pos, F(this.yaw - 90), this.tgt); this.yaw = F(this.yaw + F(F(140 * side) * dt));
+    if (dist(this.pos, this.tgt) < 100) this.pick(); fin(); }
+  save() { const s = super.save(); s.sk = this.sk.save(); return s; }
+  restore(s) { const k = s.sk; super.restore(Object.assign({}, s, { sk: undefined })); this.sk = new Skel(); this.sk.restore(k); }
+}
 ZubbaFight.CHILD_MODEL = 0x446;
-if (typeof module !== 'undefined' && module.exports) module.exports = { Zubba, ZubbaFight }; else { root.Zubba = Zubba; root.ZubbaFight = ZubbaFight; }
+if (typeof module !== 'undefined' && module.exports) module.exports = { Zubba, ZubbaFight, ZubbaDocile }; else { root.Zubba = Zubba; root.ZubbaFight = ZubbaFight; root.ZubbaDocile = ZubbaDocile; }
 })(typeof self !== 'undefined' ? self : this);
