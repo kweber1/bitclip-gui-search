@@ -90,6 +90,9 @@ Route searches (`pathjob.js`, any room) run the room's actors every update from 
 | Loggo, Motzhand, fire, drips | `mmmprops.js`, `fx.js` | idle animations and their random draws; fire hurts on touch |
 | Nipper | `nipper.js` | attacks Banjo in front of him, vulnerable between attacks (120 / 80 / 40 updates), three hits |
 | Grabba | `grabba.js` | rises when Banjo is 1380-1560 away, hides after Banjo is near for a while |
+| Chimpy | `chimpy.js` | idle, 2 % jump roll, noise rolls within 700 of Banjo (the orange hand-in is not simulated) |
+| Honeycombs (empty and full) | `honeycomb.js` | turn 200 degrees a second, 4 sparkle rolls every update (exact in BizHawk) |
+| Blubber | `blubber.js` | walks at 4 after his first cry, turns away when blocked, 0.7 % cry roll, 78 % walk-again roll (no gold bullions) |
 Setup props (2026-11-30): the 3D viewer draws every prop in the room's setup file, from your ROM. Model props (trees, fences, signs) are
 drawn like `propModelList_drawModel` (yaw, roll, scale). Sprite props (notes, eggs, feathers, grass, flowers) are decoded from the game's
 BKSprite format (CI4, CI8, I8, IA8, RGBA16, RGBA32; `tools/bkasset.js` `sprite()`) and drawn like `propModelList_drawSprite`: a quad facing
@@ -110,6 +113,9 @@ Now simulated for their random numbers: Chimpy (`chimpy.js`, his 2 % jump roll a
 honeycombs (`honeycomb.js`, 4 sparkle rolls every update; both empty honeycombs match all 200 updates, turning included). With them the
 gap is 3 to 8 numbers an update: jiggy sparkles (4 rolls per jiggy, only when it was drawn the frame before) and sparkle particles.
 
+
+Fixed 2026-11-30: `research/actors/make_table.py` dropped `{NULL, NULL}` rows of animation lists, so Clam, Nipper, the Lockups,
+Blubber, Leaky and the Salad vegetables had their animations one state off; the table is rebuilt.
 
 Not ported yet: Boss Boom Box (RBB), the yellow Flibbit (frog minigame), Zubbas, Gnawty, Mr. Vile, Tiptup's choir, Bottles' moles, the
 final fight, and anything that follows a spline path (actor_update_func_80326224 with a path, e.g. Gloop): those stand still.

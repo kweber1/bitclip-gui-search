@@ -24,8 +24,8 @@ anims = {}
 for f, t in src.items():
     for m in re.finditer(r'ActorAnimationInfo\s+(\w+)\s*\[\s*\w*\s*\]\s*=\s*\{(.*?)\};', t, re.S):
         L = []
-        for a in re.finditer(r'\{\s*([\w]+)\s*,\s*([-\d.e]+)f?\s*\}', m.group(2)):
-            nm = a.group(1); L.append([int(nm, 0) if re.match(r'^(0x[\da-fA-F]+|\d+)$', nm) else E.get(nm, 0), float(a.group(2))])
+        for a in re.finditer(r'\{\s*([\w]+)\s*,\s*([-\d.e]+f?|NULL)\s*\}', m.group(2)):   # {NULL, NULL} entries count too (state 0)
+            nm = a.group(1); v = a.group(2).rstrip('f'); L.append([int(nm, 0) if re.match(r'^(0x[\da-fA-F]+|\d+)$', nm) else E.get(nm, 0), 0.0 if v == 'NULL' else float(v)])
         anims[m.group(1)] = L
 tab = {}
 for f, t in src.items():
