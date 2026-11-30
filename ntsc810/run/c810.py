@@ -20,7 +20,7 @@ elif cmd == 'scan':
     print('scan done', [p.returncode for p in P])
 elif cmd in ('node', 'exe'):
     n = int(sys.argv[2]); tag = os.environ.get('C810TAG', 'run'); P = []
-    cfg = json.load(open(r'E:\banjo\bkuni\config.json')); node = cfg.get('node') or 'node'
+    cfg = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'config.json'))); node = cfg.get('node') or 'node'
     for k in range(n):
         lg = open(os.path.join(W, 'log-%s-%d.txt' % (tag, k)), 'w')
         args = [a.replace('{k}', str(k)) for a in sys.argv[3:]]

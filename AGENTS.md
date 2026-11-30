@@ -68,10 +68,13 @@ Walking, jumps, rolls, claw, barge, trot, backflip, beak buster; swimming on the
 - Quick self-checks that need no emulator: `node examples/wallslide450.js`, and a Pathing job with `"nav": true` (see `examples/jobs/`). Example jobs have `<your rom>.z64` and `<your savestate>.State` where your own files go.
 
 ## The page
-`python start_page.py` serves `page/gui.html`. Jobs are queued and run one at a time by `page/guijob.py`. Outputs go to `work/`.
-- 640 tab: PAL only. Start files for the tested ledge moves ship in `wss640/sim/pal/start/`; the list of moves is in `wss640/moves/`. A search runs the stop simulator, then `wss640/gpu/swim76_pal.exe`, then the ranking. A brand-new move list needs one BizHawk run and your own lip savestate (the error message says where to put it). The "BizHawk check" button of this tab is not ported.
-- 810 tab: PAL only, runs `research/pal810/s35/s37wm.exe`.
-- NTSC water switch skip is command line only (`wss640/wss.py`).
+`python start_page.py` serves `page/gui.html`. Jobs are queued and run one at a time by `page/guijob.py`. Outputs go to `work/`. The switch at the top left (PAL / NTSC 1.0) sets the game version for every tab.
+- **Route search** (any room): start from a savestate or a typed position, target, allowed moves; goal "stand on it" or "end with a clip move there".
+- **Clip spots** (any room): the published clip data; a spot can be sent to Route search as the target.
+- **My starts and targets**: the user's own saved starts and targets (`work/gui/library.json`), usable in Route search.
+- **Water launch, 640 room** (built-in, PAL): the two red-eye spots ship with start files; **"Add your own spot"** takes any PAL savestate standing on the ledge (`work/gui/spots.json`, ids `u1`, `u2`, ...). A new spot or a new move list is played once in BizHawk to make the simulator's start, so it needs BizHawk, the ROM and `bizhawk_config` in `config.json`. NTSC is command line only (`wss640/wss.py`).
+- **810 door clip routes** (built-in): PAL runs `research/pal810/s35/s37wm.exe` (PopA, PopB or a custom start). NTSC runs the `ntsc810` route search from any start near the door (job type `clip810n`: `startdoor.js`, `firstmove.js`, `startscam.js`, then `c810startx.py`).
+- To add another built-in search: a job type in `check_spec` and `title` (`gpugui.py`), a function in `guijob.py`, a section and a nav button in `gui.html`.
 
 ## Version differences that matter
 - Most NTSC RAM addresses used here are the PAL ones minus `0x9D0` (for example player position PAL `0x37CF70`, NTSC `0x37C5A0`); a few differ. `addr.lua` has the table, `tools/` the finders.

@@ -29,7 +29,7 @@ Game-derived files kept here so the searches run without extra steps: `wss640/gp
 | **Clips** | a room | the published clip data for that room (hold / clip spots, punch-cancel spots, totals) |
 | **Checker** | a savestate and an input list (or a route from Pathing) | the emulator plays it; every game update is compared with the simulator bit for bit (Banjo, camera, floor height) |
 
-The page puts this behind buttons at `http://127.0.0.1:8640`. Its tabs: **Pathing**, **Clips**, the **640** water switch skip search (PAL; start, cameras, twirls, fast or full, results table) and the **810** clip route search (PAL). The two search tabs need the GPU programs built once: `python wss640/wss.py fetch`, `python wss640/wss.py build pal`, and `research/pal810/s35/build-s37wm.cmd`.
+The page puts this behind buttons at `http://127.0.0.1:8640`. A PAL / NTSC switch sets the version for every tab. Tabs: **Route search** and **Clip spots** for any room, **My starts and targets** (your own saved places), and two built-in searches: the **640 water launch** (PAL; built-in spots or your own spot from a savestate) and the **810 door clip routes** (PAL and NTSC). The two search tabs need the GPU programs built once: `python wss640/wss.py fetch`, `python wss640/wss.py build pal`, and `research/pal810/s35/build-s37wm.cmd`.
 
 ## Needs
 - Node.js 20 or newer (the engine and the searches).

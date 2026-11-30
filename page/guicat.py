@@ -30,7 +30,30 @@ else:
                 for f in os.listdir(src): shutil.copy(J(src, f), J(dst, f))
     try: _seed_moves()
     except OSError: pass
-SPOTS = ['134', '143']
+BUILTIN_SPOTS = ['134', '143']
+# Your own spots (640 room): work\gui\spots.json  { "u1": {"name": ..., "state": <PAL savestate, Banjo standing on the ledge before the Talon Trot>, "pos": [x,y,z], "facing": f} }
+def spots_load():
+    try: return json.load(open(J(GUI, 'spots.json'), encoding='utf-8'))
+    except Exception: return {}
+def spots_save(d):
+    os.makedirs(GUI, exist_ok=True); tmp = J(GUI, 'spots.json.tmp'); json.dump(d, open(tmp, 'w', encoding='utf-8'), indent=1); os.replace(tmp, J(GUI, 'spots.json'))
+def all_spots(): return BUILTIN_SPOTS + sorted(spots_load(), key=lambda k: int(k[1:]))
+class _Spots(list):   # C.SPOTS always reflects the file
+    def __iter__(self): return iter(all_spots())
+    def __contains__(self, x): return x in all_spots()
+SPOTS = _Spots()
+def spot_name(spot): return 'Spot ' + spot if spot in BUILTIN_SPOTS else (spots_load().get(spot, {}).get('name') or spot)
+def _conf():
+    try: return json.load(open(J(BKUNI, 'config.json'), encoding='utf-8'))
+    except Exception: return {}
+def spot_state(spot):
+    """The savestate a spot's searches start from (Banjo standing on the ledge, before the Talon Trot)."""
+    if spot in BUILTIN_SPOTS: return J(R0(spot), 'preledge.State')
+    return spots_load().get(spot, {}).get('state') or ''
+def spot_cfg(spot):
+    """A BizHawk config to copy for the emulator runs of this spot."""
+    f = J(R0(spot), 'cfg.json') if spot in BUILTIN_SPOTS else ''
+    return f if f and os.path.exists(f) else (_conf().get('bizhawk_config') or f)
 # short name, camera script (bk_cup_twdump / cupstops), hold R, words, number of presses
 GROUPS = [('nl', '', '0', 'No camera presses', 0), ('cl1', 'C Left:1', '0', 'C-Left ×1', 1), ('cr1', 'C Right:1', '0', 'C-Right ×1', 1),
           ('z1', 'C Down:1', '0', 'Zoom ×1', 1), ('z2', 'C Down:2', '0', 'Zoom ×2', 2), ('cl2', 'C Left:2', '0', 'C-Left ×2', 2), ('cr2', 'C Right:2', '0', 'C-Right ×2', 2),
@@ -75,12 +98,12 @@ def start_info(spot, combo, reg=None):
     """Where a start's files are. code = the tag after the spot in folder names (work\\wssim-<spot><code><camera>)."""
     code = known_code(combo); known = code is not None
     if known:
-        csv = {'134': 'cup134', '143': 'cup143m'}[spot] if combo == '' else 'cup' + spot + code.rstrip('-')
+        csv = {'134': 'cup134', '143': 'cup143m'}.get(spot, 'cup' + spot + 's') if combo == '' else 'cup' + spot + code.rstrip('-')
         wait1 = 1 if code.endswith('A-') else 0
     else:
         code = 'm' + combo.lower().replace('_', '') + '-'; csv = 'cupg' + spot + code.rstrip('-')
         wait1 = ((reg if reg is not None else reg_load()).get(spot, {}).get(combo, {}) or {}).get('wait1')
-    if combo == '': state = J(R0(spot), 'preledge.State')
+    if combo == '': state = spot_state(spot)
     elif combo in ('P', 'P_P'): state = J(CUP, 'punch-' + spot, 'punch%d.State' % (1 if combo == 'P' else 2))
     else: state = J(CUP, 'moves-' + spot, combo + '.State')
     return dict(spot=spot, combo=combo, code=code, tag=spot + code, csv=J(START, csv + '.csv'), csvname=csv, state=state, wait1=wait1, known=known)
@@ -88,7 +111,7 @@ def all_codes(reg=None):
     """code -> combo for every start we can name (for reading folder names back)."""
     reg = reg if reg is not None else reg_load(); out = {}
     C = ['', 'P', 'P_P', 'B', 'BH', 'FUL_P', 'GHUR'] + ['F' + d for d in ('UL', 'UR', 'DL', 'DR', 'D', 'L', 'R')]
-    for sp in SPOTS:
+    for sp in all_spots():
         for c in C + list(reg.get(sp, {})):
             out[start_info(sp, c, reg)['code']] = c
     out[''] = ''   # work\wscup-134<camera>: the first (BizHawk) search of the spot with no move

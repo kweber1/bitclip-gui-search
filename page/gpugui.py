@@ -25,7 +25,7 @@ def _node():   # node.exe: from the tool's config.json (python bksetup.py), else
 NODE = _node()
 
 # ------------------------------------------------------------------ results (rank-mp1/2/3.txt of every search folder)
-DIRRE = re.compile(r'^ws(sim|conf|cup|full)-(134|143)(.*)$')
+DIRRE = re.compile(r'^ws(sim|conf|cup|full)-(134|143|u\d+)(.*)$')
 ROWRE = re.compile(r'^(\d+)/25 rel (\S+) ([LRN])(\d+)(UL|UR|U) R(\d+)-(\d+) (\S+) (\S+) k(\d+) push \[([\d, ]+)\] W \[(.*?)\] vy (\d+)-(\d+)')
 GLONG = sorted(C.GNAME, key=len, reverse=True)
 def parse_dir(name, codes):
@@ -124,6 +124,8 @@ def catalog():
                     try: mv[t[0]] = dict(x=float(t[1]), y=float(t[2]), z=float(t[3]), facing=float(t[4]), state=t[5])
                     except ValueError: pass
         base = mv.get('FU') or mv.get('J') or {}
+        if not base and sp not in C.BUILTIN_SPOTS:   # your own spot: where the savestate stands (read when the spot was added)
+            u = C.spots_load().get(sp, {}); q = u.get('pos') or [0, 0, 0]; base = dict(x=q[0], y=q[1], z=q[2], facing=u.get('facing') or 0, state='1')
         order = ['', 'P', 'P_P', 'B', 'BH', 'FUL_P', 'GHUR', 'FUR', 'FR', 'FDR', 'FD', 'FDL', 'FL', 'FUL']; skip = {'FU', 'FU_P', 'FU_P_P'}
         if base: mv[''] = dict(base, state='1')
         combos = [c for c in order if c in mv] + sorted(c for c in mv if c not in order and c not in skip)
@@ -133,7 +135,7 @@ def catalog():
             L.append(dict(combo=c, words=C.combo_words(c), x=e['x'], y=e['y'], z=e['z'], facing=e['facing'], standing=e['state'] == '1', far=bool(base) and abs(e['x'] - base['x']) > 150,
                           groups=len(ng.get(k, ())), best=b[0], count=b[1], ready=os.path.exists(si['csv'])))
         spots[sp] = L
-    return dict(spots=spots, groups=[dict(id=g[0], words=g[3], presses=g[4]) for g in C.GROUPS], dirs=C.DIRS, windows=WIN, root=C.ROOT)
+    return dict(spots=spots, names={sp: C.spot_name(sp) for sp in C.SPOTS}, own=C.spots_load(), groups=[dict(id=g[0], words=g[3], presses=g[4]) for g in C.GROUPS], dirs=C.DIRS, windows=WIN, root=C.ROOT)
 
 
 # ------------------------------------------------------------------ 810 door clip routes (work\s35: s37 meet-in-the-middle search, PAL)
@@ -156,6 +158,71 @@ def results810(q):
             if not run or run == tag: rows.append(dict(run=tag, steps=int(m.group(1)), pre=m.group(2).strip('[] '), start=r.group(1), route=r.group(2), cx=float(r.group(3)), cz=float(r.group(4)), facing=float(r.group(5))))
         if n: runs.append(dict(tag=tag, n=n, when=mt))
     rows.sort(key=lambda r: (r['steps'], r['run'])); return dict(runs=sorted(runs, key=lambda r: -r['when']), total=len(rows), rows=rows[:400])
+N810 = J(BKUNI, 'ntsc810', 'scan')
+def results810n(q):
+    """NTSC 810 routes found from the page: ntsc810\\scan\\camf-gui<id>-b<N>.txt, lines starting CLIP are confirmed by the full simulator."""
+    runs = []; rows = []
+    try: fs = sorted(f for f in os.listdir(N810) if re.match(r'^camf-gui\d+-b\d+\.txt$', f))
+    except OSError: fs = []
+    for f in fs:
+        tag = f[5:-4]; n = 0
+        try: L = open(J(N810, f), encoding='utf-8', errors='replace').read().splitlines(); mt = os.path.getmtime(J(N810, f))
+        except OSError: continue
+        for l in L:
+            if not l.startswith('CLIP'): continue
+            t = l.split('\t'); n += 1; rows.append(dict(run=tag, cols=t[1:], moves=sum(len(c.split()) for c in t[1:3]) if len(t) > 2 else 0))
+        runs.append(dict(tag=tag, n=n, total=len(L), when=mt))
+    rows.sort(key=lambda r: (r['moves'], r['run'])); return dict(runs=sorted(runs, key=lambda r: -r['when']), total=len(rows), rows=rows[:400])
+LIBF = J(C.GUI, 'library.json')
+def lib_load():
+    try: d = json.load(open(LIBF, encoding='utf-8'))
+    except Exception: d = {}
+    d.setdefault('starts', []); d.setdefault('targets', []); return d
+def lib_save(d):
+    os.makedirs(C.GUI, exist_ok=True); tmp = LIBF + '.tmp'; json.dump(d, open(tmp, 'w', encoding='utf-8'), indent=1); os.replace(tmp, LIBF)
+def lib_put(body):
+    """Save one of your own starts or targets (same name = replace)."""
+    kind = body.get('kind'); it = body.get('item') or {}
+    if kind not in ('starts', 'targets'): raise ValueError('kind must be starts or targets')
+    name = str(it.get('name', '')).strip()[:60]
+    if not name: raise ValueError('give it a name')
+    num = lambda v: None if v in (None, '') else float(v)
+    try:
+        e = dict(name=name, version='NTSC' if it.get('version') == 'NTSC' else 'PAL', map=int(it['map']))
+        if kind == 'starts': e.update(state=str(it.get('state') or '').strip().strip('"'), rom=str(it.get('rom') or '').strip().strip('"'), pos=[num(v) for v in (it.get('pos') or [None] * 3)], yaw=num(it.get('yaw')), cam=num(it.get('cam')))
+        else: e.update(x=num(it.get('x')), y=num(it.get('y')), z=num(it.get('z')), goal='clip' if it.get('goal') == 'clip' else 'reach', note=str(it.get('note') or '')[:120])
+    except (KeyError, TypeError, ValueError): raise ValueError('room and numbers are needed')
+    with LOCK:
+        d = lib_load(); d[kind] = [x for x in d[kind] if x.get('name') != name] + [e]; lib_save(d)
+    return d
+def lib_del(body):
+    with LOCK:
+        d = lib_load(); k = body.get('kind')
+        if k in d: d[k] = [x for x in d[k] if x.get('name') != body.get('name')]; lib_save(d)
+    return d
+def spot_add(body):
+    """Your own spot for the water launch search: a PAL savestate with Banjo standing on the ledge (before the Talon Trot)."""
+    name = str(body.get('name', '')).strip()[:40]; st = str(body.get('state', '')).strip().strip('"')
+    if not name: raise ValueError('give the spot a name')
+    if not os.path.isfile(st): raise ValueError('savestate file not found: ' + st)
+    e = dict(name=name, state=st, added=time.strftime('%Y-%m-%d %H:%M'))
+    try:
+        rom = (C._conf().get('PAL') or {}).get('rom') or ''
+        if os.path.isfile(rom):
+            r = read_state(dict(state=st, rom=rom))
+            if r.get('map') not in (None, 0x76): raise ValueError('this savestate is in room 0x%X, not the 640 note door room (0x76)' % r['map'])
+            if r.get('pos'): e.update(pos=r['pos'], facing=r.get('yaw'))
+    except ValueError as x:
+        if 'not the 640' in str(x): raise
+    with LOCK:
+        d = C.spots_load(); n = 1
+        while 'u%d' % n in d: n += 1
+        d['u%d' % n] = e; C.spots_save(d); _scan['t'] = 0
+    return dict(id='u%d' % n, spot=e)
+def spot_del(body):
+    with LOCK:
+        d = C.spots_load(); d.pop(str(body.get('id')), None); C.spots_save(d); _scan['t'] = 0
+    return dict(ok=True)
 def fbits(v):
     import struct
     return struct.unpack('>I', struct.pack('>f', float(v)))[0]
@@ -234,7 +301,8 @@ def title(s):
     if s['type'] == 'clip810':
         T = {'verified': 'the 10 verified clip cracks', 'redline': 'the 11,999 red-line cracks', 'every': 'every crack (103,402)'}
         return '810 clip route: from %s to %s — up to %d + %d moves, %d min limit' % ({'popb': 'PopB', 'popa': 'PopA', 'custom': 'a custom start'}[s['start']], T[s['targets']], s['dmax'], s['rmax'], s['minutes'])
-    st = 'spot %s, %s' % (s['spot'], C.combo_words(s['combo']).lower())
+    if s['type'] == 'clip810n': return '810 clip route (NTSC): from (%.3f, %.3f) facing %.3f, %d to %d moves' % (s['x'], s['z'], s['facing'], s['bmin'], s['bmax'])
+    st = '%s, %s' % (C.spot_name(s['spot']), C.combo_words(s['combo']).lower())
     if s['type'] == 'search':
         tw = ('twirl %s %d–%d' % ({'L': 'Left', 'R': 'Right'}[s['twirlDir']], s['twirlFrom'], s['twirlTo'])) + (' + no twirl' if s.get('noTwirl') else '')
         return 'Search: %s — %d camera set%s, %s, swim %s, %s' % (st, len(s['groups']), '' if len(s['groups']) == 1 else 's', tw, '/'.join(s['sticks']), 'fast' if s['fast'] else 'full')
@@ -272,6 +340,11 @@ def check_spec(s):
             try: v = [float(s[k]) for k in ('x', 'z', 'facing', 'cam')]
             except Exception: raise ValueError('custom start needs x, z, facing and camera angle')
             out.update(x=v[0], z=v[1], facing=v[2], cam=v[3], bits=[fbits(a) for a in v])
+        return out
+    if s.get('type') == 'clip810n':
+        try: out = dict(type='clip810n', x=float(s['x']), z=float(s['z']), facing=float(s['facing']), bmin=int(s.get('bmin', 10)), bmax=int(s.get('bmax', 12)))
+        except Exception: raise ValueError('the start needs x, z and facing')
+        if not (1 <= out['bmin'] <= out['bmax'] <= 15): raise ValueError('moves: 1 to 15, from <= to')
         return out
     if s.get('type') not in ('search', 'confirm', 'move'): raise ValueError('unknown job type')
     if s.get('spot') not in C.SPOTS: raise ValueError('unknown spot')
@@ -384,6 +457,8 @@ class Hd(BaseHTTPRequestHandler):
             if u.path == '/api/catalog': return self.send(200, catalog())
             if u.path == '/api/results': return self.send(200, results(q))
             if u.path == '/api/results810': return self.send(200, results810(q))
+            if u.path == '/api/results810n': return self.send(200, results810n(q))
+            if u.path == '/api/library': return self.send(200, lib_load())
             if u.path == '/api/rooms': return self.send(200, dict(rooms=rooms(), moves=PATH_MOVES))
             if u.path == '/api/pathresults': return self.send(200, path_results(q))
             if u.path == '/api/clips': return self.send(200, clips(q))
@@ -398,6 +473,10 @@ class Hd(BaseHTTPRequestHandler):
             n = int(self.headers.get('Content-Length') or 0); body = json.loads(self.rfile.read(n).decode('utf-8') or '{}') if n < 100000 else {}
             if self.path == '/api/run': return self.send(200, {'ok': True, 'job': q_add(check_spec(body))})
             if self.path == '/api/readstate': return self.send(200, read_state(body))
+            if self.path == '/api/library': return self.send(200, lib_put(body))
+            if self.path == '/api/library/delete': return self.send(200, lib_del(body))
+            if self.path == '/api/spots': return self.send(200, spot_add(body))
+            if self.path == '/api/spots/delete': return self.send(200, spot_del(body))
             if self.path == '/api/stop': return self.send(200, {'ok': True, 'job': q_stop(str(body.get('id')))})
             return self.send(404, {'error': 'not found'})
         except ValueError as e: return self.send(400, {'error': str(e)})

@@ -31,15 +31,16 @@ def bizhawk(lua, cfg, env, timeout):
     except subprocess.TimeoutExpired: p.kill(); raise RuntimeError('BizHawk did not finish in %d s (%s)' % (timeout, lua))
 def ensure_state(spot, combo, si):
     """The savestate after the ledge moves (standing still). New move lists are run once in BizHawk."""
-    if os.path.exists(si['state']): return
-    if si['known']: raise RuntimeError('missing savestate ' + si['state'])
-    if not os.path.exists(J(C.R0(spot), 'preledge.State')) or not os.path.exists(J(C.R0(spot), 'cfg.json')):
-        raise RuntimeError('a new move list has to be played in BizHawk once. Put your own files in %s : preledge.State (PAL savestate with Banjo standing on lip spot %s before the moves) and cfg.json (a copy of your BizHawk config.ini)' % (C.R0(spot), spot))
+    if si['state'] and os.path.exists(si['state']): return
+    if combo == '': raise RuntimeError('the savestate of this spot is missing: ' + (si['state'] or 'not set'))
+    if si['known'] and spot in C.BUILTIN_SPOTS and C.LEGACY: raise RuntimeError('missing savestate ' + si['state'])
+    if not os.path.exists(C.spot_state(spot)) or not os.path.exists(C.spot_cfg(spot) or ''):
+        raise RuntimeError('this start has to be played in BizHawk once. It needs the spot\'s savestate (%s) and a BizHawk config (set "bizhawk_config" with  python bksetup.py). For the two built-in spots put your own preledge.State and cfg.json in %s, or add the place as your own spot.' % (C.spot_state(spot) or 'not set', C.R0(spot)))
     import cfgfix
     O = J(C.CUP, 'moves-' + spot); os.makedirs(O, exist_ok=True); lst = 'listgui.txt'; open(J(O, lst), 'w').write(combo.replace('_', ' ') + '\n')
-    cfg = J(O, 'cfggui.json'); shutil.copy(J(C.R0(spot), 'cfg.json'), cfg); cfgfix.unique_saveram(cfg)
+    cfg = J(O, 'cfggui.json'); shutil.copy(C.spot_cfg(spot), cfg); cfgfix.unique_saveram(cfg)
     log('new move list: running it in BizHawk to see where he ends (%s)' % C.combo_words(combo)); t = time.time()
-    bizhawk('bk_ledge_moves.lua', cfg, dict(LM_OUT=fwd(O) + '/', LM_LIST=lst, LM_START=fwd(J(C.R0(spot), 'preledge.State'))), 1200)
+    bizhawk('bk_ledge_moves.lua', cfg, dict(LM_OUT=fwd(O) + '/', LM_LIST=lst, LM_START=fwd(C.spot_state(spot))), 1200)
     row = None; rf = J(O, 'result-listguitxt.csv')
     if os.path.exists(rf):
         for l in open(rf):
@@ -55,7 +56,7 @@ def ensure_start(spot, combo):
     if os.path.exists(si['csv']) and si['wait1'] is not None: return si
     ensure_state(spot, combo, si)
     import cfgfix
-    O = J(C.CUP, 'simtrace', si['csvname']); os.makedirs(O, exist_ok=True); open(J(O, 'list0.txt'), 'w').write('N 0 U\n'); cfg = J(O, 'cfg0.json'); shutil.copy(J(C.R0(spot), 'cfg.json'), cfg); cfgfix.unique_saveram(cfg)
+    O = J(C.CUP, 'simtrace', si['csvname']); os.makedirs(O, exist_ok=True); open(J(O, 'list0.txt'), 'w').write('N 0 U\n'); cfg = J(O, 'cfg0.json'); shutil.copy(C.spot_cfg(spot), cfg); cfgfix.unique_saveram(cfg)
     tr = J(O, 'trace-N0U.csv'); t = time.time()
     if not os.path.exists(tr):
         log('making the start file for the simulator (short BizHawk run)')
@@ -102,14 +103,38 @@ def search(job):
         for r in rows: log('    ' + r)
     prog(len(G), len(G), 'done'); log('SEARCH DONE: %d camera sets, %.0f s, %d setups with push 2/25 or more on every release update (see the Results table)' % (len(G), time.time() - T0, total))
 def confirm(job):
-    if not C.LEGACY: raise RuntimeError('the BizHawk check of 640 setups is not part of this layout yet (it needs the dump scripts and a lip savestate). The search and the Results table work without it.')
     si = ensure_start(job['spot'], job['combo'])
+    if not C.LEGACY: return confirm_here(job, si)
     pn = '0' if job['combo'] == '' else '1' if job['combo'] == 'P' else '2' if job['combo'] == 'P_P' else 'm:%s:%s:%d' % (job['combo'], si['code'], si['wait1'] or 0)
     a = [job['spot'], pn] + ['%s:%s' % (i['group'], i['variant']) for i in job['items']]; prog(0, 1, 'BizHawk dumps, then the full GPU search'); log('cupconfirm.py ' + ' '.join(a))
     p = subprocess.Popen([sys.executable, '-u', J(C.H, 'cupconfirm.py')] + a, cwd=C.H, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, creationflags=NOWIN)
     for l in p.stdout: log(l.rstrip()[:300])
     if p.wait(): raise RuntimeError('cupconfirm.py failed (%d)' % p.returncode)
     prog(1, 1, 'done'); log('CHECK DONE (the Results table now shows BizHawk rows for these variants)')
+def confirm_here(job, si):
+    """GitHub layout: dump the chosen variants in BizHawk (emu\\bk_cup_twdump.lua, one emulator per camera set), then the full GPU search of those dumps."""
+    import cfgfix
+    st = si['state']; base_cfg = C.spot_cfg(job['spot']) or ''
+    if not os.path.exists(st) or not os.path.exists(base_cfg):
+        raise RuntimeError('the BizHawk check needs your own files: %s (PAL savestate for this start) and %s (a copy of your BizHawk config.ini)' % (st, base_cfg))
+    tag = 'wsconf-' + si['tag']; want = {}
+    for i in job['items']:
+        m = re.match(r'([LRN])(\d+)(\w+)', i['variant']); want.setdefault(i['group'], []).append('%s %s %s' % m.groups())
+    prog(0, 2, 'BizHawk dumps'); P = []; t = time.time(); sinfo = subprocess.STARTUPINFO(); sinfo.dwFlags |= subprocess.STARTF_USESHOWWINDOW; sinfo.wShowWindow = 7
+    if not (EMU and os.path.isfile(EMU) and ROM and os.path.isfile(ROM)): raise RuntimeError('this step needs BizHawk and your PAL ROM: run  python bksetup.py  first')
+    for g, vs in want.items():
+        O = J(C.CUP, 'conf-%s%s' % (si['tag'], g)); os.makedirs(O, exist_ok=True); open(J(O, 'list0.txt'), 'w').write(''.join(v + '\n' for v in vs)); cfg = J(O, 'cfg0.json'); shutil.copy(base_cfg, cfg); cfgfix.unique_saveram(cfg)
+        _, cam, rd, _, _ = C.GNAME[g]
+        P.append(subprocess.Popen([EMU, '--lua=' + J(C.LUA, 'bk_cup_twdump.lua'), '--config=' + cfg, '--audiosync=false', ROM], startupinfo=sinfo, creationflags=NOWIN,
+                                  env=dict(os.environ, CUP_OUT=fwd(O) + '/', CUP_LIST='list0.txt', CUP_P='4', CUP_CAM=cam, CUP_RD=rd, CUP_START=fwd(st), CUP_WAIT1=str(si['wait1'] or 0), CUP_INLOG=fwd(J(C.LUA, 'x-inputlog.txt')))))
+    for p in P:
+        try: p.wait(timeout=3600)
+        except subprocess.TimeoutExpired: p.kill()
+    log('BizHawk dumps done, %.0f s' % (time.time() - t)); prog(1, 2, 'full GPU search of the dumps')
+    for g in want:
+        name = tag + g; gpu_stage(J(C.CUP, 'conf-%s%s' % (si['tag'], g)), name, False)
+        for r in top_rows(name, 5): log('    ' + r)
+    prog(2, 2, 'done'); log('CHECK DONE (the Results table now shows BizHawk rows for these variants)')
 def move(job):
     reg = C.reg_load(); si = C.start_info(job['spot'], job['combo'], reg); prog(0, 1, 'running the moves in BizHawk')
     if os.path.exists(si['state']): log('this move list was already tested (see the Start list)')
@@ -142,8 +167,29 @@ def clip810(job):
     if any('anchors on the modelled floor: 0' in l for l in L): raise RuntimeError('the start is not on the modelled 810 floor (or is on a crack)')
     hf = J(W, tag + '-hits.txt'); n = sum(1 for l in open(hf) if ' steps |' in l) if os.path.exists(hf) else 0
     prog(job['dmax'] + 1, job['dmax'] + 1, 'done'); log('810 SEARCH DONE: %d route%s found in %.0f s (see the 810 tab). Each route must be screened in BizHawk: most crack arrivals do not clip.' % (n, '' if n == 1 else 's', time.time() - t))
+def clip810n(job):
+    """NTSC 810 door: routes from a start to one of the lag punch-cancel clip spots (ntsc810: route810d search + exact-camera replay). Output ntsc810\\scan\\camf-gui<id>-b<N>.txt"""
+    W = J(C.BKUNI, 'ntsc810', 'scan'); RUN = J(C.BKUNI, 'ntsc810', 'run'); tag = 'gui' + job['id'].replace('-', ''); st = '%r %r %r' % (job['x'], job['z'], job['facing'])
+    def sh(cmd, cwd, env=None, t=7200):
+        r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, creationflags=NOWIN, env=dict(os.environ, **(env or {})), timeout=t)
+        if r.returncode: raise RuntimeError('%s failed: %s' % (os.path.basename(str(cmd[1])), (r.stderr or r.stdout)[-400:]))
+        return r.stdout
+    prog(0, 5, 'room file'); sh([NODE, J(C.BKUNI, 'getroom.js'), '0x93'], C.BKUNI)
+    env = dict(C810_START=st, C810_NOFP='1'); prog(1, 5, 'camera at the start')
+    o = sh([NODE, 'startdoor.js', tag + '-door.txt'], W, env); m = re.search(r'cam yaw (\S+) (\d+)', o)
+    if not m: raise RuntimeError('could not settle the camera at this start: ' + o[-300:])
+    env['C810_CAMBITS'] = m.group(2); log('start %s, camera settles at %s' % (st, m.group(1)))
+    prog(2, 5, 'first moves'); sh([NODE, 'firstmove.js', tag + '-starts.txt', '30'], W, env); sh([NODE, 'startscam.js', tag + '-starts.txt', tag + '-startscam.txt'], W, env)
+    n = sum(1 for l in open(J(W, tag + '-startscam.txt')) if l.strip()); log('%d first-move ends near the clip stretch' % n)
+    if not n: raise RuntimeError('no first move from this start ends near the clip stretch (within 30 units). Start closer to the door.')
+    prog(3, 5, 'route search, %d to %d moves' % (job['bmin'], job['bmax']))
+    p = subprocess.Popen([sys.executable, '-u', 'c810startx.py', tag, tag + '-startscam.txt', st, str(job['bmin']), str(job['bmax'])], cwd=RUN, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, creationflags=NOWIN, env=dict(os.environ, **env))
+    for l in p.stdout: log(l.rstrip()[:300])
+    if p.wait(): raise RuntimeError('the route search failed (%d)' % p.returncode)
+    f = J(W, 'camf-%s-b%d.txt' % (tag, job['bmax'])); n = sum(1 for l in open(f) if l.startswith('CLIP')) if os.path.exists(f) else 0
+    prog(5, 5, 'done'); log('810 NTSC SEARCH DONE: %d route%s confirmed by the full simulator (see the 810 tab). Lag is assumed, not measured: confirm on the emulator, then on a console.' % (n, '' if n == 1 else 's'))
 if __name__ == '__main__':
     job = json.load(open(sys.argv[1], encoding='utf-8'))
-    try: {'search': search, 'confirm': confirm, 'move': move, 'clip810': clip810}[job['type']](job)
+    try: {'search': search, 'confirm': confirm, 'move': move, 'clip810': clip810, 'clip810n': clip810n}[job['type']](job)
     except Exception as e:
         import traceback; log('JOB FAILED: %s' % e); traceback.print_exc(); sys.exit(1)
