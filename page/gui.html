@@ -666,10 +666,11 @@ async function acLoad(map) { V3.actors = null; try { const d = await api('/api/r
 function acDraw(vp) { const R = V3.actors; if (!R || !$('#v3actors').checked) return; acSpecial(vp); const t = V3.trace && V3.secs ? (V3.i * 2 / (V3.rate === 30 ? 60 : 50)) : performance.now() / 1000;
   // enemies the route search simulated (engine/actors/humanoid.js): where the replay recorded them this update
   const row = V3.trace ? V3.trace[Math.min(V3.i, V3.trace.length - 1)] : null, live = {}; if (row && row[7] && row[7].b) for (const b of row[7].b) live[b[0]] = b;
-  R.actors.forEach((a, k) => { const d = a.model && R.models[a.model]; if (!d) return; const G = mdGL(a.model, d); let M = null; const L = live[k]; let pos = a.pos, yaw = a.yaw;
+  const gone = new Set(row && row[7] && row[7].x || []);
+  R.actors.forEach((a, k) => { const d = a.model && R.models[a.model]; if (!d || gone.has(k) || (!row && a.id === 0x381)) return; const G = mdGL(a.model, d); let M = null; const L = live[k]; let pos = a.pos, yaw = a.yaw;
     if (L) { pos = [L[1], L[2], L[3]]; yaw = L[4]; const A = R.anims[L[5]] || (a.anim && R.anims[a.anim]); if (A && d.skel.bones.length) M = mdPose(d, A, L[6]); }
     else { const A = a.anim && R.anims[a.anim]; if (A && d.skel.bones.length) { const p = t / (a.animDur || 1); M = mdPose(d, A, p - Math.floor(p)); } }
-    let roll = 0; const sw = SAW(a.id); if (sw !== null) { if (L && L[8] != null) roll = L[8]; else { pos = sawPos(a.pos); roll = ((a.yaw + sw * t) % 360 + 360) % 360; yaw = 0; } }   // Clanker's sawblades (src/CC/ch/sawblade.c)
+    let roll = L && L[8] != null ? L[8] : 0; const sw = SAW(a.id); if (sw !== null) { if (L && L[8] != null) roll = L[8]; else { pos = sawPos(a.pos); roll = ((a.yaw + sw * t) % 360 + 360) % 360; yaw = 0; } }   // Clanker's sawblades (src/CC/ch/sawblade.c)
     const rule = ACSEL[a.id]; mdDraw(vp, d, G, M, pos, yaw, a.scale, rule ? ix => rule(a, ix) : () => 1, roll); }); }
 const SAWRATE = [-80, -160, -240, 80, 160, 240, -80, -160, -240, 80, 160, 240];
 function SAW(id) { return id >= 0x3D && id <= 0x42 ? SAWRATE[id - 0x3D] : id >= 0x290 && id <= 0x295 ? SAWRATE[id - 0x28A] : null; }

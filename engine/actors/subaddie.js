@@ -11,7 +11,7 @@ function yawTo(x1, z1, x2, z2) { const dx = F(x2 - x1), dz = F(z2 - z1); const h
   if (dx >= 0) return dz < 0 ? F(180 - t) : t; return dz < 0 ? F(t + 180) : F(360 - t); }
 const mapF = (v, a, b, c, d) => { if (b === a) return d; const r = F(F(F(F(v - a) / F(b - a)) * F(d - c)) + c); return c < d ? Math.min(Math.max(r, c), d) : Math.max(Math.min(r, c), d); };   // ml_map_f
 // movement rows of D_8036E5D0 that these actors use: [forward, floor, actors, walls, -, territory]
-const ROWS = { 0x0: [1, 1, 0, 1, 0, 1], 0x3: [1, 1, 0, 0, 0, 0], 0xD: [1, 1, 0, 1, 0, 1], 0x11: [1, 1, 1, 1, 0, 1] };
+const ROWS = { 0x6: [1, 0, 0, 0, 0, 1], 0x0: [1, 1, 0, 1, 0, 1], 0x3: [1, 1, 0, 0, 0, 0], 0xD: [1, 1, 0, 1, 0, 1], 0x11: [1, 1, 1, 1, 0, 1] };
 class Subaddie {
   constructor(a, env) { this.env = env; this.id = a.id; this.pos = a.pos.map(F); this.yaw = F(a.yaw); this.yawIdeal = F(a.yaw); this.state = a.start || 1; this.speed = 0;
     this.u38_31 = 0; this.u38_0 = false; this.u10_12 = 0; this.u170 = F(-10); this.lifetime = 0; this.anims = a.anims || []; this.radius = F(a.radius || 50); this.vel = [0, 0, 0];

@@ -13,7 +13,7 @@ for (const n of S.nodes) { if (n.cat !== 6) continue; const t = (TAB[n.actor] ||
     pos: n.pos, yaw: n.yaw, scale: n.scale ? n.scale / 100 : 1, secondary: n.u31, selector: n.sel, model: t && t.model > 0 ? t.model : null, anims: t ? t.anims : [], start: t ? parseInt(t.startAnim) || 0 : 0 };
   actors.push(e); if (e.model) want.add(e.model); }
 for (const id of want) { const m = A.model(id); if (m) models[id] = m; }
-const EXTRA = { 0x1CC: [0x15A, 0x15B] };   // animations an actor plays outside its ActorInfo list (Grille Chompa: skeletal animation)
+const EXTRA = { 0x1CC: [0x15A, 0x15B], 0x30F: [0x22A, 0x229], 0x381: [0x23E] };   // animations an actor plays outside its ActorInfo list (Grille Chompa: skeletal animation)
 for (const e of actors) { if (e.model && !models[e.model]) e.model = null; const a = e.anims[e.start] || e.anims[1]; e.anim = a && a[0] ? a[0] : null; e.animDur = a ? a[1] : 1;
   if (e.anim && !(e.anim in anims)) { const x = A.anim(e.anim); if (x) anims[e.anim] = x; else e.anim = null; }
   if (e.model) for (const id of e.anims.map(q => q[0]).concat(EXTRA[e.id] || [])) if (id && !(id in anims)) { const x = A.anim(id); if (x) anims[id] = x; } }   // every animation it can play (the simulated enemies switch between them)
