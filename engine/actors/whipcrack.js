@@ -5,16 +5,18 @@
 (function (root) {
 const F = Math.fround;
 const { Subaddie } = typeof require !== 'undefined' ? require('./subaddie.js') : root; const { Skel } = typeof require !== 'undefined' ? require('./skel.js') : root;
+const CFG = { 0x30F: { idle: 0x22A, atk: 0x229, p1: [1.05, 1.1], i2: [28000, 32000] },   // whipcrack.c
+  0x28A: { idle: 0x15C, atk: 0x15D, p1: [0.9, 1.0], i2: [10000, 14000] } };          // clankerwhipcrack.c (inside Clanker, MARKER_1A7)
 class Whipcrack extends Subaddie {
-  constructor(a, env) { super(a, env); this.name = 'whipcrack'; this.sk = new Skel(); this.inited = false; this.anim = { id: 0, t: 0, dur: 1, stopped: false }; }
-  setNext(n) { if (n === 1) this.sk.set(0x22A, 0.5, 1.0); if (n === 2) this.sk.set(0x229, 0.5, 1.0); if (n === 3) { this.dead = true; this.collidable = false; } this.state = n; }   // __chwhipcrack_setState
+  constructor(a, env) { super(a, env); this.name = a.id === 0x28A ? 'clanker whipcrack' : 'whipcrack'; this.C = CFG[a.id] || CFG[0x30F]; this.sk = new Skel(); this.inited = false; this.anim = { id: 0, t: 0, dur: 1, stopped: false }; }
+  setNext(n) { if (n === 1) this.sk.set(this.C.idle, 0.5, 1.0); if (n === 2) this.sk.set(this.C.atk, 0.5, 1.0); if (n === 3) { this.dead = true; this.collidable = false; } this.state = n; }   // __chwhipcrack_setState
   die() { this.setNext(3); }
   ow() { } onTouchPlayer() { }
   update() { if (this.dead) return; const p = this.env.feet || this.env.player;
     if (!this.inited) { this.inited = true; this.roll = this.yaw; this.yaw = 0; this.setNext(1); }
     const d = Math.hypot(p[0] - this.pos[0], p[1] - this.pos[1], p[2] - this.pos[2]);
     if (this.state === 1 && d < 700) this.setNext(2);
-    if (this.state === 2) { const k = this.sk; if (k.prev < 0.13 && 0.13 <= k.p) this.rand.f2(1.05, 1.1); if (k.prev < 0.8 && 0.8 <= k.p) { this.rand.f2(0.9, 1.1); this.rand.i2(28000, 32000); }
+    if (this.state === 2) { const k = this.sk; if (k.prev < 0.13 && 0.13 <= k.p) this.rand.f2(this.C.p1[0], this.C.p1[1]); if (k.prev < 0.8 && 0.8 <= k.p) { this.rand.f2(0.9, 1.1); this.rand.i2(this.C.i2[0], this.C.i2[1]); }
       if (800 < d) this.setNext(1); }
     this.sk.update(this.env.dt); this.anim = { id: this.sk.id, t: this.sk.p, dur: this.sk.dur, stopped: false }; }
   fromGame(g) { super.fromGame(g); this.roll = F(g.roll); this.inited = !!g.volatileInit; if (g.skel) Object.assign(this.sk, { id: g.skel.id, p: F(g.skel.p), prev: F(g.skel.prev), dur: F(g.skel.dur), behavior: g.skel.behavior || 1, loops: g.skel.loops }); this.anim = { id: this.sk.id, t: this.sk.p, dur: this.sk.dur, stopped: false }; }

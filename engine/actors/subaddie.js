@@ -19,6 +19,10 @@ const mapF = (v, a, b, c, d) => { if (b === a) return d; const r = F(F(F(F(v - a
 const ROWS = { 0x0: [1, 1, 0, 1, 0, 1], 0x1: [1, 1, 0, 2, 0, 0], 0x2: [1, 1, 0, 0, 0, 1], 0x3: [1, 1, 0, 0, 0, 0], 0x4: [1, 0, 0, 1, 0, 1], 0x5: [1, 0, 0, 2, 0, 0], 0x6: [1, 0, 0, 0, 0, 1], 0x7: [1, 0, 0, 0, 0, 0],
   0x8: [2, 2, 0, 1, 0, 1], 0x9: [2, 2, 0, 2, 0, 0], 0xA: [2, 2, 0, 1, 1, 1], 0xB: [2, 2, 0, 2, 1, 0], 0xC: [0, 0, 0, 3, 0, 0], 0xD: [2, 1, 0, 1, 0, 2], 0xE: [2, 2, 0, 0, 0, 2], 0xF: [2, 2, 0, 2, 0, 2],
   0x10: [0, 0, 0, 3, 0, 2], 0x11: [1, 1, 1, 1, 0, 1], 0x12: [1, 1, 2, 1, 0, 1], 0x13: [1, 0, 0, 0, 0, 2] };
+// func_80258A4C: [horizontal distance, distance in front (x100), side angle (-1..1; +-1 when behind)] of t seen from pos facing yaw
+function sideAngle(pos, yaw, t) { const d = [F(t[0] - pos[0]), 0, F(t[2] - pos[2])]; const a = F(F(yaw) * BAD_DTOR), c = SIN ? SIN.lib_cosf(a) : F(Math.cos(a)), s = SIN ? SIN.lib_sinf(a) : F(Math.sin(a)); const dir = [F(F(0 * s) + F(100 * c)), 0, F(F(0 * c) - F(100 * s))];
+  const h = F(Math.sqrt(F(F(d[0] * d[0]) + F(d[2] * d[2])))); const fr = F(F(d[0] * dir[0]) + F(d[2] * dir[2])); const v = F(F(Math.sqrt(F(F(dir[2] * dir[2]) + F(dir[0] * dir[0])))) * h);
+  let side = v ? F(F(F(dir[2] * d[0]) - F(dir[0] * d[2])) / v) : 0; if (fr < 0) side = side < 0 ? -1 : 1; return [h, fr, side]; }
 class Subaddie {
   constructor(a, env) { this.env = env; this.id = a.id; this.pos = a.pos.map(F); this.yaw = F(a.yaw); this.yawIdeal = F(a.yaw); this.state = a.start || 1; this.speed = 0;
     this.u38_31 = 0; this.u38_0 = false; this.u10_12 = 0; this.u170 = F(-10); this.lifetime = 0; this.anims = a.anims || []; this.radius = F(a.radius || 50); this.vel = [0, 0, 0];
@@ -83,6 +87,11 @@ class Subaddie {
       if (!(hh <= q[2]) && !(q[2] <= -hh) && !(F(y.r * y.r) <= F(F(q[0] * q[0]) + F(q[1] * q[1])))) return y.v; }
     for (const s of H.sph) { if (!ok(s.v)) continue; if (Math.hypot(s.c[0] - p[0], s.c[1] - p[1], s.c[2] - p[2]) < s.r) return s.v; }
     return 0; }
+  // mapModel_getFloorY: the floor under p (line from 200 above to 2000 below, filter 0x1E0000), retries with random offsets; 0 if none
+  floorAt(p) { const W = this.env.world; if (!W || !W.mapLine) return p[1]; const s = [p[0], F(p[1] + 200), p[2]], e = [p[0], F(p[1] - 2000), p[2]];
+    if (W.mapLine(s, e, [0, 0, 0], 0x1E0000)) return e[1];
+    for (let up = 150, dn = 1000; dn !== 51000; dn += 2000, up += 300) { const s2 = [F(p[0] + F(this.rand.f2(-1, 1))), F(p[1] + up), F(p[2] + F(this.rand.f2(-1, 1)))], e2 = [F(p[0] + F(this.rand.f2(-1, 1))), F(p[1] - dn), F(p[2] + F(this.rand.f2(-1, 1)))]; if (W.mapLine(s2, e2, [0, 0, 0], 0x1E0000)) return e2[1]; }
+    return 0; }
   turnPitch(rate) { const y = this.yaw, yi = this.yawIdeal; this.yaw = this.pitch || 0; this.yawIdeal = this.pitchIdeal || 0; this.turn(rate); this.pitch = this.yaw; this.yaw = y; this.yawIdeal = yi; }   // func_80328FF0 (func_80328DCC on the pitch)
   setYawIdeal(a) { a = Math.trunc(a); while (a < 0) a += 360; while (a >= 360) a -= 360; this.yawIdeal = a; }   // subaddie_set_ideal_yaw
   setPitchIdeal(a) { a = Math.trunc(a); while (a < 0) a += 360; while (a >= 360) a -= 360; this.pitchIdeal = a; }   // func_80328CA8
@@ -142,6 +151,6 @@ class Subaddie {
   save() { const s = {}; for (const k of Object.keys(this)) { if (k === 'env' || k === 'anims' || k === 'T') continue; const v = this[k]; s[k] = Array.isArray(v) ? v.slice() : (v && typeof v === 'object') ? Object.assign({}, v) : v; } return s; }
   restore(s) { for (const k in s) { const v = s[k]; this[k] = Array.isArray(v) ? v.slice() : (v && typeof v === 'object') ? Object.assign({}, v) : v; } }
 }
-Subaddie.yawTo = yawTo; Subaddie.mapF = mapF;
+Subaddie.yawTo = yawTo; Subaddie.sideAngle = sideAngle; Subaddie.mapF = mapF;
 if (typeof module !== 'undefined' && module.exports) module.exports = { Subaddie, yawTo, mapF }; else root.Subaddie = Subaddie;
 })(typeof self !== 'undefined' ? self : this);
