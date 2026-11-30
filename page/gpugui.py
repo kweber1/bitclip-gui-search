@@ -178,6 +178,21 @@ def results810n(q):
             if r_['run'] == tag: r_['meta'] = meta
         runs.append(dict(tag=tag, n=n, total=len(L), when=mt, meta=meta))
     rows.sort(key=lambda r: (r['moves'], r['run'])); return dict(runs=sorted(runs, key=lambda r: -r['when']), total=len(rows), rows=rows[:400])
+def sheet810n(body):
+    """Per-move positions of one NTSC 810 route for the PDF sheet: replays it with ntsc810\\scan\\routesim.js (same start, camera and lag setting as the search)."""
+    run = str(body.get('run', '')); pre = str(body.get('pre', '')); toks = str(body.get('toks', ''))
+    if not re.match(r'^gui\w+-b\d+$', run) or not re.match(r'^[\w+\- ]*$', pre + toks): raise ValueError('bad route')
+    try: m = json.load(open(J(N810, run.rsplit('-b', 1)[0] + '-meta.json')))
+    except Exception: raise ValueError('the search settings of this run are missing')
+    cf = C._conf().get('NTSC') or {}; st = '%r %r %r' % (m['x'], m['z'], m['facing']) + (' %r' % m['y'] if m.get('y') is not None else '')
+    env = dict(os.environ, C810_START=st, C810_NOFP='1', C810_STATE=m.get('state') or cf.get('state810') or J(N810, 'c810-start.State'), C810_ROM=cf.get('rom') or '', LAGC='1' if m.get('lag', True) else '0')
+    if m.get('cam') is not None: env['C810_CAMSET'] = repr(m['cam'])
+    r = subprocess.run([NODE, 'routesim.js', pre, toks], cwd=N810, capture_output=True, text=True, timeout=300, env=env, creationflags=NOWIN if WIN else 0); rows = []
+    for l in r.stdout.splitlines():
+        q = re.match(r'^(.*?)\s+(-?[\d.]+) (-?[\d.]+) facing (-?[\d.]+) cam (-?[\d.]+)', l)
+        if q: rows.append(dict(label=q.group(1).strip(), x=float(q.group(2)), z=float(q.group(3)), facing=float(q.group(4)), cam=float(q.group(5))))
+    if not rows: raise ValueError('could not replay the route: ' + (r.stderr or r.stdout)[-300:])
+    return dict(rows=rows, meta=m)
 LIBF = J(C.GUI, 'library.json')
 def lib_load():
     try: d = json.load(open(LIBF, encoding='utf-8'))
@@ -490,6 +505,7 @@ class Hd(BaseHTTPRequestHandler):
             n = int(self.headers.get('Content-Length') or 0); body = json.loads(self.rfile.read(n).decode('utf-8') or '{}') if n < 100000 else {}
             if self.path == '/api/run': return self.send(200, {'ok': True, 'job': q_add(check_spec(body))})
             if self.path == '/api/readstate': return self.send(200, read_state(body))
+            if self.path == '/api/sheet810n': return self.send(200, sheet810n(body))
             if self.path == '/api/lag': return self.send(200, lag_predict(body))
             if self.path == '/api/library': return self.send(200, lib_put(body))
             if self.path == '/api/library/delete': return self.send(200, lib_del(body))

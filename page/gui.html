@@ -278,8 +278,9 @@ details summary { cursor:pointer; color:var(--mut); } .seq { display:inline-flex
   <div class="row"><label class="lab">Title</label><input type="text" id="pdft" style="flex:1"></div>
   <div class="row"><label class="chk"><input type="checkbox" id="pdfpre">Include pre-moves</label></div>
   <div id="pdfprebox" class="hide">
-    <p class="hint">One step per line, in the order the player does them. They must leave Banjo exactly where the route starts:</p>
-    <textarea id="pdfsteps" rows="5" style="width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)" placeholder="Enter the room through the main door&#10;Walk to the left pillar and stop&#10;Punch once"></textarea>
+    <div class="row"><label class="lab">Pre-moves name</label><input type="text" id="pdfpn" placeholder="e.g. Cauldron to the door" style="flex:1"></div>
+    <p class="hint">One move per line, in order. Format: <b>Move | x y z facing camera</b> (where Banjo is after that move; leave the numbers out if you do not have them). The last pre-move must leave Banjo exactly where the route starts.</p>
+    <textarea id="pdfsteps" rows="6" style="width:100%;font:13px/1.45 Consolas,monospace;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)" placeholder="Crouch Down-Right, Punch | -263.516632 0 159.749755 181.034 157.85&#10;Short Barge | 101.194564 0 -144.774749 129.861&#10;Twirly Right"></textarea>
     <div class="row"><label class="lab">Route starts at</label><span>x</span><input type="number" id="pdfx" step="any" style="width:112px"><span>y</span><input type="number" id="pdfy" step="any" style="width:100px"><span>z</span><input type="number" id="pdfz" step="any" style="width:112px"></div>
     <div class="row"><label class="lab"></label><span>facing</span><input type="number" id="pdff" step="any" style="width:112px"><span>camera</span><input type="number" id="pdfc" step="any" style="width:112px"><span class="mut">filled from the search; correct them if your pre-moves end elsewhere</span></div>
   </div>
@@ -464,34 +465,32 @@ const tok8n = t => { let m; if ((m = /^tw([+-]\d+)/.exec(t))) return 'Twirl ' + 
   if ((m = /^cr([A-Z]+)/.exec(t))) return 'Crouch turn with the stick ' + ((CAT && CAT.dirs[m[1]]) || m[1]); if ((m = /^x(\d+)$/.exec(t))) return 'Punch cancel × ' + m[1] + ' (B, then A on the next update), let him stop after each';
   if (t === 'bg') return 'Short beak barge (in lag)'; if (t === 'bgn') return 'Short beak barge (no lag)'; if (t === 'fp') return 'Full punch (in lag)'; if (t === 'fpn') return 'Full punch (no lag)'; return t; };
 function openPdf(ctx) { PDFCTX = ctx; $('#pdft').value = ctx.title; const s = ctx.start || {}; for (const [id, k] of [['pdfx', 'x'], ['pdfy', 'y'], ['pdfz', 'z'], ['pdff', 'facing'], ['pdfc', 'cam']]) $('#' + id).value = s[k] ?? ''; $('#pdfdlg').showModal(); }
-function makePdf() { const c = PDFCTX, pre = $('#pdfpre').checked; const n = id => $('#' + id).value.trim(); const preSteps = pre ? $('#pdfsteps').value.split('\n').map(x => x.trim()).filter(Boolean) : [];
-  const st = { x: n('pdfx'), y: n('pdfy'), z: n('pdfz'), facing: n('pdff'), cam: n('pdfc') }; const has = Object.values(st).some(v => v !== '');
-  const num = v => v === '' || v == null ? '–' : (isNaN(+v) ? String(v) : (+v).toFixed(6));
-  const bar = (n, t) => `<div class="bar"><span>${n}</span>${esc(t)}</div>`; let k = 0;
-  const readout = has ? `<pre>X ${num(st.x)}   Y ${num(st.y)}   Z ${num(st.z)}\nFACING ${num(st.facing)}\nCAMERA ANGLE ${num(st.cam)}</pre>` : '';
-  const today = new Date().toISOString().slice(0, 10);
+function makePdf() { const c = PDFCTX, pre = $('#pdfpre').checked; const n = id => $('#' + id).value.trim(); const f6 = v => v === '' || v == null || isNaN(+v) ? '' : (+v).toFixed(6);
+  // pre-moves: one per line, "Move | x y z facing camera" (the numbers are where Banjo is after that move; leave them out if not known)
+  const P = pre ? $('#pdfsteps').value.split('\n').map(x => x.trim()).filter(Boolean).map(l => { const [mv, nums] = l.split('|'); const v = (nums || '').trim().split(/[\s,;]+/).filter(Boolean); return { move: mv.trim(), x: v[0], y: v[1], z: v[2], facing: v[3], cam: v[4] }; }) : [];
+  const st = { x: n('pdfx'), y: n('pdfy'), z: n('pdfz'), facing: n('pdff'), cam: n('pdfc') }; const hasSt = Object.values(st).some(v => v !== '');
+  const R = c.rows || c.steps.map(x => ({ move: x })); const pos = r => r.x == null || r.x === '' ? (r.same ? 'same' : '') : isNaN(+r.x) ? esc(String(r.x)) : [r.x, r.y, r.z].filter(v => v != null && v !== '').map(f6).join(', ');
+  const table = (rows, first, cls) => { const any = k => rows.some(r => r[k] != null && r[k] !== '') || (first && first[k] != null && first[k] !== ''); const hp = any('x') || rows.some(r => r.same), hf = any('facing'), hc = any('cam'); const withY = rows.concat(first ? [first] : []).some(r => r.y != null && r.y !== '');
+    const tr = (i, r, k) => `<tr class="${k || ''}"><td>${i}</td><td>${esc(r.move)}</td>${hp ? '<td>' + (pos(r) || '') + '</td>' : ''}${hf ? '<td>' + (r.facing == null || r.facing === '' ? '' : f6(r.facing)) + '</td>' : ''}${hc ? '<td>' + (r.cam == null || r.cam === '' ? '' : f6(r.cam)) + '</td>' : ''}</tr>`;
+    return `<table class="${cls}"><thead><tr><th style="width:9mm">#</th><th>Move</th>${hp ? '<th>Position after (' + (withY ? 'x, y, z' : 'x, z') + ')</th>' : ''}${hf ? '<th>Facing after</th>' : ''}${hc ? '<th>Camera yaw</th>' : ''}</tr></thead><tbody>${first ? tr('–', first) : ''}${rows.map((r, i) => tr(i + 1, r)).join('')}${cls === 'post' && c.clip ? tr('Clip', c.clip, 'clip') : ''}</tbody></table>`; };
+  const A = c.bit ? ['PRE-BIT', 'POST-BIT'] : ['PRE-MOVES', 'ROUTE']; const startRow = hasSt ? { move: P.length ? 'Start (end of the pre-moves)' : 'Start', x: st.x, y: c.bit ? null : st.y, z: st.z, facing: st.facing, cam: st.cam } : null;
   const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc($('#pdft').value)}</title><style>
-    @page { size: letter; margin: 0 0 10mm 0; } * { -webkit-print-color-adjust: exact; print-color-adjust: exact; box-sizing: border-box; }
-    body { font: 9.6pt/1.45 "DejaVu Sans", Verdana, "Segoe UI", sans-serif; color: #000; margin: 0; }
-    header { background: #F28C28; color: #fff; padding: 11mm 10mm 4.5mm; display: flex; justify-content: space-between; align-items: baseline; }
-    header h1 { font-size: 15pt; margin: 0; } header span { font-size: 8pt; }
-    main { padding: 5mm 10mm 0; } .lead { margin: 0 0 1mm; } .lead b { font-size: 10.5pt; }
-    h2 { font-size: 10.5pt; margin: 5mm 0 1.5mm; }
-    .bar { background: #F28C28; color: #fff; font-weight: 700; font-size: 10pt; padding: 1.2mm 2mm; margin: 4.5mm 0 1.5mm; break-after: avoid; } .bar span { display: inline-block; min-width: 6mm; }
-    ol { margin: 1mm 0 0; padding-left: 6mm; } li { margin: .9mm 0; break-inside: avoid; }
-    pre { font: 8.4pt/1.5 "DejaVu Sans Mono", Consolas, monospace; margin: 1.5mm 0 0; }
-    table { border-collapse: collapse; width: 100%; margin: 1.5mm 0; font-size: 8.8pt; } th { background: #FFF1E3; text-align: left; padding: 1.2mm 2mm; font-weight: 700; } td { padding: 1.1mm 2mm; border-bottom: .2mm solid #ddd; }
-    .how { font-size: 8.6pt; color: #000; } .how li { list-style: "– "; margin: .5mm 0; }
-    footer { text-align: right; padding: 6mm 10mm 0; font-size: 7pt; color: #555; }
-    </style></head><body><header><h1>${esc($('#pdft').value)}</h1><span>${esc(c.tagline || c.meta || '')}</span></header><main>
-    <p class="lead"><b>${esc(c.meta || '')}</b></p>
-    ${preSteps.length ? bar(++k, 'Pre-moves (before the route)') + `<ol>${preSteps.map(x => '<li>' + esc(x) + '</li>').join('')}</ol>` : ''}
-    ${has ? bar(++k, preSteps.length ? 'Where the pre-moves must leave Banjo' : 'Start of the route') + (preSteps.length ? '<div>Standing still, exactly here. Check it with the practice ROM readout.</div>' : '') + readout : ''}
-    ${bar(++k, preSteps.length ? 'The route the search found' : 'The route')}<ol>${c.steps.map(x => '<li>' + esc(x) + '</li>').join('')}</ol>
-    ${(c.extra || []).map(e => bar(++k, e[0]) + e[1]).join('')}
-    ${c.end ? bar(++k, c.endLabel || 'Where he ends') + `<div>${esc(c.end)}</div>` : ''}
-    <h2>How to read this sheet</h2><ul class="how"><li>Each numbered step is one whole move. Let Banjo stop moving before the next step unless the step says otherwise.</li>${preSteps.length ? '<li>The pre-moves are the player\'s own setup. The route only works from the exact start values shown; if the readout differs, redo the pre-moves.</li>' : ''}<li>${esc(c.note || '')}</li></ul>
-    </main><footer>${esc($('#pdft').value)} · BK search lab · ${today}</footer></body></html>`;
+    @page { size: letter; margin: 12mm 11mm; } * { -webkit-print-color-adjust: exact; print-color-adjust: exact; box-sizing: border-box; }
+    body { font: 10pt/1.35 Arial, "Liberation Sans", Helvetica, sans-serif; color: #000; margin: 0; }
+    h1 { font-size: 19pt; text-align: center; margin: 0 0 3mm; } .lead { margin: 0 0 3.5mm; }
+    .band { color: #fff; font-weight: 700; font-size: 12.5pt; padding: 1.8mm 3mm; margin-top: 4.5mm; break-after: avoid; } .band span { margin-right: 5mm; } .band.pre { background: #2E7D32; } .band.post { background: #1F4E9E; }
+    .sub { margin: 1mm 0 1.5mm; } table { border-collapse: collapse; width: 100%; font-size: 9.8pt; font-variant-numeric: tabular-nums; }
+    th, td { border: .25mm solid #8a8f98; padding: 1.25mm 2.2mm; text-align: left; } tr { break-inside: avoid; }
+    table.pre th { background: #C8E6C9; } table.post th { background: #C5D3EE; } tbody tr:nth-child(even) td { background: #F1F4F9; }
+    tr.clip td { background: #FDE4E1 !important; font-weight: 700; } .note { font-size: 8.8pt; color: #333; margin-top: 4mm; }
+    </style></head><body><h1>${esc($('#pdft').value)}</h1><p class="lead"><b>${esc(c.meta || '')}</b>${P.length ? ' Pre-moves: ' + P.length + ' move' + (P.length > 1 ? 's' : '') + ' written by the player.' : ''} ${c.bit ? 'Post-bit' : 'Route'}: ${R.length} move${R.length > 1 ? 's' : ''} found by the search.</p>
+    ${P.length ? `<div class="band pre"><span>${A[0]}</span>${esc($('#pdfpn').value.trim() || 'Getting to the start')} (${P.length} move${P.length > 1 ? 's' : ''})</div>${table(P, null, 'pre')}` : ''}
+    <div class="band post"><span>${A[1]}</span>${esc(c.what || 'The route the search found')} (${R.length} move${R.length > 1 ? 's' : ''})</div>
+    ${hasSt ? `<div class="sub">Start: (${[st.x, c.bit ? null : st.y, st.z].filter(v => v != null && v !== '').map(f6).join(', ')})${st.facing !== '' ? ', facing ' + f6(st.facing) : ''}${st.cam !== '' ? '. Start camera yaw ' + f6(st.cam) : ''}.${P.length ? ' The pre-moves must leave Banjo exactly here, standing still.' : ''}</div>` : ''}
+    ${table(R, startRow, 'post')}
+    ${(c.extra || []).map(e => `<div class="sub" style="margin-top:4mm"><b>${esc(e[0])}</b></div>${e[1]}`).join('')}
+    ${c.end ? `<div class="sub" style="margin-top:3mm"><b>${esc(c.endLabel || 'He ends here')}:</b> ${esc(c.end)}</div>` : ''}
+    <p class="note">${esc(c.note || '')} Made with BK search lab, ${new Date().toISOString().slice(0, 10)}.</p></body></html>`;
   const w = window.open('', '_blank'); if (!w) { alert('Allow pop-ups for this page to make the PDF.'); return; } w.document.write(html); w.document.close(); w.focus(); setTimeout(() => w.print(), 300); $('#pdfdlg').close(); }
 
 // ---------- wiring
@@ -513,10 +512,14 @@ document.addEventListener('click', async e => { const t = e.target.closest('butt
     return openPdf({ title: 'Route in ' + roomName(PRES.map), meta: (PRES.version || GVER) + ', ' + x.moves + ' moves, ' + x.updates + ' game updates', start: { x: P[0], y: P[1], z: P[2], facing: s0.yaw, cam: s0.cam ?? s0.camYaw },
       steps: x.steps.map(q => q[0].toUpperCase() + q.slice(1) + ', then stand still').concat(x.final ? [x.final] : []), end: x.end ? 'x ' + x.end[0].toFixed(4) + ', y ' + x.end[1].toFixed(4) + ', z ' + x.end[2].toFixed(4) + (x.desc ? ' (' + x.desc + ')' : '') : '', note: 'Found on the simulator' + (x.check ? '; checked in BizHawk.' : '; not checked in an emulator.') }); }
   if (t.dataset.pdf8 !== undefined) { const r = C8ROWS[+t.dataset.pdf8];
-    return openPdf({ title: '810 note door clip route (PAL)', meta: 'From ' + r.start + (r.pre ? ' (' + r.pre + ')' : '') + ', ' + r.steps + ' moves', start: {}, steps: steps8(r.route).map(q => q[0].toUpperCase() + q.slice(1)), endLabel: 'Lands on the crack', end: 'x ' + r.cx + ', z ' + r.cz + ', facing ' + r.facing + '°', note: 'Exact on the movement model. Most crack arrivals do not clip: screen it in BizHawk first.' }); }
-  if (t.dataset.pdfn !== undefined) { const r = N8ROWS[+t.dataset.pdfn], m = r.meta || {}; const toks = r.cols.slice(0, 2).join(' ').split(/\s+/).filter(Boolean);
-    return openPdf({ title: '810 note door clip route (NTSC 1.0)', meta: (m.lag === false ? 'Approach cancels without lag' : 'Approach cancels in lag') + ', ' + (r.moves || toks.length) + ' moves', start: { x: m.x, y: m.y, z: m.z, facing: m.facing, cam: m.cam },
-      steps: toks.map(tok8n).concat(['Final punch cancel in lag: hold A for 9 or 10 updates, pause on update 20']), extra: [['Search output', '<p style="font-size:9.5pt;word-break:break-all">' + r.cols.map(esc).join(' | ') + '</p>']], note: 'Replayed on the full simulator. Lag is assumed, not measured: confirm on the emulator, then on a console.' }); }
+    return openPdf({ bit: true, what: 'To the crack', clip: { move: 'Lands on the crack: x ' + r.cx + ', z ' + r.cz + ', facing ' + r.facing + '°' }, title: '810 note door, PAL: clip route', meta: 'From ' + r.start + (r.pre ? ' (' + r.pre + ')' : '') + ', ' + r.steps + ' moves', start: {}, steps: steps8(r.route).map(q => q[0].toUpperCase() + q.slice(1)), endLabel: 'Lands on the crack', end: 'x ' + r.cx + ', z ' + r.cz + ', facing ' + r.facing + '°', note: 'Exact on the movement model. Most crack arrivals do not clip: screen it in BizHawk first.' }); }
+  if (t.dataset.pdfn !== undefined) { const r = N8ROWS[+t.dataset.pdfn], m = r.meta || {}; const preT = (r.cols[1] || '').trim(), toks = (r.cols[2] || '').trim(); let rows = null; t.textContent = 'Working…';
+    try { const q = await api('/api/sheet810n', { run: r.run, pre: preT, toks }); let last = null; rows = [];
+      for (const w of q.rows) { if (w.label === 'start') { last = w; continue; } const lab = w.label.replace(/^twirl ([+-])(\d+)$/, (a, sg, k) => 'Twirl ' + (sg === '+' ? 'left ' : 'right ') + k).replace(/^crouch turn (\w+)/, (a, d) => 'Crouch turn ' + ((CAT && CAT.dirs[d]) || d));
+        const same = last && w.x === last.x && w.z === last.z; rows.push({ move: lab[0].toUpperCase() + lab.slice(1), x: same ? null : w.x, z: same ? null : w.z, same, facing: w.facing, cam: w.cam }); last = w; } } catch (er) { rows = (preT + ' ' + toks).split(/\s+/).filter(Boolean).map(x => ({ move: tok8n(x) })); }
+    t.textContent = 'PDF'; const lands = /lands \d+ \d+ \(([-\d.]+), ([-\d.]+)\)/.exec(r.cols.join(' '));
+    return openPdf({ bit: true, title: '810 note door, NTSC 1.0: bitclip setup', meta: (m.lag === false ? 'Approach punch cancels without lag.' : 'Approach punch cancels in lag.'), what: 'To the clip', start: { x: m.x, y: m.y, z: m.z, facing: m.facing, cam: m.cam }, rows, steps: [],
+      clip: { move: 'Punch cancel (lag), hold A, pause on update 20', x: lands ? 'falls through at about ' + (+lands[1]).toFixed(2) + ', ' + (+lands[2]).toFixed(2) : null }, note: 'Replayed on the full simulator with the exact camera. Lag is assumed, not measured: confirm on the emulator, then on a console.' }); }
   if (t.dataset.pdfw !== undefined) { const r = ROWS[+t.dataset.pdfw]; const tb = r.push.map((p, i) => { const w = (r.W[i] || '').split('-').map(Number), a = r.R0 + 2 * i; return `<tr><td>${i + 1}</td><td>R${a}–${a + 1}</td><td>${w[0]}${w[1] !== w[0] ? '–' + w[1] : ''} updates</td><td>${p}/25</td></tr>`; }).join('');
     return openPdf({ title: '640 water launch setup', meta: spotName(r.spot) + ', ' + words(r.combo).toLowerCase() + ', timer ' + (r.flip ? 'flipped' : 'normal'), start: {},
       steps: [spotName(r.spot) + ': ' + words(r.combo).toLowerCase() + ', then the Talon Trot entry', 'Camera: ' + gname(r.group), 'Twirl: ' + (r.tw[0] === 'N' ? 'none' : (r.tw[0] === 'L' ? 'left' : 'right') + ', ' + r.tw.slice(1) + ' frames'), 'C-Up dive, then hold ' + STICK[r.sw], 'Release on any of ' + r.n + ' update(s): swim frames R' + r.R0 + '–' + r.R1, 'Stick neutral for the wait in the table, then push ' + (STICK[r.ps] || r.ps), 'Pull ' + (STICK[r.pl] || r.pl) + ', ' + r.k + ' update(s) after the slide starts'],
