@@ -171,7 +171,12 @@ def results810n(q):
         for l in L:
             if not l.startswith('CLIP'): continue
             t = l.split('\t'); n += 1; rows.append(dict(run=tag, cols=t[1:], moves=sum(len(c.split()) for c in t[1:3]) if len(t) > 2 else 0))
-        runs.append(dict(tag=tag, n=n, total=len(L), when=mt))
+        meta = {}
+        try: meta = json.load(open(J(N810, tag.rsplit('-b', 1)[0] + '-meta.json')))
+        except Exception: pass
+        for r_ in rows:
+            if r_['run'] == tag: r_['meta'] = meta
+        runs.append(dict(tag=tag, n=n, total=len(L), when=mt, meta=meta))
     rows.sort(key=lambda r: (r['moves'], r['run'])); return dict(runs=sorted(runs, key=lambda r: -r['when']), total=len(rows), rows=rows[:400])
 LIBF = J(C.GUI, 'library.json')
 def lib_load():
@@ -353,7 +358,7 @@ def check_spec(s):
     if s.get('type') == 'clip810n':
         opt = lambda k, f: None if s.get(k) in (None, '') else f(s[k])
         try: out = dict(type='clip810n', x=float(s['x']), z=float(s['z']), facing=float(s['facing']), bmin=int(s.get('bmin', 10)), bmax=int(s.get('bmax', 12)), y=opt('y', float), cam=opt('cam', float),
-                        maxTwirl=opt('maxTwirl', int), crouch=bool(s.get('crouch', True)), punch=bool(s.get('punch', True)), barge=bool(s.get('barge', True)), state=str(s.get('state') or '').strip().strip('"'))
+                        maxTwirl=opt('maxTwirl', int), crouch=bool(s.get('crouch', True)), lag=bool(s.get('lag', True)), first=[f for f in (s['first'] if 'first' in s else ['punch_lag', 'punch_nolag', 'barge_lag', 'barge_nolag']) if f in ('punch_lag', 'punch_nolag', 'barge_lag', 'barge_nolag')], state=str(s.get('state') or '').strip().strip('"'))
         except Exception: raise ValueError('the start needs x, z and facing (numbers)')
         if out['state'] and not os.path.isfile(out['state']): raise ValueError('savestate file not found: ' + out['state'])
         if not (1 <= out['bmin'] <= out['bmax'] <= 15): raise ValueError('moves: 1 to 15, from <= to')

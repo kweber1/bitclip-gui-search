@@ -74,6 +74,9 @@ Walking, jumps, rolls, claw, barge, trot, backflip, beak buster; swimming on the
 - **My starts and targets**: the user's own saved starts and targets (`work/gui/library.json`), usable in Route search.
 - **Water launch, 640 room** (built-in, PAL): the two red-eye spots ship with start files; **"Add your own spot"** takes any PAL savestate standing on the ledge (`work/gui/spots.json`, ids `u1`, `u2`, ...). A new spot or a new move list is played once in BizHawk to make the simulator's start, so it needs BizHawk, the ROM and `bizhawk_config` in `config.json`. NTSC is command line only (`wss640/wss.py`).
 - **810 door clip routes** (built-in): PAL runs `research/pal810/s35/s37wm.exe` (PopA, PopB or a custom start). NTSC runs the `ntsc810` route search from any start near the door (job type `clip810n`: `startdoor.js`, `firstmove.js`, `startscam.js`, then `c810startx.py`).
+- **Lag prediction** (PAL): draw time of the view a savestate shows (`lag/drawtime.js`); 40 ms or more is a lag frame.
+- **PDF sheets**: every route table has "Make a PDF sheet". The user can add pre-moves (one per line) and the exact place they must end (x, y, z, facing, camera); the sheet is printed by the browser.
+- Both 810 searches let the user tick the moves to use. PAL: the search is rebuilt with `-DMVMASK=n` for the choice. NTSC: turns, first moves (lag / no lag) and whether the approach punch cancels are in lag (`LAGC`). The NTSC search needs the user's NTSC ROM (`config.json`) and any NTSC savestate standing in the 810 room.
 - To add another built-in search: a job type in `check_spec` and `title` (`gpugui.py`), a function in `guijob.py`, a section and a nav button in `gui.html`.
 
 ## Version differences that matter

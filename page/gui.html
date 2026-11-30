@@ -215,8 +215,10 @@ details summary { cursor:pointer; color:var(--mut); } .seq { display:inline-flex
     <div class="row"><label class="lab">Savestate</label><input type="text" id="n8state" placeholder="any NTSC 1.0 savestate standing in the 810 room (.State)" style="flex:1;min-width:320px"><span class="mut">supplies the room's camera and objects; Banjo is moved to the position above</span></div>
   </div>
   <div class="card"><h2><span class="num">2</span>Moves</h2>
-    <p class="hint">Twirls, crouch turns, lag punch cancels, a short barge or a full punch. A search up to N moves is complete only up to N - 1, so go one higher than you care about. 13 moves took about 20 seconds, 14 moves about 11 minutes.</p>
-    <div class="row"><label class="lab">Moves to use</label><label class="chk"><input type="checkbox" checked disabled>Lag punch cancels</label><label class="chk"><input type="checkbox" id="n8tw" checked>Twirls</label><label class="chk"><input type="checkbox" id="n8cr" checked>Crouch turns</label><label class="chk"><input type="checkbox" id="n8fp" checked>Full punch first</label><label class="chk"><input type="checkbox" id="n8bg" checked>Short barge first</label></div>
+    <p class="hint">Tick what a route may use. This search knows twirls, crouch turns, punch cancels and one first move (a full punch or a short barge); for every other move use Route search with the NTSC switch on. A search up to N moves is complete only up to N - 1, so go one higher than you care about. 13 moves took about 20 seconds, 14 moves about 11 minutes.</p>
+    <div class="row"><label class="lab">Punch cancels</label><div class="seg" id="n8lag"><button data-v="1" class="on">In lag</button><button data-v="0">No lag</button></div><span class="mut">the cancels that walk him to the spot. The last cancel, the clip itself, always needs lag.</span></div>
+    <div class="row"><label class="lab">Turns</label><label class="chk"><input type="checkbox" id="n8tw" checked>Twirls</label><label class="chk"><input type="checkbox" id="n8cr" checked>Crouch turns</label></div>
+    <div class="row"><label class="lab">First move</label><label class="chk"><input type="checkbox" class="n8fm" value="punch_lag" checked>Full punch, in lag</label><label class="chk"><input type="checkbox" class="n8fm" value="punch_nolag" checked>Full punch, no lag</label><label class="chk"><input type="checkbox" class="n8fm" value="barge_lag" checked>Short barge, in lag</label><label class="chk"><input type="checkbox" class="n8fm" value="barge_nolag" checked>Short barge, no lag</label></div>
     <div class="row"><label class="lab">At most</label><input type="number" id="n8mt" min="0" max="15" placeholder="any"><span>twirls in a route</span></div>
     <div class="row"><label class="lab">Moves in a route</label><span>from</span><input type="number" id="n8a" min="1" max="15" value="10"><span>to</span><input type="number" id="n8b" min="1" max="15" value="13"></div>
     <div class="row"><button class="btn go" id="n8go">Add to the queue</button><span id="n8msg"></span></div>
@@ -270,6 +272,19 @@ details summary { cursor:pointer; color:var(--mut); } .seq { display:inline-flex
 </section>
 </main>
 </div>
+<dialog id="pdfdlg" style="border:1px solid var(--line);border-radius:6px;padding:20px 22px;max-width:680px;width:92vw;background:var(--panel);color:var(--ink)">
+  <h2 style="margin:0 0 6px;font-size:16px">Make a PDF sheet</h2>
+  <p class="hint">The sheet lists the route as numbered steps. Add your own pre-moves if the route starts somewhere a player has to get to first. Then choose "Save as PDF" in the print window.</p>
+  <div class="row"><label class="lab">Title</label><input type="text" id="pdft" style="flex:1"></div>
+  <div class="row"><label class="chk"><input type="checkbox" id="pdfpre">Include pre-moves</label></div>
+  <div id="pdfprebox" class="hide">
+    <p class="hint">One step per line, in the order the player does them. They must leave Banjo exactly where the route starts:</p>
+    <textarea id="pdfsteps" rows="5" style="width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)" placeholder="Enter the room through the main door&#10;Walk to the left pillar and stop&#10;Punch once"></textarea>
+    <div class="row"><label class="lab">Route starts at</label><span>x</span><input type="number" id="pdfx" step="any" style="width:112px"><span>y</span><input type="number" id="pdfy" step="any" style="width:100px"><span>z</span><input type="number" id="pdfz" step="any" style="width:112px"></div>
+    <div class="row"><label class="lab"></label><span>facing</span><input type="number" id="pdff" step="any" style="width:112px"><span>camera</span><input type="number" id="pdfc" step="any" style="width:112px"><span class="mut">filled from the search; correct them if your pre-moves end elsewhere</span></div>
+  </div>
+  <div class="row" style="margin-top:14px"><button class="btn go" id="pdfgo">Create PDF</button><button class="btn" id="pdfclose">Cancel</button></div>
+</dialog>
 <script>
 'use strict';
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
@@ -366,7 +381,7 @@ function detail(r, biz) { let t = '';
     <dt>Push</dt><dd>Stick neutral for the wait below, then push <b>${STICK[r.ps] || r.ps}</b>. Each release update has its own wait:</dd></dl>
     <table><thead><tr><th>Release update</th><th>Swim frames</th><th>Wait before the push</th><th>Push window</th></tr></thead><tbody>${t}</tbody></table>
     <dl><dt>Pull</dt><dd><b>${STICK[r.pl] || r.pl}</b>, ${r.k} update${r.k === 1 ? '' : 's'} after the slide starts.</dd><dt>Exit VY</dt><dd>${r.vy0}–${r.vy1} (door top needs 4273)</dd><dt>Folder</dt><dd class="mut">work\\${esc(r.dir)}\\${r.tw}${r.sw}</dd></dl>
-    ${biz ? '<span class="tag ok">Checked in BizHawk</span>' : `<button class="btn" data-conf="${ROWS.indexOf(r)}">Check this setup in BizHawk</button> <span class="mut">about 5 minutes; the row then shows BizHawk's frames</span>`} <span id="cmsg"></span></td></tr>`; }
+    <button class="btn" data-pdfw="${ROWS.indexOf(r)}">Make a PDF sheet</button> ${biz ? '<span class="tag ok">Checked in BizHawk</span>' : `<button class="btn" data-conf="${ROWS.indexOf(r)}">Check this setup in BizHawk</button> <span class="mut">about 5 minutes; the row then shows BizHawk's frames</span>`} <span id="cmsg"></span></td></tr>`; }
 
 // ---------- clips
 let CVER = 'PAL', CDATA = null;
@@ -406,11 +421,11 @@ function pChk(x) { if (!x.check) return x.checkable && PRES.fromState ? '<span c
   return ex && ex[1] === ex[2] && same ? '<span class="tag ok">BizHawk: same</span>' : '<span class="tag bad">BizHawk: differs</span>'; }
 function pDraw() { let h = ''; for (const x of (PRES && PRES.routes) || []) { h += `<tr data-pr="${x.n}" class="${POPEN === x.n ? 'open' : ''}"><td>${x.n}</td><td class="big">${x.moves}</td><td>${esc(x.steps.join(' → '))}${x.final ? ' → <b>' + esc(x.final) + '</b>' : ''}</td><td>${x.end ? x.end.map(v => v.toFixed(3)).join(', ') : ''}</td><td>${x.dist == null ? '' : (+x.dist).toFixed(4)}</td><td>${pChk(x)}</td></tr>`;
     if (POPEN === x.n) h += `<tr class="det"><td colspan="6"><ol>${x.steps.map(s => '<li>' + esc(s[0].toUpperCase() + s.slice(1)) + ', then stand still</li>').join('')}${x.final ? '<li><b>' + esc(x.final) + '</b></li>' : ''}</ol>${esc(x.desc || '')}. ${x.updates} game updates in all.
-      <div class="row">${x.checkable && PRES.fromState ? `<button class="btn" data-pck="${x.n}">Check this route in BizHawk</button><span class="mut">plays it from your savestate and compares every update</span>` : '<span class="mut">' + (PRES.fromState ? 'This route cannot be checked automatically yet.' : 'A BizHawk check needs a start that came from a savestate.') + '</span>'} <span id="pckmsg"></span></div>${x.check ? '<pre class="log">' + esc(x.check) + '</pre>' : ''}</td></tr>`; }
+      <div class="row"><button class="btn" data-pdfp="${x.n}">Make a PDF sheet</button>${x.checkable && PRES.fromState ? `<button class="btn" data-pck="${x.n}">Check this route in BizHawk</button><span class="mut">plays it from your savestate and compares every update</span>` : '<span class="mut">' + (PRES.fromState ? 'This route cannot be checked automatically yet.' : 'A BizHawk check needs a start that came from a savestate.') + '</span>'} <span id="pckmsg"></span></div>${x.check ? '<pre class="log">' + esc(x.check) + '</pre>' : ''}</td></tr>`; }
   $('#prows').innerHTML = h || '<tr><td colspan="6" class="mut">No routes in this search.</td></tr>'; }
 
 // ---------- 810 door clip routes
-let C8START = 'popb', C8ROWS = [], C8OPEN = null;
+let C8START = 'popb', C8ROWS = [], C8OPEN = null, N8LAG = true, N8ROWS = [];
 const MV8 = { P: 'punch (B)', C1: 'punch cancel (B, then A on the next update)', PZ: 'punch + Z', BT: 'tapped barge', BR: 'barge-release', BH: 'barge with B held' };
 function turn8(t) { if (t === '-') return ''; let m = /^cf(\w+)$/.exec(t); if (m) return 'crouch-face ' + (CAT.dirs[m[1]] || m[1]) + ', then ';
   m = /^tw([+-]\d+)/.exec(t); if (m) { const n = Math.abs(+m[1]), w = Math.floor(n / 100); return 'twirl ' + n + ' step' + (n > 1 ? 's ' : ' ') + (+m[1] > 0 ? 'left' : 'right') + (w ? ' (' + w + ' full turn' + (w > 1 ? 's' : '') + ' + ' + (n % 100) + ')' : '') + ', end it with a pause, then '; } return t + ', then '; }
@@ -419,7 +434,7 @@ async function load810() { const run = $('#c8run').value; let r; try { r = await
   $('#c8run').innerHTML = '<option value="">every run</option>' + r.runs.map(x => `<option value="${esc(x.tag)}">${esc(x.tag)} (${x.n} route${x.n > 1 ? 's' : ''})</option>`).join(''); $('#c8run').value = run;
   C8ROWS = r.rows; C8OPEN = null; $('#c8cnt').textContent = r.total ? r.total + ' routes' + (r.total > r.rows.length ? ' (showing the shortest ' + r.rows.length + ')' : '') : 'No routes yet.'; draw810(); }
 function draw810() { let h = ''; C8ROWS.forEach((r, i) => { h += `<tr data-c8="${i}" class="${C8OPEN === i ? 'open' : ''}"><td class="big">${r.steps}</td><td>${esc(r.start)}</td><td>${esc(r.route)}</td><td>${r.cx.toFixed(4)}, ${r.cz.toFixed(4)}</td><td>${r.facing.toFixed(3)}°</td><td class="mut">${esc(r.run)}</td></tr>`;
-    if (C8OPEN === i) h += `<tr class="det"><td colspan="6"><b>From ${esc(r.start)}${r.pre ? ' (' + esc(r.pre) + ')' : ''}:</b><ol>${steps8(r.route).map(s => '<li>' + esc(s[0].toUpperCase() + s.slice(1)) + '</li>').join('')}</ol>Lands on the crack at x ${r.cx}, z ${r.cz}, facing ${r.facing}°. <span class="mut">Exact on the movement model. Screen it in BizHawk before trusting it: lag can change a barge, and most cracks do not clip.</span></td></tr>`; });
+    if (C8OPEN === i) h += `<tr class="det"><td colspan="6"><b>From ${esc(r.start)}${r.pre ? ' (' + esc(r.pre) + ')' : ''}:</b><ol>${steps8(r.route).map(s => '<li>' + esc(s[0].toUpperCase() + s.slice(1)) + '</li>').join('')}</ol>Lands on the crack at x ${r.cx}, z ${r.cz}, facing ${r.facing}°. <span class="mut">Exact on the movement model. Screen it in BizHawk before trusting it: lag can change a barge, and most cracks do not clip.</span><div class="row"><button class="btn" data-pdf8="${i}">Make a PDF sheet</button></div></td></tr>`; });
   $('#c8rows').innerHTML = h; }
 
 // ---------- version switch, my starts and targets, own spots, NTSC 810
@@ -441,7 +456,30 @@ function useStart(x) { setVer(x.version); $('#proom').value = x.map; const P = x
 function useTarget(x) { setVer(x.version); $('#proom').value = x.map; $('#ptx').value = x.x ?? ''; $('#pty').value = x.y ?? ''; $('#ptz').value = x.z ?? ''; PGOAL = x.goal === 'clip' ? 'clip' : 'reach'; for (const b of $$('#pgoal button')) b.classList.toggle('on', b.dataset.v === PGOAL); $('#ptname').value = x.name; }
 async function loadN810() { let r; try { r = await api('/api/results810n'); } catch (e) { $('#n8cnt').textContent = e.message; return; }
   $('#n8cnt').textContent = r.runs.length ? r.total + ' confirmed route' + (r.total === 1 ? '' : 's') + ' in ' + r.runs.length + ' search' + (r.runs.length === 1 ? '' : 'es') + '.' : 'No searches yet.';
-  $('#n8rows').innerHTML = r.rows.map(x => `<tr><td class="big">${x.moves || ''}</td><td>${x.cols.map(esc).join(' <span class="mut">|</span> ')}</td><td class="mut">${esc(x.run)}</td></tr>`).join(''); }
+  N8ROWS = r.rows; $('#n8rows').innerHTML = r.rows.map((x, i) => `<tr><td class="big">${x.moves || ''}</td><td>${x.cols.map(esc).join(' <span class="mut">|</span> ')}</td><td class="mut">${esc(x.run)} <button class="btn" data-pdfn="${i}">PDF</button></td></tr>`).join(''); }
+
+// ---------- PDF sheets (printed by the browser: "Save as PDF")
+let PDFCTX = null;
+const tok8n = t => { let m; if ((m = /^tw([+-]\d+)/.exec(t))) return 'Twirl ' + Math.abs(+m[1]) + ' step' + (Math.abs(+m[1]) > 1 ? 's ' : ' ') + (+m[1] > 0 ? 'left' : 'right') + ' (3° each), end it with a pause';
+  if ((m = /^cr([A-Z]+)/.exec(t))) return 'Crouch turn with the stick ' + ((CAT && CAT.dirs[m[1]]) || m[1]); if ((m = /^x(\d+)$/.exec(t))) return 'Punch cancel × ' + m[1] + ' (B, then A on the next update), let him stop after each';
+  if (t === 'bg') return 'Short beak barge (in lag)'; if (t === 'bgn') return 'Short beak barge (no lag)'; if (t === 'fp') return 'Full punch (in lag)'; if (t === 'fpn') return 'Full punch (no lag)'; return t; };
+function openPdf(ctx) { PDFCTX = ctx; $('#pdft').value = ctx.title; const s = ctx.start || {}; for (const [id, k] of [['pdfx', 'x'], ['pdfy', 'y'], ['pdfz', 'z'], ['pdff', 'facing'], ['pdfc', 'cam']]) $('#' + id).value = s[k] ?? ''; $('#pdfdlg').showModal(); }
+function makePdf() { const c = PDFCTX, pre = $('#pdfpre').checked; const n = id => $('#' + id).value.trim(); const preSteps = pre ? $('#pdfsteps').value.split('\n').map(x => x.trim()).filter(Boolean) : [];
+  const st = { x: n('pdfx'), y: n('pdfy'), z: n('pdfz'), facing: n('pdff'), cam: n('pdfc') }; const has = Object.values(st).some(v => v !== '');
+  const row = (k, v) => v === '' || v == null ? '' : `<tr><th>${k}</th><td>${esc(v)}</td></tr>`;
+  const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc($('#pdft').value)}</title><style>
+    @page { size: A4; margin: 18mm 16mm; } body { font: 11.5pt/1.45 "Segoe UI", system-ui, sans-serif; color: #111; margin: 0; }
+    h1 { font-size: 19pt; margin: 0 0 2pt; } .meta { color: #555; margin: 0 0 14pt; } h2 { font-size: 12.5pt; margin: 16pt 0 5pt; border-bottom: 1.2pt solid #111; padding-bottom: 2pt; }
+    ol { margin: 4pt 0 0; padding-left: 22pt; } li { margin: 3.5pt 0; break-inside: avoid; } table { border-collapse: collapse; margin: 4pt 0; font-variant-numeric: tabular-nums; }
+    th { text-align: left; font-weight: 600; padding: 2pt 14pt 2pt 0; color: #333; } td { padding: 2pt 0; } .box { border: 1.2pt solid #111; padding: 7pt 10pt; margin: 8pt 0; break-inside: avoid; } .note { color: #555; font-size: 10pt; margin-top: 14pt; }
+    </style></head><body><h1>${esc($('#pdft').value)}</h1><p class="meta">${esc(c.meta || '')}</p>
+    ${preSteps.length ? `<h2>Before the route: pre-moves</h2><ol>${preSteps.map(x => '<li>' + esc(x) + '</li>').join('')}</ol>` : ''}
+    ${has ? `<div class="box"><b>${preSteps.length ? 'After the pre-moves Banjo must be exactly here' : 'The route starts here'}</b><table>${row('x', st.x)}${row('y', st.y)}${row('z', st.z)}${row('Facing', st.facing)}${row('Camera angle', st.cam)}</table></div>` : ''}
+    <h2>${preSteps.length ? 'Then: the route the search found' : 'Route'}</h2><ol>${c.steps.map(x => '<li>' + esc(x) + '</li>').join('')}</ol>
+    ${c.end ? `<div class="box"><b>${esc(c.endLabel || 'He ends here')}</b><br>${esc(c.end)}</div>` : ''}
+    ${(c.extra || []).map(e => `<h2>${esc(e[0])}</h2>${e[1]}`).join('')}
+    <p class="note">${esc(c.note || '')}</p></body></html>`;
+  const w = window.open('', '_blank'); if (!w) { alert('Allow pop-ups for this page to make the PDF.'); return; } w.document.write(html); w.document.close(); w.focus(); setTimeout(() => w.print(), 300); $('#pdfdlg').close(); }
 
 // ---------- wiring
 let LEGACY = true;
@@ -456,12 +494,27 @@ document.addEventListener('click', async e => { const t = e.target.closest('butt
   if (t.dataset.ls !== undefined) { useStart(LIB.starts[+t.dataset.ls]); $('nav button[data-tab=path]').click(); return; }
   if (t.dataset.lt !== undefined) { useTarget(LIB.targets[+t.dataset.lt]); $('nav button[data-tab=path]').click(); return; }
   if (t.dataset.ld) { const [kind, i] = t.dataset.ld.split('|'); try { LIB = await api('/api/library/delete', { kind, name: LIB[kind][+i].name }); } catch (er) {} return drawLib(); }
+  if (t.id === 'pdfclose') { $('#pdfdlg').close(); return; }
+  if (t.id === 'pdfgo') return makePdf();
+  if (t.dataset.pdfp !== undefined) { const x = PRES.routes.find(q => q.n === +t.dataset.pdfp), s0 = PRES.start || {}, P = s0.pos || [];
+    return openPdf({ title: 'Route in ' + roomName(PRES.map), meta: (PRES.version || GVER) + ', ' + x.moves + ' moves, ' + x.updates + ' game updates', start: { x: P[0], y: P[1], z: P[2], facing: s0.yaw, cam: s0.cam ?? s0.camYaw },
+      steps: x.steps.map(q => q[0].toUpperCase() + q.slice(1) + ', then stand still').concat(x.final ? [x.final] : []), end: x.end ? 'x ' + x.end[0].toFixed(4) + ', y ' + x.end[1].toFixed(4) + ', z ' + x.end[2].toFixed(4) + (x.desc ? ' (' + x.desc + ')' : '') : '', note: 'Found on the simulator' + (x.check ? '; checked in BizHawk.' : '; not checked in an emulator.') }); }
+  if (t.dataset.pdf8 !== undefined) { const r = C8ROWS[+t.dataset.pdf8];
+    return openPdf({ title: '810 note door clip route (PAL)', meta: 'From ' + r.start + (r.pre ? ' (' + r.pre + ')' : '') + ', ' + r.steps + ' moves', start: {}, steps: steps8(r.route).map(q => q[0].toUpperCase() + q.slice(1)), endLabel: 'Lands on the crack', end: 'x ' + r.cx + ', z ' + r.cz + ', facing ' + r.facing + '°', note: 'Exact on the movement model. Most crack arrivals do not clip: screen it in BizHawk first.' }); }
+  if (t.dataset.pdfn !== undefined) { const r = N8ROWS[+t.dataset.pdfn], m = r.meta || {}; const toks = r.cols.slice(0, 2).join(' ').split(/\s+/).filter(Boolean);
+    return openPdf({ title: '810 note door clip route (NTSC 1.0)', meta: (m.lag === false ? 'Approach cancels without lag' : 'Approach cancels in lag') + ', ' + (r.moves || toks.length) + ' moves', start: { x: m.x, y: m.y, z: m.z, facing: m.facing, cam: m.cam },
+      steps: toks.map(tok8n).concat(['Final punch cancel in lag: hold A for 9 or 10 updates, pause on update 20']), extra: [['Search output', '<p style="font-size:9.5pt;word-break:break-all">' + r.cols.map(esc).join(' | ') + '</p>']], note: 'Replayed on the full simulator. Lag is assumed, not measured: confirm on the emulator, then on a console.' }); }
+  if (t.dataset.pdfw !== undefined) { const r = ROWS[+t.dataset.pdfw]; const tb = r.push.map((p, i) => { const w = (r.W[i] || '').split('-').map(Number), a = r.R0 + 2 * i; return `<tr><td>${i + 1}</td><td>R${a}–${a + 1}</td><td>${w[0]}${w[1] !== w[0] ? '–' + w[1] : ''} updates</td><td>${p}/25</td></tr>`; }).join('');
+    return openPdf({ title: '640 water launch setup', meta: spotName(r.spot) + ', ' + words(r.combo).toLowerCase() + ', timer ' + (r.flip ? 'flipped' : 'normal'), start: {},
+      steps: [spotName(r.spot) + ': ' + words(r.combo).toLowerCase() + ', then the Talon Trot entry', 'Camera: ' + gname(r.group), 'Twirl: ' + (r.tw[0] === 'N' ? 'none' : (r.tw[0] === 'L' ? 'left' : 'right') + ', ' + r.tw.slice(1) + ' frames'), 'C-Up dive, then hold ' + STICK[r.sw], 'Release on any of ' + r.n + ' update(s): swim frames R' + r.R0 + '–' + r.R1, 'Stick neutral for the wait in the table, then push ' + (STICK[r.ps] || r.ps), 'Pull ' + (STICK[r.pl] || r.pl) + ', ' + r.k + ' update(s) after the slide starts'],
+      extra: [['Wait before the push, per release update', '<table><tr><th>Release update</th><th>Swim frames</th><th>Wait</th><th>Push window</th></tr>' + tb + '</table>']], end: 'Exit speed ' + r.vy0 + '–' + r.vy1 + ' (the door top needs 4273)', endLabel: 'Launch', note: (r.kind === 'conf' || r.kind === 'cup') ? 'Checked in BizHawk.' : 'Simulator result: release frames can be 1–2 off BizHawk.' }); }
   if (t.id === 'lggo') { $('#lgout').innerHTML = '<p class="mut">Drawing the view…</p>'; try { const r = await api('/api/lag', { state: $('#lgstate').value, rom: $('#lgrom').value }); try { localStorage.setItem('bk-state', $('#lgstate').value); localStorage.setItem('bk-rom', $('#lgrom').value); } catch (e) {}
       const v = r.ms >= 42 ? ['Lag', 'bad'] : r.ms >= 38 ? ['Too close to call', ''] : ['No lag from drawing', 'ok'];
       $('#lgout').innerHTML = `<div class="sum"><span class="tag ${v[1]}" style="margin:0 10px 0 0">${v[0]}</span><b style="font-size:20px;font-variant-numeric:tabular-nums">${r.ms.toFixed(1)} ms</b> <span class="mut">to draw this view (lag line: 40 ms)</span></div><pre class="log">${esc(r.lines.join('\n'))}</pre>`; } catch (er) { $('#lgout').innerHTML = '<span class="err">' + esc(er.message) + '</span>'; } return; }
   if (t.id === 'osadd') { try { const r = await api('/api/spots', { name: $('#osname').value, state: $('#osstate').value }); await loadCat(); SEL = { spot: r.id, combo: '' }; renderStart(); drawLib(); $('#osmsg').innerHTML = '<span class="good">Added.</span> It is selected above.'; } catch (er) { $('#osmsg').innerHTML = '<span class="err">' + esc(er.message) + '</span>'; } return; }
   if (t.id === 'spotdel') { try { await api('/api/spots/delete', { id: SEL.spot }); await loadCat(); } catch (er) {} return; }
-  if (t.id === 'n8go') { try { try { localStorage.setItem('bk-n8state', $('#n8state').value); } catch (e) {} await api('/api/run', { type: 'clip810n', x: $('#n8x').value, z: $('#n8z').value, facing: $('#n8f').value, y: $('#n8y').value, cam: $('#n8c').value, state: $('#n8state').value, bmin: +$('#n8a').value, bmax: +$('#n8b').value, maxTwirl: $('#n8tw').checked ? $('#n8mt').value : 0, crouch: $('#n8cr').checked, punch: $('#n8fp').checked, barge: $('#n8bg').checked }); $('#n8msg').innerHTML = '<span class="good">Added.</span> See the Queue tab.'; poll(); } catch (er) { $('#n8msg').innerHTML = '<span class="err">' + esc(er.message) + '</span>'; } return; }
+  if (t.closest('#n8lag')) { N8LAG = t.dataset.v === '1'; for (const b of $$('#n8lag button')) b.classList.toggle('on', b === t); return; }
+  if (t.id === 'n8go') { try { try { localStorage.setItem('bk-n8state', $('#n8state').value); } catch (e) {} await api('/api/run', { type: 'clip810n', x: $('#n8x').value, z: $('#n8z').value, facing: $('#n8f').value, y: $('#n8y').value, cam: $('#n8c').value, state: $('#n8state').value, bmin: +$('#n8a').value, bmax: +$('#n8b').value, maxTwirl: $('#n8tw').checked ? $('#n8mt').value : 0, crouch: $('#n8cr').checked, lag: N8LAG, first: $$('.n8fm:checked').map(e => e.value).concat(['none']) }); $('#n8msg').innerHTML = '<span class="good">Added.</span> See the Queue tab.'; poll(); } catch (er) { $('#n8msg').innerHTML = '<span class="err">' + esc(er.message) + '</span>'; } return; }
   if (t.closest('#spots')) { SEL.spot = t.dataset.v; if (!mvOf(SEL.spot, SEL.combo) || !mvOf(SEL.spot, SEL.combo).standing) SEL.combo = ''; return renderStart(); }
   if (t.closest('#moves') && !t.disabled) { SEL.combo = t.dataset.c; return renderStart(); }
   if (t.id === 'showdead') { DEAD = !DEAD; return renderStart(); }
@@ -494,7 +547,7 @@ document.addEventListener('click', async e => { const t = e.target.closest('butt
     try { await api('/api/run', s); $('#c8msg').innerHTML = '<span class="good">Added.</span> See the Queue tab.'; poll(); } catch (er) { $('#c8msg').innerHTML = '<span class="err">' + esc(er.message) + '</span>'; } return; }
   if (t.tagName === 'TR' && t.dataset.c8 !== undefined) { C8OPEN = C8OPEN === +t.dataset.c8 ? null : +t.dataset.c8; return draw810(); }
   if (t.tagName === 'TR' && t.dataset.i !== undefined) { OPEN = OPEN === +t.dataset.i ? null : +t.dataset.i; return drawRows(); } });
-document.addEventListener('change', e => { if (e.target.closest('#tab-setup')) renderSummary(); if (e.target.closest('#tab-results')) loadResults(); if (e.target.id === 'c8run') load810(); if (e.target.id === 'pjob') pResults(); if (e.target.id === 'plib' && e.target.value !== '') { useStart(LIB.starts[+e.target.value]); e.target.value = ''; } if (e.target.id === 'tlib' && e.target.value !== '') { useTarget(LIB.targets[+e.target.value]); e.target.value = ''; } });
+document.addEventListener('change', e => { if (e.target.id === 'pdfpre') $('#pdfprebox').classList.toggle('hide', !e.target.checked); if (e.target.closest('#tab-setup')) renderSummary(); if (e.target.closest('#tab-results')) loadResults(); if (e.target.id === 'c8run') load810(); if (e.target.id === 'pjob') pResults(); if (e.target.id === 'plib' && e.target.value !== '') { useStart(LIB.starts[+e.target.value]); e.target.value = ''; } if (e.target.id === 'tlib' && e.target.value !== '') { useTarget(LIB.targets[+e.target.value]); e.target.value = ''; } });
 document.addEventListener('input', e => { if (e.target.closest('#tab-setup')) renderSummary(); });
 (async () => { $('#frel').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8].map(n => `<option value="${n}">${n}/25</option>`).join(''); $('#frel').value = '2';
   await pInit(); let v0 = 'PAL'; try { v0 = localStorage.getItem('bk-ver') || 'PAL'; } catch (e) {} setVer(v0); loadLib();

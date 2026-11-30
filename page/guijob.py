@@ -188,11 +188,14 @@ def clip810n(job):
     if job.get('cam') is not None: env['C810_CAMSET'] = repr(job['cam'])
     if job.get('maxTwirl') is not None: env['MAXT'] = str(job['maxTwirl'])
     env['C810_ALLOWCT'] = '1' if job.get('crouch', True) else '0'
+    env['LAGC'] = '1' if job.get('lag', True) else '0'
+    json.dump(job, open(J(W, tag + '-meta.json'), 'w'))
     o = sh([NODE, 'startdoor.js', tag + '-door.txt'], W, env); m = re.search(r'cam yaw (\S+) (\d+)', o)
     if not m: raise RuntimeError('could not settle the camera at this start: ' + o[-300:])
     env['C810_CAMBITS'] = m.group(2); log('start %s, camera %s %s' % (st, 'set to' if job.get('cam') is not None else 'settles at', m.group(1)))
     prog(2, 5, 'first moves'); sh([NODE, 'firstmove.js', tag + '-starts0.txt', '30'], W, env)
-    keep = [l for l in open(J(W, tag + '-starts0.txt')) if l.strip() and (job.get('punch', True) or 'punch' not in l.split()[5]) and (job.get('barge', True) or 'barge' not in l.split()[5])]
+    FM = job.get('first', ['punch_lag', 'punch_nolag', 'barge_lag', 'barge_nolag'])   # first moves allowed (firstmove.js names end with one of these)
+    keep = [l for l in open(J(W, tag + '-starts0.txt')) if l.strip() and any(l.split()[5].endswith(f) for f in FM)]
     open(J(W, tag + '-starts.txt'), 'w').write(''.join(keep)); sh([NODE, 'startscam.js', tag + '-starts.txt', tag + '-startscam.txt'], W, env) if keep else open(J(W, tag + '-startscam.txt'), 'w').close()
     with open(J(W, tag + '-door.txt')) as f0: door = f0.read()   # the start itself (no first move) is always a candidate
     open(J(W, tag + '-startscam.txt'), 'a').write(door)

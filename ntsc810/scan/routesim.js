@@ -6,6 +6,7 @@ const C = require('./camsim.js'); const path = require('path'); const fs = requi
 const nrm = a => { if (a >= 360) a = F(a - 360); if (a < 0) a = F(a + 360); return a; }; const TWS = F(90 * F(0.0333333351));
 const twirl = (y, t) => { let e = nrm(F(y + 180)); const d = t > 0 ? TWS : -TWS; for (let i = 0; i < Math.abs(t); i++) e = nrm(F(e + d)); return nrm(F(e + 180)); };
 const ANGD = { U: 90, UR: 45, R: 0.009, DR: 315, D: 270, DL: 225, L: 179.991, UL: 135 };
+const CFR = process.env.LAGC === '0' ? 2 : 3;   /* frames per update during the approach punch cancels: 3 = in lag (default), 2 = no lag (env LAGC=0, as in route810d) */
 function sim(pre, route, o = {}) { const A = C.load(o.state || process.env.C810_STATE || path.join(__dirname, 'c810-start.State'))   /* any NTSC 1.0 savestate standing in the 810 note door room: env C810_STATE */; const { p, cam } = A; const rows = [];
   const st = (u, fr) => { const r = p.step(u, fr); p.cam = cam.update(p.camView(u), fr); return r; }; const wait = (n, fr = 2) => { if (o.allLag && LAGON) fr = 3; for (let i = 0; i < n; i++) st({}, fr); }; let LAGON = o.allLag === 'start';
   const rec = (label) => rows.push({ label, x: p.pos[0], y: p.pos[1], z: p.pos[2], yaw: p.yaw, cam: p.cam, xb: bf(p.pos[0]), zb: bf(p.pos[2]), yb: bf(p.yaw), cb: bf(p.cam) });
@@ -27,7 +28,7 @@ function sim(pre, route, o = {}) { const A = C.load(o.state || process.env.C810_
     else if ((m = tok.match(/^w(\d+)$/))) { wait(+m[1]); }
     else if ((m = tok.match(/^L(\d+)$/))) { wait(+m[1], 3); rec('eggs out: ' + m[1] + ' lag updates'); }
     else if ((m = tok.match(/^lcr([A-Z]+)/))) { wait(40, 3); st({ face: nrm(F(F(p.cam + F(ANGD[m[1]])) + 90.0)) }, 3); wait(20, 3); rec('crouch turn ' + m[1] + ' (in lag)'); }
-    else if ((m = tok.match(/^x(\d+)$/))) { for (let c = 0; c < +m[1]; c++) { wait(10, 3); st({ B: true }, 3); for (let i = 0; i < 3; i++) st({ A: true }, 3); wait(50, 3); wait(o.wc != null ? o.wc : (o.w || 100)); rec('punch cancel (lag)'); } } };
+    else if ((m = tok.match(/^x(\d+)$/))) { for (let c = 0; c < +m[1]; c++) { wait(10, CFR); st({ B: true }, CFR); for (let i = 0; i < 3; i++) st({ A: true }, CFR); wait(50, CFR); wait(o.wc != null ? o.wc : (o.w || 100)); rec(CFR === 3 ? 'punch cancel (lag)' : 'punch cancel (no lag)'); } } };
   pre.split(/\s+/).filter(Boolean).forEach(doTok);
   if (!process.env.C810_NOFP) { wait(10, 3); st({ B: true }, 3); wait(130, 3); if (o.allLag) LAGON = true; wait(150); rec('full punch (all lag)'); }   // C810_NOFP: start is already at the clip stretch, no full punch (2026-11-27)
   route.split(/\s+/).filter(Boolean).forEach(doTok); return { rows, p, cam, st, wait }; }
