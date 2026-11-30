@@ -15,7 +15,7 @@ for (const n of S.nodes) { if (n.cat !== 6) continue; const t = (TAB[n.actor] ||
 const EXTRA_MODELS = { 0x124: [0x378] };   // models of things an actor throws or spawns (Sir Slush: snowball)
 for (const e of actors) for (const id of EXTRA_MODELS[e.id] || []) want.add(id);
 for (const id of want) { const m = A.model(id); if (m) models[id] = m; }
-const EXTRA = { 0x1CC: [0x15A, 0x15B], 0x30F: [0x22A, 0x229], 0x381: [0x23E], 0x2A2: [0x18D, 0x18E], 0x28A: [0x15C, 0x15D], 0x29F: [0x184, 0x185, 0x186], 0x133: [0xFA, 0xFB, 0xDB, 0x288, 0x112, 0x113], 0x380: [0x23A, 0x23B, 0x23C, 0x23D], 0x1C6: [0x137], 0x2A4: [0x147, 0x148], 0x30D: [0x147, 0x148], 0x13B: [0x132, 0x189] };   // animations an actor plays outside its ActorInfo list (Grille Chompa: skeletal animation)
+const EXTRA = { 0x1CC: [0x15A, 0x15B], 0x30F: [0x22A, 0x229], 0x381: [0x23E], 0x2A2: [0x18D, 0x18E], 0x28A: [0x15C, 0x15D], 0x29F: [0x184, 0x185, 0x186], 0x133: [0xFA, 0xFB, 0xDB, 0x288, 0x112, 0x113], 0x380: [0x23A, 0x23B, 0x23C, 0x23D], 0x134: [0xF9, 0x10E, 0x10F, 0x110], 0x1C6: [0x137], 0x2A4: [0x147, 0x148], 0x30D: [0x147, 0x148], 0x13B: [0x132, 0x189] };   // animations an actor plays outside its ActorInfo list (Grille Chompa: skeletal animation)
 for (const e of actors) { if (e.model && !models[e.model]) e.model = null; const a = e.anims[e.start] || e.anims[1]; e.anim = a && a[0] ? a[0] : null; e.animDur = a ? a[1] : 1;
   if (e.anim && !(e.anim in anims)) { const x = A.anim(e.anim); if (x) anims[e.anim] = x; else e.anim = null; }
   if (e.model) for (const id of e.anims.map(q => q[0]).concat(EXTRA[e.id] || [])) if (id && !(id in anims)) { const x = A.anim(id); if (x) anims[id] = x; } }   // every animation it can play (the simulated enemies switch between them)
@@ -23,6 +23,8 @@ for (const e of actors) if (!e.anim && EXTRA[e.id]) { e.anim = EXTRA[e.id][0]; e
 // map actors: things the room's own code runs rather than the setup file (src/<level>/ma/*.c)
 const special = []; if (map === 0x0B) { const C = require(path.join(ROOT, 'engine', 'actors', 'clanker.js')).Clanker; const m = A.model(C.MODEL); const meet = S.nodes.find(n => n.actor === 0x3B);
   if (m) { models[C.MODEL] = m; for (const id of C.ANIMS) { const x = A.anim(id); if (x) anims[id] = x; } special.push({ kind: 'clanker', model: C.MODEL, meet: meet ? meet.pos : null }); } }
+if (map === 0x07 || map === 0x31) { const SK = require(path.join(ROOT, 'engine', 'actors', 'snacker.js')).SnackerCtl; const m = A.model(SK.MODEL);   // Snacker comes in the water (snackerctl.c)
+  if (m) { models[SK.MODEL] = m; for (const id of SK.ANIMS) { const x = A.anim(id); if (x) anims[id] = x; } special.push({ kind: 'snacker', model: SK.MODEL }); } }
 const od = path.join(ROOT, 'data', 'actors'); fs.mkdirSync(od, { recursive: true }); const h = map.toString(16).toUpperCase().padStart(2, '0');
 // enemy territories (gccube.c func_803062D0): category-7 nodes of every cube, cubes in the game's array order (x fastest, then y, then z),
 // each circle joins an earlier list of the same group it overlaps (func_803065E4), then overlapping lists of a group are merged and empty

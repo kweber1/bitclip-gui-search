@@ -699,7 +699,9 @@ function ckSim() { const R = V3.actors, sp = R && (R.special || []).find(x => x.
   const snap = () => ({ id: C.anim.id, p: C.anim.progress, from: C.anim.from ? { id: C.anim.from.id, p: C.anim.from.progress, w: 1 - C.anim.tprog } : null, unk8: C.unk8, sel: C.selectors(), state: C.state, pos: C.pos.slice() });
   const fps = V3.rate === 30 ? 60 : 50, S = []; if (V3.trace) { for (const f of V3.trace) { C.update((f[6] || 2) / fps, f); S.push(snap()); } }
   return V3.ck = { key, C, S, sp, snap, fps, t0: performance.now() }; }
-function acSpecial(vp) { const ck = ckSim(); if (!ck) return; const R = V3.actors, d = R.models[ck.sp.model]; if (!d) return; const G = mdGL(ck.sp.model, d);
+function acSnacker(vp) { const R = V3.actors; if (!R || !V3.trace) return; const row = V3.trace[Math.min(V3.i, V3.trace.length - 1)]; const s = row && row[7] && row[7].s; if (!s) return;   // Snacker (engine/actors/snacker.js)
+  const d = R.models[0x3B0]; if (!d) return; const G = mdGL(0x3B0, d); const A = R.anims[s[5]]; const M = A && d.skel.bones.length ? mdPose(d, A, s[6]) : null; mdDraw(vp, d, G, M, [s[0], s[1], s[2]], s[3], 1, () => 1, 0, s[4]); }
+function acSpecial(vp) { acSnacker(vp); const ck = ckSim(); if (!ck) return; const R = V3.actors, d = R.models[ck.sp.model]; if (!d) return; const G = mdGL(ck.sp.model, d);
   let st, pl; if (V3.trace && V3.trace[Math.min(V3.i, V3.trace.length - 1)][7] && V3.trace[Math.min(V3.i, V3.trace.length - 1)][7].c) { const i = Math.min(V3.i, V3.trace.length - 1), c = V3.trace[i][7].c; pl = V3.trace[i];   // the engine's own Clanker (route searches in 0x0B)
     st = { state: c[0], pos: [5500, c[1], 0], id: c[2], p: c[3], from: c[4] ? { id: c[4], p: c[5], w: 1 - c[6] } : null, unk8: c[7], sel: (() => { const far = 1, t = Math.trunc(c[8] * 3.99 + 1); return { 1: c[0] === 3 ? 1 : 0, 2: t, 3: t, 4: far, 5: far, 6: far, 7: far, 8: far }; })() }; }
   else if (V3.trace) { const i = Math.min(V3.i, ck.S.length - 1); st = ck.S[i]; pl = V3.trace[i]; } else { const now = performance.now(); while (ck.t0 < now) { ck.C.update(2 / ck.fps, [0, -1e6, 0]); ck.t0 += 2000 / ck.fps; } st = ck.snap(); pl = [0, -1e6, 0]; }
