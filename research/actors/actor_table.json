@@ -1,0 +1,14828 @@
+{
+"541": [
+{
+"info": "chEngineRoomDoor",
+"actor": "ACTOR_21D_ENGINE_ROOM_DOOR",
+"model": 1171,
+"startAnim": "0x1",
+"anims": [],
+"update": "chMMMBreakableWooden_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/RBB/rbbspawnqueue.c"
+}
+],
+"540": [
+{
+"info": "chCabinClosetDoor",
+"actor": "ACTOR_21C_CABIN_CLOSET_DOOR",
+"model": 1170,
+"startAnim": "0x1",
+"anims": [],
+"update": "chMMMBreakableWooden_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/RBB/rbbspawnqueue.c"
+}
+],
+"614": [
+{
+"info": "chShipShadowWindow",
+"actor": "ACTOR_266_SHIP_SHADOW_WINDOW",
+"model": 1210,
+"startAnim": "0x1",
+"anims": [],
+"update": "chMMMBreakableWooden_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/RBB/rbbspawnqueue.c"
+}
+],
+"615": [
+{
+"info": "chShipSunnyWindow",
+"actor": "ACTOR_267_SHIP_SUNNY_WINDOW",
+"model": 1211,
+"startAnim": "0x1",
+"anims": [],
+"update": "chMMMBreakableWooden_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/RBB/rbbspawnqueue.c"
+}
+],
+"575": [
+{
+"info": "chCrackedSkylight",
+"actor": "ACTOR_23F_CRACKED_SKYLIGHT",
+"model": 1250,
+"startAnim": "0x1",
+"anims": [],
+"update": "chMMMBreakableWooden_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/RBB/rbbspawnqueue.c"
+}
+],
+"399": [
+{
+"info": "chRbbHoneycombSwitch",
+"actor": "ACTOR_18F_RBB_HONEYCOMB_SWITCH",
+"model": 1071,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+]
+],
+"update": "func_80386BF8",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/RBB/rbbspawnqueue.c"
+}
+],
+"611": [
+{
+"info": "chSunnyLifeboat",
+"actor": "ACTOR_263_SUNNY_LIFEBOAT",
+"model": 1243,
+"startAnim": "0x1",
+"anims": [],
+"update": "func_80386A7C",
+"update2": "actor_update_func_80326224",
+"draw": "func_80386B9C",
+"file": "src/RBB/rbbspawnqueue.c"
+}
+],
+"612": [
+{
+"info": "chShadowLifeboat",
+"actor": "ACTOR_264_SHADOW_LIFEBOAT",
+"model": 1246,
+"startAnim": "0x1",
+"anims": [],
+"update": "func_80386A7C",
+"update2": "actor_update_func_80326224",
+"draw": "func_80386B9C",
+"file": "src/RBB/rbbspawnqueue.c"
+}
+],
+"677": [
+{
+"info": "chBoomBoxMinigameCtrl",
+"actor": "ACTOR_2A5_BOOM_BOX_MINIGAME_CTRL",
+"model": 0,
+"startAnim": "0x0",
+"anims": [],
+"update": "chBoomBoxMinigameCtrl_update",
+"update2": "NULL",
+"draw": "func_80325340",
+"file": "src/RBB/code_9670.c"
+}
+],
+"795": [
+{
+"info": "chRBBSpinningSinglePipeSfxCtrl",
+"actor": "ACTOR_31B_SPINNING_SINGLE_PIPE_SFX_CTRL",
+"model": 0,
+"startAnim": "0x0",
+"anims": [],
+"update": "chRBBSpinningPipeSfxCtrl_update",
+"update2": "NULL",
+"draw": "func_80325340",
+"file": "src/RBB/code_9840.c"
+}
+],
+"796": [
+{
+"info": "chRBBSpinningDoublePipeSfxCtrl",
+"actor": "ACTOR_31C_DOUBLE_SINGLE_PIPE_SFX_CTRL",
+"model": 0,
+"startAnim": "0x0",
+"anims": [],
+"update": "chRBBSpinningPipeSfxCtrl_update",
+"update2": "NULL",
+"draw": "func_80325340",
+"file": "src/RBB/code_9840.c"
+}
+],
+"371": [
+{
+"info": "chCageUpSwitch",
+"actor": "ACTOR_173_RBB_CAGE_UP_SWITCH",
+"model": 1026,
+"startAnim": "0x0",
+"anims": [],
+"update": "chCageUpSwitch_update",
+"update2": "NULL",
+"draw": "func_80325340",
+"file": "src/RBB/code_CA0.c"
+}
+],
+"372": [
+{
+"info": "chTNTDownSwitch",
+"actor": "ACTOR_174_RBB_TNT_DOWN_SWITCH",
+"model": 1026,
+"startAnim": "0x0",
+"anims": [],
+"update": "chTNTDownSwitch_update",
+"update2": "NULL",
+"draw": "func_80325340",
+"file": "src/RBB/code_1570.c"
+}
+],
+"446": [
+{
+"info": "chRBBGreyPropellerSwitch",
+"actor": "ACTOR_1BE_RBB_GREY_PROPELLOR_SWITCH",
+"model": 1042,
+"startAnim": "0x0",
+"anims": [],
+"update": "chEngineFanSwitch_update",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/RBB/ch/enginefanswitch.c"
+}
+],
+"458": [
+{
+"info": "chRarewareFlag",
+"actor": "ACTOR_1CA_RAREWARE_FLAG",
+"model": 1054,
+"startAnim": "0x0",
+"anims": [],
+"update": "chRarewareFlag_update",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/RBB/ch/rarewareflag.c"
+}
+],
+"370": [
+{
+"info": "chRBBEggToll",
+"actor": "ACTOR_172_RBB_EGG_TOLL",
+"model": 1026,
+"startAnim": "0x0",
+"anims": [],
+"update": "chRBBEggToll_update",
+"update2": "NULL",
+"draw": "func_80325340",
+"file": "src/RBB/ch/eggtoll1.c"
+}
+],
+"443": [
+{
+"info": "chEngineRoomPropeller1",
+"actor": "ACTOR_1BB_ENGINE_ROOM_PROPELLOR_1",
+"model": 1039,
+"startAnim": "0x0",
+"anims": [],
+"update": "chEngineRoomPropeller_update",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/RBB/ch/enginefan.c"
+}
+],
+"444": [
+{
+"info": "chEngineRoomPropeller2",
+"actor": "ACTOR_1BC_ENGINE_ROOM_PROPELLOR_2",
+"model": 1040,
+"startAnim": "0x0",
+"anims": [],
+"update": "chEngineRoomPropeller_update",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/RBB/ch/enginefan.c"
+}
+],
+"445": [
+{
+"info": "chEngineRoomPropeller3",
+"actor": "ACTOR_1BD_ENGINE_ROOM_PROPELLOR_3",
+"model": 1041,
+"startAnim": "0x0",
+"anims": [],
+"update": "chEngineRoomPropeller_update",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/RBB/ch/enginefan.c"
+}
+],
+"373": [
+{
+"info": "chRBBRearPropeller",
+"actor": "ACTOR_175_RUSTY_BUCKET_REAR_PROPELLER",
+"model": 1027,
+"startAnim": "0x0",
+"anims": [],
+"update": "chPropellor_update",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/RBB/ch/propellor.c"
+}
+],
+"374": [
+{
+"info": "chRBBGreenPropellerSwitch",
+"actor": "ACTOR_176_RBB_GREEN_PROPELLOR_SWITCH",
+"model": 1028,
+"startAnim": "0x0",
+"anims": [],
+"update": "chPropellorSwitch_update",
+"update2": "NULL",
+"draw": "chPropellorSwitch_draw",
+"file": "src/RBB/ch/propellorswitch.c"
+}
+],
+"453": [
+{
+"info": "chRBBWhistleCtrl",
+"actor": "ACTOR_1C5_WHISTLE_CTRL",
+"model": 0,
+"startAnim": "0x0",
+"anims": [],
+"update": "chWhistleCtrl_update",
+"update2": "NULL",
+"draw": "func_80325340",
+"file": "src/RBB/ch/whistlectrl.c"
+}
+],
+"641": [
+{
+"info": "chBossBoomBoxLargest",
+"actor": "ACTOR_281_BOSS_BOOM_BOX_LARGEST",
+"model": 1064,
+"startAnim": "0x0",
+"anims": [],
+"update": "chBossBoomBox_update",
+"update2": "NULL",
+"draw": "chBossBoomBox_draw",
+"file": "src/RBB/ch/bossboombox.c"
+}
+],
+"642": [
+{
+"info": "chBossBoomBoxLarge",
+"actor": "ACTOR_282_BOSS_BOOM_BOX_LARGE",
+"model": 1064,
+"startAnim": "0x0",
+"anims": [],
+"update": "chBossBoomBox_update",
+"update2": "NULL",
+"draw": "chBossBoomBox_draw",
+"file": "src/RBB/ch/bossboombox.c"
+}
+],
+"643": [
+{
+"info": "chBossBoomBoxMedium",
+"actor": "ACTOR_283_BOSS_BOOM_BOX_MEDIUM",
+"model": 1064,
+"startAnim": "0x0",
+"anims": [],
+"update": "chBossBoomBox_update",
+"update2": "NULL",
+"draw": "chBossBoomBox_draw",
+"file": "src/RBB/ch/bossboombox.c"
+}
+],
+"644": [
+{
+"info": "chBossBoomBoxSmall",
+"actor": "ACTOR_284_BOSS_BOOM_BOX_SMALL",
+"model": 1064,
+"startAnim": "0x0",
+"anims": [],
+"update": "chBossBoomBox_update",
+"update2": "NULL",
+"draw": "chBossBoomBox_draw",
+"file": "src/RBB/ch/bossboombox.c"
+}
+],
+"663": [
+{
+"info": "chRowboat",
+"actor": "ACTOR_297_ROWBOAT",
+"model": 1084,
+"startAnim": "0x0",
+"anims": [],
+"update": "chRowboat_update",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/RBB/ch/rowboat.c"
+}
+],
+"447": [
+{
+"info": "chRBBWhistleSwitch1",
+"actor": "ACTOR_1BF_WHISTLE_SWITCH_1",
+"model": 1043,
+"startAnim": "0x0",
+"anims": [],
+"update": "chRBBWhistleSwitch_update",
+"update2": "NULL",
+"draw": "chRBBWhistleSwitch_draw",
+"file": "src/RBB/ch/whistleswitch.c"
+}
+],
+"448": [
+{
+"info": "chRBBWhistleSwitch2",
+"actor": "ACTOR_1C0_WHISTLE_SWITCH_2",
+"model": 1044,
+"startAnim": "0x0",
+"anims": [],
+"update": "chRBBWhistleSwitch_update",
+"update2": "NULL",
+"draw": "chRBBWhistleSwitch_draw",
+"file": "src/RBB/ch/whistleswitch.c"
+}
+],
+"449": [
+{
+"info": "chRBBWhistleSwitch3",
+"actor": "ACTOR_1C1_WHISTLE_SWITCH_3",
+"model": 1045,
+"startAnim": "0x0",
+"anims": [],
+"update": "chRBBWhistleSwitch_update",
+"update2": "NULL",
+"draw": "chRBBWhistleSwitch_draw",
+"file": "src/RBB/ch/whistleswitch.c"
+}
+],
+"375": [
+{
+"info": "chRBBSpinningSinglePipe1",
+"actor": "ACTOR_177_RBB_SPINNING_SINGLE_PIPE_1",
+"model": 1030,
+"startAnim": "0x0",
+"anims": [],
+"update": "chRBBSpinningPipe_update",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/RBB/ch/engineparts.c"
+}
+],
+"382": [
+{
+"info": "chRBBSpinningSinglePipe2",
+"actor": "ACTOR_17E_RBB_SPINNING_SINGLE_PIPE_2",
+"model": 1030,
+"startAnim": "0x0",
+"anims": [],
+"update": "chRBBSpinningPipe_update",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/RBB/ch/engineparts.c"
+}
+],
+"383": [
+{
+"info": "chRBBSpinningDoublePipe1",
+"actor": "ACTOR_17F_RBB_SPINNING_DOUBLE_PIPE_1",
+"model": 1031,
+"startAnim": "0x0",
+"anims": [],
+"update": "chRBBSpinningPipe_update",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/RBB/ch/engineparts.c"
+}
+],
+"384": [
+{
+"info": "chRBBSpinningDoublePipe2",
+"actor": "ACTOR_180_RBB_SPINNING_DOUBLE_PIPE_2",
+"model": 1032,
+"startAnim": "0x0",
+"anims": [],
+"update": "chRBBSpinningPipe_update",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/RBB/ch/engineparts.c"
+}
+],
+"662": [
+{
+"info": "chBellBuoy",
+"actor": "ACTOR_296_BELL_BUOY",
+"model": 1083,
+"startAnim": "0x0",
+"anims": [],
+"update": "chBellBuoy_update",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/RBB/ch/bellbuoy.c"
+}
+],
+"450": [
+{
+"info": "chRBBWhistle1",
+"actor": "ACTOR_1C2_WHISTLE_1",
+"model": 1046,
+"startAnim": "0x0",
+"anims": [],
+"update": "chRBBWhistle_update",
+"update2": "NULL",
+"draw": "chRBBWhistle_draw",
+"file": "src/RBB/ch/whistle.c"
+}
+],
+"451": [
+{
+"info": "chRBBWhistle2",
+"actor": "ACTOR_1C3_WHISTLE_2",
+"model": 1046,
+"startAnim": "0x0",
+"anims": [],
+"update": "chRBBWhistle_update",
+"update2": "NULL",
+"draw": "chRBBWhistle_draw",
+"file": "src/RBB/ch/whistle.c"
+}
+],
+"452": [
+{
+"info": "chRBBWhistle3",
+"actor": "ACTOR_1C4_WHISTLE_3",
+"model": 1046,
+"startAnim": "0x0",
+"anims": [],
+"update": "chRBBWhistle_update",
+"update2": "NULL",
+"draw": "chRBBWhistle_draw",
+"file": "src/RBB/ch/whistle.c"
+}
+],
+"676": [
+{
+"info": "chBoomBoxSlow",
+"actor": "ACTOR_2A4_BOOM_BOX_SLOW",
+"model": 1164,
+"startAnim": "0x0",
+"anims": [],
+"update": "chBoomBox_update",
+"update2": "NULL",
+"draw": "chBoomBox_draw",
+"file": "src/RBB/ch/boombox.c"
+}
+],
+"781": [
+{
+"info": "chBoomBoxFast",
+"actor": "ACTOR_30D_BOOM_BOX_FAST",
+"model": 1164,
+"startAnim": "0x0",
+"anims": [],
+"update": "chBoomBox_update",
+"update2": "NULL",
+"draw": "chBoomBox_draw",
+"file": "src/RBB/ch/boombox.c"
+}
+],
+"455": [
+{
+"info": "chAnchorSwitch",
+"actor": "ACTOR_1C7_ANCHOR_SWITCH",
+"model": 1051,
+"startAnim": "0x0",
+"anims": [],
+"update": "chAnchorSwitch_update",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/RBB/ch/anchorswitch.c"
+}
+],
+"456": [
+{
+"info": "chSnorkel",
+"actor": "ACTOR_1C8_SNORKEL",
+"model": 1052,
+"startAnim": "0x0",
+"anims": [],
+"update": "NULL",
+"update2": "func_8038B900",
+"draw": "actor_draw",
+"file": "src/RBB/ch/dolphin.c"
+}
+],
+"459": [
+{
+"info": "chAnchorCtrl",
+"actor": "0x1CB",
+"model": 0,
+"startAnim": "0x0",
+"anims": [],
+"update": "chAnchorCtrl_update",
+"update2": "NULL",
+"draw": "func_80325340",
+"file": "src/RBB/ch/anchorctrl.c"
+}
+],
+"457": [
+{
+"info": "chAnchor",
+"actor": "ACTOR_1C9_ANCHOR",
+"model": 1053,
+"startAnim": "0x0",
+"anims": [],
+"update": "chAnchor_update",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/RBB/ch/anchor.c"
+}
+],
+"454": [
+{
+"info": "chGrimlet",
+"actor": "ACTOR_1C6_GRIMLET",
+"model": 1049,
+"startAnim": "0x0",
+"anims": [],
+"update": "chGrimlet_update",
+"update2": "NULL",
+"draw": "chGrimlet_draw",
+"file": "src/RBB/ch/grimlet.c"
+}
+],
+"379": [
+{
+"info": "chRBBSmallCog",
+"actor": "ACTOR_17B_RBB_SMALL_COG",
+"model": 1033,
+"startAnim": "0x0",
+"anims": [],
+"update": "chRBBCog_update",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/RBB/ch/cog.c"
+}
+],
+"380": [
+{
+"info": "chRBBMediumCog",
+"actor": "ACTOR_17C_RBB_MEDIUM_COG",
+"model": 1034,
+"startAnim": "0x0",
+"anims": [],
+"update": "chRBBCog_update",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/RBB/ch/cog.c"
+}
+],
+"381": [
+{
+"info": "chRBBLargeCog",
+"actor": "ACTOR_17D_RBB_LARGE_COG",
+"model": 1035,
+"startAnim": "0x0",
+"anims": [],
+"update": "chRBBCog_update",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/RBB/ch/cog.c"
+}
+],
+"376": [
+{
+"info": "chSpinningFlatPlatform1",
+"actor": "ACTOR_178_RBB_SPINNING_FLAT_PLATFORM_1",
+"model": 1036,
+"startAnim": "0x0",
+"anims": [],
+"update": "chSpinningFlatPlatform_update",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/RBB/ch/axle.c"
+}
+],
+"377": [
+{
+"info": "chSpinningFlatPlatform2",
+"actor": "ACTOR_179_RBB_SPINNING_FLAT_PLATFORM_2",
+"model": 1037,
+"startAnim": "0x0",
+"anims": [],
+"update": "chSpinningFlatPlatform_update",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/RBB/ch/axle.c"
+}
+],
+"378": [
+{
+"info": "chSpinningFlatPlatform3",
+"actor": "ACTOR_17A_RBB_SPINNING_FLAT_PLATFORM_3",
+"model": 1038,
+"startAnim": "0x0",
+"anims": [],
+"update": "chSpinningFlatPlatform_update",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/RBB/ch/axle.c"
+}
+],
+"685": [
+{
+"info": "chBossBoomBoxCtrl",
+"actor": "ACTOR_2AD_BOSS_BOOMBOX_CTRL",
+"model": 0,
+"startAnim": "0x0",
+"anims": [],
+"update": "chBossBoomBoxCtrl_update",
+"update2": "NULL",
+"draw": "func_80325340",
+"file": "src/RBB/ch/bossboomboxctrl.c"
+}
+],
+"142": [
+{
+"info": "D_8038DC90",
+"actor": "ACTOR_8E_CONCERT_BANJO",
+"model": 853,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"145": [
+{
+"info": "D_8038DCB4",
+"actor": "0x091",
+"model": 955,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"144": [
+{
+"info": "D_8038DCD8",
+"actor": "0x090",
+"model": 955,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"143": [
+{
+"info": "D_8038DCFC",
+"actor": "0x08F",
+"model": 945,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"146": [
+{
+"info": "D_8038DD20",
+"actor": "ACTOR_92_CONCERT_TOOTY",
+"model": 858,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"147": [
+{
+"info": "D_8038DD44",
+"actor": "ACTOR_93_INTRO_N64_CUBE",
+"model": 934,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"148": [
+{
+"info": "D_8038DD68",
+"actor": "ACTOR_94_INTRO_RARE_LOGO",
+"model": 935,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"149": [
+{
+"info": "D_8038DD8C",
+"actor": "0x095",
+"model": 955,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"150": [
+{
+"info": "D_8038DDB0",
+"actor": "0x096",
+"model": 955,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"151": [
+{
+"info": "D_8038DDD4",
+"actor": "0x097",
+"model": 955,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"152": [
+{
+"info": "D_8038DDF8",
+"actor": "0x098",
+"model": 955,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"153": [
+{
+"info": "D_8038DE1C",
+"actor": "0x099",
+"model": 938,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"154": [
+{
+"info": "D_8038DE40",
+"actor": "0x09A",
+"model": 939,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"155": [
+{
+"info": "D_8038DE64",
+"actor": "ACTOR_9B_CONCERT_BULL",
+"model": 852,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"156": [
+{
+"info": "D_8038DE88",
+"actor": "ACTOR_9C_CONCERT_FROG",
+"model": 873,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"157": [
+{
+"info": "D_8038DEAC",
+"actor": "ACTOR_9D_CONCERT_BIGBUTT",
+"model": 851,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"158": [
+{
+"info": "D_8038DED0",
+"actor": "0x09E",
+"model": 1341,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"159": [
+{
+"info": "D_8038DEF4",
+"actor": "0x09F",
+"model": 955,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"160": [
+{
+"info": "D_8038DF18",
+"actor": "0x0A0",
+"model": 845,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"161": [
+{
+"info": "D_8038DF3C",
+"actor": "0x0A1",
+"model": 940,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"163": [
+{
+"info": "D_8038DF60",
+"actor": "0x0A3",
+"model": 955,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"164": [
+{
+"info": "D_8038DF84",
+"actor": "0x0A4",
+"model": 1075,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"165": [
+{
+"info": "D_8038DFA8",
+"actor": "0x0A5",
+"model": 1005,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"166": [
+{
+"info": "D_8038DFCC",
+"actor": "ACTOR_A6_CONCERT_ANT",
+"model": 920,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"167": [
+{
+"info": "D_8038DFF0",
+"actor": "ACTOR_A7_BBQ_MUMBO",
+"model": 1139,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"168": [
+{
+"info": "D_8038E014",
+"actor": "ACTOR_A8_BBQ_GRILL_AND_FISH",
+"model": 1140,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"169": [
+{
+"info": "D_8038E038",
+"actor": "ACTOR_A9_TOOTY_REFLECTION",
+"model": 1108,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"170": [
+{
+"info": "D_8038E05C",
+"actor": "ACTOR_AA_DINGPOT_TOP",
+"model": 1107,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"171": [
+{
+"info": "D_8038E080",
+"actor": "ACTOR_AB_GRUNTILDA_ARMS",
+"model": 1106,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"172": [
+{
+"info": "D_8038E0A4",
+"actor": "0x0AC",
+"model": 1105,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"173": [
+{
+"info": "D_8038E0C8",
+"actor": "0x0AD",
+"model": 970,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"174": [
+{
+"info": "D_8038E0EC",
+"actor": "0x0AE",
+"model": 1104,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"175": [
+{
+"info": "D_8038E110",
+"actor": "ACTOR_AF_GREEN_FLOOR_MIST",
+"model": 1103,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"176": [
+{
+"info": "D_8038E134",
+"actor": "0x0B0",
+"model": 903,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"177": [
+{
+"info": "D_8038E158",
+"actor": "0x0B1",
+"model": 904,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"178": [
+{
+"info": "D_8038E17C",
+"actor": "0x0B2",
+"model": 839,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"180": [
+{
+"info": "D_8038E1A0",
+"actor": "0x0B4",
+"model": 859,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"181": [
+{
+"info": "D_8038E1C4",
+"actor": "0x0B5",
+"model": 1110,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"182": [
+{
+"info": "D_8038E1E8",
+"actor": "0x0B6",
+"model": 1111,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"183": [
+{
+"info": "D_8038E20C",
+"actor": "0x0B7",
+"model": 955,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"184": [
+{
+"info": "D_8038E230",
+"actor": "0x0B8",
+"model": 1112,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"185": [
+{
+"info": "D_8038E254",
+"actor": "0x0B9",
+"model": 1113,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"186": [
+{
+"info": "D_8038E278",
+"actor": "0x0BA",
+"model": 955,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"187": [
+{
+"info": "D_8038E29C",
+"actor": "0x0BB",
+"model": 1115,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"190": [
+{
+"info": "D_8038E2C0",
+"actor": "0x0BE",
+"model": 955,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"191": [
+{
+"info": "D_8038E2E4",
+"actor": "0x0BF",
+"model": 955,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"192": [
+{
+"info": "D_8038E308",
+"actor": "0x0C0",
+"model": 1120,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"193": [
+{
+"info": "D_8038E32C",
+"actor": "0x0C1",
+"model": 1127,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"194": [
+{
+"info": "D_8038E350",
+"actor": "0x0C2",
+"model": 1128,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"195": [
+{
+"info": "D_8038E374",
+"actor": "0x0C3",
+"model": 1129,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"749": [
+{
+"info": "D_8038E398",
+"actor": "0x2ED",
+"model": 832,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"750": [
+{
+"info": "D_8038E3BC",
+"actor": "0x2EE",
+"model": 1130,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"751": [
+{
+"info": "D_8038E3E0",
+"actor": "0x2EF",
+"model": 859,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"752": [
+{
+"info": "D_8038E404",
+"actor": "0x2F0",
+"model": 833,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"753": [
+{
+"info": "D_8038E428",
+"actor": "0x2F1",
+"model": 1131,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"754": [
+{
+"info": "D_8038E44C",
+"actor": "0x2F2",
+"model": 832,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"755": [
+{
+"info": "D_8038E470",
+"actor": "0x2F3",
+"model": 1133,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"762": [
+{
+"info": "D_8038E494",
+"actor": "0x2FA",
+"model": 1130,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"763": [
+{
+"info": "D_8038E4B8",
+"actor": "0x2FB",
+"model": 1330,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"764": [
+{
+"info": "D_8038E4DC",
+"actor": "0x2FC",
+"model": 966,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"765": [
+{
+"info": "D_8038E500",
+"actor": "0x2FD",
+"model": 944,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"766": [
+{
+"info": "D_8038E524",
+"actor": "0x2FE",
+"model": 955,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"767": [
+{
+"info": "D_8038E548",
+"actor": "ACTOR_2FF_GREEN_FOG_OUTSIDE_TOWER",
+"model": 1121,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"768": [
+{
+"info": "D_8038E56C",
+"actor": "ACTOR_300_BIKINI_GIRL",
+"model": 1145,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"769": [
+{
+"info": "D_8038E590",
+"actor": "0x301",
+"model": 880,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"770": [
+{
+"info": "D_8038E5B4",
+"actor": "0x302",
+"model": 1147,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"771": [
+{
+"info": "D_8038E5D8",
+"actor": "0x303",
+"model": 955,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"772": [
+{
+"info": "D_8038E5FC",
+"actor": "0x304",
+"model": 955,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"773": [
+{
+"info": "D_8038E620",
+"actor": "0x305",
+"model": 955,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"774": [
+{
+"info": "D_8038E644",
+"actor": "0x306",
+"model": 955,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"775": [
+{
+"info": "D_8038E668",
+"actor": "0x307",
+"model": 955,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"776": [
+{
+"info": "D_8038E68C",
+"actor": "0x308",
+"model": 955,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"777": [
+{
+"info": "D_8038E6B0",
+"actor": "0x309",
+"model": 955,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"778": [
+{
+"info": "D_8038E6D4",
+"actor": "0x30A",
+"model": 955,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/cutscenes/cutscenesspawnqueue.c"
+}
+],
+"488": [
+{
+"info": "D_8038E718",
+"actor": "0x1E8",
+"model": 1081,
+"startAnim": "1",
+"anims": [
+[
+0,
+0.0
+],
+[
+360,
+10000.0
+],
+[
+360,
+3.0
+]
+],
+"update": "func_8038CCA8",
+"update2": "actor_update_func_80326224",
+"draw": "func_8038CBCC",
+"file": "src/cutscenes/code_6730.c"
+}
+],
+"833": [
+{
+"info": "D_8038E7A0",
+"actor": "0x341",
+"model": 1117,
+"startAnim": "1",
+"anims": [],
+"update": "NULL",
+"update2": "func_8038CF50",
+"draw": "actor_draw",
+"file": "src/cutscenes/code_69F0.c"
+}
+],
+"834": [
+{
+"info": "D_8038E8A8",
+"actor": "0x342",
+"model": 1119,
+"startAnim": "1",
+"anims": [
+[
+0,
+0.0
+],
+[
+502,
+10000.0
+],
+[
+502,
+5.0
+]
+],
+"update": "func_8038D218",
+"update2": "actor_update_func_80326224",
+"draw": "func_8038D13C",
+"file": "src/cutscenes/code_6C90.c"
+}
+],
+"929": [
+{
+"info": "chStoneJinjo",
+"actor": "ACTOR_3A1_STONE_JINJO",
+"model": 1349,
+"startAnim": "1",
+"anims": [
+[
+0,
+0.0
+]
+],
+"update": "chstonejinjo_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/fight/chstonejinjo.c"
+}
+],
+"930": [
+{
+"info": "chBossJinjoBase",
+"actor": "ACTOR_3A2_JINJO_STATUE_BASE",
+"model": 1347,
+"startAnim": "1",
+"anims": [],
+"update": "chBossJinjoBase_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/fight/chbossjinjobase.c"
+}
+],
+"943": [
+{
+"info": "chBossShadow",
+"actor": "ACTOR_3AF_GRUNTY_SHADOW",
+"model": 959,
+"startAnim": "1",
+"anims": [],
+"update": "chBossShadow_update",
+"update2": "actor_update_func_80326224",
+"draw": "chBossShadow_draw",
+"file": "src/fight/chbossshadow.c"
+}
+],
+"933": [
+{
+"info": "chBossJinjoOrange",
+"actor": "ACTOR_3A5_BOSS_JINJO_ORANGE",
+"model": 956,
+"startAnim": "1",
+"anims": [
+[
+0,
+0.0
+],
+[
+612,
+1000000.0
+],
+[
+612,
+2.26
+],
+[
+304,
+1.75
+],
+[
+305,
+2.13333
+],
+[
+610,
+2.0
+]
+],
+"update": "chBossJinjo_update",
+"update2": "chBossJinjo_update2",
+"draw": "actor_draw",
+"file": "src/fight/chbossjinjo.c"
+}
+],
+"934": [
+{
+"info": "chBossJinjoGreen",
+"actor": "ACTOR_3A6_BOSS_JINJO_GREEN",
+"model": 962,
+"startAnim": "1",
+"anims": [
+[
+0,
+0.0
+],
+[
+612,
+1000000.0
+],
+[
+612,
+2.26
+],
+[
+304,
+1.75
+],
+[
+305,
+2.13333
+],
+[
+610,
+2.0
+]
+],
+"update": "chBossJinjo_update",
+"update2": "chBossJinjo_update2",
+"draw": "actor_draw",
+"file": "src/fight/chbossjinjo.c"
+}
+],
+"935": [
+{
+"info": "chBossJinjoPink",
+"actor": "ACTOR_3A7_BOSS_JINJO_PINK",
+"model": 961,
+"startAnim": "1",
+"anims": [
+[
+0,
+0.0
+],
+[
+612,
+1000000.0
+],
+[
+612,
+2.26
+],
+[
+304,
+1.75
+],
+[
+305,
+2.13333
+],
+[
+610,
+2.0
+]
+],
+"update": "chBossJinjo_update",
+"update2": "chBossJinjo_update2",
+"draw": "actor_draw",
+"file": "src/fight/chbossjinjo.c"
+}
+],
+"936": [
+{
+"info": "chBossJinjoYellow",
+"actor": "ACTOR_3A8_BOSS_JINJO_YELLOW",
+"model": 955,
+"startAnim": "1",
+"anims": [
+[
+0,
+0.0
+],
+[
+612,
+1000000.0
+],
+[
+612,
+2.26
+],
+[
+304,
+1.75
+],
+[
+305,
+2.13333
+],
+[
+610,
+2.0
+]
+],
+"update": "chBossJinjo_update",
+"update2": "chBossJinjo_update2",
+"draw": "actor_draw",
+"file": "src/fight/chbossjinjo.c"
+}
+],
+"906": [
+{
+"info": "chGreenBlast",
+"actor": "ACTOR_38A_GREEN_BLAST",
+"model": 1735,
+"startAnim": "1",
+"anims": [],
+"update": "chGreenBlast_update",
+"update2": "actor_update_func_80326224",
+"draw": "chGreenBlast_draw",
+"file": "src/fight/chgreenblast.c"
+}
+],
+"905": [
+{
+"info": "chSpellFireball",
+"actor": "ACTOR_389_GRUNTY_SPELL_FIREBALL",
+"model": 1345,
+"startAnim": "1",
+"anims": [],
+"update": "chSpellFireball_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/fight/chspellfireball.c"
+}
+],
+"938": [
+{
+"info": "chSpellGreen",
+"actor": "ACTOR_3AA_GRUNTY_SPELL_GREEN_ATTACK",
+"model": 1737,
+"startAnim": "1",
+"anims": [],
+"update": "chSpellFireball_update",
+"update2": "actor_update_func_80326224",
+"draw": "func_80325CAC",
+"file": "src/fight/chspellfireball.c"
+}
+],
+"937": [
+{
+"info": "chJinjonatorBase",
+"actor": "ACTOR_3A9_JINJONATOR_STATUE_BASE",
+"model": 1348,
+"startAnim": "1",
+"anims": [],
+"update": "chjinjonatorbase_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/fight/chjinjonatorbase.c"
+}
+],
+"939": [
+{
+"info": "chSpellBarrier",
+"actor": "ACTOR_3AB_GRUNTY_SPELL_BARRIER",
+"model": 1350,
+"startAnim": "1",
+"anims": [],
+"update": "chspellbarrier_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/fight/chspellbarrier.c"
+}
+],
+"940": [
+{
+"info": "chJinjonator",
+"actor": "ACTOR_3AC_JINJONATOR",
+"model": 1361,
+"startAnim": "1",
+"anims": [
+[
+0,
+0.0
+],
+[
+629,
+1000000.0
+],
+[
+629,
+3.3
+],
+[
+630,
+0.67
+],
+[
+631,
+1.167
+],
+[
+638,
+2.5
+],
+[
+639,
+4.0
+],
+[
+610,
+2.0
+],
+[
+632,
+1.75
+],
+[
+635,
+2.25
+],
+[
+636,
+0.33
+],
+[
+637,
+0.8
+],
+[
+640,
+0.4
+]
+],
+"update": "chjinjonator_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/fight/chjinjonator.c"
+}
+],
+"907": [
+{
+"info": "chFinalBoss",
+"actor": "ACTOR_38B_GRUNTILDA_FINAL_BOSS",
+"model": 1341,
+"startAnim": "1",
+"anims": [
+[
+0,
+0.0
+],
+[
+453,
+0.6
+],
+[
+453,
+0.6
+],
+[
+453,
+0.6
+],
+[
+453,
+0.8
+],
+[
+453,
+0.6
+],
+[
+604,
+1.0
+],
+[
+604,
+1.0
+],
+[
+606,
+6.5
+],
+[
+606,
+6.5
+],
+[
+602,
+1.1
+],
+[
+453,
+1.0
+],
+[
+599,
+2.5
+],
+[
+601,
+1.4
+],
+[
+453,
+0.6
+],
+[
+453,
+0.8
+],
+[
+602,
+1.1
+],
+[
+599,
+2.5
+],
+[
+453,
+0.8
+],
+[
+600,
+1.0
+],
+[
+601,
+1.4
+],
+[
+453,
+0.6
+],
+[
+453,
+0.8
+],
+[
+453,
+0.8
+],
+[
+602,
+1.1
+],
+[
+601,
+1.4
+],
+[
+615,
+3.0
+],
+[
+453,
+0.8
+],
+[
+453,
+0.6
+],
+[
+453,
+0.8
+],
+[
+602,
+1.1
+],
+[
+453,
+0.8
+],
+[
+601,
+1.4
+],
+[
+611,
+0.5
+],
+[
+605,
+7.0
+],
+[
+607,
+1.0
+],
+[
+607,
+1.0
+],
+[
+608,
+1.1
+],
+[
+609,
+2.5
+],
+[
+607,
+1.0
+],
+[
+633,
+3.0
+],
+[
+643,
+0.25
+],
+[
+634,
+1.0
+],
+[
+614,
+4.0
+]
+],
+"update": "chfinalboss_update",
+"update2": "actor_update_func_80326224",
+"draw": "chfinalboss_draw",
+"file": "src/fight/chfinalboss.c"
+}
+],
+"265": [
+{
+"info": "chShackDoor",
+"actor": "ACTOR_109_SHACK_DOOR",
+"model": 973,
+"startAnim": "0x1",
+"anims": [],
+"update": "chMMMBreakableWooden_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/MMM/mmmspawnqueue.c"
+}
+],
+"267": [
+{
+"info": "chCellarHatch",
+"actor": "ACTOR_10B_CELLAR_HATCH",
+"model": 975,
+"startAnim": "0x1",
+"anims": [],
+"update": "chMMMBreakableWooden_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/MMM/mmmspawnqueue.c"
+}
+],
+"203": [
+{
+"info": "ch1881BarrelTop",
+"actor": "ACTOR_CB_1881_BARREL_TOP",
+"model": 972,
+"startAnim": "0x1",
+"anims": [],
+"update": "chMMMBreakableWooden_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/MMM/mmmspawnqueue.c"
+}
+],
+"276": [
+{
+"info": "chChuchDoor",
+"actor": "ACTOR_114_CHURCH_DOOR",
+"model": 979,
+"startAnim": "0x1",
+"anims": [],
+"update": "chChurchDoor_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/MMM/mmmspawnqueue.c"
+}
+],
+"613": [
+{
+"info": "chDiningDoor",
+"actor": "ACTOR_265_DINING_DOOR",
+"model": 1242,
+"startAnim": "0x1",
+"anims": [],
+"update": "chMMMWoodenDoor_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/MMM/mmmspawnqueue.c"
+}
+],
+"266": [
+{
+"info": "chMansionDoor",
+"actor": "ACTOR_10A_MANSION_DOOR",
+"model": 974,
+"startAnim": "0x1",
+"anims": [],
+"update": "chMMMWoodenDoor_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/MMM/mmmspawnqueue.c"
+}
+],
+"401": [
+{
+"info": "chXBarrelTop",
+"actor": "ACTOR_191_X_BARREL_TOP",
+"model": 1291,
+"startAnim": "0x1",
+"anims": [],
+"update": "chXBarrelTop_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/MMM/mmmspawnqueue.c"
+}
+],
+"744": [
+{
+"info": "chMMMWindow",
+"actor": "ACTOR_2E8_WINDOW",
+"model": 1216,
+"startAnim": "0x1",
+"anims": [],
+"update": "chMMMWindow_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/MMM/mmmspawnqueue.c"
+}
+],
+"745": [
+{
+"info": "chMMMWideWindow",
+"actor": "ACTOR_2E9_WIDE_WINDOW",
+"model": 1217,
+"startAnim": "0x1",
+"anims": [],
+"update": "chMMMWindow_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/MMM/mmmspawnqueue.c"
+}
+],
+"746": [
+{
+"info": "chMMMTallWindow",
+"actor": "ACTOR_2EA_TALL_WINDOW",
+"model": 1218,
+"startAnim": "0x1",
+"anims": [],
+"update": "chMMMWindow_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/MMM/mmmspawnqueue.c"
+}
+],
+"509": [
+{
+"info": "chMMMClockSwitch",
+"actor": "ACTOR_1FD_MMM_CLOCK_SWITCH",
+"model": 1085,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+]
+],
+"update": "chMMMClockSwitch_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/MMM/mmmspawnqueue.c"
+}
+],
+"268": [
+{
+"info": "chChuchGateLeftLock",
+"actor": "ACTOR_10C_CHURCH_GATE_LEFT_LOCK",
+"model": 976,
+"startAnim": "0x1",
+"anims": [],
+"update": "chMMMGate_update",
+"update2": "actor_update_func_80326224",
+"draw": "chMMMGate_draw",
+"file": "src/MMM/mmmspawnqueue.c"
+}
+],
+"269": [
+{
+"info": "chHedgeGateRightLock1",
+"actor": "ACTOR_10D_HEDGE_GATE_RIGHT_LOCK_1",
+"model": 977,
+"startAnim": "0x1",
+"anims": [],
+"update": "chMMMGate_update",
+"update2": "actor_update_func_80326224",
+"draw": "chMMMGate_draw",
+"file": "src/MMM/mmmspawnqueue.c"
+}
+],
+"510": [
+{
+"info": "chHedgeGateRightLock2",
+"actor": "ACTOR_1FE_HEDGE_GATE_RIGHT_LOCK_2",
+"model": 1086,
+"startAnim": "0x1",
+"anims": [],
+"update": "chMMMGate_update",
+"update2": "actor_update_func_80326224",
+"draw": "chMMMGate_draw",
+"file": "src/MMM/mmmspawnqueue.c"
+}
+],
+"895": [
+{
+"info": "chLoggo",
+"actor": "ACTOR_37F_LOGGO",
+"model": 1305,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+568,
+0.8
+],
+[
+576,
+3.0
+]
+],
+"update": "chLoggo_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/MMM/ch/loggo.c"
+}
+],
+"898": [
+{
+"info": "chPortraitGrunty",
+"actor": "ACTOR_382_PORTRAIT_OF_GRUNTY",
+"model": 1314,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+575,
+10000000.0
+],
+[
+575,
+2.0
+]
+],
+"update": "chPortrait_update",
+"update2": "actor_update_func_80326224",
+"draw": "chPortrait_draw",
+"file": "src/MMM/ch/portrait.c"
+}
+],
+"900": [
+{
+"info": "chPortraitBlackeye",
+"actor": "ACTOR_384_PORTRAIT_OF_BLACKEYE",
+"model": 1319,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+575,
+10000000.0
+],
+[
+575,
+2.0
+]
+],
+"update": "chPortrait_update",
+"update2": "actor_update_func_80326224",
+"draw": "chPortrait_draw",
+"file": "src/MMM/ch/portrait.c"
+}
+],
+"901": [
+{
+"info": "chPortraitTower",
+"actor": "ACTOR_385_PORTRAIT_OF_TOWER",
+"model": 1320,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+575,
+10000000.0
+],
+[
+575,
+2.0
+]
+],
+"update": "chPortrait_update",
+"update2": "actor_update_func_80326224",
+"draw": "chPortrait_draw",
+"file": "src/MMM/ch/portrait.c"
+}
+],
+"902": [
+{
+"info": "chPortraitTreeAndMoon",
+"actor": "ACTOR_386_PORTRAIT_OF_TREE_AND_MOON",
+"model": 1321,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+575,
+10000000.0
+],
+[
+575,
+2.0
+]
+],
+"update": "chPortrait_update",
+"update2": "actor_update_func_80326224",
+"draw": "chPortrait_draw",
+"file": "src/MMM/ch/portrait.c"
+}
+],
+"903": [
+{
+"info": "chPortraitTeeHee",
+"actor": "ACTOR_387_PORTRAIT_OF_TEEHEE",
+"model": 1322,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+575,
+10000000.0
+],
+[
+575,
+2.0
+]
+],
+"update": "chPortrait_update",
+"update2": "actor_update_func_80326224",
+"draw": "chPortrait_draw",
+"file": "src/MMM/ch/portrait.c"
+}
+],
+"904": [
+{
+"info": "chPortraitMinion",
+"actor": "ACTOR_388_PORTRAIT_OF_MINION",
+"model": 1323,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+575,
+10000000.0
+],
+[
+575,
+2.0
+]
+],
+"update": "chPortrait_update",
+"update2": "actor_update_func_80326224",
+"draw": "chPortrait_draw",
+"file": "src/MMM/ch/portrait.c"
+}
+],
+"897": [
+{
+"info": "chPortraitChompa",
+"actor": "ACTOR_381_PORTRAIT_CHOMPA",
+"model": 1313,
+"startAnim": "0x0",
+"anims": [],
+"update": "chChompa_update",
+"update2": "NULL",
+"draw": "chChompa_draw",
+"file": "src/MMM/ch/portraitchompa.c"
+}
+],
+"57": [
+{
+"info": "chNapper",
+"actor": "ACTOR_39_NAPPER",
+"model": 1374,
+"startAnim": "0x0",
+"anims": [],
+"update": "chnapper_update",
+"update2": "chnapper_update",
+"draw": "chnapper_draw",
+"file": "src/MMM/ch/napper.c"
+}
+],
+"37": [
+{
+"info": "chCemetaryPot",
+"actor": "ACTOR_25_CEMETARY_POT",
+"model": 942,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+169,
+2.0
+],
+[
+169,
+2.0
+]
+],
+"update": "chFlowerpot_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/MMM/ch/cemetarypot.c"
+}
+],
+"58": [
+{
+"info": "chMotzhand",
+"actor": "ACTOR_3A_MOTZHAND",
+"model": 2188,
+"startAnim": "0x0",
+"anims": [],
+"update": "chMotzhand_update",
+"update2": "actor_update_func_80326224",
+"draw": "chMotzhand_draw",
+"file": "src/MMM/ch/motzhand.c"
+}
+],
+"667": [
+{
+"info": "chZubba",
+"actor": "ACTOR_29B_ZUBBA",
+"model": 1094,
+"startAnim": "0x0",
+"anims": [],
+"update": "chZubba_update",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/CCW/code_950.c"
+}
+],
+"607": [
+{
+"info": "chNabnutWindowSpring",
+"actor": "ACTOR_25F_CCW_UNKNOWN_NABNUT_WINDOW",
+"model": 1276,
+"startAnim": "0x1",
+"anims": [],
+"update": "chMMMBreakableWooden_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/CCW/ccwspawnqueue.c"
+}
+],
+"608": [
+{
+"info": "chNabnutWindowSummer",
+"actor": "ACTOR_260_CCW_UNKNOWN_NABNUT_WINDOW",
+"model": 1273,
+"startAnim": "0x1",
+"anims": [],
+"update": "chMMMBreakableWooden_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/CCW/ccwspawnqueue.c"
+}
+],
+"609": [
+{
+"info": "chNabnutWindowAutumn",
+"actor": "ACTOR_261_CCW_AUTUMN_NABNUT_WINDOW",
+"model": 1274,
+"startAnim": "0x1",
+"anims": [],
+"update": "chMMMBreakableWooden_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/CCW/ccwspawnqueue.c"
+}
+],
+"610": [
+{
+"info": "chNabnutWindowWinter",
+"actor": "ACTOR_262_CCW_WINTER_NABNUT_WINDOW",
+"model": 1275,
+"startAnim": "0x1",
+"anims": [],
+"update": "chMMMBreakableWooden_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/CCW/ccwspawnqueue.c"
+}
+],
+"742": [
+{
+"info": "chNabnutDoor",
+"actor": "ACTOR_2E6_NABNUT_DOOR",
+"model": 1331,
+"startAnim": "0x1",
+"anims": [],
+"update": "chMMMBreakableWooden_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/CCW/ccwspawnqueue.c"
+}
+],
+"743": [
+{
+"info": "chCCWWhipcrackRoomDoor",
+"actor": "ACTOR_2E7_WHIPCRACK_ROOM_DOOR",
+"model": 1304,
+"startAnim": "0x1",
+"anims": [],
+"update": "code_76C0_ccwWhipcrackRoomDoorUpdate",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/CCW/ccwspawnqueue.c"
+}
+],
+"563": [
+{
+"info": "chCCWMumbosHut",
+"actor": "ACTOR_233_CCW_MUMBOS_HUT",
+"model": 947,
+"startAnim": "0x1",
+"anims": [],
+"update": "func_802D3D74",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/CCW/ccwspawnqueue.c"
+}
+],
+"734": [
+{
+"info": "chGnawtysDen",
+"actor": "ACTOR_2DE_GNAWTYS_DEN",
+"model": 1329,
+"startAnim": "0x1",
+"anims": [],
+"update": "code_76C0_ccwGnawtysStuffUpdate",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/CCW/ccwspawnqueue.c"
+}
+],
+"733": [
+{
+"info": "chGnawtysBed",
+"actor": "ACTOR_2DD_GNAWTYS_BED",
+"model": 1342,
+"startAnim": "0x1",
+"anims": [],
+"update": "code_76C0_ccwGnawtysStuffUpdate",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/CCW/ccwspawnqueue.c"
+}
+],
+"732": [
+{
+"info": "chGnawtysShelves",
+"actor": "ACTOR_2DC_GNAWTYS_SHELVES",
+"model": 1343,
+"startAnim": "0x1",
+"anims": [],
+"update": "code_76C0_ccwGnawtysStuffUpdate",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/CCW/ccwspawnqueue.c"
+}
+],
+"792": [
+{
+"info": "D_8038F888",
+"actor": "ACTOR_318_CCW_UNKNOWN",
+"model": 0,
+"startAnim": "0x0",
+"anims": [],
+"update": "func_80325F84",
+"update2": "NULL",
+"draw": "func_80325340",
+"file": "src/CCW/ccwspawnqueue.c"
+}
+],
+"673": [
+{
+"info": "chEyrieBaby",
+"actor": "ACTOR_2A1_EEYRIE_BABY",
+"model": 1156,
+"startAnim": "0x0",
+"anims": [],
+"update": "chEyrieBaby_update",
+"update2": "NULL",
+"draw": "chEyrieBaby_draw",
+"file": "src/CCW/code_3310.c"
+}
+],
+"784": [
+{
+"info": "chMoundOfAcorns",
+"actor": "ACTOR_310_NABNUT_HOUSE_PILE_OF_ACORNS",
+"model": 1281,
+"startAnim": "0x0",
+"anims": [],
+"update": "func_8038C41C",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/CCW/code_5BF0.c"
+}
+],
+"785": [
+{
+"info": "chPinkSquirrel",
+"actor": "ACTOR_311_PINK_SQUIRREL",
+"model": 1122,
+"startAnim": "0x0",
+"anims": [],
+"update": "func_8038C41C",
+"update2": "NULL",
+"draw": "func_8038C380",
+"file": "src/CCW/code_5BF0.c"
+}
+],
+"786": [
+{
+"info": "chNabnutBedsheets",
+"actor": "ACTOR_312_NABNUT_BEDSHEETS",
+"model": 1123,
+"startAnim": "0x0",
+"anims": [],
+"update": "func_8038C41C",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/CCW/code_5BF0.c"
+}
+],
+"787": [
+{
+"info": "chNabnutBed",
+"actor": "ACTOR_313_NABNUT_BED",
+"model": 1124,
+"startAnim": "0x0",
+"anims": [],
+"update": "func_8038C41C",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/CCW/code_5BF0.c"
+}
+],
+"788": [
+{
+"info": "chNabnut",
+"actor": "ACTOR_314_NABNUT_IN_AUTUMN_HOUSE",
+"model": 1282,
+"startAnim": "0x0",
+"anims": [],
+"update": "func_8038C41C",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/CCW/code_5BF0.c"
+}
+],
+"789": [
+{
+"info": "chNabnutAutumnEatingAcorns",
+"actor": "ACTOR_315_NABNUT_EATING_ACORNS",
+"model": 1165,
+"startAnim": "0x0",
+"anims": [],
+"update": "func_8038C41C",
+"update2": "NULL",
+"draw": "func_8038C380",
+"file": "src/CCW/code_5BF0.c"
+}
+],
+"668": [
+{
+"info": "chZubbaDocile",
+"actor": "ACTOR_29C_ZUBBA_DOCILE",
+"model": 1094,
+"startAnim": "0x0",
+"anims": [],
+"update": "chZubbaDocile_update",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/CCW/code_14B0.c"
+}
+],
+"675": [
+{
+"info": "chEyrieAdult",
+"actor": "ACTOR_2A3_EEYRIE_ADULT",
+"model": 1159,
+"startAnim": "0x0",
+"anims": [],
+"update": "chEyrieAdult_update",
+"update2": "NULL",
+"draw": "chEyrieAdult_draw",
+"file": "src/CCW/ch/adulteyrie.c"
+}
+],
+"674": [
+{
+"info": "chCaterpillar",
+"actor": "ACTOR_2A2_CATERPILLAR",
+"model": 1157,
+"startAnim": "0x0",
+"anims": [],
+"update": "chcaterpillar_update",
+"update2": "NULL",
+"draw": "chcaterpillar_draw",
+"file": "src/CCW/ch/caterpillar.c"
+}
+],
+"664": [
+{
+"info": "chZubbaDoorSummer",
+"actor": "ACTOR_298_ZUBBA_DOOR_SUMMER",
+"model": 1092,
+"startAnim": "0x0",
+"anims": [],
+"update": "chZubbaDoor_update",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/CCW/ch/zubbadoor.c"
+}
+],
+"666": [
+{
+"info": "chZubbaDoorAutumn",
+"actor": "ACTOR_29A_ZUBBA_DOOR_AUTUMN",
+"model": 1093,
+"startAnim": "0x0",
+"anims": [],
+"update": "chZubbaDoor_update",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/CCW/ch/zubbadoor.c"
+}
+],
+"669": [
+{
+"info": "chCCWBeanstalk",
+"actor": "ACTOR_29D_CCW_BEANSTALK",
+"model": 1095,
+"startAnim": "0x0",
+"anims": [],
+"update": "chCCWBeanstalk_update",
+"update2": "NULL",
+"draw": "chCCWBeanstalk_draw",
+"file": "src/CCW/ch/beanstalk.c"
+}
+],
+"681": [
+{
+"info": "chCarriedAcorn",
+"actor": "ACTOR_2A9_ACORN",
+"model": 1166,
+"startAnim": "0x0",
+"anims": [],
+"update": "chCarriedAcorn_update",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/CCW/ch/acorn.c"
+}
+],
+"682": [
+{
+"info": "chGnawtySwimming",
+"actor": "ACTOR_2AA_GNAWTY_SWIMMING",
+"model": 1167,
+"startAnim": "0x0",
+"anims": [],
+"update": "chGnawtySwimming_update",
+"update2": "NULL",
+"draw": "chGnawtySwimming_draw",
+"file": "src/CCW/ch/swimminggnawty.c"
+}
+],
+"665": [
+{
+"info": "chZubbaHoneyLump",
+"actor": "ACTOR_299_ZUBBA_HONEY_LUMP",
+"model": 1091,
+"startAnim": "0x0",
+"anims": [],
+"update": "chZubbaFight_update",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/CCW/ch/zubbahoneylump.c"
+}
+],
+"680": [
+{
+"info": "chAutumnOutdoorNabnut",
+"actor": "ACTOR_2A8_NABNUT",
+"model": 1282,
+"startAnim": "0x0",
+"anims": [],
+"update": "chAutumnOutsideNabnut_update",
+"update2": "chAutumnOutsideNabnut_update",
+"draw": "__chAutumnOutsideNabnut_draw",
+"file": "src/CCW/ch/outsideautumnnabnut.c"
+}
+],
+"884": [
+{
+"info": "gChVacationTextTrigger",
+"actor": "ACTOR_374_VACATION_TEXT_TRIGGER",
+"model": 0,
+"startAnim": "0x0",
+"anims": [],
+"update": "chVacationTextTrigger_update",
+"update2": "actor_update_func_80326224",
+"draw": "func_80325340",
+"file": "src/CCW/ch/vacationtexttrigger.c"
+}
+],
+"885": [
+{
+"info": "chGrublinHood",
+"actor": "ACTOR_375_GRUBLIN_HOOD",
+"model": 1324,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+579,
+4.0
+],
+[
+579,
+0.7
+],
+[
+581,
+0.7
+],
+[
+580,
+0.9
+],
+[
+582,
+1.6
+],
+[
+579,
+1.5
+],
+[
+581,
+0.5
+],
+[
+579,
+1.5
+]
+],
+"update": "chgrublinhood_update",
+"update2": "actor_update_func_80326224",
+"draw": "chgrublinhood_draw",
+"file": "src/CCW/ch/grublinhood.c"
+}
+],
+"670": [
+{
+"info": "chCCWGobi",
+"actor": "ACTOR_29E_CCW_GOBI",
+"model": 992,
+"startAnim": "0x0",
+"anims": [],
+"update": "chGobiCCW_update",
+"update2": "chGobiCCW_update",
+"draw": "chGobiCCW_draw",
+"file": "src/CCW/ch/ccwgobi.c"
+}
+],
+"684": [
+{
+"info": "chGnawtyBoulder",
+"actor": "ACTOR_2AC_GNAWTY_BOULDER",
+"model": 1168,
+"startAnim": "0x0",
+"anims": [],
+"update": "chGnawtyBoulder_update",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/CCW/ch/gnawtyboulder.c"
+}
+],
+"672": [
+{
+"info": "chEyrieEgg",
+"actor": "ACTOR_2A0_EAGLE_EGG",
+"model": 1155,
+"startAnim": "0x0",
+"anims": [],
+"update": "chEyrieEgg_update",
+"update2": "NULL",
+"draw": "chEyrieEgg_draw",
+"file": "src/CCW/ch/eyrieegg.c"
+}
+],
+"780": [
+{
+"info": "chSnoreZ",
+"actor": "ACTOR_30C_SNORE_Z",
+"model": 1252,
+"startAnim": "0x0",
+"anims": [],
+"update": "chSnoreZ_update",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/CCW/ch/snore.c"
+}
+],
+"683": [
+{
+"info": "chGnawtySummer",
+"actor": "ACTOR_2AB_GNAWTY_SUMMER",
+"model": 1167,
+"startAnim": "0x0",
+"anims": [],
+"update": "chGnawtySummer_update",
+"update2": "chGnawtySummer_update",
+"draw": "actor_draw",
+"file": "src/CCW/ch/summeroutsidegnawty.c"
+}
+],
+"794": [
+{
+"info": "chIndoorsGnawty",
+"actor": "ACTOR_31A_INDOORS_GNAWTY",
+"model": 1167,
+"startAnim": "0x0",
+"anims": [],
+"update": "chIndoorsGnawty_update",
+"update2": "NULL",
+"draw": "chIndoorsGnawty_draw",
+"file": "src/CCW/ch/indoorsgnawty.c"
+}
+],
+"782": [
+{
+"info": "chCutsceneAdultEyrie",
+"actor": "ACTOR_30E_CUTSCENE_ADULT_EYRIE",
+"model": 1159,
+"startAnim": "0x0",
+"anims": [],
+"update": "chCutsceneAdultEyrie_update",
+"update2": "chCutsceneAdultEyrie_update",
+"draw": "chCutsceneAdultEyrie_draw",
+"file": "src/CCW/ch/cutsceneadulteyrie.c"
+}
+],
+"678": [
+{
+"info": "chNabnutSpring",
+"actor": "ACTOR_2A6_NABNUT_SPRING",
+"model": 1282,
+"startAnim": "0x0",
+"anims": [],
+"update": "chNabnutSpring_update",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/CCW/ch/springnabnut.c"
+}
+],
+"483": [
+{
+"info": "chCCWSpringSwitchDoor",
+"actor": "ACTOR_1E3_CCW_SPRING_SEASON_DOOR",
+"model": 1326,
+"startAnim": "0x1",
+"anims": [],
+"update": "chSeasonSwitchDoors_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/CCW/ch/seasonswitchdoors.c"
+}
+],
+"482": [
+{
+"info": "chCCWSpringSwitch",
+"actor": "ACTOR_1E2_CCW_SPRING_SWITCH",
+"model": 1269,
+"startAnim": "0x5",
+"anims": [
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.5
+],
+[
+212,
+100000000.0
+]
+],
+"update": "chSeasonSwitch_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/CCW/ch/seasonswitchdoors.c"
+}
+],
+"365": [
+{
+"info": "chCCWSummerSwitchDoor",
+"actor": "ACTOR_16D_CCW_SUMMER_SEASON_DOOR",
+"model": 1326,
+"startAnim": "0x1",
+"anims": [],
+"update": "chSeasonSwitchDoors_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/CCW/ch/seasonswitchdoors.c"
+}
+],
+"364": [
+{
+"info": "chCCWSummerSwitch",
+"actor": "ACTOR_16C_CCW_SUMMER_SWITCH",
+"model": 1270,
+"startAnim": "0x5",
+"anims": [
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.5
+],
+[
+212,
+100000000.0
+]
+],
+"update": "chSeasonSwitch_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/CCW/ch/seasonswitchdoors.c"
+}
+],
+"363": [
+{
+"info": "chCCWAutumnSwitchDoor",
+"actor": "ACTOR_16B_CCW_AUTUMN_SEASON_DOOR",
+"model": 1326,
+"startAnim": "0x1",
+"anims": [],
+"update": "chSeasonSwitchDoors_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/CCW/ch/seasonswitchdoors.c"
+}
+],
+"362": [
+{
+"info": "chCCWAutumnSwitch",
+"actor": "ACTOR_16A_CCW_AUTUMN_SWITCH",
+"model": 1271,
+"startAnim": "0x5",
+"anims": [
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.5
+],
+[
+212,
+100000000.0
+]
+],
+"update": "chSeasonSwitch_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/CCW/ch/seasonswitchdoors.c"
+}
+],
+"361": [
+{
+"info": "chCCWWinterSwitchDoor",
+"actor": "ACTOR_169_CCW_WINTER_SEASON_DOOR",
+"model": 1326,
+"startAnim": "0x1",
+"anims": [],
+"update": "chSeasonSwitchDoors_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/CCW/ch/seasonswitchdoors.c"
+}
+],
+"360": [
+{
+"info": "chCCWWinterSwitch",
+"actor": "ACTOR_168_CCW_WINTER_SWITCH",
+"model": 1272,
+"startAnim": "0x5",
+"anims": [
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.5
+],
+[
+212,
+100000000.0
+]
+],
+"update": "chSeasonSwitch_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/CCW/ch/seasonswitchdoors.c"
+}
+],
+"489": [
+{
+"info": "chSnarebear",
+"actor": "ACTOR_1E9_SNARE_BEAR",
+"model": 1088,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+364,
+2.0
+],
+[
+363,
+1.2
+]
+],
+"update": "chSnarebear_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/CCW/ch/snarebear.c"
+}
+],
+"779": [
+{
+"info": "chDeadBeanstalk",
+"actor": "ACTOR_30B_DEAD_BEANSTALK",
+"model": 1251,
+"startAnim": "0x0",
+"anims": [],
+"update": "chDeadBeanstalk_update",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/CCW/ch/deadbeanstalk.c"
+}
+],
+"679": [
+{
+"info": "chNabnutBellyFull",
+"actor": "ACTOR_2A7_NABNUT_FULL_BELLY",
+"model": 1283,
+"startAnim": "0x0",
+"anims": [],
+"update": "chNabnutBellyFull_update",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/CCW/ch/bellyfullnabnut.c"
+}
+],
+"894": [
+{
+"info": "chDeadSnarebear",
+"actor": "ACTOR_37E_DEAD_SNAREBEAR",
+"model": 1286,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+564,
+2.0
+]
+],
+"update": "chDeadSnarebear_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/CCW/ch/deadsnarebear.c"
+}
+],
+"367": [
+{
+"info": "gQuarrie",
+"actor": "ACTOR_16F_QUARRIE",
+"model": 1069,
+"startAnim": "1",
+"anims": [],
+"update": "SM_func_80386EF4",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/SM/code_5B0.c"
+}
+],
+"970": [
+{
+"info": "gRockTrappingGrunty",
+"actor": "ACTOR_3CA_ROCK_TRAPPING_GRUNTY",
+"model": 1147,
+"startAnim": "1",
+"anims": [
+[
+0,
+0.0
+],
+[
+697,
+5.0
+]
+],
+"update": "SM_func_80386A00",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/SM/code_5B0.c"
+}
+],
+"366": [
+{
+"info": "gCodeBF0",
+"actor": "ACTOR_16E_UNKNOWN",
+"model": 0,
+"startAnim": "1",
+"anims": [],
+"update": "__codeBF0_draw",
+"update2": "actor_update_func_80326224",
+"draw": "func_80325340",
+"file": "src/SM/code_BF0.c"
+}
+],
+"957": [
+{
+"info": "gSmBridgeChecksumTrigger",
+"actor": "ACTOR_3BD_SM_BRIDGE_CHECKSUM_TRIGGER",
+"model": 0,
+"startAnim": "0",
+"anims": [],
+"update": "func_8038A8F8",
+"update2": "actor_update_func_80326224",
+"draw": "func_80325340",
+"file": "src/SM/code_44D0.c"
+}
+],
+"408": [
+{
+"info": "gBanjosBed",
+"actor": "ACTOR_198_BANJOS_BED",
+"model": 1328,
+"startAnim": "2",
+"anims": [
+[
+0,
+0.0
+],
+[
+584,
+1.816
+]
+],
+"update": "func_8038A3B0",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/SM/code_3FC0.c"
+}
+],
+"409": [
+{
+"info": "gBanjosChair",
+"actor": "ACTOR_199_BANJOS_CHAIR",
+"model": 1327,
+"startAnim": "2",
+"anims": [
+[
+0,
+0.0
+],
+[
+583,
+3.0
+]
+],
+"update": "func_8038A3B0",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/SM/code_3FC0.c"
+}
+],
+"410": [
+{
+"info": "gBanjosStove",
+"actor": "ACTOR_19A_BANJOS_STOVE",
+"model": 823,
+"startAnim": "2",
+"anims": [
+[
+0,
+0.0
+],
+[
+585,
+1.0
+]
+],
+"update": "func_8038A3B0",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/SM/code_3FC0.c"
+}
+],
+"359": [
+{
+"info": "gChAttackTutorial",
+"actor": "ACTOR_167_ATTACK_TUTORIAL",
+"model": 0,
+"startAnim": "1",
+"anims": [],
+"update": "__chAttackTutorial_update",
+"update2": "actor_update_func_80326224",
+"draw": "func_80325340",
+"file": "src/SM/ch/attacktutorial.c"
+}
+],
+"299": [
+{
+"info": "gChBottles",
+"actor": "ACTOR_12B_TUTORIAL_BOTTLES",
+"model": 903,
+"startAnim": "1",
+"anims": [
+[
+0,
+0.0
+],
+[
+314,
+2000000000.0
+],
+[
+314,
+4.5
+],
+[
+315,
+7.0
+],
+[
+313,
+1.7
+],
+[
+314,
+2000000000.0
+]
+],
+"update": "chSmBottles_update",
+"update2": "actor_update_func_80326224",
+"draw": "func_802D94B4",
+"file": "src/SM/ch/smbottles.c"
+}
+],
+"358": [
+{
+"info": "gChVegetablesTopperA",
+"actor": "ACTOR_166_TOPPER_THE_CARROT_A",
+"model": 1261,
+"startAnim": "1",
+"anims": [
+[
+547,
+1000000.0
+],
+[
+547,
+1.0
+],
+[
+548,
+0.75
+],
+[
+547,
+1.0
+]
+],
+"update": "__chVegetables_update",
+"update2": "actor_update_func_80326224",
+"draw": "__chVegetables_draw",
+"file": "src/SM/ch/vegetables.c"
+}
+],
+"879": [
+{
+"info": "gChVegetablesTopperB",
+"actor": "ACTOR_36F_TOPPER_THE_CARROT_B",
+"model": 1261,
+"startAnim": "1",
+"anims": [
+[
+547,
+1000000.0
+],
+[
+547,
+1.0
+],
+[
+548,
+0.75
+],
+[
+547,
+1.0
+]
+],
+"update": "__chVegetables_update",
+"update2": "actor_update_func_80326224",
+"draw": "__chVegetables_draw",
+"file": "src/SM/ch/vegetables.c"
+}
+],
+"357": [
+{
+"info": "gChVegetablesBawlA",
+"actor": "ACTOR_165_BAWL_THE_ONION_A",
+"model": 1263,
+"startAnim": "1",
+"anims": [
+[
+550,
+1000000.0
+],
+[
+550,
+1.0
+],
+[
+551,
+0.75
+],
+[
+550,
+1.0
+]
+],
+"update": "__chVegetables_update",
+"update2": "actor_update_func_80326224",
+"draw": "__chVegetables_draw",
+"file": "src/SM/ch/vegetables.c"
+}
+],
+"878": [
+{
+"info": "gChVegetablesBawlB",
+"actor": "ACTOR_36E_BAWL_THE_ONION_B",
+"model": 1263,
+"startAnim": "1",
+"anims": [
+[
+550,
+1000000.0
+],
+[
+550,
+1.0
+],
+[
+551,
+0.75
+],
+[
+550,
+1.0
+]
+],
+"update": "__chVegetables_update",
+"update2": "actor_update_func_80326224",
+"draw": "__chVegetables_draw",
+"file": "src/SM/ch/vegetables.c"
+}
+],
+"356": [
+{
+"info": "gChVegetablesCollywobbleA",
+"actor": "ACTOR_164_COLLYWOBBLE_THE_CAULIFLOWER_A",
+"model": 1262,
+"startAnim": "1",
+"anims": [
+[
+549,
+10000000.0
+],
+[
+549,
+1.0
+],
+[
+549,
+10000000.0
+],
+[
+549,
+1.0
+]
+],
+"update": "__chVegetables_update",
+"update2": "actor_update_func_80326224",
+"draw": "__chVegetables_draw",
+"file": "src/SM/ch/vegetables.c"
+}
+],
+"877": [
+{
+"info": "gChVegetablesCollywobbleB",
+"actor": "ACTOR_36D_COLLYWOBBLE_B",
+"model": 1262,
+"startAnim": "1",
+"anims": [
+[
+549,
+10000000.0
+],
+[
+549,
+1.0
+],
+[
+549,
+10000000.0
+],
+[
+549,
+1.0
+]
+],
+"update": "__chVegetables_update",
+"update2": "actor_update_func_80326224",
+"draw": "__chVegetables_draw",
+"file": "src/SM/ch/vegetables.c"
+}
+],
+"953": [
+{
+"info": "gChJumpTutorial",
+"actor": "ACTOR_3B9_JUMP_TUTORIAL",
+"model": 0,
+"startAnim": "1",
+"anims": [],
+"update": "chJumpTutorial_update",
+"update2": "actor_update_func_80326224",
+"draw": "func_80325340",
+"file": "src/SM/ch/jumptutorial.c"
+}
+],
+"955": [
+{
+"info": "D_80394AB0",
+"actor": "0x3BB",
+"model": 1355,
+"startAnim": "0x1",
+"anims": [],
+"update": "func_80391B04",
+"update2": "actor_update_func_80326224",
+"draw": "func_80325340",
+"file": "src/lair/code_AD70.c"
+}
+],
+"951": [
+{
+"info": "JIGSAW_PICTURE_ACTOR",
+"actor": "0x3B7",
+"model": 1163,
+"startAnim": "0x1",
+"anims": [],
+"update": "updateJigsawPictureActor",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/lair/jigsawpicture.c"
+}
+],
+"956": [
+{
+"info": "JIGSAW_PICTURE_ACTOR_2",
+"actor": "0x3BC",
+"model": 1336,
+"startAnim": "0x1",
+"anims": [],
+"update": "updateJigsawPictureActor",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/lair/jigsawpicture.c"
+}
+],
+"963": [
+{
+"info": "D_80394980",
+"actor": "0x3C3",
+"model": 0,
+"startAnim": "0x0",
+"anims": [],
+"update": "func_80390820",
+"update2": "actor_update_func_80326224",
+"draw": "func_80325340",
+"file": "src/lair/code_A430.c"
+}
+],
+"969": [
+{
+"info": "gChActorFurnaceFunPickPrice",
+"actor": "ACTOR_3C9_FURNACE_FUN_PICK_PRICE",
+"model": 0,
+"startAnim": "0x0",
+"anims": [],
+"update": "__codeC6C0_updateFunc",
+"update2": "actor_update_func_80326224",
+"draw": "func_80325340",
+"file": "src/lair/code_C6C0.c"
+}
+],
+"887": [
+{
+"info": "D_80394A80",
+"actor": "0x377",
+"model": 0,
+"startAnim": "0x0",
+"anims": [],
+"update": "func_80390E28",
+"update2": "actor_update_func_80326224",
+"draw": "func_80325340",
+"file": "src/lair/code_A810.c"
+}
+],
+"728": [
+{
+"info": "lair_D_80392D90",
+"actor": "ACTOR_2D8_TWO_ICE_POLES_NEAR_CHEATO_3",
+"model": 946,
+"startAnim": "0x1",
+"anims": [],
+"update": "chMMMBreakableWooden_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/lair/lairspawnqueue.c"
+}
+],
+"532": [
+{
+"info": "D_80392DB4",
+"actor": "ACTOR_214_RAISE_GRATE_TO_BGS_PUZZLE_SWITCH",
+"model": 1195,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+213,
+100000000.0
+],
+[
+483,
+0.73
+],
+[
+483,
+100000000.0
+],
+[
+496,
+1.0
+],
+[
+497,
+0.7
+],
+[
+497,
+100000000.0
+],
+[
+498,
+1.0
+],
+[
+499,
+0.4
+],
+[
+499,
+100000000.0
+],
+[
+0,
+0.0
+],
+[
+536,
+100000000.0
+],
+[
+536,
+1.0
+],
+[
+536,
+100000000.0
+],
+[
+565,
+100000000.0
+],
+[
+565,
+100000000.0
+],
+[
+565,
+1.0
+],
+[
+565,
+100000000.0
+],
+[
+625,
+100000000.0
+],
+[
+625,
+3.0
+],
+[
+625,
+100000000.0
+]
+],
+"update": "func_803896D4",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/lair/lairspawnqueue.c"
+}
+],
+"535": [
+{
+"info": "D_80392DD8",
+"actor": "ACTOR_217_RAISE_PIPE_TO_CC_ENTRANCE_SWITCH",
+"model": 1193,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+213,
+100000000.0
+],
+[
+483,
+0.73
+],
+[
+483,
+100000000.0
+],
+[
+496,
+1.0
+],
+[
+497,
+0.7
+],
+[
+497,
+100000000.0
+],
+[
+498,
+1.0
+],
+[
+499,
+0.4
+],
+[
+499,
+100000000.0
+],
+[
+0,
+0.0
+],
+[
+536,
+100000000.0
+],
+[
+536,
+1.0
+],
+[
+536,
+100000000.0
+],
+[
+565,
+100000000.0
+],
+[
+565,
+100000000.0
+],
+[
+565,
+1.0
+],
+[
+565,
+100000000.0
+],
+[
+625,
+100000000.0
+],
+[
+625,
+3.0
+],
+[
+625,
+100000000.0
+]
+],
+"update": "func_803896F4",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/lair/lairspawnqueue.c"
+}
+],
+"537": [
+{
+"info": "D_80392DFC",
+"actor": "ACTOR_219_RAISE_PIPE_TO_BRENTILDA_SWITCH",
+"model": 1194,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+213,
+100000000.0
+],
+[
+483,
+0.73
+],
+[
+483,
+100000000.0
+],
+[
+496,
+1.0
+],
+[
+497,
+0.7
+],
+[
+497,
+100000000.0
+],
+[
+498,
+1.0
+],
+[
+499,
+0.4
+],
+[
+499,
+100000000.0
+],
+[
+0,
+0.0
+],
+[
+536,
+100000000.0
+],
+[
+536,
+1.0
+],
+[
+536,
+100000000.0
+],
+[
+565,
+100000000.0
+],
+[
+565,
+100000000.0
+],
+[
+565,
+1.0
+],
+[
+565,
+100000000.0
+],
+[
+625,
+100000000.0
+],
+[
+625,
+3.0
+],
+[
+625,
+100000000.0
+]
+],
+"update": "func_80389714",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/lair/lairspawnqueue.c"
+}
+],
+"545": [
+{
+"info": "D_80392E20",
+"actor": "ACTOR_221_LEVEL_1_WATER_SWITCH",
+"model": 1205,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+213,
+100000000.0
+],
+[
+483,
+0.73
+],
+[
+483,
+100000000.0
+],
+[
+496,
+1.0
+],
+[
+497,
+0.7
+],
+[
+497,
+100000000.0
+],
+[
+498,
+1.0
+],
+[
+499,
+0.4
+],
+[
+499,
+100000000.0
+],
+[
+0,
+0.0
+],
+[
+536,
+100000000.0
+],
+[
+536,
+1.0
+],
+[
+536,
+100000000.0
+],
+[
+565,
+100000000.0
+],
+[
+565,
+100000000.0
+],
+[
+565,
+1.0
+],
+[
+565,
+100000000.0
+],
+[
+625,
+100000000.0
+],
+[
+625,
+3.0
+],
+[
+625,
+100000000.0
+]
+],
+"update": "func_80389734",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/lair/lairspawnqueue.c"
+}
+],
+"546": [
+{
+"info": "D_80392E44",
+"actor": "ACTOR_222_LEVEL_2_WATER_SWITCH",
+"model": 1202,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+213,
+100000000.0
+],
+[
+483,
+0.73
+],
+[
+483,
+100000000.0
+],
+[
+496,
+1.0
+],
+[
+497,
+0.7
+],
+[
+497,
+100000000.0
+],
+[
+498,
+1.0
+],
+[
+499,
+0.4
+],
+[
+499,
+100000000.0
+],
+[
+0,
+0.0
+],
+[
+536,
+100000000.0
+],
+[
+536,
+1.0
+],
+[
+536,
+100000000.0
+],
+[
+565,
+100000000.0
+],
+[
+565,
+100000000.0
+],
+[
+565,
+1.0
+],
+[
+565,
+100000000.0
+],
+[
+625,
+100000000.0
+],
+[
+625,
+3.0
+],
+[
+625,
+100000000.0
+]
+],
+"update": "func_8038975C",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/lair/lairspawnqueue.c"
+}
+],
+"547": [
+{
+"info": "D_80392E68",
+"actor": "ACTOR_223_LEVEL_3_WATER_SWITCH",
+"model": 1200,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+213,
+100000000.0
+],
+[
+483,
+0.73
+],
+[
+483,
+100000000.0
+],
+[
+496,
+1.0
+],
+[
+497,
+0.7
+],
+[
+497,
+100000000.0
+],
+[
+498,
+1.0
+],
+[
+499,
+0.4
+],
+[
+499,
+100000000.0
+],
+[
+0,
+0.0
+],
+[
+536,
+100000000.0
+],
+[
+536,
+1.0
+],
+[
+536,
+100000000.0
+],
+[
+565,
+100000000.0
+],
+[
+565,
+100000000.0
+],
+[
+565,
+1.0
+],
+[
+565,
+100000000.0
+],
+[
+625,
+100000000.0
+],
+[
+625,
+3.0
+],
+[
+625,
+100000000.0
+]
+],
+"update": "func_80389784",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/lair/lairspawnqueue.c"
+}
+],
+"572": [
+{
+"info": "D_80392E8C",
+"actor": "ACTOR_23C_CCW_PUZZLE_SWITCH",
+"model": 1208,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+213,
+100000000.0
+],
+[
+483,
+0.73
+],
+[
+483,
+100000000.0
+],
+[
+496,
+1.0
+],
+[
+497,
+0.7
+],
+[
+497,
+100000000.0
+],
+[
+498,
+1.0
+],
+[
+499,
+0.4
+],
+[
+499,
+100000000.0
+],
+[
+0,
+0.0
+],
+[
+536,
+100000000.0
+],
+[
+536,
+1.0
+],
+[
+536,
+100000000.0
+],
+[
+565,
+100000000.0
+],
+[
+565,
+100000000.0
+],
+[
+565,
+1.0
+],
+[
+565,
+100000000.0
+],
+[
+625,
+100000000.0
+],
+[
+625,
+3.0
+],
+[
+625,
+100000000.0
+]
+],
+"update": "func_803897AC",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/lair/lairspawnqueue.c"
+}
+],
+"582": [
+{
+"info": "D_80392EB0",
+"actor": "ACTOR_246_FLIGHT_PAD_SWITCH",
+"model": 1332,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+213,
+100000000.0
+],
+[
+483,
+0.73
+],
+[
+483,
+100000000.0
+],
+[
+496,
+1.0
+],
+[
+497,
+0.7
+],
+[
+497,
+100000000.0
+],
+[
+498,
+1.0
+],
+[
+499,
+0.4
+],
+[
+499,
+100000000.0
+],
+[
+0,
+0.0
+],
+[
+536,
+100000000.0
+],
+[
+536,
+1.0
+],
+[
+536,
+100000000.0
+],
+[
+565,
+100000000.0
+],
+[
+565,
+100000000.0
+],
+[
+565,
+1.0
+],
+[
+565,
+100000000.0
+],
+[
+625,
+100000000.0
+],
+[
+625,
+3.0
+],
+[
+625,
+100000000.0
+]
+],
+"update": "func_80386D20",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/lair/lairspawnqueue.c"
+}
+],
+"584": [
+{
+"info": "D_80392ED4",
+"actor": "ACTOR_248_SHOCK_JUMP_PAD_SWITCH",
+"model": 1344,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+213,
+100000000.0
+],
+[
+483,
+0.73
+],
+[
+483,
+100000000.0
+],
+[
+496,
+1.0
+],
+[
+497,
+0.7
+],
+[
+497,
+100000000.0
+],
+[
+498,
+1.0
+],
+[
+499,
+0.4
+],
+[
+499,
+100000000.0
+],
+[
+0,
+0.0
+],
+[
+536,
+100000000.0
+],
+[
+536,
+1.0
+],
+[
+536,
+100000000.0
+],
+[
+565,
+100000000.0
+],
+[
+565,
+100000000.0
+],
+[
+565,
+1.0
+],
+[
+565,
+100000000.0
+],
+[
+625,
+100000000.0
+],
+[
+625,
+3.0
+],
+[
+625,
+100000000.0
+]
+],
+"update": "func_80386780",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/lair/lairspawnqueue.c"
+}
+],
+"525": [
+{
+"info": "D_80392EF8",
+"actor": "ACTOR_20D_BREAKABLE_BRICK_WALL",
+"model": 1185,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+213,
+100000000.0
+],
+[
+483,
+0.73
+],
+[
+483,
+100000000.0
+],
+[
+496,
+1.0
+],
+[
+497,
+0.7
+],
+[
+497,
+100000000.0
+],
+[
+498,
+1.0
+],
+[
+499,
+0.4
+],
+[
+499,
+100000000.0
+],
+[
+0,
+0.0
+],
+[
+536,
+100000000.0
+],
+[
+536,
+1.0
+],
+[
+536,
+100000000.0
+],
+[
+565,
+100000000.0
+],
+[
+565,
+100000000.0
+],
+[
+565,
+1.0
+],
+[
+565,
+100000000.0
+],
+[
+625,
+100000000.0
+],
+[
+625,
+3.0
+],
+[
+625,
+100000000.0
+]
+],
+"update": "lair_func_80386550",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/lair/lairspawnqueue.c"
+}
+],
+"741": [
+{
+"info": "D_80392F1C",
+"actor": "ACTOR_2E5_LARGE_DOOR_TO_FINAL_BATTLE",
+"model": 1360,
+"startAnim": "0x19",
+"anims": [
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+213,
+100000000.0
+],
+[
+483,
+0.73
+],
+[
+483,
+100000000.0
+],
+[
+496,
+1.0
+],
+[
+497,
+0.7
+],
+[
+497,
+100000000.0
+],
+[
+498,
+1.0
+],
+[
+499,
+0.4
+],
+[
+499,
+100000000.0
+],
+[
+0,
+0.0
+],
+[
+536,
+100000000.0
+],
+[
+536,
+1.0
+],
+[
+536,
+100000000.0
+],
+[
+565,
+100000000.0
+],
+[
+565,
+100000000.0
+],
+[
+565,
+1.0
+],
+[
+565,
+100000000.0
+],
+[
+625,
+100000000.0
+],
+[
+625,
+3.0
+],
+[
+625,
+100000000.0
+]
+],
+"update": "func_80388524",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/lair/lairspawnqueue.c"
+}
+],
+"560": [
+{
+"info": "D_80392F40",
+"actor": "ACTOR_230_BREAKABLE_FLOOR_COBWEB",
+"model": 1215,
+"startAnim": "0xB",
+"anims": [
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+213,
+100000000.0
+],
+[
+483,
+0.73
+],
+[
+483,
+100000000.0
+],
+[
+496,
+1.0
+],
+[
+497,
+0.7
+],
+[
+497,
+100000000.0
+],
+[
+498,
+1.0
+],
+[
+499,
+0.4
+],
+[
+499,
+100000000.0
+],
+[
+0,
+0.0
+],
+[
+536,
+100000000.0
+],
+[
+536,
+1.0
+],
+[
+536,
+100000000.0
+],
+[
+565,
+100000000.0
+],
+[
+565,
+100000000.0
+],
+[
+565,
+1.0
+],
+[
+565,
+100000000.0
+],
+[
+625,
+100000000.0
+],
+[
+625,
+3.0
+],
+[
+625,
+100000000.0
+]
+],
+"update": "chFloorCobweb_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/lair/lairspawnqueue.c"
+}
+],
+"561": [
+{
+"info": "D_80392F64",
+"actor": "ACTOR_231_BREAKABLE_WALL_COBWEB",
+"model": 1237,
+"startAnim": "0xE",
+"anims": [
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+213,
+100000000.0
+],
+[
+483,
+0.73
+],
+[
+483,
+100000000.0
+],
+[
+496,
+1.0
+],
+[
+497,
+0.7
+],
+[
+497,
+100000000.0
+],
+[
+498,
+1.0
+],
+[
+499,
+0.4
+],
+[
+499,
+100000000.0
+],
+[
+0,
+0.0
+],
+[
+536,
+100000000.0
+],
+[
+536,
+1.0
+],
+[
+536,
+100000000.0
+],
+[
+565,
+100000000.0
+],
+[
+565,
+100000000.0
+],
+[
+565,
+1.0
+],
+[
+565,
+100000000.0
+],
+[
+625,
+100000000.0
+],
+[
+625,
+3.0
+],
+[
+625,
+100000000.0
+]
+],
+"update": "chWallCobweb_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/lair/lairspawnqueue.c"
+}
+],
+"533": [
+{
+"info": "D_80392F88",
+"actor": "ACTOR_215_GL_CC_ENTRANCE_LONG_PIPE_GREEN",
+"model": 1188,
+"startAnim": "0x1",
+"anims": [],
+"update": "func_80388FC8",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/lair/lairspawnqueue.c"
+}
+],
+"534": [
+{
+"info": "D_80392FAC",
+"actor": "ACTOR_216_GL_CC_ENTRANCE_LONG_PIPE_BLUE",
+"model": 1189,
+"startAnim": "0x1",
+"anims": [],
+"update": "func_80388FC8",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/lair/lairspawnqueue.c"
+}
+],
+"536": [
+{
+"info": "D_80392FD0",
+"actor": "ACTOR_218_GL_CC_ENTRANCE_SHORT_PIPE",
+"model": 1190,
+"startAnim": "0x1",
+"anims": [],
+"update": "lair_func_80389204",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/lair/lairspawnqueue.c"
+}
+],
+"529": [
+{
+"info": "D_80392FF4",
+"actor": "ACTOR_211_TTC_ENTRANCE_CHEST_LID",
+"model": 1187,
+"startAnim": "0x1",
+"anims": [],
+"update": "func_80388524",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/lair/lairspawnqueue.c"
+}
+],
+"570": [
+{
+"info": "D_80393018",
+"actor": "ACTOR_23A_GL_ADVENT_CALENDAR_HATCH_DOOR",
+"model": 1241,
+"startAnim": "0x1",
+"anims": [],
+"update": "func_803882B0",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/lair/lairspawnqueue.c"
+}
+],
+"601": [
+{
+"info": "D_8039303C",
+"actor": "ACTOR_259_GL_GRUNTY_FLOOR_PICTURE_EYE_1",
+"model": 1287,
+"startAnim": "0x1",
+"anims": [],
+"update": "func_803880BC",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/lair/lairspawnqueue.c"
+}
+],
+"602": [
+{
+"info": "D_80393060",
+"actor": "ACTOR_25A_GL_GRUNTY_FLOOR_PICTURE_EYE_2",
+"model": 1288,
+"startAnim": "0x1",
+"anims": [],
+"update": "func_8038824C",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/lair/lairspawnqueue.c"
+}
+],
+"583": [
+{
+"info": "D_80393084",
+"actor": "ACTOR_247_LAIR_SWITCH_FLIGHT_PAD",
+"model": 1162,
+"startAnim": "0x1",
+"anims": [],
+"update": "func_80386D78",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/lair/lairspawnqueue.c"
+}
+],
+"585": [
+{
+"info": "D_803930A8",
+"actor": "ACTOR_249_LAIR_SWITCH_SHOCK_JUMP_PAD",
+"model": 733,
+"startAnim": "0x1",
+"anims": [],
+"update": "func_803867A8",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/lair/lairspawnqueue.c"
+}
+],
+"549": [
+{
+"info": "D_803930CC",
+"actor": "ACTOR_225_RAREWARE_BOX",
+"model": 1203,
+"startAnim": "0x1",
+"anims": [],
+"update": "func_8038A064",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/lair/lairspawnqueue.c"
+}
+],
+"526": [
+{
+"info": "D_803930F0",
+"actor": "ACTOR_20E_MM_ENTRANCE_DOOR",
+"model": 1186,
+"startAnim": "0x1",
+"anims": [],
+"update": "func_80388524",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/lair/lairspawnqueue.c"
+}
+],
+"544": [
+{
+"info": "D_80393114",
+"actor": "ACTOR_220_GRATE_TO_RBB_PUZZLE",
+"model": 1207,
+"startAnim": "0x1",
+"anims": [],
+"update": "func_80389FF4",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/lair/lairspawnqueue.c"
+}
+],
+"548": [
+{
+"info": "D_80393138",
+"actor": "ACTOR_224_ICE_BALL_TO_CHEATO",
+"model": 1199,
+"startAnim": "0x1",
+"anims": [],
+"update": "func_8038A014",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/lair/lairspawnqueue.c"
+}
+],
+"564": [
+{
+"info": "D_8039315C",
+"actor": "ACTOR_234_CCW_ENTRANCE_DOOR",
+"model": 1238,
+"startAnim": "0x1",
+"anims": [],
+"update": "func_80388524",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/lair/lairspawnqueue.c"
+}
+],
+"565": [
+{
+"info": "D_80393180",
+"actor": "ACTOR_235_FP_ENTRANCE_DOOR_LEFT",
+"model": 1239,
+"startAnim": "0x1",
+"anims": [],
+"update": "func_80388524",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/lair/lairspawnqueue.c"
+}
+],
+"566": [
+{
+"info": "D_803931A4",
+"actor": "ACTOR_236_FP_ENTRANCE_DOOR_RIGHT",
+"model": 1240,
+"startAnim": "0x1",
+"anims": [],
+"update": "func_80388524",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/lair/lairspawnqueue.c"
+}
+],
+"551": [
+{
+"info": "D_803931C8",
+"actor": "ACTOR_227_GLASS_EYE",
+"model": 1213,
+"startAnim": "0x1",
+"anims": [],
+"update": "func_8038A034",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/lair/lairspawnqueue.c"
+}
+],
+"538": [
+{
+"info": "D_803931EC",
+"actor": "ACTOR_21A_IRON_BARS_UNDER_GRUNTY_STATUE",
+"model": 1196,
+"startAnim": "0x1",
+"anims": [],
+"update": "func_803893B8",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/lair/lairspawnqueue.c"
+}
+],
+"539": [
+{
+"info": "D_80393210",
+"actor": "ACTOR_21B_GRUNTY_STATUE_BREAKABLE_HAT_TOP",
+"model": 1197,
+"startAnim": "0x1",
+"anims": [],
+"update": "lair_func_803894B0",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/lair/lairspawnqueue.c"
+}
+],
+"527": [
+{
+"info": "D_80393234",
+"actor": "ACTOR_20F_RBB_ENTRANCE_DOOR",
+"model": 1204,
+"startAnim": "0x1",
+"anims": [],
+"update": "func_80388524",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/lair/lairspawnqueue.c"
+}
+],
+"528": [
+{
+"info": "D_80393258",
+"actor": "ACTOR_210_BGS_ENTRANCE_DOOR",
+"model": 1198,
+"startAnim": "0x1",
+"anims": [],
+"update": "func_80388524",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/lair/lairspawnqueue.c"
+}
+],
+"530": [
+{
+"info": "D_8039327C",
+"actor": "ACTOR_212_CC_ENTRANCE_BARS",
+"model": 1191,
+"startAnim": "0x1",
+"anims": [],
+"update": "func_80388524",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/lair/lairspawnqueue.c"
+}
+],
+"550": [
+{
+"info": "D_803932A0",
+"actor": "ACTOR_226_GV_ENTRANCE",
+"model": 1212,
+"startAnim": "0x1",
+"anims": [],
+"update": "func_80388524",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/lair/lairspawnqueue.c"
+}
+],
+"552": [
+{
+"info": "D_803932C4",
+"actor": "ACTOR_228_MMM_ENTRANCE_DOOR",
+"model": 1214,
+"startAnim": "0x1",
+"anims": [],
+"update": "func_80388524",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/lair/lairspawnqueue.c"
+}
+],
+"531": [
+{
+"info": "D_803932E8",
+"actor": "ACTOR_213_GL_BGS_PUZZLE_GRATE",
+"model": 1192,
+"startAnim": "0x1",
+"anims": [],
+"update": "func_803875F0",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/lair/lairspawnqueue.c"
+}
+],
+"542": [
+{
+"info": "D_8039330C",
+"actor": "ACTOR_21E_GRATE_TO_LEVEL_3_WATER_SWITCH",
+"model": 1201,
+"startAnim": "0x1",
+"anims": [],
+"update": "lair_func_8038A084",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/lair/lairspawnqueue.c"
+}
+],
+"543": [
+{
+"info": "D_80393330",
+"actor": "ACTOR_21F_GRATE_BETWEEN_MMM_AND_RBB_PUZZLES",
+"model": 1206,
+"startAnim": "0x1",
+"anims": [],
+"update": "func_8038A0A4",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/lair/lairspawnqueue.c"
+}
+],
+"739": [
+{
+"info": "D_80393354",
+"actor": "ACTOR_2E3_LEVEL_ENTRY_SIGNS",
+"model": 1379,
+"startAnim": "0x1",
+"anims": [],
+"update": "func_803870DC",
+"update2": "actor_update_func_80326224",
+"draw": "lair_func_80387560",
+"file": "src/lair/lairspawnqueue.c"
+}
+],
+"481": [
+{
+"info": "D_80393378",
+"actor": "ACTOR_1E1_IRON_GATE_NO_LOCK",
+"model": 1303,
+"startAnim": "0x1",
+"anims": [],
+"update": "func_80389D08",
+"update2": "actor_update_func_80326224",
+"draw": "func_80389E10",
+"file": "src/lair/lairspawnqueue.c"
+}
+],
+"574": [
+{
+"info": "D_8039339C",
+"actor": "ACTOR_23E_GL_WOODEN_COFFIN_NO_LID",
+"model": 1249,
+"startAnim": "0x12",
+"anims": [
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+213,
+100000000.0
+],
+[
+483,
+0.73
+],
+[
+483,
+100000000.0
+],
+[
+496,
+1.0
+],
+[
+497,
+0.7
+],
+[
+497,
+100000000.0
+],
+[
+498,
+1.0
+],
+[
+499,
+0.4
+],
+[
+499,
+100000000.0
+],
+[
+0,
+0.0
+],
+[
+536,
+100000000.0
+],
+[
+536,
+1.0
+],
+[
+536,
+100000000.0
+],
+[
+565,
+100000000.0
+],
+[
+565,
+100000000.0
+],
+[
+565,
+1.0
+],
+[
+565,
+100000000.0
+],
+[
+625,
+100000000.0
+],
+[
+625,
+3.0
+],
+[
+625,
+100000000.0
+]
+],
+"update": "func_8038982C",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/lair/lairspawnqueue.c"
+}
+],
+"600": [
+{
+"info": "D_803933C0",
+"actor": "ACTOR_258_CRYPT_COFFIN_LID",
+"model": 1297,
+"startAnim": "0x12",
+"anims": [
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+213,
+100000000.0
+],
+[
+483,
+0.73
+],
+[
+483,
+100000000.0
+],
+[
+496,
+1.0
+],
+[
+497,
+0.7
+],
+[
+497,
+100000000.0
+],
+[
+498,
+1.0
+],
+[
+499,
+0.4
+],
+[
+499,
+100000000.0
+],
+[
+0,
+0.0
+],
+[
+536,
+100000000.0
+],
+[
+536,
+1.0
+],
+[
+536,
+100000000.0
+],
+[
+565,
+100000000.0
+],
+[
+565,
+100000000.0
+],
+[
+565,
+1.0
+],
+[
+565,
+100000000.0
+],
+[
+625,
+100000000.0
+],
+[
+625,
+3.0
+],
+[
+625,
+100000000.0
+]
+],
+"update": "func_80389898",
+"update2": "actor_update_func_80326224",
+"draw": "func_8038664C",
+"file": "src/lair/lairspawnqueue.c"
+}
+],
+"597": [
+{
+"info": "D_803933E4",
+"actor": "ACTOR_255_GL_SARCOPHAGUS",
+"model": 1289,
+"startAnim": "0x15",
+"anims": [
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+213,
+100000000.0
+],
+[
+483,
+0.73
+],
+[
+483,
+100000000.0
+],
+[
+496,
+1.0
+],
+[
+497,
+0.7
+],
+[
+497,
+100000000.0
+],
+[
+498,
+1.0
+],
+[
+499,
+0.4
+],
+[
+499,
+100000000.0
+],
+[
+0,
+0.0
+],
+[
+536,
+100000000.0
+],
+[
+536,
+1.0
+],
+[
+536,
+100000000.0
+],
+[
+565,
+100000000.0
+],
+[
+565,
+100000000.0
+],
+[
+565,
+1.0
+],
+[
+565,
+100000000.0
+],
+[
+625,
+100000000.0
+],
+[
+625,
+3.0
+],
+[
+625,
+100000000.0
+]
+],
+"update": "func_80389934",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/lair/lairspawnqueue.c"
+}
+],
+"515": [
+{
+"info": "D_80393408",
+"actor": "ACTOR_203_NOTE_DOOR",
+"model": 1169,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+213,
+100000000.0
+],
+[
+483,
+0.73
+],
+[
+483,
+100000000.0
+],
+[
+496,
+1.0
+],
+[
+497,
+0.7
+],
+[
+497,
+100000000.0
+],
+[
+498,
+1.0
+],
+[
+499,
+0.4
+],
+[
+499,
+100000000.0
+],
+[
+0,
+0.0
+],
+[
+536,
+100000000.0
+],
+[
+536,
+1.0
+],
+[
+536,
+100000000.0
+],
+[
+565,
+100000000.0
+],
+[
+565,
+100000000.0
+],
+[
+565,
+1.0
+],
+[
+565,
+100000000.0
+],
+[
+625,
+100000000.0
+],
+[
+625,
+3.0
+],
+[
+625,
+100000000.0
+]
+],
+"update": "func_80387730",
+"update2": "actor_update_func_80326224",
+"draw": "func_80387DA8",
+"file": "src/lair/lairspawnqueue.c"
+}
+],
+"871": [
+{
+"info": "chGruntlingRed",
+"actor": "ACTOR_367_GRUNTLING_RED",
+"model": 1354,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+621,
+4.0
+],
+[
+621,
+0.7
+],
+[
+623,
+0.7
+],
+[
+622,
+0.9
+],
+[
+624,
+1.6
+],
+[
+621,
+1.5
+],
+[
+623,
+0.5
+],
+[
+621,
+1.5
+],
+[
+621,
+1000000.0
+],
+[
+621,
+1000000.0
+]
+],
+"update": "chGruntling_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/lair/ch/gruntling.c"
+}
+],
+"959": [
+{
+"info": "chGruntlingBlue",
+"actor": "ACTOR_3BF_GRUNTLING_BLUE",
+"model": 1377,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+621,
+4.0
+],
+[
+621,
+0.7
+],
+[
+623,
+0.7
+],
+[
+622,
+0.9
+],
+[
+624,
+1.6
+],
+[
+621,
+1.5
+],
+[
+623,
+0.5
+],
+[
+621,
+1.5
+],
+[
+621,
+1000000.0
+],
+[
+621,
+1000000.0
+]
+],
+"update": "chGruntling_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/lair/ch/gruntling.c"
+}
+],
+"960": [
+{
+"info": "chGruntlingBlack",
+"actor": "ACTOR_3C0_GRUNTLING_BLACK",
+"model": 1378,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+621,
+4.0
+],
+[
+621,
+0.7
+],
+[
+623,
+0.7
+],
+[
+622,
+0.9
+],
+[
+624,
+1.6
+],
+[
+621,
+1.5
+],
+[
+623,
+0.5
+],
+[
+621,
+1.5
+],
+[
+621,
+1000000.0
+],
+[
+621,
+1000000.0
+]
+],
+"update": "chGruntling_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/lair/ch/gruntling.c"
+}
+],
+"840": [
+{
+"info": "chBrentilda",
+"actor": "ACTOR_348_BRENTILDA",
+"model": 1337,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+619,
+4.0
+],
+[
+620,
+4.0
+],
+[
+619,
+4.0
+]
+],
+"update": "chBrentilda_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/lair/ch/brentilda.c"
+}
+],
+"965": [
+{
+"info": "D_80394CF0",
+"actor": "0x3C5",
+"model": 1341,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+651,
+8.0
+],
+[
+653,
+0.5
+],
+[
+684,
+3.0
+],
+[
+685,
+14.0
+],
+[
+653,
+0.5
+]
+],
+"update": "func_80392700",
+"update2": "func_80392918",
+"draw": "func_803925B0",
+"file": "src/lair/ch/lairgruntilda.c"
+}
+],
+"469": [
+{
+"info": "D_80394870",
+"actor": "0x1D5",
+"model": 1359,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+626,
+0.8
+]
+],
+"update": "func_803902B8",
+"update2": "actor_update_func_80326224",
+"draw": "func_80390030",
+"file": "src/lair/ch/cheato.c"
+}
+],
+"470": [
+{
+"info": "D_80394894",
+"actor": "0x1D6",
+"model": 1359,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+626,
+0.8
+]
+],
+"update": "func_803902B8",
+"update2": "actor_update_func_80326224",
+"draw": "func_80390030",
+"file": "src/lair/ch/cheato.c"
+}
+],
+"471": [
+{
+"info": "D_803948B8",
+"actor": "0x1D7",
+"model": 1359,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+626,
+0.8
+]
+],
+"update": "func_803902B8",
+"update2": "actor_update_func_80326224",
+"draw": "func_80390030",
+"file": "src/lair/ch/cheato.c"
+}
+],
+"571": [
+{
+"info": "D_80393560",
+"actor": "ACTOR_23B_WARP_CAULDRON",
+"model": 1247,
+"startAnim": "1",
+"anims": [
+[
+0,
+0.0
+],
+[
+531,
+2.66
+],
+[
+530,
+2.0
+],
+[
+532,
+6.4
+],
+[
+533,
+3.4
+],
+[
+534,
+1.0
+],
+[
+655,
+5.167
+],
+[
+656,
+6.26
+]
+],
+"update": "chWarpCauldron_update",
+"update2": "actor_update_func_80326224",
+"draw": "chWarpCauldron_draw",
+"file": "src/lair/ch/cauldron.c"
+}
+],
+"731": [
+{
+"info": "D_80393584",
+"actor": "ACTOR_2DB_DINGPOT",
+"model": 1104,
+"startAnim": "1",
+"anims": [
+[
+0,
+0.0
+],
+[
+531,
+2.66
+],
+[
+530,
+2.0
+],
+[
+532,
+6.4
+],
+[
+533,
+3.4
+],
+[
+534,
+1.0
+],
+[
+655,
+5.167
+],
+[
+656,
+6.26
+]
+],
+"update": "chWarpCauldron_update",
+"update2": "actor_update_func_80326224",
+"draw": "chWarpCauldron_draw",
+"file": "src/lair/ch/cauldron.c"
+}
+],
+"472": [
+{
+"info": "D_80394910",
+"actor": "0x1D8",
+"model": 1351,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+616,
+1.6
+]
+],
+"update": "func_803906A0",
+"update2": "actor_update_func_80326224",
+"draw": "func_80390560",
+"file": "src/lair/ch/refillpillow.c"
+}
+],
+"473": [
+{
+"info": "D_80394934",
+"actor": "0x1D9",
+"model": 1352,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+617,
+1.6
+]
+],
+"update": "func_803906A0",
+"update2": "actor_update_func_80326224",
+"draw": "func_80390560",
+"file": "src/lair/ch/refillpillow.c"
+}
+],
+"474": [
+{
+"info": "D_80394958",
+"actor": "0x1DA",
+"model": 1353,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+618,
+1.6
+]
+],
+"update": "func_803906A0",
+"update2": "actor_update_func_80326224",
+"draw": "func_80390560",
+"file": "src/lair/ch/refillpillow.c"
+}
+],
+"964": [
+{
+"info": "D_80394C28",
+"actor": "ACTOR_3C4_FF_PRIZE_WASHING_CAULDRON",
+"model": 1375,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+650,
+1000000.0
+],
+[
+650,
+1.5
+],
+[
+652,
+1000000.0
+],
+[
+652,
+2.0
+],
+[
+469,
+1000000.0
+],
+[
+469,
+0.25
+],
+[
+654,
+2.0
+],
+[
+464,
+3.0
+]
+],
+"update": "func_8039217C",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/lair/ch/furnacefunprizes.c"
+}
+],
+"967": [
+{
+"info": "D_80394C4C",
+"actor": "ACTOR_3C7_FF_PRIZE_GRUNTY_DOLL",
+"model": 1376,
+"startAnim": "0x3",
+"anims": [
+[
+0,
+0.0
+],
+[
+650,
+1000000.0
+],
+[
+650,
+1.5
+],
+[
+652,
+1000000.0
+],
+[
+652,
+2.0
+],
+[
+469,
+1000000.0
+],
+[
+469,
+0.25
+],
+[
+654,
+2.0
+],
+[
+464,
+3.0
+]
+],
+"update": "func_8039217C",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/lair/ch/furnacefunprizes.c"
+}
+],
+"966": [
+{
+"info": "D_80394C70",
+"actor": "0x3C6",
+"model": 844,
+"startAnim": "0x0",
+"anims": [
+[
+0,
+0.0
+],
+[
+650,
+1000000.0
+],
+[
+650,
+1.5
+],
+[
+652,
+1000000.0
+],
+[
+652,
+2.0
+],
+[
+469,
+1000000.0
+],
+[
+469,
+0.25
+],
+[
+654,
+2.0
+],
+[
+464,
+3.0
+]
+],
+"update": "func_8039217C",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/lair/ch/furnacefunprizes.c"
+}
+],
+"968": [
+{
+"info": "D_80394C94",
+"actor": "ACTOR_3C8_FF_PRIZE_TOOTY",
+"model": 859,
+"startAnim": "0x5",
+"anims": [
+[
+0,
+0.0
+],
+[
+650,
+1000000.0
+],
+[
+650,
+1.5
+],
+[
+652,
+1000000.0
+],
+[
+652,
+2.0
+],
+[
+469,
+1000000.0
+],
+[
+469,
+0.25
+],
+[
+654,
+2.0
+],
+[
+464,
+3.0
+]
+],
+"update": "func_8039217C",
+"update2": "actor_update_func_80326224",
+"draw": "func_80391FC0",
+"file": "src/lair/ch/furnacefunprizes.c"
+}
+],
+"312": [
+{
+"info": "gChVileGame",
+"actor": "ACTOR_138_VILE_GAME_CTRL",
+"model": 3643,
+"startAnim": "0",
+"anims": [],
+"update": "chMrVileMinigame_update",
+"update2": "NULL",
+"draw": "func_80325340",
+"file": "src/BGS/mrvileminigame.c"
+}
+],
+"307": [
+{
+"info": "gChFlibbit",
+"actor": "ACTOR_133_FLIBBIT_RED",
+"model": 885,
+"startAnim": "0",
+"anims": [],
+"update": "chFlibbit_update",
+"update2": "NULL",
+"draw": "chFlibbit_draw",
+"file": "src/BGS/ch/flibbit.c"
+}
+],
+"91": [
+{
+"info": "gChPinkEggLargest",
+"actor": "ACTOR_5B_PINK_EGG_LARGEST",
+"model": 896,
+"startAnim": "0x01",
+"anims": [
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+267,
+2.0
+]
+],
+"update": "chPinkEgg_update",
+"update2": "actor_update_func_80326224",
+"draw": "chPinkEgg_draw",
+"file": "src/BGS/ch/pinkegg.c"
+}
+],
+"237": [
+{
+"info": "gChPinkEggLarge",
+"actor": "ACTOR_ED_PINK_EGG_LARGE",
+"model": 897,
+"startAnim": "0x01",
+"anims": [
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+267,
+2.0
+]
+],
+"update": "chPinkEgg_update",
+"update2": "actor_update_func_80326224",
+"draw": "chPinkEgg_draw",
+"file": "src/BGS/ch/pinkegg.c"
+}
+],
+"238": [
+{
+"info": "gChPinkEggMedium",
+"actor": "ACTOR_EE_PINK_EGG_MEDIUM",
+"model": 898,
+"startAnim": "0x01",
+"anims": [
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+267,
+2.0
+]
+],
+"update": "chPinkEgg_update",
+"update2": "actor_update_func_80326224",
+"draw": "chPinkEgg_draw",
+"file": "src/BGS/ch/pinkegg.c"
+}
+],
+"239": [
+{
+"info": "gChPinkEggSmall",
+"actor": "ACTOR_EF_PINK_EGG_SMALL",
+"model": 899,
+"startAnim": "0x01",
+"anims": [
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+267,
+2.0
+]
+],
+"update": "chPinkEgg_update",
+"update2": "actor_update_func_80326224",
+"draw": "chPinkEgg_draw",
+"file": "src/BGS/ch/pinkegg.c"
+}
+],
+"240": [
+{
+"info": "gChPinkEggSmallest",
+"actor": "ACTOR_F0_PINK_EGG_SMALLEST",
+"model": 900,
+"startAnim": "0x01",
+"anims": [
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+267,
+2.0
+]
+],
+"update": "chPinkEgg_update",
+"update2": "actor_update_func_80326224",
+"draw": "chPinkEgg_draw",
+"file": "src/BGS/ch/pinkegg.c"
+}
+],
+"313": [
+{
+"info": "gChYumblie",
+"actor": "ACTOR_139_YUMBLIE",
+"model": 1014,
+"startAnim": "0x00",
+"anims": [],
+"update": "chYumblie_update",
+"update2": "NULL",
+"draw": "chYumblie_draw",
+"file": "src/BGS/ch/yumblie.c"
+}
+],
+"634": [
+{
+"info": "gChTiptup",
+"actor": "ACTOR_27A_TIPTUP",
+"model": 1016,
+"startAnim": "0",
+"anims": [],
+"update": "chTiptup_update",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/BGS/ch/tiptup.c"
+}
+],
+"635": [
+{
+"info": "gChChoirTurtleYellow",
+"actor": "ACTOR_27B_CHOIR_TURTLE_YELLOW",
+"model": 1017,
+"startAnim": "0",
+"anims": [],
+"update": "chChoirTurtle_update",
+"update2": "NULL",
+"draw": "chChoirTurtle_draw",
+"file": "src/BGS/ch/choirturtle.c"
+}
+],
+"636": [
+{
+"info": "gChChoirTurtleCyan",
+"actor": "ACTOR_27C_CHOIR_TURTLE_CYAN",
+"model": 1017,
+"startAnim": "0",
+"anims": [],
+"update": "chChoirTurtle_update",
+"update2": "NULL",
+"draw": "chChoirTurtle_draw",
+"file": "src/BGS/ch/choirturtle.c"
+}
+],
+"637": [
+{
+"info": "gChChoirTurtleBlue",
+"actor": "ACTOR_27D_CHOIR_TURTLE_BLUE",
+"model": 1017,
+"startAnim": "0",
+"anims": [],
+"update": "chChoirTurtle_update",
+"update2": "NULL",
+"draw": "chChoirTurtle_draw",
+"file": "src/BGS/ch/choirturtle.c"
+}
+],
+"638": [
+{
+"info": "gChChoirTurtleRed",
+"actor": "ACTOR_27E_CHOIR_TURTLE_RED",
+"model": 1017,
+"startAnim": "0",
+"anims": [],
+"update": "chChoirTurtle_update",
+"update2": "NULL",
+"draw": "chChoirTurtle_draw",
+"file": "src/BGS/ch/choirturtle.c"
+}
+],
+"639": [
+{
+"info": "gChChoirTurtlePink",
+"actor": "ACTOR_27F_CHOIR_TURTLE_PINK",
+"model": 1017,
+"startAnim": "0",
+"anims": [],
+"update": "chChoirTurtle_update",
+"update2": "NULL",
+"draw": "chChoirTurtle_draw",
+"file": "src/BGS/ch/choirturtle.c"
+}
+],
+"640": [
+{
+"info": "gChChoirTurtlePurple",
+"actor": "ACTOR_280_CHOIR_TURTLE_PURPLE",
+"model": 1017,
+"startAnim": "0",
+"anims": [],
+"update": "chChoirTurtle_update",
+"update2": "NULL",
+"draw": "chChoirTurtle_draw",
+"file": "src/BGS/ch/choirturtle.c"
+}
+],
+"232": [
+{
+"info": "gChTanktup",
+"actor": "ACTOR_E8_TANKTUP",
+"model": 1006,
+"startAnim": "0x01",
+"anims": [
+[
+0,
+0.0
+],
+[
+257,
+7.5
+],
+[
+258,
+1.75
+],
+[
+263,
+1.75
+]
+],
+"update": "chTanktup_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/BGS/ch/tanktup.c"
+}
+],
+"241": [
+{
+"info": "gChLeafBoat",
+"actor": "ACTOR_F1_LEAF_BOAT",
+"model": 781,
+"startAnim": "0x01",
+"anims": [],
+"update": "chLeafBoat_update",
+"update2": "chLeafBoat_update",
+"draw": "chLeafBoat_draw",
+"file": "src/BGS/ch/leafboat.c"
+}
+],
+"334": [
+{
+"info": "gChLongSwampSwitch",
+"actor": "ACTOR_14E_BGS_ELEVATED_WALKWAY_SWITCH",
+"model": 1013,
+"startAnim": "1",
+"anims": [
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+]
+],
+"update": "chLongSwampSwitch_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/BGS/ch/swampswitch.c"
+}
+],
+"507": [
+{
+"info": "gChShortSwampSwitch",
+"actor": "ACTOR_1FB_BGS_MAZE_SWITCH",
+"model": 1013,
+"startAnim": "1",
+"anims": [
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+]
+],
+"update": "chShortSwampSwitch_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/BGS/ch/swampswitch.c"
+}
+],
+"314": [
+{
+"info": "gChVile",
+"actor": "ACTOR_13A_MR_VILE",
+"model": 883,
+"startAnim": "0x00",
+"anims": [],
+"update": "chMrVile_update",
+"update2": "NULL",
+"draw": "chMrVile_draw",
+"file": "src/BGS/ch/mrvile.c"
+}
+],
+"12": [
+{
+"info": "gChMudHut",
+"actor": "ACTOR_C_MUD_HUT",
+"model": 2008,
+"startAnim": "0x01",
+"anims": [
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+78,
+0.25
+],
+[
+78,
+1000000.0
+]
+],
+"update": "chMudHut_update",
+"update2": "actor_update_func_80326224",
+"draw": "chMudHut_draw",
+"file": "src/BGS/ch/mudhut.c"
+}
+],
+"310": [
+{
+"info": "gChFrogMinigame",
+"actor": "ACTOR_136_YELLOW_FLIBBIT_CONTROLLER",
+"model": 0,
+"startAnim": "0x00",
+"anims": [],
+"update": "chFrogMinigame_update",
+"update2": "NULL",
+"draw": "func_80325340",
+"file": "src/BGS/ch/frogminigame.c"
+}
+],
+"246": [
+{
+"info": "gChLargeCrocodile",
+"actor": "ACTOR_F6_BIG_ALLIGATOR",
+"model": 919,
+"startAnim": "0x01",
+"anims": [],
+"update": "chLargeCrocodile_init",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/BGS/ch/bigalligator.c"
+}
+],
+"506": [
+{
+"info": "gChCroctus",
+"actor": "ACTOR_1FA_CROCTUS",
+"model": 1061,
+"startAnim": "1",
+"anims": [
+[
+0,
+0.0
+],
+[
+331,
+33000000.0
+],
+[
+331,
+1.4
+],
+[
+331,
+33000000.0
+],
+[
+331,
+1.4
+],
+[
+331,
+2.0
+],
+[
+331,
+2.0
+]
+],
+"update": "chCroctus_update",
+"update2": "actor_update_func_80326224",
+"draw": "chCroctus_draw",
+"file": "src/BGS/ch/croctus.c"
+}
+],
+"233": [
+{
+"info": "gChTanktupLegFrontLeft",
+"actor": "ACTOR_E9_TANKTUP_LEG_FL",
+"model": 1007,
+"startAnim": "0x01",
+"anims": [
+[
+0,
+0.0
+],
+[
+259,
+8000000.0
+],
+[
+259,
+0.75
+]
+],
+"update": "chTanktupLeg_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/BGS/ch/tanktuplegs.c"
+}
+],
+"234": [
+{
+"info": "gChTanktupLegBackLeft",
+"actor": "ACTOR_EA_TANKTUP_LEG_BL",
+"model": 1008,
+"startAnim": "0x01",
+"anims": [
+[
+0,
+0.0
+],
+[
+260,
+8000000.0
+],
+[
+260,
+0.75
+]
+],
+"update": "chTanktupLeg_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/BGS/ch/tanktuplegs.c"
+}
+],
+"235": [
+{
+"info": "gChTanktupLegFrontRight",
+"actor": "ACTOR_EB_TANKTUP_LEG_FR",
+"model": 1009,
+"startAnim": "0x01",
+"anims": [
+[
+0,
+0.0
+],
+[
+261,
+8000000.0
+],
+[
+261,
+0.75
+]
+],
+"update": "chTanktupLeg_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/BGS/ch/tanktuplegs.c"
+}
+],
+"236": [
+{
+"info": "gChTanktupLegBackRight",
+"actor": "ACTOR_EC_TANKTUP_LEG_BR",
+"model": 1010,
+"startAnim": "0x01",
+"anims": [
+[
+0,
+0.0
+],
+[
+262,
+8000000.0
+],
+[
+262,
+0.75
+]
+],
+"update": "chTanktupLeg_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/BGS/ch/tanktuplegs.c"
+}
+],
+"311": [
+{
+"info": "gChYellowFlibbit",
+"actor": "ACTOR_137_FLIBBIT_YELLOW",
+"model": 901,
+"startAnim": "0",
+"anims": [],
+"update": "chYellowFlibbit_update",
+"update2": "NULL",
+"draw": "chYellowFlibbit_draw",
+"file": "src/BGS/ch/yellowflibbit.c"
+}
+],
+"8": [
+{
+"info": "chCongaInfo",
+"actor": "ACTOR_8_CONGA",
+"model": 860,
+"startAnim": "1",
+"anims": [
+[
+0,
+0.0
+],
+[
+81,
+3.8
+],
+[
+82,
+1.0
+],
+[
+83,
+2.0
+],
+[
+84,
+1.4
+],
+[
+85,
+0.4
+],
+[
+86,
+0.9
+],
+[
+162,
+1.6
+],
+[
+82,
+1.0
+]
+],
+"update": "chConga_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/MM/ch/conga.c"
+}
+],
+"17": [
+{
+"info": "chjujuhitboxInfo",
+"actor": "ACTOR_11_JUJU_CTRL",
+"model": 3643,
+"startAnim": "3",
+"anims": [],
+"update": "chjujuhitbox_update",
+"update2": "actor_update_func_80326224",
+"draw": "chjujuhitbox_draw",
+"file": "src/MM/ch/jujuhitbox.c"
+}
+],
+"197": [
+{
+"info": "chchimpystump",
+"actor": "ACTOR_C5_CHIMPY_STUMP",
+"model": 968,
+"startAnim": "1",
+"anims": [],
+"update": "chchimpystump_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/MM/ch/chimpystump.c"
+}
+],
+"20": [
+{
+"info": "chorangeInfo",
+"actor": "ACTOR_14_ORANGE_PROJECTILE",
+"model": 722,
+"startAnim": "1",
+"anims": [],
+"update": "chorange_update",
+"update2": "actor_update_func_80326224",
+"draw": "chorange_draw",
+"file": "src/MM/ch/orange.c"
+}
+],
+"89": [
+{
+"info": "chjujuInfo",
+"actor": "ACTOR_59_JUJU",
+"model": 742,
+"startAnim": "0",
+"anims": [],
+"update": "chjuju_update",
+"update2": "actor_update_func_80326224",
+"draw": "chjuju_draw",
+"file": "src/MM/ch/juju.c"
+}
+],
+"6": [
+{
+"info": "chgrublinInfo",
+"actor": "ACTOR_6_GRUBLIN",
+"model": 965,
+"startAnim": "1",
+"anims": [
+[
+0,
+0.0
+],
+[
+98,
+4.0
+],
+[
+98,
+0.7
+],
+[
+99,
+0.7
+],
+[
+100,
+0.9
+],
+[
+148,
+1.0
+],
+[
+98,
+1.5
+],
+[
+99,
+0.5
+],
+[
+98,
+1.5
+],
+[
+98,
+1000000.0
+],
+[
+98,
+1000000.0
+]
+],
+"update": "chGrublin_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/MM/ch/grublin.c"
+}
+],
+"87": [
+{
+"info": "chOrangePadInfo",
+"actor": "ACTOR_57_ORANGE_PAD",
+"model": 747,
+"startAnim": "0",
+"anims": [],
+"update": "chOrangePad_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/MM/ch/orangepad.c"
+}
+],
+"9": [
+{
+"info": "chhutInfo",
+"actor": "ACTOR_9_MM_HUT",
+"model": 2007,
+"startAnim": "0",
+"anims": [
+[
+0,
+0.0
+],
+[
+78,
+0.25
+],
+[
+78,
+1000000.0
+]
+],
+"update": "chhut_update",
+"update2": "actor_update_func_80326224",
+"draw": "chhut_draw",
+"file": "src/MM/ch/hut.c"
+}
+],
+"15": [
+{
+"info": "chlmonkeyInfo",
+"actor": "ACTOR_F_CHIMPY",
+"model": 861,
+"startAnim": "1",
+"anims": [
+[
+0,
+0.0
+],
+[
+92,
+2.3
+],
+[
+91,
+0.67
+],
+[
+93,
+0.5
+],
+[
+92,
+2.3
+]
+],
+"update": "NULL",
+"update2": "chlmonkey_update",
+"draw": "actor_draw",
+"file": "src/MM/ch/lmonkey.c"
+}
+],
+"830": [
+{
+"info": "D_803926C0",
+"actor": "0x33E",
+"model": 1180,
+"startAnim": "0x1",
+"anims": [],
+"update": "func_803905B0",
+"update2": "actor_update_func_80326224",
+"draw": "func_80325340",
+"file": "src/FP/code_A1C0.c"
+}
+],
+"853": [
+{
+"info": "FP_D_803928E0",
+"actor": "0x355",
+"model": 1253,
+"startAnim": "0x0",
+"anims": [],
+"update": "func_80391040",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/FP/fpspawnqueue.c"
+}
+],
+"854": [
+{
+"info": "D_80392904",
+"actor": "0x356",
+"model": 1254,
+"startAnim": "0x0",
+"anims": [],
+"update": "func_80391040",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/FP/fpspawnqueue.c"
+}
+],
+"855": [
+{
+"info": "D_80392928",
+"actor": "0x357",
+"model": 1255,
+"startAnim": "0x0",
+"anims": [],
+"update": "func_80391040",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/FP/fpspawnqueue.c"
+}
+],
+"856": [
+{
+"info": "D_8039294C",
+"actor": "0x358",
+"model": 1256,
+"startAnim": "0x0",
+"anims": [],
+"update": "func_80391040",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/FP/fpspawnqueue.c"
+}
+],
+"555": [
+{
+"info": "D_80392970",
+"actor": "0x22B",
+"model": 1220,
+"startAnim": "0x1",
+"anims": [],
+"update": "func_80391180",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/FP/fpspawnqueue.c"
+}
+],
+"556": [
+{
+"info": "D_80392994",
+"actor": "0x22C",
+"model": 1221,
+"startAnim": "0x1",
+"anims": [],
+"update": "func_80391180",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/FP/fpspawnqueue.c"
+}
+],
+"557": [
+{
+"info": "D_803929B8",
+"actor": "0x22D",
+"model": 1222,
+"startAnim": "0x1",
+"anims": [],
+"update": "FP_func_80391254",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/FP/fpspawnqueue.c"
+}
+],
+"558": [
+{
+"info": "D_803929DC",
+"actor": "0x22E",
+"model": 1222,
+"startAnim": "0x1",
+"anims": [],
+"update": "FP_func_80391254",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/FP/fpspawnqueue.c"
+}
+],
+"559": [
+{
+"info": "D_80392A00",
+"actor": "0x22F",
+"model": 1222,
+"startAnim": "0x1",
+"anims": [],
+"update": "FP_func_80391254",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/FP/fpspawnqueue.c"
+}
+],
+"861": [
+{
+"info": "D_80392A24",
+"actor": "0x35D",
+"model": 1257,
+"startAnim": "0x1",
+"anims": [],
+"update": "func_803912EC",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/FP/fpspawnqueue.c"
+}
+],
+"862": [
+{
+"info": "D_80392A48",
+"actor": "0x35E",
+"model": 1260,
+"startAnim": "0x1",
+"anims": [],
+"update": "func_803912EC",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/FP/fpspawnqueue.c"
+}
+],
+"863": [
+{
+"info": "D_80392A6C",
+"actor": "0x35F",
+"model": 1258,
+"startAnim": "0x1",
+"anims": [],
+"update": "func_803912EC",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/FP/fpspawnqueue.c"
+}
+],
+"864": [
+{
+"info": "D_80392A90",
+"actor": "0x360",
+"model": 1259,
+"startAnim": "0x1",
+"anims": [],
+"update": "func_803912EC",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/FP/fpspawnqueue.c"
+}
+],
+"595": [
+{
+"info": "D_80392AB4",
+"actor": "0x253",
+"model": 1298,
+"startAnim": "0x1",
+"anims": [],
+"update": "func_8039180C",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/FP/fpspawnqueue.c"
+}
+],
+"596": [
+{
+"info": "D_80392AD8",
+"actor": "0x254",
+"model": 1299,
+"startAnim": "0x1",
+"anims": [],
+"update": "func_80391894",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/FP/fpspawnqueue.c"
+}
+],
+"942": [
+{
+"info": "D_80392AFC",
+"actor": "0x3AE",
+"model": 1371,
+"startAnim": "0x1",
+"anims": [],
+"update": "func_80391180",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/FP/fpspawnqueue.c"
+}
+],
+"553": [
+{
+"info": "D_80392B20",
+"actor": "0x229",
+"model": 1219,
+"startAnim": "0x1",
+"anims": [],
+"update": "func_80391180",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/FP/fpspawnqueue.c"
+}
+],
+"944": [
+{
+"info": "D_80392B44",
+"actor": "0x3B0",
+"model": 1386,
+"startAnim": "0x1",
+"anims": [],
+"update": "func_80391180",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/FP/fpspawnqueue.c"
+}
+],
+"829": [
+{
+"info": "gChBoggyHome",
+"actor": "0x33D",
+"model": 906,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+546,
+2.0
+]
+],
+"update": "func_80390388",
+"update2": "actor_update_func_80326224",
+"draw": "func_80390290",
+"file": "src/FP/ch/boggy3.c"
+}
+],
+"351": [
+{
+"info": "chXmasTree",
+"actor": "ACTOR_15F_XMAS_TREE",
+"model": 1160,
+"startAnim": "0x1",
+"anims": [],
+"update": "chXmasTree_update",
+"update2": "actor_update_func_80326224",
+"draw": "chXmasTree_draw",
+"file": "src/FP/ch/xmastree.c"
+}
+],
+"353": [
+{
+"info": "D_80391C18",
+"actor": "ACTOR_161_BOGGY_RACE_FLAG",
+"model": 907,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+338,
+4.0
+],
+[
+337,
+1.2
+]
+],
+"update": "func_803881AC",
+"update2": "actor_update_func_80326224",
+"draw": "func_80387DD0",
+"file": "src/FP/ch/boggyraceflag1.c"
+}
+],
+"825": [
+{
+"info": "gXmasTreeStar",
+"actor": "ACTOR_339_XMAS_TREE_STAR",
+"model": 1062,
+"startAnim": "0x1",
+"anims": [],
+"update": "chXmasTreeStar_update",
+"update2": "actor_update_func_80326224",
+"draw": "chXmasTreeStar_draw",
+"file": "src/FP/ch/xmastreestar.c"
+}
+],
+"499": [
+{
+"info": "gChWozza",
+"actor": "ACTOR_1F3_WOZZA",
+"model": 1172,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+428,
+3.8
+],
+[
+428,
+3.8
+],
+[
+430,
+0.55
+],
+[
+430,
+0.55
+],
+[
+435,
+0.6
+],
+[
+436,
+0.8
+],
+[
+430,
+0.55
+],
+[
+429,
+4.4
+],
+[
+437,
+1.2
+],
+[
+545,
+5.0
+],
+[
+430,
+0.55
+],
+[
+430,
+0.55
+]
+],
+"update": "chWozza_update",
+"update2": "actor_update_func_80326224",
+"draw": "chWozza_draw",
+"file": "src/FP/ch/wozza.c"
+}
+],
+"500": [
+{
+"info": "gWozzaJiggy",
+"actor": "ACTOR_1F4_WOZZAS_JIGGY",
+"model": 1173,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+428,
+3.8
+],
+[
+428,
+3.8
+],
+[
+430,
+0.55
+],
+[
+430,
+0.55
+],
+[
+435,
+0.6
+],
+[
+436,
+0.8
+],
+[
+430,
+0.55
+],
+[
+429,
+4.4
+],
+[
+438,
+1.2
+],
+[
+545,
+5.0
+],
+[
+430,
+0.55
+],
+[
+430,
+0.55
+]
+],
+"update": "chWozzaJiggy_update",
+"update2": "actor_update_func_80326224",
+"draw": "chWozzaJiggy_draw",
+"file": "src/FP/ch/wozzasjig.c"
+}
+],
+"851": [
+{
+"info": "FP_D_80392840",
+"actor": "ACTOR_353_XMAS_TREE_EGG_TOLL",
+"model": 1026,
+"startAnim": "0x0",
+"anims": [],
+"update": "func_80390EB0",
+"update2": "actor_update_func_80326224",
+"draw": "func_80325340",
+"file": "src/FP/ch/xmastreeeggtoll.c"
+}
+],
+"278": [
+{
+"info": "gSnowmanButton",
+"actor": "ACTOR_116_FP_SNOWMAN_BUTTON",
+"model": 1057,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+323,
+800000.0
+],
+[
+323,
+0.5
+],
+[
+323,
+800000.0
+]
+],
+"update": "FP_func_80386CF8",
+"update2": "actor_update_func_80326224",
+"draw": "func_80386B80",
+"file": "src/FP/ch/snowmanbutton.c"
+}
+],
+"832": [
+{
+"info": "gXmasTreeIce",
+"actor": "ACTOR_340_XMAS_TREE_ICE",
+"model": 1234,
+"startAnim": "0x0",
+"anims": [],
+"update": "chXmasTreeIce_update",
+"update2": "actor_update_func_80326224",
+"draw": "chXmasTreeIce_draw",
+"file": "src/FP/ch/xmastreeice.c"
+}
+],
+"826": [
+{
+"info": "gChPresentBlue",
+"actor": "ACTOR_33A_BLUE_PRESENT",
+"model": 1151,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+394,
+1.5
+]
+],
+"update": "func_8038F144",
+"update2": "actor_update_func_80326224",
+"draw": "func_8038F0F0",
+"file": "src/FP/ch/present.c"
+}
+],
+"827": [
+{
+"info": "gChPresentGreen",
+"actor": "ACTOR_33B_GREEN_PRESENT",
+"model": 1152,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+394,
+1.5
+]
+],
+"update": "func_8038F144",
+"update2": "actor_update_func_80326224",
+"draw": "func_8038F0F0",
+"file": "src/FP/ch/present.c"
+}
+],
+"828": [
+{
+"info": "gChPresentRed",
+"actor": "ACTOR_33C_RED_PRESENT",
+"model": 1153,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+394,
+1.5
+]
+],
+"update": "func_8038F144",
+"update2": "actor_update_func_80326224",
+"draw": "func_8038F0F0",
+"file": "src/FP/ch/present.c"
+}
+],
+"818": [
+{
+"info": "gChTwinklyBlue",
+"actor": "ACTOR_332_TWINKLY_BLUE",
+"model": 1096,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+376,
+100000000.0
+],
+[
+380,
+100000000.0
+],
+[
+376,
+100000000.0
+],
+[
+380,
+2.0
+],
+[
+380,
+1.0
+],
+[
+380,
+2.0
+]
+],
+"update": "chTwinkly_update",
+"update2": "actor_update_func_80326224",
+"draw": "chTwinkly_draw",
+"file": "src/FP/ch/twinkly.c"
+}
+],
+"819": [
+{
+"info": "gChTwinklyGreen",
+"actor": "ACTOR_333_TWINKLY_GREEN",
+"model": 1097,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+376,
+100000000.0
+],
+[
+380,
+100000000.0
+],
+[
+376,
+100000000.0
+],
+[
+380,
+2.0
+],
+[
+380,
+1.0
+],
+[
+380,
+2.0
+]
+],
+"update": "chTwinkly_update",
+"update2": "actor_update_func_80326224",
+"draw": "chTwinkly_draw",
+"file": "src/FP/ch/twinkly.c"
+}
+],
+"820": [
+{
+"info": "gChTwinklyOrange",
+"actor": "ACTOR_334_TWINKLY_ORANGE",
+"model": 1098,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+376,
+100000000.0
+],
+[
+380,
+100000000.0
+],
+[
+376,
+100000000.0
+],
+[
+380,
+2.0
+],
+[
+380,
+1.0
+],
+[
+380,
+2.0
+]
+],
+"update": "chTwinkly_update",
+"update2": "actor_update_func_80326224",
+"draw": "chTwinkly_draw",
+"file": "src/FP/ch/twinkly.c"
+}
+],
+"821": [
+{
+"info": "gChTwinklyRed",
+"actor": "ACTOR_335_TWINKLY_RED",
+"model": 1099,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+376,
+100000000.0
+],
+[
+380,
+100000000.0
+],
+[
+376,
+100000000.0
+],
+[
+380,
+2.0
+],
+[
+380,
+1.0
+],
+[
+380,
+2.0
+]
+],
+"update": "chTwinkly_update",
+"update2": "actor_update_func_80326224",
+"draw": "chTwinkly_draw",
+"file": "src/FP/ch/twinkly.c"
+}
+],
+"200": [
+{
+"info": "gChBoggySled",
+"actor": "ACTOR_C8_BOGGY_2",
+"model": 906,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+336,
+0.6
+],
+[
+336,
+0.6
+],
+[
+336,
+0.6
+],
+[
+336,
+0.6
+],
+[
+377,
+2.3
+],
+[
+378,
+1.3
+],
+[
+379,
+2.0
+],
+[
+336,
+1.0
+],
+[
+426,
+4.3
+],
+[
+427,
+4.3
+],
+[
+336,
+1.0
+],
+[
+336,
+0.6
+]
+],
+"update": "FP_func_80388F4C",
+"update2": "func_803896FC",
+"draw": "func_80388740",
+"file": "src/FP/ch/boggy2.c"
+}
+],
+"385": [
+{
+"info": "chScarfSled",
+"actor": "ACTOR_181_SCARF_SLED",
+"model": 850,
+"startAnim": "0",
+"anims": [
+[
+417,
+1.0
+],
+[
+417,
+1.0
+],
+[
+417,
+1.0
+],
+[
+417,
+1.0
+]
+],
+"update": "NULL",
+"update2": "chScarfSled_update",
+"draw": "actor_draw",
+"file": "src/FP/ch/scarfsled.c"
+}
+],
+"831": [
+{
+"info": "gChWozzaCave",
+"actor": "ACTOR_33F_WOZZA_IN_CAVE",
+"model": 1172,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+545,
+5.0
+]
+],
+"update": "chCaveWozza_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/FP/ch/cavewozza.c"
+}
+],
+"386": [
+{
+"info": "chRaceSled",
+"actor": "ACTOR_182_RACE_SLED",
+"model": 850,
+"startAnim": "0x0",
+"anims": [
+[
+417,
+1.0
+],
+[
+417,
+1.0
+],
+[
+417,
+1.0
+],
+[
+417,
+1.0
+]
+],
+"update": "chRaceSled_update",
+"update2": "NULL",
+"draw": "chRaceSled_draw",
+"file": "src/FP/ch/racesled.c"
+}
+],
+"354": [
+{
+"info": "D_80391C58",
+"actor": "ACTOR_162_BOGGY_RACE_FLAG",
+"model": 907,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+338,
+4.0
+],
+[
+337,
+1.2
+]
+],
+"update": "func_80388584",
+"update2": "actor_update_func_80326224",
+"draw": "func_803883E0",
+"file": "src/FP/ch/boggyraceflag2.c"
+}
+],
+"822": [
+{
+"info": "gChTwinklyBox",
+"actor": "ACTOR_336_TWINKLY_BOX",
+"model": 1090,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+365,
+10000000.0
+],
+[
+567,
+2.0
+],
+[
+365,
+0.8
+],
+[
+365,
+0.8
+]
+],
+"update": "chTwinklyBox_update",
+"update2": "actor_update_func_80326224",
+"draw": "chTwinklyBox_draw",
+"file": "src/FP/ch/twinklybox.c"
+}
+],
+"823": [
+{
+"info": "gChTwinklyMuncher",
+"actor": "ACTOR_337_TWINKLY_MUNCHER",
+"model": 1174,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+431,
+10000000.0
+],
+[
+432,
+1.0
+],
+[
+433,
+1.0
+],
+[
+434,
+1.0
+],
+[
+431,
+0.667
+],
+[
+433,
+1.0
+],
+[
+431,
+0.667
+]
+],
+"update": "chTwinklyMuncher_update",
+"update2": "actor_update_func_80326224",
+"draw": "chTwinklyMuncher_draw",
+"file": "src/FP/ch/twinklymuncher.c"
+}
+],
+"352": [
+{
+"info": "D_80391BB0",
+"actor": "ACTOR_160_BOGGY_1",
+"model": 906,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+334,
+2.0
+],
+[
+333,
+7.0
+],
+[
+332,
+2.0
+],
+[
+335,
+0.5
+],
+[
+335,
+1.0
+]
+],
+"update": "func_8038774C",
+"update2": "func_8038794C",
+"draw": "func_803875E0",
+"file": "src/FP/ch/boggy1.c"
+}
+],
+"490": [
+{
+"info": "gChCubMoggy",
+"actor": "ACTOR_1EA_POLAR_BEAR_CUB_BLUE",
+"model": 1100,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+382,
+5.5
+],
+[
+381,
+2.5
+]
+],
+"update": "func_8038A384",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/FP/ch/bearcub.c"
+}
+],
+"491": [
+{
+"info": "gChCubSoggy",
+"actor": "ACTOR_1EB_POLAR_BEAR_CUB_GREEN",
+"model": 1101,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+382,
+5.5
+],
+[
+381,
+2.5
+]
+],
+"update": "func_8038A384",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/FP/ch/bearcub.c"
+}
+],
+"492": [
+{
+"info": "gChCubGroggy",
+"actor": "ACTOR_1EC_POLAR_BEAR_CUB_RED",
+"model": 1102,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+382,
+5.5
+],
+[
+381,
+2.5
+]
+],
+"update": "func_8038A384",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/FP/ch/bearcub.c"
+}
+],
+"824": [
+{
+"info": "gXmasTreeSwitch",
+"actor": "ACTOR_338_XMAS_TREE_SWITCH",
+"model": 1158,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+323,
+100000000.0
+],
+[
+495,
+0.6
+],
+[
+323,
+1.0
+]
+],
+"update": "chXmasTreeSwitch_update",
+"update2": "actor_update_func_80326224",
+"draw": "chXmasTreeSwitch_draw",
+"file": "src/FP/ch/xmastreeswitch.c"
+}
+],
+"270": [
+{
+"info": "gBlubberShipTopHatch",
+"actor": "ACTOR_10E_BLUBBER_SHIP_TOP_HATCH",
+"model": 978,
+"startAnim": "0x1",
+"anims": [],
+"update": "chMMMBreakableWooden_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/TTC/code_26D0.c"
+}
+],
+"318": [
+{
+"info": "gLighthouseDoor",
+"actor": "ACTOR_13E_LIGHTHOUSE_DOOR",
+"model": 982,
+"startAnim": "0x1",
+"anims": [],
+"update": "chMMMBreakableWooden_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/TTC/code_26D0.c"
+}
+],
+"604": [
+{
+"info": "gSharkfoodIsland",
+"actor": "ACTOR_25C_SHARKFOOD_ISLAND",
+"model": 1290,
+"startAnim": "0x1",
+"anims": [],
+"update": "__code26D0_sharkfoodIslandUpdateFunc",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/TTC/code_26D0.c"
+}
+],
+"738": [
+{
+"info": "gLighthouseA",
+"actor": "ACTOR_2E2_LIGHTHOUSE_A",
+"model": 957,
+"startAnim": "0x1",
+"anims": [],
+"update": "__code26D0_lighthouseAUpdateFunc",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/TTC/code_26D0.c"
+}
+],
+"735": [
+{
+"info": "gLighthouseB",
+"actor": "ACTOR_2DF_LIGHTHOUSE_B",
+"model": 958,
+"startAnim": "0x1",
+"anims": [],
+"update": "__code26D0_genericUpdateFunc",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/TTC/code_26D0.c"
+}
+],
+"736": [
+{
+"info": "gStairs1",
+"actor": "ACTOR_2E0_TTC_STAIRS_1",
+"model": 950,
+"startAnim": "0x1",
+"anims": [],
+"update": "__code26D0_genericUpdateFunc",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/TTC/code_26D0.c"
+}
+],
+"737": [
+{
+"info": "gStairs2",
+"actor": "ACTOR_2E1_TTC_STAIRS_2",
+"model": 951,
+"startAnim": "0x1",
+"anims": [],
+"update": "__code26D0_genericUpdateFunc",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/TTC/code_26D0.c"
+}
+],
+"798": [
+{
+"info": "gPalmTree",
+"actor": "ACTOR_31E_PALM_TREE",
+"model": 937,
+"startAnim": "0x1",
+"anims": [],
+"update": "__code26D0_palmTreeUpdateFunc",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/TTC/code_26D0.c"
+}
+],
+"244": [
+{
+"info": "gChTreasure",
+"actor": "ACTOR_F4_BURIED_TREASURE",
+"model": 1068,
+"startAnim": "1",
+"anims": [
+[
+339,
+2.0
+],
+[
+358,
+0.33
+]
+],
+"update": "__chTreasure_updateFunc",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/TTC/ch/treasure.c"
+}
+],
+"83": [
+{
+"info": "gChTreasurehuntRedArrow",
+"actor": "ACTOR_53_RED_ARROW",
+"model": 1001,
+"startAnim": "0",
+"anims": [],
+"update": "__chTreasurehunt_updateFunc",
+"update2": "actor_update_func_80326224",
+"draw": "__chTreasurehunt_animFunc",
+"file": "src/TTC/ch/treasurehunt.c"
+}
+],
+"84": [
+{
+"info": "gChTreasurehuntRedQuestionMark",
+"actor": "ACTOR_54_RED_QUESTION_MARK",
+"model": 1003,
+"startAnim": "0",
+"anims": [],
+"update": "__chTreasurehunt_updateFunc",
+"update2": "actor_update_func_80326224",
+"draw": "__chTreasurehunt_animFunc",
+"file": "src/TTC/ch/treasurehunt.c"
+}
+],
+"85": [
+{
+"info": "gChTreasurehuntRedX",
+"actor": "ACTOR_55_RED_X",
+"model": 1002,
+"startAnim": "0",
+"anims": [],
+"update": "__chTreasurehunt_updateFunc",
+"update2": "actor_update_func_80326224",
+"draw": "__chTreasurehunt_animFunc",
+"file": "src/TTC/ch/treasurehunt.c"
+}
+],
+"277": [
+{
+"info": "gChBlubber",
+"actor": "ACTOR_115_BLUBBER",
+"model": 880,
+"startAnim": "0x1",
+"anims": [
+[
+181,
+2.0
+],
+[
+182,
+2.0
+],
+[
+182,
+2.0
+],
+[
+183,
+1.4
+],
+[
+184,
+0.8
+]
+],
+"update": "__chBlubber_updateFunc",
+"update2": "__chBlubber_update2Func",
+"draw": "__chBlubber_drawFunc",
+"file": "src/TTC/ch/blubber.c"
+}
+],
+"30": [
+{
+"info": "gChLeaky",
+"actor": "ACTOR_1E_LEAKY",
+"model": 1306,
+"startAnim": "0x1",
+"anims": [
+[
+569,
+2.5
+],
+[
+569,
+2.5
+]
+],
+"update": "__chLeaky_updateFunc",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/TTC/ch/leaky.c"
+}
+],
+"105": [
+{
+"info": "gChClam",
+"actor": "ACTOR_69_CLAM",
+"model": 849,
+"startAnim": "0x1",
+"anims": [
+[
+170,
+2.0
+],
+[
+36,
+1.0
+],
+[
+171,
+0.6
+]
+],
+"update": "__chClam_updateFunc",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/TTC/ch/clam.c"
+}
+],
+"279": [
+{
+"info": "gChNipper",
+"actor": "ACTOR_117_NIPPER",
+"model": 981,
+"startAnim": "0x1",
+"anims": [
+[
+192,
+2.0
+],
+[
+189,
+1.5
+],
+[
+191,
+1.2
+],
+[
+190,
+1.3
+],
+[
+192,
+2.0
+],
+[
+307,
+3.0
+]
+],
+"update": "__chNipper_updateFunc",
+"update2": "actor_update_func_80326224",
+"draw": "__chNipper_animFunc",
+"file": "src/TTC/ch/nipper.c"
+}
+],
+"337": [
+{
+"info": "chLockupSlow",
+"actor": "ACTOR_151_LOCKUP_SLOW",
+"model": 980,
+"startAnim": "1",
+"anims": [
+[
+188,
+8000000.0
+],
+[
+188,
+4.0
+],
+[
+188,
+8000000.0
+],
+[
+188,
+1.4
+],
+[
+188,
+8000000.0
+]
+],
+"update": "chLockup_update",
+"update2": "actor_update_func_80326224",
+"draw": "chLockup_draw",
+"file": "src/TTC/ch/lockup.c"
+}
+],
+"338": [
+{
+"info": "chLockupMedium",
+"actor": "ACTOR_152_LOCKUP_MEDIUM",
+"model": 980,
+"startAnim": "1",
+"anims": [
+[
+188,
+8000000.0
+],
+[
+188,
+4.0
+],
+[
+188,
+8000000.0
+],
+[
+188,
+1.4
+],
+[
+188,
+8000000.0
+]
+],
+"update": "chLockup_update",
+"update2": "actor_update_func_80326224",
+"draw": "chLockup_draw",
+"file": "src/TTC/ch/lockup.c"
+}
+],
+"339": [
+{
+"info": "chLockupFast",
+"actor": "ACTOR_153_LOCKUP_FAST",
+"model": 980,
+"startAnim": "1",
+"anims": [
+[
+188,
+8000000.0
+],
+[
+188,
+4.0
+],
+[
+188,
+8000000.0
+],
+[
+188,
+1.4
+],
+[
+188,
+8000000.0
+]
+],
+"update": "chLockup_update",
+"update2": "actor_update_func_80326224",
+"draw": "chLockup_draw",
+"file": "src/TTC/ch/lockup.c"
+}
+],
+"652": [
+{
+"info": "chCCGrate1",
+"actor": "0x28C",
+"model": 1077,
+"startAnim": "0",
+"anims": [],
+"update": "chCCGrate_update",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/CC/ch/ccgrates.c"
+}
+],
+"653": [
+{
+"info": "chCCGrate2",
+"actor": "0x28D",
+"model": 1078,
+"startAnim": "0",
+"anims": [],
+"update": "chCCGrate_update",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/CC/ch/ccgrates.c"
+}
+],
+"654": [
+{
+"info": "chCCGrate3",
+"actor": "0x28E",
+"model": 1079,
+"startAnim": "0",
+"anims": [],
+"update": "chCCGrate_update",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/CC/ch/ccgrates.c"
+}
+],
+"67": [
+{
+"info": "maClankersScrew",
+"actor": "ACTOR_43_CLACKER_SCREW",
+"model": 2192,
+"startAnim": "0",
+"anims": [],
+"update": "func_803864D4",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/CC/ch/clankerscrew.c"
+}
+],
+"60": [
+{
+"info": "maClankerKey",
+"actor": "ACTOR_3C_CC_KEY",
+"model": 1065,
+"startAnim": "0",
+"anims": [],
+"update": "maClankerKey_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/CC/ch/clankerkey.c"
+}
+],
+"257": [
+{
+"info": "chClankerTokenToothInt",
+"actor": "ACTOR_101_CLANKER_TOKEN_TOOTH",
+"model": 2193,
+"startAnim": "0",
+"anims": [],
+"update": "chTooth_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/CC/ch/tooth.c"
+}
+],
+"258": [
+{
+"info": "chClankerJiggyToothInt",
+"actor": "ACTOR_102_CLANKER_JIGGY_TOOTH",
+"model": 2195,
+"startAnim": "0",
+"anims": [],
+"update": "chTooth_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/CC/ch/tooth.c"
+}
+],
+"61": [
+{
+"info": "chSawblade1",
+"actor": "ACTOR_3D_CLANKER_SAWBLADE_PROPELLOR_1",
+"model": 1082,
+"startAnim": "0",
+"anims": [],
+"update": "chSawblade_update",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/CC/ch/sawblade.c"
+}
+],
+"62": [
+{
+"info": "chSawblade2",
+"actor": "ACTOR_3E_CLANKER_SAWBLADE_PROPELLOR_2",
+"model": 1082,
+"startAnim": "0",
+"anims": [],
+"update": "chSawblade_update",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/CC/ch/sawblade.c"
+}
+],
+"63": [
+{
+"info": "chSawblade3",
+"actor": "ACTOR_3F_CLANKER_SAWBLADE_PROPELLOR_3",
+"model": 1082,
+"startAnim": "0",
+"anims": [],
+"update": "chSawblade_update",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/CC/ch/sawblade.c"
+}
+],
+"64": [
+{
+"info": "chSawblade4",
+"actor": "ACTOR_40_CLANKER_SAWBLADE_PROPELLOR_4",
+"model": 1082,
+"startAnim": "0",
+"anims": [],
+"update": "chSawblade_update",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/CC/ch/sawblade.c"
+}
+],
+"65": [
+{
+"info": "chSawblade5",
+"actor": "ACTOR_41_CLANKER_SAWBLADE_PROPELLOR_5",
+"model": 1082,
+"startAnim": "0",
+"anims": [],
+"update": "chSawblade_update",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/CC/ch/sawblade.c"
+}
+],
+"66": [
+{
+"info": "chSawblade6",
+"actor": "ACTOR_42_CLANKER_SAWBLADE_PROPELLOR_6",
+"model": 1082,
+"startAnim": "0",
+"anims": [],
+"update": "chSawblade_update",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/CC/ch/sawblade.c"
+}
+],
+"656": [
+{
+"info": "chSawblade7",
+"actor": "ACTOR_290_CLANKER_SAWBLADE_PROPELLOR_7",
+"model": 1082,
+"startAnim": "0",
+"anims": [],
+"update": "chSawblade_update",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/CC/ch/sawblade.c"
+}
+],
+"657": [
+{
+"info": "chSawblade8",
+"actor": "ACTOR_291_CLANKER_SAWBLADE_PROPELLOR_8",
+"model": 1082,
+"startAnim": "0",
+"anims": [],
+"update": "chSawblade_update",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/CC/ch/sawblade.c"
+}
+],
+"658": [
+{
+"info": "chSawblade9",
+"actor": "ACTOR_292_CLANKER_SAWBLADE_PROPELLOR_9",
+"model": 1082,
+"startAnim": "0",
+"anims": [],
+"update": "chSawblade_update",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/CC/ch/sawblade.c"
+}
+],
+"659": [
+{
+"info": "chSawblade10",
+"actor": "ACTOR_293_CLANKER_SAWBLADE_PROPELLOR_10",
+"model": 1082,
+"startAnim": "0",
+"anims": [],
+"update": "chSawblade_update",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/CC/ch/sawblade.c"
+}
+],
+"660": [
+{
+"info": "chSawblade11",
+"actor": "ACTOR_294_CLANKER_SAWBLADE_PROPELLOR_11",
+"model": 1082,
+"startAnim": "0",
+"anims": [],
+"update": "chSawblade_update",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/CC/ch/sawblade.c"
+}
+],
+"661": [
+{
+"info": "chSawblade12",
+"actor": "ACTOR_295_CLANKER_SAWBLADE_PROPELLOR_12",
+"model": 1082,
+"startAnim": "0",
+"anims": [],
+"update": "chSawblade_update",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/CC/ch/sawblade.c"
+}
+],
+"68": [
+{
+"info": "chClankerTokenToothExt",
+"actor": "ACTOR_44_CLANKER_TOKEN_TOOTH_EXTERIOR",
+"model": 777,
+"startAnim": "0",
+"anims": [],
+"update": "maClankerTooth_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/CC/ch/clankertoothext.c"
+}
+],
+"69": [
+{
+"info": "chClankerJiggyToothExt",
+"actor": "ACTOR_45_CLANKER_JIGGY_TOOTH_EXTERIOR",
+"model": 778,
+"startAnim": "0",
+"anims": [],
+"update": "maClankerTooth_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/CC/ch/clankertoothext.c"
+}
+],
+"281": [
+{
+"info": "D_80391010",
+"actor": "ACTOR_119_MAGIC_CARPET_1",
+"model": 988,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+201,
+2.0
+]
+],
+"update": "func_8038A948",
+"update2": "GV_func_8038A9C0",
+"draw": "func_8038A7A0",
+"file": "src/GV/code_43B0.c"
+}
+],
+"504": [
+{
+"info": "GV_D_80391390",
+"actor": "0x1F8",
+"model": 1059,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+0,
+0.0
+]
+],
+"update": "func_8038E3B0",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/GV/code_7FC0.c"
+}
+],
+"505": [
+{
+"info": "D_803913B4",
+"actor": "0x1F9",
+"model": 1060,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+0,
+0.0
+]
+],
+"update": "func_8038E3B0",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/GV/code_7FC0.c"
+}
+],
+"645": [
+{
+"info": "chJinxyHeadSandybutt1",
+"actor": "ACTOR_285_JINXY_HEAD_SANDYBUTT_1",
+"model": 998,
+"startAnim": "0",
+"anims": [],
+"update": "chJinxyHeadSandybutt_update",
+"update2": "actor_update_func_80326224",
+"draw": "chJinxyHeadSandybutt_draw",
+"file": "src/GV/code_6370.c"
+}
+],
+"646": [
+{
+"info": "chJinxyHeadSandybutt2",
+"actor": "ACTOR_286_JINXY_HEAD_SANDYBUTT_2",
+"model": 998,
+"startAnim": "0",
+"anims": [],
+"update": "chJinxyHeadSandybutt_update",
+"update2": "actor_update_func_80326224",
+"draw": "chJinxyHeadSandybutt_draw",
+"file": "src/GV/code_6370.c"
+}
+],
+"647": [
+{
+"info": "chJinxyHeadSandybutt3",
+"actor": "ACTOR_287_JINXY_HEAD_SANDYBUTT_3",
+"model": 998,
+"startAnim": "0",
+"anims": [],
+"update": "chJinxyHeadSandybutt_update",
+"update2": "actor_update_func_80326224",
+"draw": "chJinxyHeadSandybutt_draw",
+"file": "src/GV/code_6370.c"
+}
+],
+"283": [
+{
+"info": "chRubee",
+"actor": "ACTOR_11B_RUBEE",
+"model": 989,
+"startAnim": "0x2",
+"anims": [
+[
+0,
+0.0
+],
+[
+223,
+4.5
+],
+[
+227,
+2.0
+],
+[
+228,
+1.95
+],
+[
+206,
+2.4
+],
+[
+223,
+4.5
+]
+],
+"update": "chRubee_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/GV/code_3630.c"
+}
+],
+"290": [
+{
+"info": "chMagicCarpetShadow",
+"actor": "ACTOR_122_MAGIC_CARPET_SHADOW",
+"model": 999,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+241,
+2.0
+]
+],
+"update": "chMagicCarpetShadow_update",
+"update2": "actor_update_func_80326224",
+"draw": "chMagicCarpetShadow_draw",
+"file": "src/GV/magiccarpetshadow.c"
+}
+],
+"503": [
+{
+"info": "D_803912B8",
+"actor": "ACTOR_1F7_JINXY",
+"model": 1058,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+324,
+32000000.0
+],
+[
+324,
+0.95
+],
+[
+325,
+1.92
+],
+[
+324,
+32000000.0
+]
+],
+"update": "func_8038D47C",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/GV/code_7060.c"
+}
+],
+"286": [
+{
+"info": "D_803911C0",
+"actor": "ACTOR_11E_GRABBA_SHADOW",
+"model": 997,
+"startAnim": "0",
+"anims": [
+[
+0,
+0.0
+],
+[
+229,
+80000000.0
+],
+[
+230,
+1.6
+],
+[
+229,
+1.8
+],
+[
+231,
+0.55
+],
+[
+232,
+0.8
+]
+],
+"update": "GV_func_8038C658",
+"update2": "actor_update_func_80326224",
+"draw": "GV_func_8038C5D0",
+"file": "src/GV/code_61E0.c"
+}
+],
+"289": [
+{
+"info": "D_80391358",
+"actor": "0x121",
+"model": 998,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+240,
+80000000.0
+],
+[
+240,
+1.6
+]
+],
+"update": "func_8038E1A0",
+"update2": "func_8038E1A8",
+"draw": "actor_draw",
+"file": "src/GV/code_7DB0.c"
+}
+],
+"319": [
+{
+"info": "D_80391428",
+"actor": "ACTOR_13F_GV_SUN_SWITCH",
+"model": 1024,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+]
+],
+"update": "chSunSwitch_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/GV/gvspawnqueue.c"
+}
+],
+"324": [
+{
+"info": "D_8039144C",
+"actor": "ACTOR_144_GV_STAR_SWITCH",
+"model": 983,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+]
+],
+"update": "chStarSwitch_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/GV/gvspawnqueue.c"
+}
+],
+"325": [
+{
+"info": "D_80391470",
+"actor": "ACTOR_145_HONEYCOMB_SWITCH",
+"model": 1080,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+]
+],
+"update": "chHoneycombSwitch_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/GV/gvspawnqueue.c"
+}
+],
+"581": [
+{
+"info": "D_80391494",
+"actor": "ACTOR_245_GV_SNS_SWITCH",
+"model": 1301,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+]
+],
+"update": "func_8038EF14",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/GV/gvspawnqueue.c"
+}
+],
+"109": [
+{
+"info": "D_803914B8",
+"actor": "ACTOR_6D_GV_BANJO_DOOR",
+"model": 984,
+"startAnim": "0x1",
+"anims": [],
+"update": "chMMMBreakableWooden_update",
+"update2": "func_8038E460",
+"draw": "func_80325F2C",
+"file": "src/GV/gvspawnqueue.c"
+}
+],
+"320": [
+{
+"info": "D_803914DC",
+"actor": "ACTOR_140_GV_SUN_DOOR",
+"model": 1023,
+"startAnim": "0x1",
+"anims": [],
+"update": "chMMMBreakableWooden_update",
+"update2": "func_8038E4DC",
+"draw": "func_80325F2C",
+"file": "src/GV/gvspawnqueue.c"
+}
+],
+"323": [
+{
+"info": "GV_D_80391500",
+"actor": "ACTOR_143_GV_KAZOOIE_DOOR",
+"model": 985,
+"startAnim": "0x1",
+"anims": [],
+"update": "chKazooieDoor_update",
+"update2": "actor_update_func_80326224",
+"draw": "func_80325F2C",
+"file": "src/GV/gvspawnqueue.c"
+}
+],
+"322": [
+{
+"info": "GV_D_80391524",
+"actor": "ACTOR_142_GV_STAR_HATCH",
+"model": 987,
+"startAnim": "0x1",
+"anims": [],
+"update": "func_8038E648",
+"update2": "actor_update_func_80326224",
+"draw": "func_80325F2C",
+"file": "src/GV/gvspawnqueue.c"
+}
+],
+"326": [
+{
+"info": "D_80391548",
+"actor": "ACTOR_146_GV_KAZOOIE_TARGET",
+"model": 994,
+"startAnim": "0x1",
+"anims": [],
+"update": "chKazooieTarget_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/GV/gvspawnqueue.c"
+}
+],
+"501": [
+{
+"info": "D_8039156C",
+"actor": "ACTOR_1F5_GV_KAZOOIE_DOOR",
+"model": 985,
+"startAnim": "0x1",
+"anims": [],
+"update": "func_8038E97C",
+"update2": "actor_update_func_80326224",
+"draw": "func_80325F2C",
+"file": "src/GV/gvspawnqueue.c"
+}
+],
+"579": [
+{
+"info": "D_80391590",
+"actor": "ACTOR_243_GV_SNS_CHAMBER_DOOR",
+"model": 1300,
+"startAnim": "0x1",
+"anims": [],
+"update": "func_8038E914",
+"update2": "actor_update_func_80326224",
+"draw": "func_80325F2C",
+"file": "src/GV/gvspawnqueue.c"
+}
+],
+"648": [
+{
+"info": "chSandybuttEggToll",
+"actor": "0x288",
+"model": 1026,
+"startAnim": "0",
+"anims": [],
+"update": "chSandybuttEggToll_update",
+"update2": "NULL",
+"draw": "func_80325340",
+"file": "src/GV/sandybutteggtoll.c"
+}
+],
+"892": [
+{
+"info": "D_80390F40",
+"actor": "0x37C",
+"model": 0,
+"startAnim": "0",
+"anims": [],
+"update": "GV_func_8038A084",
+"update2": "actor_update_func_80326224",
+"draw": "func_80325340",
+"file": "src/GV/code_3BB0.c"
+}
+],
+"291": [
+{
+"info": "chMagicCarpet2",
+"actor": "ACTOR_123_MAGIC_CARPET_2",
+"model": 988,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+201,
+2.0
+],
+[
+201,
+2.0
+],
+[
+201,
+2.0
+],
+[
+201,
+2.0
+],
+[
+201,
+2.0
+]
+],
+"update": "chmagiccarpet2_emptyupdate",
+"update2": "chmagiccarpet2_update",
+"draw": "chmagiccarpet2_draw",
+"file": "src/GV/magiccarpet2.c"
+}
+],
+"280": [
+{
+"info": "chGrabba",
+"actor": "ACTOR_118_GRABBA",
+"model": 881,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+197,
+8000000.0
+],
+[
+197,
+1.6
+],
+[
+199,
+1.8
+],
+[
+198,
+0.55
+],
+[
+200,
+0.8
+],
+[
+199,
+1.8
+]
+],
+"update": "chGrabba_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/GV/ch/grabba.c"
+}
+],
+"793": [
+{
+"info": "chMazeCtrl",
+"actor": "ACTOR_319_GV_MAZE_CTRL",
+"model": 0,
+"startAnim": "0",
+"anims": [],
+"update": "chMazeCtrl_update",
+"update2": "0x0",
+"draw": "func_80325340",
+"file": "src/GV/ch/mazectrl.c"
+}
+],
+"302": [
+{
+"info": "Gobi1",
+"actor": "ACTOR_12E_GOBI_1",
+"model": 992,
+"startAnim": "0",
+"anims": [],
+"update": "NULL",
+"update2": "chGobi1_update",
+"draw": "chgobi1_draw",
+"file": "src/GV/ch/gobi1.c"
+}
+],
+"309": [
+{
+"info": "chGobi3",
+"actor": "ACTOR_135_GOBI_3",
+"model": 992,
+"startAnim": "0",
+"anims": [],
+"update": "NULL",
+"update2": "chGobi3_update",
+"draw": "chGobi3_draw",
+"file": "src/GV/ch/gobi3.c"
+}
+],
+"285": [
+{
+"info": "D_80390F00",
+"actor": "ACTOR_11D_RUBEES_EGG_POT",
+"model": 993,
+"startAnim": "0x1",
+"anims": [],
+"update": "GV_func_80389E90",
+"update2": "GV_func_80389EA8",
+"draw": "actor_draw",
+"file": "src/GV/ch/eggpot.c"
+}
+],
+"797": [
+{
+"info": "chBuriedPyramid",
+"actor": "ACTOR_31D_SANDYBUTT_PYRAMID",
+"model": 1387,
+"startAnim": "0",
+"anims": [],
+"update": "chBuriedPyramid_update",
+"update2": "NULL",
+"draw": "chBuriedPyramid_draw",
+"file": "src/GV/ch/buriedpyramid.c"
+}
+],
+"327": [
+{
+"info": "chAncientOne",
+"actor": "ACTOR_147_ANCIENT_ONE",
+"model": 1000,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+237,
+2.0
+],
+[
+237,
+33000000.0
+]
+],
+"update": "chAncientOne_update",
+"update2": "actor_update_func_80326224",
+"draw": "chAncientOne_draw",
+"file": "src/GV/ch/ancientone.c"
+}
+],
+"305": [
+{
+"info": "chGobi2",
+"actor": "ACTOR_131_GOBI_2",
+"model": 992,
+"startAnim": "0x0",
+"anims": [],
+"update": "NULL",
+"update2": "chGobi2_update",
+"draw": "chGobi2_draw",
+"file": "src/GV/ch/gobi2.c"
+}
+],
+"303": [
+{
+"info": "chGobiRope",
+"actor": "ACTOR_12F_GOBI_ROPE",
+"model": 995,
+"startAnim": "0",
+"anims": [],
+"update": "chGobiRope_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/GV/ch/gobirope.c"
+}
+],
+"306": [
+{
+"info": "chTrunker",
+"actor": "ACTOR_132_TRUNKER",
+"model": 991,
+"startAnim": "0",
+"anims": [],
+"update": "chTrucker_update",
+"update2": "NULL",
+"draw": "chTrucker_draw",
+"file": "src/GV/ch/trunker.c"
+}
+],
+"304": [
+{
+"info": "chGobiRock",
+"actor": "ACTOR_130_GOBI_ROCK",
+"model": 996,
+"startAnim": "0",
+"anims": [],
+"update": "chGobiRock_update",
+"update2": "actor_update_func_80326224",
+"draw": "chGobiRock_draw",
+"file": "src/GV/ch/gobirock.c"
+}
+],
+"282": [
+{
+"info": "chSarcophagus",
+"actor": "ACTOR_11A_GV_MAZE_SARCOPHAGUS",
+"model": 829,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+205,
+8000000.0
+],
+[
+205,
+2.5
+],
+[
+205,
+8000000.0
+],
+[
+205,
+1.6
+],
+[
+205,
+4.5
+]
+],
+"update": "chSarcophagus_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/GV/ch/sarcophagus.c"
+}
+],
+"580": [
+{
+"info": "chSNSSarcophagus",
+"actor": "ACTOR_244_GV_SNS_SARCOPHAGUS",
+"model": 829,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+205,
+8000000.0
+],
+[
+205,
+2.5
+],
+[
+205,
+8000000.0
+],
+[
+205,
+1.6
+],
+[
+205,
+4.5
+]
+],
+"update": "chSarcophagus_updateSNS",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/GV/ch/sarcophagus.c"
+}
+],
+"484": [
+{
+"info": "chToots",
+"actor": "ACTOR_1E4_TOOTS",
+"model": 1076,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+354,
+5.0
+],
+[
+354,
+2.5
+],
+[
+356,
+1.0
+]
+],
+"update": "chtoots_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/GV/ch/toots.c"
+}
+],
+"288": [
+{
+"info": "chSlappa",
+"actor": "ACTOR_120_SLAPPA",
+"model": 886,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+233,
+800000.0
+],
+[
+233,
+0.8
+],
+[
+234,
+1.0
+],
+[
+234,
+2.0
+],
+[
+235,
+0.8
+],
+[
+235,
+800000.0
+],
+[
+236,
+1.2
+],
+[
+239,
+1.4
+],
+[
+238,
+1.4
+],
+[
+238,
+1.4
+]
+],
+"update": "chSlappa_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/GV/ch/slappa.c"
+}
+],
+"284": [
+{
+"info": "D_80391318",
+"actor": "ACTOR_11C_HISTUP",
+"model": 990,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+209,
+800000.0
+],
+[
+226,
+2.0
+],
+[
+209,
+800000.0
+],
+[
+208,
+6.0
+],
+[
+207,
+2.0
+],
+[
+209,
+1.6
+]
+],
+"update": "func_8038DBDC",
+"update2": "actor_update_func_80326224",
+"draw": "func_8038DA18",
+"file": "src/GV/ch/histup.c"
+}
+],
+"76": [
+{
+"info": "D_80367AB0",
+"actor": "ACTOR_4C_STEAM",
+"model": 0,
+"startAnim": "0",
+"anims": [],
+"update": "func_802D766C",
+"update2": "actor_update_func_80326224",
+"draw": "func_802D745C",
+"file": "src/core2/code_50490.c"
+}
+],
+"77": [
+{
+"info": "D_80367AD4",
+"actor": "ACTOR_4D_STEAM_2",
+"model": 0,
+"startAnim": "0",
+"anims": [],
+"update": "func_802D766C",
+"update2": "actor_update_func_80326224",
+"draw": "func_802D745C",
+"file": "src/core2/code_50490.c"
+}
+],
+"88": [
+{
+"info": "D_80367AF8",
+"actor": "ACTOR_58_STEAM_3",
+"model": 0,
+"startAnim": "0",
+"anims": [],
+"update": "func_802D766C",
+"update2": "actor_update_func_80326224",
+"draw": "func_802D745C",
+"file": "src/core2/code_50490.c"
+}
+],
+"74": [
+{
+"info": "D_80366340",
+"actor": "0x4A",
+"model": 0,
+"startAnim": "0x2",
+"anims": [],
+"update": "func_802C8C5C",
+"update2": "actor_update_func_80326224",
+"draw": "func_802C8484",
+"file": "src/core2/code_41460.c"
+}
+],
+"75": [
+{
+"info": "D_80366364",
+"actor": "0x4B",
+"model": 0,
+"startAnim": "0x2",
+"anims": [],
+"update": "func_802C8C5C",
+"update2": "actor_update_func_80326224",
+"draw": "func_802C8484",
+"file": "src/core2/code_41460.c"
+}
+],
+"13": [
+{
+"info": "D_80366388",
+"actor": "0xD",
+"model": 0,
+"startAnim": "0x2",
+"anims": [],
+"update": "func_802C8C5C",
+"update2": "actor_update_func_80326224",
+"draw": "func_802C8484",
+"file": "src/core2/code_41460.c"
+}
+],
+"287": [
+{
+"info": "D_803663AC",
+"actor": "0x11F",
+"model": 0,
+"startAnim": "0x2",
+"anims": [],
+"update": "func_802C8C5C",
+"update2": "actor_update_func_80326224",
+"draw": "func_802C8484",
+"file": "src/core2/code_41460.c"
+}
+],
+"335": [
+{
+"info": "D_803663D0",
+"actor": "0x14F",
+"model": 0,
+"startAnim": "0x2",
+"anims": [],
+"update": "func_802C8C5C",
+"update2": "actor_update_func_80326224",
+"draw": "func_802C8484",
+"file": "src/core2/code_41460.c"
+}
+],
+"941": [
+{
+"info": "D_803663F4",
+"actor": "0x3AD",
+"model": 0,
+"startAnim": "0x2",
+"anims": [],
+"update": "func_802C8C5C",
+"update2": "actor_update_func_80326224",
+"draw": "func_802C8484",
+"file": "src/core2/code_41460.c"
+}
+],
+"872": [
+{
+"info": "chMumboSign5",
+"actor": "ACTOR_368_5_MUMBO_TOKEN_SIGN",
+"model": 769,
+"startAnim": "0x0",
+"anims": [],
+"update": "chMumboSign_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/core2/mumbosign.c"
+}
+],
+"875": [
+{
+"info": "chMumboSign10",
+"actor": "ACTOR_36B_10_MUMBO_TOKEN_SIGN",
+"model": 770,
+"startAnim": "0x0",
+"anims": [],
+"update": "chMumboSign_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/core2/mumbosign.c"
+}
+],
+"874": [
+{
+"info": "chMumboSign15",
+"actor": "ACTOR_36A_15_MUMBO_TOKEN_SIGN",
+"model": 771,
+"startAnim": "0x0",
+"anims": [],
+"update": "chMumboSign_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/core2/mumbosign.c"
+}
+],
+"873": [
+{
+"info": "chMumboSign20",
+"actor": "ACTOR_369_20_MUMBO_TOKEN_SIGN",
+"model": 772,
+"startAnim": "0x0",
+"anims": [],
+"update": "chMumboSign_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/core2/mumbosign.c"
+}
+],
+"876": [
+{
+"info": "chMumboSign25",
+"actor": "ACTOR_36C_25_MUMBO_TOKEN_SIGN",
+"model": 773,
+"startAnim": "0x0",
+"anims": [],
+"update": "chMumboSign_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/core2/mumbosign.c"
+}
+],
+"162": [
+{
+"info": "chFireSparkle",
+"actor": "ACTOR_A2_FIRE_SPARKLE",
+"model": 941,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+152,
+1.2
+]
+],
+"update": "chFireSparkle_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/core2/code_59780.c"
+}
+],
+"188": [
+{
+"info": "chBanjoCurtains",
+"actor": "ACTOR_BC_BANJOS_CURTAINS",
+"model": 1116,
+"startAnim": "0",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/core2/code_59780.c"
+}
+],
+"189": [
+{
+"info": "chBanjoHouseDoor",
+"actor": "ACTOR_BD_BANJOS_HOUSE_DOOR",
+"model": 1118,
+"startAnim": "0",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/core2/code_59780.c"
+}
+],
+"756": [
+{
+"info": "chFishbowl",
+"actor": "ACTOR_2F4_FISHBOWL",
+"model": 1134,
+"startAnim": "0",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/core2/code_59780.c"
+}
+],
+"757": [
+{
+"info": "chCuckooClock",
+"actor": "ACTOR_2F5_CUCKOO_CLOCK",
+"model": 1135,
+"startAnim": "0",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/core2/code_59780.c"
+}
+],
+"758": [
+{
+"info": "D_80368504",
+"actor": "0x2F6",
+"model": 955,
+"startAnim": "0",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/core2/code_59780.c"
+}
+],
+"759": [
+{
+"info": "D_80368528",
+"actor": "0x2F7",
+"model": 955,
+"startAnim": "0",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/core2/code_59780.c"
+}
+],
+"760": [
+{
+"info": "D_8036854C",
+"actor": "0x2F8",
+"model": 955,
+"startAnim": "0",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/core2/code_59780.c"
+}
+],
+"761": [
+{
+"info": "D_80368570",
+"actor": "0x2F9",
+"model": 955,
+"startAnim": "0",
+"anims": [],
+"update": "NULL",
+"update2": "func_802E07E0",
+"draw": "func_802E0738",
+"file": "src/core2/code_59780.c"
+}
+],
+"486": [
+{
+"info": "D_80367FE0",
+"actor": "0x1E6",
+"model": 3643,
+"startAnim": "0",
+"anims": [],
+"update": "func_802DC208",
+"update2": "actor_update_func_80326224",
+"draw": "func_80325340",
+"file": "src/core2/code_55180.c"
+}
+],
+"729": [
+{
+"info": "D_80367760",
+"actor": "ACTOR_2D9_UNKNOWN",
+"model": 948,
+"startAnim": "0x1",
+"anims": [],
+"update": "chMMMBreakableWooden_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/core2/code_4C020.c"
+}
+],
+"730": [
+{
+"info": "D_80367784",
+"actor": "ACTOR_2DA_UNKNOWN",
+"model": 949,
+"startAnim": "0x1",
+"anims": [],
+"update": "chMMMBreakableWooden_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/core2/code_4C020.c"
+}
+],
+"605": [
+{
+"info": "chIceKey",
+"actor": "ACTOR_25D_ICE_KEY",
+"model": 1292,
+"startAnim": "0x1",
+"anims": [],
+"update": "chIceKey_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_drawFullDepth",
+"file": "src/core2/code_4C020.c"
+}
+],
+"573": [
+{
+"info": "chMumboSwitch",
+"actor": "ACTOR_23D_MUMBO_SWITCH",
+"model": 1245,
+"startAnim": "0x12",
+"anims": [
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+483,
+0.73
+],
+[
+496,
+1.0
+],
+[
+497,
+0.7
+],
+[
+498,
+1.0
+],
+[
+499,
+0.4
+],
+[
+0,
+0.0
+],
+[
+535,
+0.3
+],
+[
+535,
+0.3
+]
+],
+"update": "chMumboSwitch_update",
+"update2": "actor_update_func_80326224",
+"draw": "chMumboSwitch_draw",
+"file": "src/core2/code_4C020.c"
+}
+],
+"578": [
+{
+"info": "chFFTeleportPad",
+"actor": "ACTOR_242_FF_TELEPORT_PAD",
+"model": 0,
+"startAnim": "0x0",
+"anims": [],
+"update": "chFFTeleportPad_Update",
+"update2": "NULL",
+"draw": "func_80325340",
+"file": "src/core2/code_4C020.c"
+}
+],
+"606": [
+{
+"info": "chSnsEgg",
+"actor": "ACTOR_25E_SNS_EGG",
+"model": 1293,
+"startAnim": "0x1",
+"anims": [],
+"update": "chSnsEgg_update",
+"update2": "NULL",
+"draw": "chSnsEgg_draw",
+"file": "src/core2/code_4C020.c"
+}
+],
+"740": [
+{
+"info": "gWorldExitPad",
+"actor": "ACTOR_2E4_WORLD_EXIT_PAD",
+"model": 1370,
+"startAnim": "0x1",
+"anims": [],
+"update": "gWorldExitPad_update",
+"update2": "NULL",
+"draw": "gWorldExitPad_draw",
+"file": "src/core2/code_4C020.c"
+}
+],
+"516": [
+{
+"info": "chMMWitchSwitch",
+"actor": "ACTOR_204_MM_WITCH_SWITCH",
+"model": 1244,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+483,
+0.73
+],
+[
+496,
+1.0
+],
+[
+497,
+0.7
+],
+[
+498,
+1.0
+],
+[
+499,
+0.4
+],
+[
+0,
+0.0
+],
+[
+535,
+0.3
+],
+[
+535,
+0.3
+]
+],
+"update": "chMMWitchSwitch_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/core2/code_4C020.c"
+}
+],
+"518": [
+{
+"info": "chMMMWitchSwitch",
+"actor": "ACTOR_206_MMM_WITCH_SWITCH",
+"model": 1244,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+483,
+0.73
+],
+[
+496,
+1.0
+],
+[
+497,
+0.7
+],
+[
+498,
+1.0
+],
+[
+499,
+0.4
+],
+[
+0,
+0.0
+],
+[
+535,
+0.3
+],
+[
+535,
+0.3
+]
+],
+"update": "chMMMWitchSwitch_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/core2/code_4C020.c"
+}
+],
+"520": [
+{
+"info": "chTTCWitchSwitch",
+"actor": "ACTOR_208_TTC_WITCH_SWITCH",
+"model": 1244,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+483,
+0.73
+],
+[
+496,
+1.0
+],
+[
+497,
+0.7
+],
+[
+498,
+1.0
+],
+[
+499,
+0.4
+],
+[
+0,
+0.0
+],
+[
+535,
+0.3
+],
+[
+535,
+0.3
+]
+],
+"update": "chTTCWitchSwitch_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/core2/code_4C020.c"
+}
+],
+"523": [
+{
+"info": "chRBBWitchSwitch",
+"actor": "ACTOR_20B_RBB_WITCH_SWITCH",
+"model": 1244,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+483,
+0.73
+],
+[
+496,
+1.0
+],
+[
+497,
+0.7
+],
+[
+498,
+1.0
+],
+[
+499,
+0.4
+],
+[
+0,
+0.0
+],
+[
+535,
+0.3
+],
+[
+535,
+0.3
+]
+],
+"update": "chRBBWitchSwitch_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/core2/code_4C020.c"
+}
+],
+"567": [
+{
+"info": "chCCWWitchSwitch",
+"actor": "ACTOR_237_CCW_WITCH_SWITCH",
+"model": 1244,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+483,
+0.73
+],
+[
+496,
+1.0
+],
+[
+497,
+0.7
+],
+[
+498,
+1.0
+],
+[
+499,
+0.4
+],
+[
+0,
+0.0
+],
+[
+535,
+0.3
+],
+[
+535,
+0.3
+]
+],
+"update": "chCCWWitchSwitch_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/core2/code_4C020.c"
+}
+],
+"569": [
+{
+"info": "chFPWitchSwitch",
+"actor": "ACTOR_239_FP_WITCH_SWITCH",
+"model": 1244,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+483,
+0.73
+],
+[
+496,
+1.0
+],
+[
+497,
+0.7
+],
+[
+498,
+1.0
+],
+[
+499,
+0.4
+],
+[
+0,
+0.0
+],
+[
+535,
+0.3
+],
+[
+535,
+0.3
+]
+],
+"update": "chFPWitchSwitch_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/core2/code_4C020.c"
+}
+],
+"603": [
+{
+"info": "chCCWitchSwitch",
+"actor": "ACTOR_25B_CC_WITCH_SWITCH",
+"model": 1244,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+483,
+0.73
+],
+[
+496,
+1.0
+],
+[
+497,
+0.7
+],
+[
+498,
+1.0
+],
+[
+499,
+0.4
+],
+[
+0,
+0.0
+],
+[
+535,
+0.3
+],
+[
+535,
+0.3
+]
+],
+"update": "chCCWitchSwitch_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/core2/code_4C020.c"
+}
+],
+"599": [
+{
+"info": "chBGSWitchSwitch",
+"actor": "ACTOR_257_BGS_WITCH_SWITCH",
+"model": 1244,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+483,
+0.73
+],
+[
+496,
+1.0
+],
+[
+497,
+0.7
+],
+[
+498,
+1.0
+],
+[
+499,
+0.4
+],
+[
+0,
+0.0
+],
+[
+535,
+0.3
+],
+[
+535,
+0.3
+]
+],
+"update": "chBGSWitchSwitch_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/core2/code_4C020.c"
+}
+],
+"598": [
+{
+"info": "chGVWitchSwitch",
+"actor": "ACTOR_256_GV_WITCH_SWITCH",
+"model": 1244,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+212,
+0.15
+],
+[
+213,
+0.5
+],
+[
+483,
+0.73
+],
+[
+496,
+1.0
+],
+[
+497,
+0.7
+],
+[
+498,
+1.0
+],
+[
+499,
+0.4
+],
+[
+0,
+0.0
+],
+[
+535,
+0.3
+],
+[
+535,
+0.3
+]
+],
+"update": "chGVWitchSwitch_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/core2/code_4C020.c"
+}
+],
+"23": [
+{
+"info": "D_80366EF0",
+"actor": "ACTOR_17_PLAYER_SHADOW",
+"model": 959,
+"startAnim": "0x1",
+"anims": [],
+"update": "func_802CA92C",
+"update2": "actor_update_func_80326224",
+"draw": "func_802CA7BC",
+"file": "src/core2/code_43800.c"
+}
+],
+"106": [
+{
+"info": "D_803675F0",
+"actor": "ACTOR_6A_UNKNOWN",
+"model": 0,
+"startAnim": "0x1",
+"anims": [],
+"update": "func_802D2DA0",
+"update2": "func_80326244",
+"draw": "func_80325340",
+"file": "src/core2/code_4BE10.c"
+}
+],
+"954": [
+{
+"info": "D_80373DC0",
+"actor": "ACTOR_3BA_UNKNOWN",
+"model": 3643,
+"startAnim": "0",
+"anims": [],
+"update": "func_80363500",
+"update2": "actor_update_func_80326224",
+"draw": "func_80325340",
+"file": "src/core2/code_DC4B0.c"
+}
+],
+"511": [
+{
+"info": "fxSpentRedFeather",
+"actor": "ACTOR_1FF_SPENT_RED_FEATHER",
+"model": 1408,
+"startAnim": "0x0",
+"anims": [],
+"update": "func_802D88E0",
+"update2": "actor_update_func_80326224",
+"draw": "fxTouchSparkle_draw",
+"file": "src/core2/code_51950.c"
+}
+],
+"512": [
+{
+"info": "fxSpentGoldFeather",
+"actor": "ACTOR_200_SPENT_GOLD_FEATHER",
+"model": 1745,
+"startAnim": "0x0",
+"anims": [],
+"update": "func_802D88E0",
+"update2": "actor_update_func_80326224",
+"draw": "fxTouchSparkle_draw",
+"file": "src/core2/code_51950.c"
+}
+],
+"41": [
+{
+"info": "chOrangeCollectible",
+"actor": "ACTOR_29_ORANGE_COLLECTIBLE",
+"model": 722,
+"startAnim": "0x5",
+"anims": [],
+"update": "chLevelCollectible_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/core2/levelcollectible.c"
+}
+],
+"42": [
+{
+"info": "chGoldBullion",
+"actor": "ACTOR_2A_GOLD_BULLION",
+"model": 967,
+"startAnim": "0x5",
+"anims": [],
+"update": "chLevelCollectible_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/core2/levelcollectible.c"
+}
+],
+"493": [
+{
+"info": "chBluePresentCollectible",
+"actor": "ACTOR_1ED_BLUE_PRESENT_COLLECTIBLE",
+"model": 1151,
+"startAnim": "0x5",
+"anims": [
+[
+0,
+0.0
+],
+[
+394,
+1.5
+],
+[
+394,
+1.5
+],
+[
+394,
+1.5
+],
+[
+394,
+1.5
+],
+[
+394,
+1.5
+]
+],
+"update": "chLevelCollectible_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/core2/levelcollectible.c"
+}
+],
+"495": [
+{
+"info": "chGreenPresentCollectible",
+"actor": "ACTOR_1EF_GREEN_PRESENT_COLLECTIBLE",
+"model": 1152,
+"startAnim": "0x5",
+"anims": [
+[
+0,
+0.0
+],
+[
+394,
+1.5
+],
+[
+394,
+1.5
+],
+[
+394,
+1.5
+],
+[
+394,
+1.5
+],
+[
+394,
+1.5
+]
+],
+"update": "chLevelCollectible_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/core2/levelcollectible.c"
+}
+],
+"497": [
+{
+"info": "chRedPresentCollectible",
+"actor": "ACTOR_1F1_RED_PRESENT_COLLECTIBLE",
+"model": 1153,
+"startAnim": "0x5",
+"anims": [
+[
+0,
+0.0
+],
+[
+394,
+1.5
+],
+[
+394,
+1.5
+],
+[
+394,
+1.5
+],
+[
+394,
+1.5
+],
+[
+394,
+1.5
+]
+],
+"update": "chLevelCollectible_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/core2/levelcollectible.c"
+}
+],
+"11": [
+{
+"info": "chShockJump",
+"actor": "ACTOR_B_SHOCKSPRING_PAD",
+"model": 1161,
+"startAnim": "0",
+"anims": [],
+"update": "chShockJump_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/core2/code_43A40.c"
+}
+],
+"228": [
+{
+"info": "chFlightPad",
+"actor": "ACTOR_E4_FLIGHT_PAD",
+"model": 1162,
+"startAnim": "0",
+"anims": [],
+"update": "chFlightPad_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/core2/code_43A40.c"
+}
+],
+"927": [
+{
+"info": "chFightFlightPad",
+"actor": "ACTOR_39F_FIGHT_FLIGHT_PAD",
+"model": 1162,
+"startAnim": "0",
+"anims": [],
+"update": "chFightFlightPad_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/core2/code_43A40.c"
+}
+],
+"387": [
+{
+"info": "D_80366CD0",
+"actor": "0x183",
+"model": 3643,
+"startAnim": "0",
+"anims": [],
+"update": "func_802CA1E0",
+"update2": "actor_update_func_80326224",
+"draw": "func_80325340",
+"file": "src/core2/code_43250.c"
+}
+],
+"883": [
+{
+"info": "lairBottlesDialog",
+"actor": "0x373",
+"model": 3643,
+"startAnim": "0",
+"anims": [],
+"update": "lairBottlesDialog_update",
+"update2": "actor_update_func_80326224",
+"draw": "func_80325340",
+"file": "src/core2/code_DA760.c"
+}
+],
+"686": [
+{
+"info": "leafEmitterCCWAutumn",
+"actor": "ACTOR_2AE_LEAF_EMITTER_CCW_AUTUMN",
+"model": 0,
+"startAnim": "0",
+"anims": [],
+"update": "weatherParticle_update",
+"update2": "NULL",
+"draw": "func_80325340",
+"file": "src/core2/code_D2180.c"
+}
+],
+"687": [
+{
+"info": "leafEmitterCCWHub",
+"actor": "ACTOR_2AF_LEAF_EMITTER_CCW_HUB",
+"model": 0,
+"startAnim": "0",
+"anims": [],
+"update": "weatherParticle_update",
+"update2": "NULL",
+"draw": "func_80325340",
+"file": "src/core2/code_D2180.c"
+}
+],
+"688": [
+{
+"info": "rainEmitterCCWSpring",
+"actor": "ACTOR_2B0_RAIN_EMITTER_CCW_SPRING",
+"model": 0,
+"startAnim": "0",
+"anims": [],
+"update": "weatherParticle_update",
+"update2": "NULL",
+"draw": "func_80325340",
+"file": "src/core2/code_D2180.c"
+}
+],
+"689": [
+{
+"info": "rainEmitterCCWHub",
+"actor": "ACTOR_2B1_RAIN_EMITTER_CCW_HUB",
+"model": 0,
+"startAnim": "0",
+"anims": [],
+"update": "weatherParticle_update",
+"update2": "NULL",
+"draw": "func_80325340",
+"file": "src/core2/code_D2180.c"
+}
+],
+"690": [
+{
+"info": "snowEmitterCCWWinter",
+"actor": "ACTOR_2B2_SNOW_EMITTER_CCW_WINTER",
+"model": 0,
+"startAnim": "0",
+"anims": [],
+"update": "weatherParticle_update",
+"update2": "NULL",
+"draw": "func_80325340",
+"file": "src/core2/code_D2180.c"
+}
+],
+"691": [
+{
+"info": "snowEmitterCCWHub",
+"actor": "ACTOR_2B3_SNOW_EMITTER_CCW_HUB",
+"model": 0,
+"startAnim": "0",
+"anims": [],
+"update": "weatherParticle_update",
+"update2": "NULL",
+"draw": "func_80325340",
+"file": "src/core2/code_D2180.c"
+}
+],
+"790": [
+{
+"info": "D_80372A48",
+"actor": "ACTOR_316_UNKNOWN",
+"model": 0,
+"startAnim": "0",
+"anims": [],
+"update": "func_80359424",
+"update2": "NULL",
+"draw": "func_80325340",
+"file": "src/core2/code_D2180.c"
+}
+],
+"791": [
+{
+"info": "D_80372A6C",
+"actor": "ACTOR_317_UNKNOWN",
+"model": 0,
+"startAnim": "0",
+"anims": [],
+"update": "func_80359454",
+"update2": "NULL",
+"draw": "func_80325340",
+"file": "src/core2/code_D2180.c"
+}
+],
+"71": [
+{
+"info": "chEmptyHoneycomb",
+"actor": "ACTOR_47_EMPTY_HONEYCOMB",
+"model": 865,
+"startAnim": "0",
+"anims": [],
+"update": "chHoneycomb_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/core2/code_42CB0.c"
+}
+],
+"80": [
+{
+"info": "chHoneycomb",
+"actor": "ACTOR_50_HONEYCOMB",
+"model": 867,
+"startAnim": "0",
+"anims": [],
+"update": "chHoneycomb_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/core2/code_42CB0.c"
+}
+],
+"849": [
+{
+"info": "D_80367E70",
+"actor": "ACTOR_351_UNKNOWN",
+"model": 3643,
+"startAnim": "0",
+"anims": [],
+"update": "func_802DAA14",
+"update2": "actor_update_func_80326224",
+"draw": "func_80325340",
+"file": "src/core2/code_53A10.c"
+}
+],
+"886": [
+{
+"info": "chMinigame",
+"actor": "ACTOR_376_FF_MINIGAME",
+"model": 0,
+"startAnim": "MINIGAME_STATE_1_INTRODUCE_GAME",
+"anims": [],
+"update": "chMinigame_update",
+"update2": "actor_update_func_80326224",
+"draw": "func_80325340",
+"file": "src/core2/minigame.c"
+}
+],
+"308": [
+{
+"info": "chBuzzbomb",
+"actor": "ACTOR_134_BUZZBOMB",
+"model": 1005,
+"startAnim": "0",
+"anims": [],
+"update": "func_802CCC5C",
+"update2": "NULL",
+"draw": "func_802CCA7C",
+"file": "src/core2/code_45310.c"
+}
+],
+"693": [
+{
+"info": "D_8036838C",
+"actor": "ACTOR_2B5_UNKNOWN",
+"model": 1138,
+"startAnim": "0",
+"anims": [],
+"update": "func_802DF2C4",
+"update2": "actor_update_func_80326224",
+"draw": "func_80325340",
+"file": "src/core2/code_581D0.c"
+}
+],
+"485": [
+{
+"info": "D_80367F30",
+"actor": "ACTOR_1E5_UNKNOWN",
+"model": 3643,
+"startAnim": "0",
+"anims": [],
+"update": "func_802DC018",
+"update2": "actor_update_func_80326224",
+"draw": "func_80325340",
+"file": "src/core2/code_54D50.c"
+}
+],
+"73": [
+{
+"info": "chExtraLife",
+"actor": "ACTOR_49_EXTRA_LIFE",
+"model": 878,
+"startAnim": "0x0",
+"anims": [],
+"update": "chextralife_update",
+"update2": "actor_update_func_80326224",
+"draw": "fxTouchSparkle_draw",
+"file": "src/core2/code_41F30.c"
+}
+],
+"487": [
+{
+"info": "D_803732E0",
+"actor": "0x1E7",
+"model": 3643,
+"startAnim": "0",
+"anims": [],
+"update": "func_80363310",
+"update2": "func_80363330",
+"draw": "func_80325340",
+"file": "src/core2/code_DB010.c"
+}
+],
+"78": [
+{
+"info": "fxWadingBootsTouchSparkle",
+"actor": "ACTOR_4E_WADING_BOOTS_TOUCH_SPARKLE",
+"model": 2014,
+"startAnim": "0",
+"anims": [],
+"update": "fxShoeSparkle_update",
+"update2": "actor_update_func_80326224",
+"draw": "fxTouchSparkle_draw",
+"file": "src/core2/fx/shoesparkle.c"
+}
+],
+"79": [
+{
+"info": "fxTurboTrainersTouchSparkle",
+"actor": "ACTOR_4F_TURBO_TRAINERS_TOUCH_SPARKLE",
+"model": 2014,
+"startAnim": "0",
+"anims": [],
+"update": "fxShoeSparkle_update",
+"update2": "actor_update_func_80326224",
+"draw": "fxTouchSparkle_draw",
+"file": "src/core2/fx/shoesparkle.c"
+}
+],
+"5": [
+{
+"info": "chTermite",
+"actor": "ACTOR_5_TERMITE",
+"model": 848,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+94,
+1.2
+],
+[
+95,
+0.7
+],
+[
+94,
+1.2
+],
+[
+95,
+0.7
+],
+[
+0,
+0.0
+],
+[
+598,
+0.7
+]
+],
+"update": "chTermite_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/core2/ch/termite.c"
+}
+],
+"315": [
+{
+"info": "chFlotsam",
+"actor": "ACTOR_13B_FLOTSAM",
+"model": 1025,
+"startAnim": "0",
+"anims": [],
+"update": "chflotsam_update",
+"update2": "NULL",
+"draw": "chflotsam_draw",
+"file": "src/core2/ch/flotsam.c"
+}
+],
+"38": [
+{
+"info": "D_80367B20",
+"actor": "ACTOR_26_CLIMB_BASE",
+"model": 0,
+"startAnim": "0x1",
+"anims": [],
+"update": "func_802D77D4",
+"update2": "actor_update_func_80326224",
+"draw": "func_80325340",
+"file": "src/core2/ch/climbBase.c"
+}
+],
+"18": [
+{
+"info": "chBeehive",
+"actor": "ACTOR_12_BEEHIVE",
+"model": 868,
+"startAnim": "1",
+"anims": [
+[
+0,
+0.0
+],
+[
+357,
+0.65
+],
+[
+101,
+0.5
+],
+[
+101,
+1000000.0
+]
+],
+"update": "chBeehive_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/core2/ch/beehive.c"
+}
+],
+"45": [
+{
+"info": "chMumboToken",
+"actor": "ACTOR_2D_MUMBO_TOKEN",
+"model": 1050,
+"startAnim": "0",
+"anims": [],
+"update": "chMumboToken_update",
+"update2": "actor_update_func_80326224",
+"draw": "fxTouchSparkle_draw",
+"file": "src/core2/ch/mumbotoken.c"
+}
+],
+"90": [
+{
+"info": "chJigsawDance",
+"actor": "ACTOR_5A_JIGSAW_DANCE",
+"model": 862,
+"startAnim": "1",
+"anims": [
+[
+0,
+0.0
+],
+[
+0,
+2.0
+],
+[
+118,
+1.5
+],
+[
+118,
+1.5
+],
+[
+48,
+5.0
+],
+[
+0,
+2.0
+]
+],
+"update": "__chJigsawDance_update",
+"update2": "actor_update_func_80326224",
+"draw": "__chJigsawDance_draw",
+"file": "src/core2/ch/jigsawdance.c"
+}
+],
+"82": [
+{
+"info": "chBlueEgg",
+"actor": "ACTOR_52_BLUE_EGG",
+"model": 877,
+"startAnim": "0",
+"anims": [],
+"update": "chCollectible_update",
+"update2": "actor_update_func_80326224",
+"draw": "chCollectible_draw",
+"file": "src/core2/ch/collectible.c"
+}
+],
+"297": [
+{
+"info": "chRedFeather",
+"actor": "ACTOR_129_RED_FEATHER",
+"model": 1408,
+"startAnim": "0",
+"anims": [],
+"update": "chCollectible_update",
+"update2": "actor_update_func_80326224",
+"draw": "chCollectible_draw",
+"file": "src/core2/ch/collectible.c"
+}
+],
+"880": [
+{
+"info": "chGoldFeather",
+"actor": "ACTOR_370_GOLD_FEATHER",
+"model": 1745,
+"startAnim": "0",
+"anims": [],
+"update": "chCollectible_update",
+"update2": "actor_update_func_80326224",
+"draw": "chCollectible_draw",
+"file": "src/core2/ch/collectible.c"
+}
+],
+"101": [
+{
+"info": "chWadingBoots",
+"actor": "ACTOR_65_WADING_BOOTS",
+"model": 870,
+"startAnim": "0x0",
+"anims": [
+[
+103,
+0.7
+],
+[
+103,
+0.7
+],
+[
+103,
+0.7
+],
+[
+103,
+0.7
+]
+],
+"update": "chwadingboots_update",
+"update2": "actor_update_func_80326224",
+"draw": "chwadingboots_draw",
+"file": "src/core2/ch/wadingboots.c"
+}
+],
+"651": [
+{
+"info": "D_80367390",
+"actor": "ACTOR_28B_SOUND_SOURCE",
+"model": 3643,
+"startAnim": "0",
+"anims": [],
+"update": "func_802D07C8",
+"update2": "NULL",
+"draw": "func_80325340",
+"file": "src/core2/ch/soundsource.c"
+}
+],
+"479": [
+{
+"info": "chOverlayNoController",
+"actor": "ACTOR_1DF_NO_CONTROLLER_OVERLAY",
+"model": 1373,
+"startAnim": "0x0",
+"anims": [
+[
+0,
+0.0
+],
+[
+646,
+1.1
+],
+[
+647,
+1.6
+]
+],
+"update": "chOverlayNoController_update",
+"update2": "actor_update_func_80326224",
+"draw": "chOverlayNoController_draw",
+"file": "src/core2/ch/overlaynocontroller.c"
+}
+],
+"103": [
+{
+"info": "chSnippet",
+"actor": "ACTOR_67_SNIPPET",
+"model": 856,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+474,
+0.8
+],
+[
+44,
+2.0
+],
+[
+44,
+1.4
+],
+[
+44,
+0.7
+],
+[
+150,
+0.5
+],
+[
+151,
+0.8
+],
+[
+341,
+0.55
+],
+[
+44,
+1.4
+],
+[
+44,
+4.0
+]
+],
+"update": "chCrab_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/core2/ch/crab.c"
+}
+],
+"242": [
+{
+"info": "chBlackSnippet",
+"actor": "ACTOR_F2_BLACK_SNIPPET",
+"model": 1382,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+474,
+0.8
+],
+[
+44,
+2.0
+],
+[
+44,
+1.4
+],
+[
+44,
+0.7
+],
+[
+150,
+0.5
+],
+[
+151,
+0.8
+],
+[
+341,
+0.55
+],
+[
+44,
+1.4
+],
+[
+44,
+4.0
+]
+],
+"update": "chCrab_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/core2/ch/crab.c"
+}
+],
+"245": [
+{
+"info": "chMutieSnippet",
+"actor": "ACTOR_F5_MUTIE_SNIPPET",
+"model": 911,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+475,
+0.8
+],
+[
+342,
+2.0
+],
+[
+342,
+1.4
+],
+[
+342,
+0.7
+],
+[
+344,
+0.5
+],
+[
+343,
+0.8
+],
+[
+345,
+0.55
+],
+[
+342,
+1.4
+],
+[
+342,
+2.0
+]
+],
+"update": "chCrab_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/core2/ch/crab.c"
+}
+],
+"671": [
+{
+"info": "chClucker",
+"actor": "ACTOR_29F_CLUCKER",
+"model": 1154,
+"startAnim": "0",
+"anims": [],
+"update": "chClucker_update",
+"update2": "NULL",
+"draw": "chClucker_draw",
+"file": "src/core2/ch/clucker.c"
+}
+],
+"243": [
+{
+"info": "chExplosionRipple",
+"actor": "ACTOR_F3_EXPLOSION_RIPPLE",
+"model": 0,
+"startAnim": "0x0",
+"anims": [],
+"update": "explosionRipple_update",
+"update2": "actor_update_func_80326224",
+"draw": "func_80325340",
+"file": "src/core2/ch/explosionripple.c"
+}
+],
+"231": [
+{
+"info": "chBubble",
+"actor": "ACTOR_E7_GLOOP_BUBBLE",
+"model": 1796,
+"startAnim": "0",
+"anims": [],
+"update": "chBubble_update",
+"update2": "actor_update_func_80326224",
+"draw": "func_80325340",
+"file": "src/core2/ch/bubble.c"
+}
+],
+"847": [
+{
+"info": "chMumMum",
+"actor": "ACTOR_34F_MUMMUM",
+"model": 1223,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+489,
+4.0
+],
+[
+489,
+1.4
+],
+[
+489,
+0.8
+],
+[
+489,
+0.9
+],
+[
+490,
+0.7
+],
+[
+489,
+1.5
+],
+[
+489,
+0.8
+],
+[
+489,
+1.5
+],
+[
+490,
+0.4
+],
+[
+491,
+0.3
+]
+],
+"update": "chMumMum_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/core2/ch/mummum.c"
+}
+],
+"202": [
+{
+"info": "chTeeHee",
+"actor": "ACTOR_CA_TEEHEE",
+"model": 971,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+158,
+2.0
+],
+[
+159,
+1.5
+],
+[
+172,
+1.0
+],
+[
+158,
+2.0
+],
+[
+158,
+2.0
+],
+[
+683,
+1.0
+]
+],
+"update": "chTeehee_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/core2/ch/ghost.c"
+}
+],
+"961": [
+{
+"info": "chPurpleTeeHee",
+"actor": "ACTOR_3C1_PURPLE_TEEHEE",
+"model": 1380,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+158,
+2.0
+],
+[
+159,
+1.5
+],
+[
+172,
+1.0
+],
+[
+158,
+2.0
+],
+[
+158,
+2.0
+],
+[
+683,
+1.0
+]
+],
+"update": "chTeehee_update",
+"update2": "chPurpleTeehee_update",
+"draw": "actor_draw",
+"file": "src/core2/ch/ghost.c"
+}
+],
+"845": [
+{
+"info": "chBeeSwarm",
+"actor": "ACTOR_34D_BEE_SWARM",
+"model": 1182,
+"startAnim": "1",
+"anims": [],
+"update": "chBeeSwarm_update",
+"update2": "NULL",
+"draw": "chBeeSwarm_draw",
+"file": "src/core2/ch/beeswarm.c"
+}
+],
+"96": [
+{
+"info": "chJinjoBlue",
+"actor": "ACTOR_60_JINJO_BLUE",
+"model": 960,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+45,
+1000000.0
+],
+[
+45,
+1.5
+],
+[
+47,
+1.5
+],
+[
+49,
+0.75
+],
+[
+45,
+1000000.0
+],
+[
+49,
+0.4
+],
+[
+304,
+1.75
+],
+[
+305,
+2.13333
+],
+[
+49,
+0.75
+]
+],
+"update": "chJinjo_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/core2/ch/jinjo.c"
+}
+],
+"98": [
+{
+"info": "chJinjoGreen",
+"actor": "ACTOR_62_JINJO_GREEN",
+"model": 962,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+45,
+1000000.0
+],
+[
+45,
+1.5
+],
+[
+47,
+1.5
+],
+[
+49,
+0.75
+],
+[
+45,
+1000000.0
+],
+[
+49,
+0.4
+],
+[
+304,
+1.75
+],
+[
+305,
+2.13333
+],
+[
+49,
+0.75
+]
+],
+"update": "chJinjo_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/core2/ch/jinjo.c"
+}
+],
+"94": [
+{
+"info": "chJinjoYellow",
+"actor": "ACTOR_5E_JINJO_YELLOW",
+"model": 955,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+45,
+1000000.0
+],
+[
+45,
+1.5
+],
+[
+47,
+1.5
+],
+[
+49,
+0.75
+],
+[
+45,
+1000000.0
+],
+[
+49,
+0.4
+],
+[
+304,
+1.75
+],
+[
+305,
+2.13333
+],
+[
+49,
+0.75
+]
+],
+"update": "chJinjo_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/core2/ch/jinjo.c"
+}
+],
+"97": [
+{
+"info": "chJinjoPink",
+"actor": "ACTOR_61_JINJO_PINK",
+"model": 961,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+45,
+1000000.0
+],
+[
+45,
+1.5
+],
+[
+47,
+1.5
+],
+[
+49,
+0.75
+],
+[
+45,
+1000000.0
+],
+[
+49,
+0.4
+],
+[
+304,
+1.75
+],
+[
+305,
+2.13333
+],
+[
+49,
+0.75
+]
+],
+"update": "chJinjo_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/core2/ch/jinjo.c"
+}
+],
+"95": [
+{
+"info": "chJinjoOrange",
+"actor": "ACTOR_5F_JINJO_ORANGE",
+"model": 956,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+45,
+1000000.0
+],
+[
+45,
+1.5
+],
+[
+47,
+1.5
+],
+[
+49,
+0.75
+],
+[
+45,
+1000000.0
+],
+[
+49,
+0.4
+],
+[
+304,
+1.75
+],
+[
+305,
+2.13333
+],
+[
+49,
+0.75
+]
+],
+"update": "chJinjo_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/core2/ch/jinjo.c"
+}
+],
+"264": [
+{
+"info": "chBadShad",
+"actor": "ACTOR_108_MODEL_PLAYER_SHADOW",
+"model": 959,
+"startAnim": "0x1",
+"anims": [],
+"update": "chBadShad_update",
+"update2": "actor_update_func_80326224",
+"draw": "chBadShad_draw",
+"file": "src/core2/ch/badShad.c"
+}
+],
+"70": [
+{
+"info": "chJiggy",
+"actor": "ACTOR_46_JIGGY",
+"model": 863,
+"startAnim": "1",
+"anims": [
+[
+0,
+0.0
+],
+[
+0,
+0.0
+],
+[
+0,
+0.0
+]
+],
+"update": "chjiggy_update",
+"update2": "chjiggy_update_2",
+"draw": "chjiggy_draw",
+"file": "src/core2/ch/jiggy.c"
+}
+],
+"292": [
+{
+"info": "chSnowman",
+"actor": "ACTOR_124_SIR_SLUSH",
+"model": 887,
+"startAnim": "CHSNOWMAN_STATE_1_IDLE",
+"anims": [
+[
+0,
+0.0
+],
+[
+264,
+0.8
+],
+[
+265,
+4.0
+],
+[
+544,
+1.6
+]
+],
+"update": "chSnowman_update",
+"update2": "actor_update_func_80326224",
+"draw": "chSnowman_draw",
+"file": "src/core2/ch/snowman.c"
+}
+],
+"650": [
+{
+"info": "D_80372810",
+"actor": "ACTOR_28A_CLANKER_WHIPCRACK",
+"model": 1074,
+"startAnim": "0",
+"anims": [],
+"update": "func_803567EC",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/core2/ch/clankerwhipcrack.c"
+}
+],
+"293": [
+{
+"info": "chSnowball",
+"actor": "ACTOR_125_SNOWBALL",
+"model": 888,
+"startAnim": "0x1",
+"anims": [],
+"update": "chSnowball_update",
+"update2": "actor_update_func_80326224",
+"draw": "chSnowball_draw",
+"file": "src/core2/ch/snowball.c"
+}
+],
+"649": [
+{
+"info": "chBetaVent1",
+"actor": "ACTOR_289_BETA_VENT",
+"model": 1073,
+"startAnim": "0x0",
+"anims": [],
+"update": "chBetaVent_update",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/core2/ch/betavent.c"
+}
+],
+"655": [
+{
+"info": "chBetaVent2",
+"actor": "ACTOR_28F_BETA_VENT",
+"model": 1073,
+"startAnim": "0x0",
+"anims": [],
+"update": "chBetaVent_update",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/core2/ch/betavent.c"
+}
+],
+"460": [
+{
+"info": "chGrilleChompa",
+"actor": "ACTOR_1CC_GRILLE_CHOMPA",
+"model": 1072,
+"startAnim": "0",
+"anims": [],
+"update": "chGrilleChompa_update",
+"update2": "NULL",
+"draw": "chGrilleChompa_draw",
+"file": "src/core2/ch/grillechompa.c"
+}
+],
+"846": [
+{
+"info": "chSkeleton",
+"actor": "ACTOR_34E_LIMBO",
+"model": 1228,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+484,
+4.0
+],
+[
+484,
+0.7
+],
+[
+486,
+0.7
+],
+[
+485,
+0.9
+],
+[
+487,
+0.7
+],
+[
+484,
+1.5
+],
+[
+486,
+0.5
+],
+[
+484,
+1.5
+],
+[
+487,
+1.5
+],
+[
+488,
+2.2
+]
+],
+"update": "chskeleton_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/core2/ch/skeleton.c"
+}
+],
+"199": [
+{
+"info": "D_80372FC0",
+"actor": "ACTOR_C7_GRAVESTONE",
+"model": 969,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+154,
+8000000.0
+],
+[
+154,
+1.3
+],
+[
+155,
+0.6
+],
+[
+155,
+0.75
+],
+[
+154,
+1.5
+],
+[
+493,
+1.0
+],
+[
+494,
+2.4
+]
+],
+"update": "chgravestone_update",
+"update2": "actor_update_func_80326224",
+"draw": "chgravestone_draw",
+"file": "src/core2/ch/gravestone.c"
+}
+],
+"962": [
+{
+"info": "D_80372FE4",
+"actor": "ACTOR_3C2_GIANT_GRAVESTONE",
+"model": 969,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+154,
+8000000.0
+],
+[
+154,
+1.3
+],
+[
+155,
+0.6
+],
+[
+155,
+0.75
+],
+[
+154,
+1.5
+],
+[
+493,
+1.0
+],
+[
+494,
+2.4
+]
+],
+"update": "chgravestone_update",
+"update2": "actor_update_func_80326224",
+"draw": "chgravestone_draw",
+"file": "src/core2/ch/gravestone.c"
+}
+],
+"10": [
+{
+"info": "chChumpFish",
+"actor": "ACTOR_A_CHUMP_FISH",
+"model": 875,
+"startAnim": "0x2",
+"anims": [
+[
+0,
+0.0
+],
+[
+179,
+1.8
+],
+[
+179,
+0.9
+],
+[
+179,
+0.6
+],
+[
+179,
+0.4
+],
+[
+179,
+0.5
+],
+[
+180,
+0.4
+],
+[
+704,
+1.5
+]
+],
+"update": "chchumpfish_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/core2/ch/chumpfish.c"
+}
+],
+"405": [
+{
+"info": "gameSelect_banjoSleeping",
+"actor": "0x195",
+"model": 1330,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+589,
+2.0
+],
+[
+590,
+1.0
+],
+[
+591,
+0.6
+],
+[
+589,
+2.0
+]
+],
+"update": "gameSelect_initAndUpdate",
+"update2": "actor_update_func_80326224",
+"draw": "gameSelect_zoomboxDraw",
+"file": "src/core2/ch/gameSelect.c"
+}
+],
+"406": [
+{
+"info": "gameSelect_banjoGameboy",
+"actor": "0x196",
+"model": 1330,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+592,
+4.5
+],
+[
+593,
+1.0
+],
+[
+594,
+0.67
+],
+[
+592,
+4.5
+]
+],
+"update": "gameSelect_update",
+"update2": "actor_update_func_80326224",
+"draw": "gameSelect_draw",
+"file": "src/core2/ch/gameSelect.c"
+}
+],
+"407": [
+{
+"info": "gameSelect_banjoCooking",
+"actor": "0x197",
+"model": 1330,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+586,
+1.0
+],
+[
+587,
+1.0
+],
+[
+588,
+1.0
+],
+[
+586,
+1.0
+]
+],
+"update": "gameSelect_update",
+"update2": "actor_update_func_80326224",
+"draw": "gameSelect_draw",
+"file": "src/core2/ch/gameSelect.c"
+}
+],
+"392": [
+{
+"info": "chPiranhaWaterParticles",
+"actor": "ACTOR_188_PIRANHA_WATER_PARTICLES",
+"model": 0,
+"startAnim": "0",
+"anims": [],
+"update": "chPiranhaWaterParticles_update",
+"update2": "actor_update_func_80326224",
+"draw": "func_80325340",
+"file": "src/core2/ch/piranhaWaterParticles.c"
+}
+],
+"477": [
+{
+"info": "chOverlayCopyrightDescription",
+"actor": "ACTOR_1DD_COPYRIGHT_OVERLAY",
+"model": 1358,
+"startAnim": "0x1",
+"anims": [],
+"update": "chOverlayCopyright_update",
+"update2": "actor_update_func_80326224",
+"draw": "func_802DC7E0",
+"file": "src/core2/ch/overlaycopyright.c"
+}
+],
+"478": [
+{
+"info": "chOverlayPressStart",
+"actor": "ACTOR_1DE_PRESS_START_OVERLAY",
+"model": 1372,
+"startAnim": "0x0",
+"anims": [
+[
+0,
+0.0
+],
+[
+644,
+1.6
+],
+[
+645,
+1.6
+]
+],
+"update": "chOverlayPressStart_update",
+"update2": "actor_update_func_80326224",
+"draw": "chOverlayPressStart_draw",
+"file": "src/core2/ch/overlaypressstart.c"
+}
+],
+"7": [
+{
+"info": "chMumbo",
+"actor": "ACTOR_7_MUMBO",
+"model": 966,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+106,
+2.6
+],
+[
+107,
+1.33
+],
+[
+108,
+6.67
+],
+[
+108,
+6.67
+],
+[
+109,
+7.5
+],
+[
+110,
+0.67
+],
+[
+366,
+8.0
+],
+[
+383,
+2.0
+],
+[
+384,
+0.7
+]
+],
+"update": "chMumbo_update",
+"update2": "actor_update_func_80326224",
+"draw": "chMumbo_draw",
+"file": "src/core2/ch/mumbo.c"
+}
+],
+"852": [
+{
+"info": "gChDripsInfo",
+"actor": "ACTOR_354_DRIPS",
+"model": 3643,
+"startAnim": "0",
+"anims": [],
+"update": "chdrips_update",
+"update2": "actor_update_func_80326224",
+"draw": "func_80325340",
+"file": "src/core2/ch/drips.c"
+}
+],
+"81": [
+{
+"info": "sumusicNote",
+"actor": "ACTOR_51_MUSIC_NOTE",
+"model": 1750,
+"startAnim": "0",
+"anims": [],
+"update": "musicNote_update",
+"update2": "actor_update_func_80326224",
+"draw": "fxTouchSparkle_draw",
+"file": "src/core2/ch/musicnote.c"
+}
+],
+"86": [
+{
+"info": "chShrapnelDescription",
+"actor": "ACTOR_56_SHRAPNEL",
+"model": 1004,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+500,
+1.0
+],
+[
+500,
+1.0
+],
+[
+146,
+0.75
+],
+[
+146,
+0.75
+],
+[
+500,
+1.0
+],
+[
+500,
+1.0
+]
+],
+"update": "chshrapnel_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/core2/ch/shrapnel.c"
+}
+],
+"480": [
+{
+"info": "chBottlesBonusDescription",
+"actor": "ACTOR_1E0_JIGSAW_PUZZLE",
+"model": 1132,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+529,
+9000000000.0
+],
+[
+529,
+2.0
+],
+[
+529,
+9000000000.0
+],
+[
+529,
+9000000000.0
+],
+[
+529,
+9000000000.0
+]
+],
+"update": "chBottlesBonus_update",
+"update2": "actor_update_func_80326224",
+"draw": "chBottlesBonus_draw",
+"file": "src/core2/ch/bottlesbonus.c"
+}
+],
+"896": [
+{
+"info": "chScarabBeetle",
+"actor": "ACTOR_380_SCARAB_BEETLE",
+"model": 1307,
+"startAnim": "0",
+"anims": [],
+"update": "chScarabBeetle_update",
+"update2": "NULL",
+"draw": "chScarabBeetle_draw",
+"file": "src/core2/ch/scarabbeetle.c"
+}
+],
+"893": [
+{
+"info": "chIcecubeA",
+"actor": "ACTOR_37D_ICECUBE_A",
+"model": 1284,
+"startAnim": "1",
+"anims": [
+[
+0,
+0.0
+],
+[
+563,
+999999.0
+],
+[
+563,
+1.2
+],
+[
+563,
+999999.0
+],
+[
+563,
+999999.0
+],
+[
+563,
+1.2
+]
+],
+"update": "chicecube_update",
+"update2": "actor_update_func_80326224",
+"draw": "chicecube_draw",
+"file": "src/core2/ch/icecube.c"
+}
+],
+"928": [
+{
+"info": "chIcecubeB",
+"actor": "ACTOR_3A0_ICECUBE_B",
+"model": 1284,
+"startAnim": "1",
+"anims": [
+[
+0,
+0.0
+],
+[
+563,
+999999.0
+],
+[
+563,
+1.2
+],
+[
+563,
+999999.0
+],
+[
+563,
+999999.0
+],
+[
+563,
+1.2
+]
+],
+"update": "chicecube_update",
+"update2": "actor_update_func_80326224",
+"draw": "chicecube_draw",
+"file": "src/core2/ch/icecube.c"
+}
+],
+"294": [
+{
+"info": "chSnowmanHat",
+"actor": "ACTOR_126_SIR_SLUSH_HAT",
+"model": 889,
+"startAnim": "0x1",
+"anims": [],
+"update": "chSnowmanHat_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/core2/ch/snowmanhat.c"
+}
+],
+"899": [
+{
+"info": "gChFireFxInfo",
+"actor": "ACTOR_383_FIRE_FX",
+"model": 1318,
+"startAnim": "0",
+"anims": [],
+"update": "chfirefx_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/core2/ch/firefx.c"
+}
+],
+"102": [
+{
+"info": "D_80367160",
+"actor": "0x66",
+"model": 3643,
+"startAnim": "0",
+"anims": [],
+"update": "func_802CD898",
+"update2": "func_802CD8C0",
+"draw": "func_80325340",
+"file": "src/core2/ch/code_468E0.c"
+}
+],
+"108": [
+{
+"info": "D_80367184",
+"actor": "0x6C",
+"model": 3643,
+"startAnim": "0",
+"anims": [],
+"update": "func_802CD898",
+"update2": "func_802CDB18",
+"draw": "func_80325340",
+"file": "src/core2/ch/code_468E0.c"
+}
+],
+"300": [
+{
+"info": "chMolehill",
+"actor": "ACTOR_12C_MOLEHILL",
+"model": 904,
+"startAnim": "0",
+"anims": [
+[
+0,
+0.0
+],
+[
+317,
+2000000000.0
+],
+[
+317,
+4.5
+],
+[
+316,
+1.7
+]
+],
+"update": "func_802DA740",
+"update2": "actor_update_func_80326224",
+"draw": "func_802DA560",
+"file": "src/core2/ch/molehill.c"
+}
+],
+"890": [
+{
+"info": "gChMole",
+"actor": "ACTOR_37A_BOTTLES",
+"model": 903,
+"startAnim": "1",
+"anims": [
+[
+0,
+0.0
+],
+[
+314,
+2000000000.0
+],
+[
+314,
+4.5
+],
+[
+315,
+7.0
+],
+[
+313,
+1.7
+],
+[
+314,
+2000000000.0
+]
+],
+"update": "chmole_update",
+"update2": "actor_update_func_80326224",
+"draw": "func_802D94B4",
+"file": "src/core2/ch/mole.c"
+}
+],
+"783": [
+{
+"info": "chWhipcrack",
+"actor": "ACTOR_30F_WHIPCRACK",
+"model": 1277,
+"startAnim": "0",
+"anims": [],
+"update": "chwhipcrack_update",
+"update2": "NULL",
+"draw": "actor_draw",
+"file": "src/core2/ch/whipcrack.c"
+}
+],
+"44": [
+{
+"info": "chTrainers",
+"actor": "ACTOR_2C_TURBO_TALON_TRAINERS",
+"model": 871,
+"startAnim": "0x0",
+"anims": [
+[
+214,
+1.5
+],
+[
+214,
+1.5
+],
+[
+214,
+1.5
+],
+[
+214,
+1.5
+]
+],
+"update": "chtrainers_update",
+"update2": "actor_update_func_80326224",
+"draw": "chtrainers_draw",
+"file": "src/core2/ch/trainers.c"
+}
+],
+"355": [
+{
+"info": "gChBat",
+"actor": "ACTOR_163_BAT",
+"model": 970,
+"startAnim": "CH_BAT_STATE_ROOSTING",
+"anims": [
+[
+0,
+0.0
+],
+[
+174,
+12.0
+],
+[
+173,
+0.3
+],
+[
+157,
+2.0
+],
+[
+157,
+0.4
+],
+[
+157,
+0.35
+],
+[
+173,
+0.2
+],
+[
+681,
+0.4
+],
+[
+682,
+0.85
+]
+],
+"update": "chbat_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/core2/ch/bat.c"
+}
+],
+"692": [
+{
+"info": "chBottlesBonusCursor",
+"actor": "ACTOR_2B4_BOTTLES_BONUS_BANJO_HAND",
+"model": 1381,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+674,
+1.0
+],
+[
+677,
+1.0
+],
+[
+676,
+0.4
+],
+[
+675,
+0.4
+],
+[
+673,
+0.3
+],
+[
+679,
+0.4
+],
+[
+673,
+0.3
+],
+[
+678,
+2.6
+],
+[
+680,
+2.6
+]
+],
+"update": "chBottlesBonusCursor_update",
+"update2": "actor_update_func_80326224",
+"draw": "func_80325340",
+"file": "src/core2/ch/bottlesbonuscursor.c"
+}
+],
+"104": [
+{
+"info": "gChSnacker",
+"actor": "ACTOR_68_SNACKER",
+"model": 944,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+120,
+2.0
+],
+[
+120,
+1.0
+],
+[
+120,
+0.4
+],
+[
+120,
+0.4
+],
+[
+340,
+1.1
+],
+[
+120,
+0.4
+],
+[
+120,
+1.0
+],
+[
+627,
+0.53
+],
+[
+628,
+1.09
+]
+],
+"update": "chsnacker_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/core2/ch/snacker.c"
+}
+],
+"4": [
+{
+"info": "chBigbutt",
+"actor": "ACTOR_4_BIGBUTT",
+"model": 851,
+"startAnim": "1",
+"anims": [
+[
+0,
+0.0
+],
+[
+51,
+5.5
+],
+[
+54,
+0.7
+],
+[
+16,
+0.8
+],
+[
+33,
+0.9
+],
+[
+50,
+1.1
+],
+[
+53,
+0.6
+],
+[
+52,
+4.0
+],
+[
+54,
+1.3
+],
+[
+16,
+0.6
+],
+[
+51,
+5.5
+],
+[
+54,
+1.3
+],
+[
+595,
+0.7
+],
+[
+596,
+1.1
+],
+[
+596,
+1000000000.0
+],
+[
+597,
+1.0
+]
+],
+"update": "chbull_update",
+"update2": "actor_update_func_80326224",
+"draw": "chbull_draw",
+"file": "src/core2/ch/bigbutt.c"
+}
+],
+"14": [
+{
+"info": "chSmallBull",
+"actor": "ACTOR_E_SMALL_BULL",
+"model": 852,
+"startAnim": "1",
+"anims": [
+[
+0,
+0.0
+],
+[
+51,
+5.5
+],
+[
+54,
+0.7
+],
+[
+16,
+0.8
+],
+[
+33,
+0.9
+],
+[
+50,
+1.1
+],
+[
+53,
+0.6
+],
+[
+52,
+4.0
+],
+[
+54,
+1.3
+],
+[
+16,
+0.6
+],
+[
+51,
+5.5
+],
+[
+54,
+1.3
+],
+[
+595,
+0.7
+],
+[
+596,
+1.1
+],
+[
+596,
+1000000000.0
+],
+[
+597,
+1.0
+]
+],
+"update": "chbull_update",
+"update2": "actor_update_func_80326224",
+"draw": "chbull_draw",
+"file": "src/core2/ch/bigbutt.c"
+}
+],
+"230": [
+{
+"info": "chGloop",
+"actor": "ACTOR_E6_GLOOP",
+"model": 882,
+"startAnim": "0x2",
+"anims": [
+[
+0,
+0.0
+],
+[
+202,
+2.0
+],
+[
+202,
+1.0
+],
+[
+202,
+0.4
+],
+[
+203,
+1.5
+],
+[
+202,
+2.0
+],
+[
+202,
+2.0
+]
+],
+"update": "chgloop_update",
+"update2": "chgloop_update",
+"draw": "chgloop_draw",
+"file": "src/core2/ch/gloop.c"
+}
+],
+"411": [
+{
+"info": "chMumbosHandWithPicture",
+"actor": "ACTOR_19B_MUMBOS_HAND_WITH_PICTURE",
+"model": 1389,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+711,
+0.6
+],
+[
+710,
+3.0
+],
+[
+712,
+0.6
+],
+[
+712,
+0.6
+]
+],
+"update": "chMumbosHandWithPicture_update",
+"update2": "actor_update_func_80326224",
+"draw": "chMumbosHandWithPicture_draw",
+"file": "src/core2/ch/mumboshandwithpicture.c"
+}
+],
+"848": [
+{
+"info": "chSeamanGrublin",
+"actor": "ACTOR_350_SEAMAN_GRUBLIN",
+"model": 1181,
+"startAnim": "0x1",
+"anims": [
+[
+0,
+0.0
+],
+[
+470,
+4.0
+],
+[
+470,
+0.7
+],
+[
+472,
+0.7
+],
+[
+471,
+0.9
+],
+[
+473,
+0.7
+],
+[
+470,
+1.5
+],
+[
+472,
+0.5
+],
+[
+470,
+1.5
+],
+[
+470,
+100000.0
+],
+[
+470,
+100000.0
+]
+],
+"update": "chSeamanGrublin_update",
+"update2": "actor_update_func_80326224",
+"draw": "actor_draw",
+"file": "src/core2/ch/seamangrublin.c"
+}
+],
+"412": [
+{
+"info": "gcTheEndSign",
+"actor": "ACTOR_19C_MODEL_THE_END_SIGN",
+"model": 1388,
+"startAnim": "0x1",
+"anims": [],
+"update": "gcTheEndSign_update",
+"update2": "actor_update_func_80326224",
+"draw": "func_802DC320",
+"file": "src/core2/gc/theendsign.c"
+}
+],
+"476": [
+{
+"info": "gcBanjoKazooieSign",
+"actor": "ACTOR_1DC_BANJO_KAZOOIE_SIGN",
+"model": 1357,
+"startAnim": "0x1",
+"anims": [],
+"update": "gcBanjoKazooieSign_update",
+"update2": "actor_update_func_80326224",
+"draw": "func_802DC7E0",
+"file": "src/core2/gc/banjokazooiesign.c"
+}
+],
+"475": [
+{
+"info": "gcGameOverSign",
+"actor": "ACTOR_1DB_GAME_OVER",
+"model": 1356,
+"startAnim": "0x1",
+"anims": [],
+"update": "gcGameOverSign_update",
+"update2": "actor_update_func_80326224",
+"draw": "func_802DC320",
+"file": "src/core2/gc/gameoversign.c"
+}
+]
+}

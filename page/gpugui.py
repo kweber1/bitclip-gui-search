@@ -412,6 +412,14 @@ def banjo_model():
         r = subprocess.run([NODE, J(BKUNI, 'tools', 'banjo_model.js')] + ([rom] if rom else []), capture_output=True, text=True, timeout=300, cwd=BKUNI, creationflags=NOWIN if WIN else 0)
         if not os.path.exists(f): return {'error': 'Banjo\'s model is read from your ROM: ' + (r.stdout + r.stderr).strip()[-200:]}
     return open(f, 'rb').read()
+def room_actors(q):
+    """A room's actors (setup file) with their real models, read once from the user's ROM (tools/room_actors.js -> data/actors/0xNN.json)."""
+    mp = int(q.get('map', ['0'])[0]); f = J(BKUNI, 'data', 'actors', '0x%02X.json' % mp)
+    if not os.path.exists(f):
+        cf = C._conf(); rom = ((cf.get('PAL') or {}).get('rom')) or ((cf.get('NTSC') or {}).get('rom')) or ''
+        r = subprocess.run([NODE, J(BKUNI, 'tools', 'room_actors.js'), '0x%X' % mp] + ([rom] if rom else []), capture_output=True, text=True, timeout=300, cwd=BKUNI, creationflags=NOWIN if WIN else 0)
+        if not os.path.exists(f): return {'error': (r.stdout + r.stderr).strip()[-200:]}
+    return open(f, 'rb').read()
 def roommap(q):
     """Top-down picture data of one room for the map (roommap.js, kept in data\\mapview-0xNN.json)."""
     mp = int(q.get('map', ['0'])[0]); ver = 'NTSC' if q.get('ver', ['PAL'])[0] == 'NTSC' else 'PAL'; f = J(BKUNI, 'data', 'mapview-0x%02X%s.json' % (mp, '-ntsc' if ver == 'NTSC' else ''))
@@ -657,6 +665,7 @@ class Hd(BaseHTTPRequestHandler):
             if u.path == '/api/roommap': return self.send(200, roommap(q))
             if u.path == '/api/clips': return self.send(200, clips(q))
             if u.path == '/api/banjo': return self.send(200, banjo_model())
+            if u.path == '/api/roomactors': return self.send(200, room_actors(q))
             if u.path == '/api/wsreplay': return self.send(200, ws_replay(q))
             if u.path == '/api/wsreplayn': return self.send(200, ws_replayn(q))
             if u.path == '/api/status': return self.send(200, status())
