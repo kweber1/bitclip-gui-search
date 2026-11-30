@@ -36,15 +36,21 @@ function attachBaddies(world, R, o) { const list = []; const mapLine = (st, en, 
 const contacts = (B, P) => BKC.contacts(B, P);   // engine/actors/collide.js
 // where the enemies see Banjo (func_8028E964): his model's reference point 1, at his own height (subaddie_playerIsWithinSphere)
 const INTR = new Set([0x0E, 0x34, 0x3C, 0x3F, 0x41, 0x44]);   // code_7060.c player_movementGroup -> BSGROUP_1_INTR: enemies wait (func_8028F098)
-function playerPoint(player, P) { if (!P) return player.slice(); const p = BPOSE.points(P)[0]; return [p[0], player[1], p[2]]; }
+function playerPoint(player, P, current) { if (!P) return player.slice(); const p = BPOSE.points(P, current)[0]; return [p[0], player[1], p[2]]; }
+// What the actors see of Banjo (checked in BizHawk against Bigbutt): his position after this update with his model's pose as last drawn
+// (func_8028E924: drawn point + position change), but whether he is "active" and the time step as of the previous update (their
+// timers lag a 3-frame update by one, and they still see him hurt on the update he gets up). post() records those for the next update.
+function pre(B, dt, player, P) { const e = B.env; e.dt = e.nextDt != null ? e.nextDt : F(dt); e.nextDt = F(dt);
+  if (!e.seen) e.seen = { active: !(P && INTR.has(P.state)) }; e.player = playerPoint(player, P); e.playerActive = e.seen.active; }
+function post(B, player, P) { if (P && P.anim) BPOSE.track(P, B.env.nextDt); B.env.seen = { active: !(P && INTR.has(P.state)) }; }
 function attach(world, map, R, o = {}) {
   const B = attachBaddies(world, R, Object.assign({ map }, o));
   const sp = (R && R.special || []).find(x => x.kind === 'clanker');
   if (map !== 0x0B || !sp) { if (!B.list.length) return null;
     world.actors = { baddies: B.list, env: B.env,
-      tick(dt, player, P) { B.env.dt = F(dt); B.env.player = playerPoint(player, P); B.env.playerActive = !(P && INTR.has(P.state)); for (const h of B.list) h.update(); contacts(B, P); for (const h of B.list) if (h.draw) h.draw(); B.env.globalTimer++; },
-      save() { return { b: B.list.map(h => h.save()), g: B.env.globalTimer, i: B.env.iframes, rng: B.env.rand && B.env.rand.state ? B.env.rand.state() : null }; },
-      restore(s) { s.b.forEach((x, i) => B.list[i].restore(x)); B.env.globalTimer = s.g; B.env.iframes = s.i || 0; if (s.rng && B.env.rand) { B.env.rand.e0 = s.rng[0]; B.env.rand.e4 = s.rng[1]; B.env.rand.e8 = s.rng[2]; } } };
+      tick(dt, player, P) { pre(B, dt, player, P); for (const h of B.list) h.update(); contacts(B, P); for (const h of B.list) if (h.draw) h.draw(); B.env.globalTimer++; post(B, player, P); },
+      save() { return { b: B.list.map(h => h.save()), g: B.env.globalTimer, i: B.env.iframes, nd: B.env.nextDt, sn: B.env.seen, rng: B.env.rand && B.env.rand.state ? B.env.rand.state() : null }; },
+      restore(s) { s.b.forEach((x, i) => B.list[i].restore(x)); B.env.globalTimer = s.g; B.env.iframes = s.i || 0; B.env.nextDt = s.nd; B.env.seen = s.sn; if (s.rng && B.env.rand) { B.env.rand.e0 = s.rng[0]; B.env.rand.e4 = s.rng[1]; B.env.rand.e8 = s.rng[2]; } } };
     world.actors.initial = world.actors.save(); return world.actors; }
   const d = R.models[sp.model]; if (!d || !d.col || !d.animVerts) return null;
   const cl = BK.load_model(d.col, 'clanker'); const C = new Clanker({ rand: o.rand || world.rng || null, meet: sp.meet || [0, -1e6, 0], raised: !!o.raised });
@@ -60,9 +66,9 @@ function attach(world, map, R, o = {}) {
   const keys = ['state', 'unk8', 'unk3C', 'unk4C', 'unk50', 'unk54', 'met', 'timeDelta', 'draws'];
   world.actors = { clanker: C, prop,
     baddies: B.list, env: B.env,
-    tick(dt, player, P) { B.env.dt = F(dt); B.env.player = playerPoint(player, P); B.env.playerActive = !(P && INTR.has(P.state)); for (const h of B.list) h.update(); contacts(B, P); for (const h of B.list) if (h.draw) h.draw(); B.env.globalTimer++; C.update(dt, player); place(); pose(player); world._groups = null; },
-    save() { const s = { b: B.list.map(h => h.save()), g: B.env.globalTimer, i: B.env.iframes, pos: C.pos.slice(), anim: Object.assign({}, C.anim, { from: C.anim.from && Object.assign({}, C.anim.from) }), rng: C.rand && C.rand.state ? C.rand.state() : null, eyes }; for (const k of keys) s[k] = C[k]; return s; },
-    restore(s) { s.b.forEach((x, i) => B.list[i].restore(x)); B.env.globalTimer = s.g; B.env.iframes = s.i || 0; C.pos = s.pos.slice(); C.anim = Object.assign({}, s.anim, { from: s.anim.from && Object.assign({}, s.anim.from) }); for (const k of keys) C[k] = s[k]; if (s.rng && C.rand) { C.rand.e0 = s.rng[0]; C.rand.e4 = s.rng[1]; C.rand.e8 = s.rng[2]; } eyes = s.eyes; place(); pose(null); } };
+    tick(dt, player, P) { pre(B, dt, player, P); for (const h of B.list) h.update(); contacts(B, P); for (const h of B.list) if (h.draw) h.draw(); B.env.globalTimer++; post(B, player, P); C.update(dt, player); place(); pose(player); world._groups = null; },
+    save() { const s = { b: B.list.map(h => h.save()), g: B.env.globalTimer, i: B.env.iframes, nd: B.env.nextDt, sn: B.env.seen, pos: C.pos.slice(), anim: Object.assign({}, C.anim, { from: C.anim.from && Object.assign({}, C.anim.from) }), rng: C.rand && C.rand.state ? C.rand.state() : null, eyes }; for (const k of keys) s[k] = C[k]; return s; },
+    restore(s) { s.b.forEach((x, i) => B.list[i].restore(x)); B.env.globalTimer = s.g; B.env.iframes = s.i || 0; B.env.nextDt = s.nd; B.env.seen = s.sn; C.pos = s.pos.slice(); C.anim = Object.assign({}, s.anim, { from: s.anim.from && Object.assign({}, s.anim.from) }); for (const k of keys) C[k] = s[k]; if (s.rng && C.rand) { C.rand.e0 = s.rng[0]; C.rand.e4 = s.rng[1]; C.rand.e8 = s.rng[2]; } eyes = s.eyes; place(); pose(null); } };
   world.actors.initial = world.actors.save(); return world.actors; }
 // compact per-update record for replays: [[room actor index, x, y, z, yaw, anim asset, anim time], ...] and Clanker's state
 function snap(A) { const r = { b: (A.baddies || []).filter(h => !h.dead).map(h => [h.roomIndex, +h.pos[0].toFixed(2), +h.pos[1].toFixed(2), +h.pos[2].toFixed(2), +h.yaw.toFixed(1), h.anim.id, +h.anim.t.toFixed(4), h.state].concat(h.roll != null ? [+h.roll.toFixed(2)] : [])) };
