@@ -99,14 +99,37 @@ function inputFile(ins, tail = 120) { // per-update inputs -> the checker's inpu
       if (na) { if (r.results.length) guide = r.results[0]; if (!res.results.length) res = Object.assign({}, r, { results: [] }); continue; }
       if (r.results.length && (!res.results.length || r.results[0].updates < res.results[0].updates)) res = r; else if (!res.results.length) res = Object.assign({}, r, { closest: Math.min(r.closest, res.closest) }); }
     if (!res.results.length && guide && ACT) log('a way was found with the moving actors left out, but not with them: try more time, or a guide path around them'); }
-  else if (!o.nav && job.approach !== false && Math.hypot(start.pos[0] - T.x, start.pos[2] - T.z) > (job.approachFrom || 250)) {
-    // far from the target (Claude 2026-12-01): the exact-move search only reaches a few hundred units in its time, so the navigator first walks / jumps
-    // to within 120 of the target (a quarter of the time, at most 60 s); the exact search then starts where that way ends, and every route begins with it
-    const T0 = Date.now(); const nav = NAV()(Object.assign({}, o, { seconds: Math.max(5, Math.min(60, o.seconds * 0.25)), nav: { point: { x: T.x, y: T.y, z: T.z, tol: 120 } } }), CH, BS, BM);
-    const w = nav.results[0]; log('getting near first (navigator): ' + (w ? w.moves + ' moves, ' + w.updates + ' updates, ends ' + Math.hypot(w.holdAt[0] - T.x, w.holdAt[2] - T.z).toFixed(1) + ' from the target' : 'no way found, the exact search starts from the start'));
-    const o2 = Object.assign({}, o, { seconds: Math.max(5, o.seconds - (Date.now() - T0) / 1000) }); if (w) o2.prefixIns = w.allInputs;
-    res = await CH.chainSearch(o2);
-    if (w) for (const x of res.results) { x.chain = (w.chain || []).concat(x.chain || []); x.moves = (x.moves || 0) + (w.chain || []).length; if (x.pathPts) x.pathPts = (w.path || []).map(q => Array.from(q)).concat(x.pathPts); } }
+  else if (!o.nav) {
+    // exact search (Claude 2026-12-01): 1. far from the target, the navigator first gets within 120 (a quarter of the time, at most 60 s);
+    // 2. for a clip: rounds - each round searches from the standing spot whose final move came closest so far, until a clip is found or the
+    // time is up (a round that does not get closer moves on to the next-best spot). Every route starts with the way to its round's start.
+    const T0 = Date.now(), total = o.seconds, left = () => total - (Date.now() - T0) / 1000;
+    let pre = null, preSteps = [], prePath = [];
+    if (job.approach !== false && Math.hypot(start.pos[0] - T.x, start.pos[2] - T.z) > (job.approachFrom || 250)) {
+      const nav = NAV()(Object.assign({}, o, { seconds: Math.max(5, Math.min(40, total * 0.15)), nav: { point: { x: T.x, y: T.y, z: T.z, tol: 120 } } }), CH, BS, BM);
+      const w = nav.results[0]; log('getting near first (navigator): ' + (w ? w.moves + ' moves, ' + w.updates + ' updates, ends ' + Math.hypot(w.holdAt[0] - T.x, w.holdAt[2] - T.z).toFixed(1) + ' from the target' : 'no way found, the exact search starts from the start'));
+      if (w) { pre = w.allInputs; preSteps = (w.chain || []).slice(); prePath = (w.path || []).map(q => Array.from(q)); } }
+    const fix = (r, steps, pth) => { for (const x of r.results) { x.chain = steps.concat(x.chain || []); x.moves = (x.moves || 0) + steps.length; if (x.pathPts) x.pathPts = pth.concat(x.pathPts); } return r; };
+    const fmt = (m) => m < 1e8 ? (m < 0.001 ? m.toExponential(2) : m.toFixed(4)) : 'none';
+    if (job.refine === false) res = fix(await CH.chainSearch(Object.assign({}, o, { seconds: Math.max(5, left()), prefixIns: pre || undefined })), preSteps, prePath);
+    else { const CLIP = job.goal === 'clip'; let round = 0, best = Infinity, said = false, bestNear = null; const cands = [], used = new Set(); const rd = Math.max(2, Math.min(o.depth, job.refineDepth || 4));
+      while (left() > 5) { round++; const secs = Math.min(left(), round === 1 ? Math.max(20, total * 0.25) : Math.max(30, Math.min(300, total * 0.08)));
+        // refining near the goal: finer directions (32), and small steps (a light stick: walking too, just slower) when walking is allowed
+        const fineO = round > 1 && best < 60 ? { dirs: Math.max(o.dirs || 16, 32), chain: Object.assign({}, o.chain, o.chain.walk ? { creep: true, pause: true } : {}) } : {};
+        if (round > 1 && best < 60 && !said) { said = true; log('close now: refining with 32 stick directions' + (o.chain.walk && !(o.chain.creep) ? ' and small steps (light stick)' : '')); }
+        const r = await CH.chainSearch(Object.assign({}, o, fineO, { seconds: secs, depth: round === 1 ? o.depth : rd, prefixIns: pre || undefined }));
+        const miss = r.near && r.near.length ? r.near[0].miss : Infinity;
+        log(`round ${round} (${round === 1 ? 'from the start' : 'refining from the closest spot so far, ' + preSteps.length + ' moves in'}, up to ${round === 1 ? o.depth : rd} more moves): ` + (r.results.length ? r.results.length + (CLIP ? ' clipping' : '') + ' route' + (r.results.length === 1 ? '' : 's') + '!' : CLIP ? 'closest final-move landing ' + fmt(miss) + ' from a clipping crack' : 'closest standing spot ' + fmt(miss) + ' from the target'));
+        if (r.results.length) { res = fix(r, preSteps, prePath); break; }
+        if (!res || r.closest < res.closest) res = Object.assign({}, r, { results: [] });
+        for (const q of r.near || []) { const k = q.ins.length + ':' + q.miss.toFixed(9); const c = { k, miss: q.miss, ins: q.ins, steps: preSteps.concat(q.steps), path: prePath.concat(q.path), pos: q.pos, yaw: q.yaw }; if (!bestNear || c.miss < bestNear.miss) bestNear = c; if (!used.has(k)) cands.push(c); }
+        cands.sort((a, b) => a.miss - b.miss); if (miss < best) best = miss;
+        const next = cands.shift(); if (!next) { log('no standing spot left to refine from'); break; } used.add(next.k); pre = next.ins; preSteps = next.steps; prePath = next.path; }
+      if (!res) res = { results: [], closest: Infinity, spots: 0, tried: 0, exhausted: false };
+      if (!res.results.length && !CLIP && bestNear && bestNear.pos) { const b = bestNear;   /* not within the tolerance: the closest route is still given, marked as such */
+        res.results = [{ kind: 'reach', move: 'Closest it got', desc: `stands ${b.miss.toFixed(3)} from the target (not within ${job.reachTol ?? 1}; the closest route found), facing ${b.yaw.toFixed(3)}°`, chain: b.steps, allInputs: b.ins, holdAt: b.pos, fromCrack: b.miss, standYaw: b.yaw, moves: b.steps.length, updates: b.ins.length, pathPts: b.path }];
+        log(`kept the closest route anyway: ${b.steps.length} moves, ${b.miss.toFixed(3)} from the target`); }
+      if (!res.results.length || res.results[0].move === 'Closest it got') log(CLIP ? `no clip in ${round} round${round === 1 ? '' : 's'}; the closest any final move landed: ${fmt(best)} from a clipping crack` : `no route in ${round} round${round === 1 ? '' : 's'}; the closest he stood: ${fmt(best)} from the target`); } }
   else res = o.nav ? NAV()(o, CH, BS, BM) : await CH.chainSearch(o); const out = res.results.sort((a, b) => (a.moves - b.moves) || (a.updates - b.updates)).slice(0, 50).map((x, i) => { const uw = /^underwater|^dive/.test(String((x.chain || []).slice(-1)[0] || '').replace(/^[^:]*: /, '')) || /underwater/.test(String((x.chain || []).slice(-1)[0] || '')); const inp = inputFile(x.allInputs || [], uw ? 12 : 120);
     return { n: i + 1, kind: x.kind, moves: x.moves, updates: x.updates, endUpdate: x.updates + (start.pad0 ? 1 : 0),   /* the update the route ends on: the checker compares there (on some floors he keeps creeping a float step per update while he stands, so 'the end' depends on when you look) */ steps: x.chain, final: x.kind === 'reach' ? null : x.move, desc: x.desc.replace(/^stands /, uw ? 'ends (still moving, under water) ' : 'stands '), end: x.holdAt, facing: x.standYaw, dist: x.fromCrack, inputs: inp, checkable: inp !== null, path: thinPath(x.pathPts || x.path), trace: i < 8 ? traceRows(res.traceOf, x.allInputs) : null }; });
   const base = jf.replace(/\.json$/i, ''); fs.writeFileSync(base + '.result.json', JSON.stringify({ job, start, map, version: ver, camera: camNote, objects: objNote, found: res.results.length, field: res.field || undefined, closest: res.closest, spots: res.spots, tried: res.tried, exhausted: res.exhausted, seconds: (Date.now() - t0) / 1000, routes: out, stateNames: Object.fromEntries(Object.entries(BM.S || {}).map(([k, v]) => [v, k])) }, null, 1));

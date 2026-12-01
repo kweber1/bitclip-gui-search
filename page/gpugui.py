@@ -568,7 +568,7 @@ def check_spec(s):
         if not any(mv.values()): raise ValueError('tick at least one move')
         mu = {k: int(v) for k, v in (s.get('maxUse') or {}).items() if k in PATH_MOVES and str(v).strip() != '' and int(v) >= 0}
         out = dict(type='path', version='NTSC' if s.get('version') == 'NTSC' else 'PAL', map=mp, start=start, target=tgt, goal='clip' if s.get('goal') == 'clip' else 'reach', reachTol=float(s.get('reachTol', 1)),
-                   moves=mv, maxUse=mu, depth=max(1, min(8, int(s.get('depth', 3)))), beam=max(10, min(2000, int(s.get('beam', 120)))), seconds=max(10, min(7200, int(s.get('seconds', 120)))), objective='time' if s.get('objective') == 'time' else 'moves', dive=bool(s.get('dive')))
+                   moves=mv, maxUse=mu, depth=max(1, min(30, int(s.get('depth', 3)))), beam=max(10, min(20000, int(s.get('beam', 120)))), seconds=max(10, min(86400, int(s.get('seconds', 120)))), objective='time' if s.get('objective') == 'time' else 'moves', dive=bool(s.get('dive')))
         lm = {k: True for k, v in (s.get('lagMoves') or {}).items() if v and k in PATH_MOVES}; lo = {k: True for k, v in (s.get('lagOnly') or {}).items() if v and k in lm}
         if lm: out.update(lagMoves=lm, lagOnly=lo)
         if s.get('seed') not in (None, ''): out['seed'] = max(0, min(10**9, int(s['seed'])))   # rand_seed(n): the generator n draws after power-on

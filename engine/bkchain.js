@@ -33,9 +33,14 @@ const CHAIN = {
     desc: p => p.d == null ? `jump in place (A held ${p.h})` : `jump ${p.d.toFixed(1)}° (A held ${p.h})` },
   // shock jump: only offered while Banjo stands on a shock pad (bkmove.js onPad, from the savestate's pads). A must stay held through the charge: he leaves the pad
   // on update 39 (PAL). A held 50 = the full jump (about 670 units up); let go on update 40 / 41 / 42 = lower jumps (PAL timing)
-  shock: { label: 'Shock jump (on a pad)', vary: (o, d) => { const r = []; for (const h of (o.shockH || [50, 40, 41, 42])) { r.push({ h, d }); r.push({ h, d: null }); } return r; },
-    inputs: (p, c) => { const s = p.d == null ? { sx: 0, sy: 0 } : c.dir(p.d); const r = []; for (let i = 0; i < 90; i++) r.push({ sx: s.sx, sy: s.sy, A: i < p.h }); return r; },
-    desc: p => p.d == null ? `shock jump straight up (A held ${p.h})` : `shock jump ${p.d.toFixed(1)}° (A held ${p.h})` },
+  // Claude 2026-12-01: the stick stays in the middle until he launches (SHOCK_JUMP; held during the hop and charge it walks him off the pad and there is no
+  // shock jump), then is held for sk updates (null = all the way down). play() turns the {ps} entries into real inputs as it goes (like flight steering).
+  // With fa: A let go, then pressed again fa updates after the launch = a feathery flap (held fh updates), which carries him much further.
+  shock: { label: 'Shock jump (on a pad)', vary: (o, d) => { const r = []; for (const h of (o.shockH || [55, 40, 41, 42])) for (const sk of (o.shockSk || [6, 14, null])) r.push({ h, d, sk });
+      for (const fa of (o.shockFa || [19, 22, 26, 30, 36])) for (const fh of (o.shockFh || [20, 40])) r.push({ h: 55, d, sk: null, fa, fh });
+      for (const h of (o.shockH || [55, 40, 41, 42])) r.push({ h, d: null }); for (const fa of (o.shockFa || [19, 22, 26, 30, 36])) r.push({ h: 55, d: null, fa, fh: 40 }); return r; },
+    inputs: (p, c) => { const s = p.d == null ? { sx: 0, sy: 0 } : c.dir(p.d); const r = []; for (let i = 0; i < 130; i++) r.push(p.d == null && p.fa == null ? (i < p.h ? { A: true } : {}) : { ps: [s.sx, s.sy], sk: p.sk, A: i < p.h, fa: p.fa, fh: p.fh }); return r; },
+    desc: p => (p.d == null ? `shock jump straight up` : `shock jump, steering ${p.d.toFixed(1)}° from the launch${p.sk ? ' for ' + p.sk + ' updates' : ' to the landing'}`) + (p.fa != null ? `, A again ${p.fa} updates after the launch: feathery flap ${p.fh} updates` : ` (A held ${p.h})`) },
   bflip: { label: 'Backflip', vary: (o) => o.jumpH.map(h => ({ h })), inputs: p => { const r = [{ Z: true }]; for (let i = 0; i < 40; i++) r.push({ Z: i < 1, A: i < p.h }); return r; }, desc: p => `backflip (A held ${p.h})` },
   roll: { label: 'Roll (twirl)', vary: (o, d) => o.rollN.map(n => ({ n, d })), inputs: (p, c) => { const s = c.dir(p.d); const r = []; for (let i = 0; i < p.n; i++) r.push({ sx: s.sx, sy: s.sy }); r.push({ sx: s.sx, sy: s.sy, B: true }); for (let i = 0; i < 20; i++) r.push({ sx: s.sx, sy: s.sy }); return r; },
     desc: p => `run ${p.d.toFixed(1)}° × ${p.n}, then roll` },
@@ -121,7 +126,9 @@ function steerIn(P, u) { const fr = u.frames ? { frames: u.frames } : {}; let d 
 function play(P, ins, maxSettle = 60, rows, fr = 2) {   // fr: frames per update while he comes to rest (3 = the move is done in lag)
   let y0 = P.pos[1]; let n = 0; const flight = ins.some(u => u.steer != null);   // a flight may land far below its pad: no 'fell off' test for it
   const uw0 = DIVE_STATES.has(P.state); if (flight) y0 = -1e9;
-  for (let k = 0; k < ins.length; k++) { let u = ins[k]; if (u.steer != null) { if (!FLYING.has(P.state)) { ins.length = k; break; } u = ins[k] = steerIn(P, u); }   /* out of flight (landed, or never took off): the move ends here */ const r = P.step(u, u.frames || 2); n++; if (rows) rows.push(r); if (!uw0 && !DIVE_STATES.has(P.state) && P.pos[1] < y0 - 400) return null; }
+  let launch = -1;   // shock jump: the update he left the pad
+  for (let k = 0; k < ins.length; k++) { let u = ins[k]; if (u.ps) { if (launch < 0 && P.state === S.SHOCK_JUMP) launch = k; const on = launch >= 0 && (u.sk == null || k < launch + u.sk); let A = u.A; if (u.fa != null && launch >= 0) { const rel = k - launch; A = rel < u.fa ? (u.A && rel < u.fa - 2) : rel < u.fa + u.fh; } u = ins[k] = on ? { sx: u.ps[0], sy: u.ps[1], A } : (A ? { A: true } : {}); if (launch >= 0 && k > launch + 2 && P.grounded) { ins.length = k; break; } }
+    if (u.steer != null) { if (!FLYING.has(P.state)) { ins.length = k; break; } u = ins[k] = steerIn(P, u); }   /* out of flight (landed, or never took off): the move ends here */ const r = P.step(u, u.frames || 2); n++; if (rows) rows.push(r); if (!uw0 && !DIVE_STATES.has(P.state) && P.pos[1] < y0 - 400) return null; }
   if (DIVE_STATES.has(P.state)) return n;   // underwater there is no standing still: the next move starts from here
   for (let i = 0; i < (P.inWater ? Math.max(maxSettle, 240) : maxSettle); i++) { if (still(P) && (IDLES.has(P.state) || P.state === S.SWIM_IDLE)) return n; const r = P.step({}, fr); n++; if (rows) rows.push(r); if (P.pos[1] < y0 - 400) return null; }   // in water he coasts much longer before he is still
   return still(P) ? n : null;
@@ -248,7 +255,7 @@ function setup(o) {
       let px, pz, py; if (t.m === 'abs') { px = x + t.dx; pz = z + t.dz; py = t.yaw; } else { const fy = t.m === 'cf' ? CAM.cfyaw(F(camv), t.cf) : yaw; const [ox, oz] = rot(t.dx, t.dz, fy); px = x + ox; pz = z + oz; py = BM.mlNormalizeAngle(F(fy + t.dyaw)); }
       if (!reachMode && finals.length && sd(px, pz) - CGR >= best) continue;   /* cannot beat the best so far (2026-12-01) */ const h = Hxz(px, pz, py, camv); if (h < best) best = h; }
     return best; }
-  const P0raw = new BM.Player(world, { map: o.map, pos: o.start.pos, vel: o.start.vel || [0, 0, 0], yaw: o.start.yaw ?? 0, cam: follow ? cam0 : cam, version: o.version, grounded: !o.start.air, state: o.start.state ?? (o.start.air ? S.FALL : S.IDLE), gtimer: o.start.gtimer ?? null, abilities: o.start.abilities, feathers: o.start.feathers, wasWater: o.start.wasWater, trackerRaw: o.start.trackerRaw, inWater: o.start.inWater, onPad: o.start.onPad, onFlyPad: o.start.onFlyPad, yawIdeal: o.start.yawIdeal, anim: o.start.anim, idleSeq: o.start.idleSeq, health: o.start.health }); if (o.start.yawU != null && o.start.yawB) { P0raw.yawU = F(o.start.yawU); P0raw.yawB = [F(o.start.yawB[0]), F(o.start.yawB[1])]; }   /* the facing's hidden values, from the savestate (a state made by poking the facing has them different from a settled one) */ if (dynCam) attachCam(P0raw, o.camera);
+  const P0raw = new BM.Player(world, { map: o.map, pos: o.start.pos, vel: o.start.vel || [0, 0, 0], yaw: o.start.yaw ?? 0, cam: follow ? cam0 : cam, version: o.version, grounded: !o.start.air, state: o.start.state ?? (o.start.air ? S.FALL : S.IDLE), gtimer: o.start.gtimer ?? null, abilities: o.start.abilities, feathers: o.start.feathers, wasWater: o.start.wasWater, trackerRaw: o.start.trackerRaw, inWater: o.start.inWater, onPad: o.start.onPad, onFlyPad: o.start.onFlyPad, yawIdeal: o.start.yawIdeal, anim: o.start.anim, idleSeq: o.start.idleSeq, health: o.start.health }); if (o.start.yawU != null && o.start.yawB) { P0raw.yawU = F(o.start.yawU); P0raw.yawB = [F(o.start.yawB[0]), F(o.start.yawB[1])]; }   /* the facing's hidden values, from the savestate (a state made by poking the facing has them different from a settled one) */ if (dynCam) attachCam(P0raw, o.camera); if (o.start.onPad == null && o.start.onFlyPad == null && P0raw.touchPads) { P0raw.touchPads(); P0raw.padEdge = false; }   /* typed-in start: the pad flags where he stands (Claude 2026-12-01) */
   // from a savestate: the first update after loading reads the pad the game had already latched when the state was saved (o.start.pad0, normally nothing pressed);
   // what the route presses first is read by the update after it. That update is played here, before the route (it is not in the route's input list).
   if (o.start.eggs != null) P0raw.eggs = o.start.eggs;   // eggs carried (bkmove_misc.js default 99)
@@ -272,7 +279,7 @@ function setup(o) {
       else if (v.dyn) vins = CHAIN[v.k].inputs(v.p, ctxC);
       if (pick && pick.yaw) { const k = v.k; vins = (vins || []).map((u, i) => i === 0 ? Object.assign({}, u, { [k]: pick.yaw }) : u); }   // the pickup's time (seconds) is its setup yaw
       if (v.lag && vins !== v.ins) vins = LAG3(vins);
-      if (v.k === 'fly') vins = vins.slice();   // its steering entries are filled in while it plays
+      if (v.k === 'fly' || v.k === 'shock') vins = vins.slice();   // its steering entries are filled in while it plays
       if (follow) vins = vins.map((u, i) => i === 0 ? Object.assign({}, u, { cam: cv }) : u);  // the camera of this move (for replays)
       const Q = BS.clone(P); if (follow) Q.cam = cv; const rows = []; const n = play(Q, vins, 60, rows, v.lag ? 3 : 2); sims += rows.length; if (n == null) continue; if (dynCam && Q._cam && Q._cam.unsim) continue; if (Q.padRisk) continue; if (Q.cutscene) continue;   /* the move starts a conversation or minigame (engine/actors/npcs.js): not simulated */   /* a jump taken right at a pad's edge: pad jump or not depends on Banjo's animation, not vouched for */   // the camera went somewhere the simulator does not follow (C-Left / C-Right / R, climbing ...): not vouched for, dropped
       const camN = dynCam ? Q.cam : camOn ? CAM.camnext(cv, Q.pos[0], Q.pos[2]) : null;
@@ -311,7 +318,7 @@ function setup(o) {
           score: (clip ? 1000 : 0) + holds * 10 - node.steps.length - Math.hypot(hp[0] - T.x, hp[2] - T.z) * 0.01 }); } }
     return { res, tried, sims, closest, candidates: FL.length }; }
   if (process.env.CHAIN_DEBUG) console.log("chain setup: variants", variants.length, "finals", finals.length, "contact groups", CG.length, "contacts", CG.reduce((n, g) => n + g.contacts.length, 0));
-  return { o, opt, cam, cam0, camOn, cfOn, follow, T, variants, finals, CG, sd, sdR, faceOK, reachMode, reachTol, P0, settleIns, replay, traceOf, expand, finalsAt, H, L };
+  return { o, opt, cam, cam0, camOn, cfOn, follow, T, variants, finals, CG, sd, sdR, faceOK, reachMode, reachTol, P0, P0raw, settleIns, replay, traceOf, expand, finalsAt, H, L };
 }
 
 // ---- a pool of worker threads (chainworker.js), each with its own copy of the room and of setup(); run() goes to any free
@@ -353,17 +360,19 @@ async function chainSearch(o) {
   local.set(0, C.P0); nodes.set(0, root);
   const seen = new Map([[keyOf(C.P0, C.camOn ? C.cam0 : null), root]]);
   const pend = Array.from({ length: D + 1 }, () => []); pend[0].push(root);
+  // the standing states whose final moves landed closest to a spot (Claude 2026-12-01): a refinement round can start from them
+  const NEAR = []; const nearNote = (nd, miss) => { if (!(miss < 1e8) || NEAR.some(q => q.nd === nd)) return; if (NEAR.length >= 8 && miss >= NEAR[NEAR.length - 1].miss) return; NEAR.push({ nd, miss }); NEAR.sort((a, b) => a.miss - b.miss); if (NEAR.length > 8) NEAR.pop(); };
   const results = []; const seenRes = new Set(); let tried = 0, sims = 0, closest = 1e9, finCand = 0;
   const kstat = { deepest: 0, lostAt: null, info: '' };
   const addRes = (res) => { const k = res.chain.join('|') + '|' + (res.lag ?? '') + '|' + res.kind; if (seenRes.has(k)) return; seenRes.add(k);
     if (res.kind === 'clip') best = Math.min(best, metric(res.moves, res.updates)); const path = res.path; delete res.path; res.pathPts = (path || []).map(q => Array.from(q));   /* kept small, for the page's map */ results.push(res); o.onResult && o.onResult(res); o.onPath && o.onPath(path, res.kind === 'clip' ? 'clip' : 'hold'); };
-  const reachCheck = (nd) => { const d = sdR(nd.pos); if (d < closest) closest = d; if (d > reachTol || !faceOK(nd.yaw)) return; const ins = insOf(nd); const steps = stepsOf(nd);
+  const reachCheck = (nd) => { const d = sdR(nd.pos); if (d < closest) closest = d; if (nd.id !== 0) nearNote(nd, d); if (d > reachTol || !faceOK(nd.yaw)) return; const ins = insOf(nd); const steps = stepsOf(nd);
     addRes({ kind: 'reach', holds: 0, move: 'Reached the spot', desc: `stands ${d < 0.001 ? d.toExponential(2) : d.toFixed(3)} from the target, facing ${nd.yaw.toFixed(3)}°`, key: 'reach', chain: steps, rows: [], path: pathOf(nd), start: o.start, cam: C.cam,
       allInputs: ins, holdAt: nd.pos.slice(), fromCrack: d, lag: null, lagAt: null, legs: null, standYaw: nd.yaw, moves: steps.length, updates: ins.length, frames: ins.reduce((a, u) => a + (u.fp ? 86 + 2 * Math.abs(u.fp) : (u.frames || 2)), 0), score: 1000 - steps.length - d }); };
   // final moves for a batch of nodes (each node once)
   async function finalsFor(batch) { batch = batch.filter(nd => !nd.fin && !reachMode && metric(nd.depth + 1, 0) < best); batch.forEach(nd => { nd.fin = true; }); if (!batch.length) return;
     const pack = (nd) => ({ id: nd.id, ins: insOf(nd), steps: stepsOf(nd), path: pathOf(nd), cam: nd.cam });
-    if (!pool) { for (const nd of batch) { if (stop()) break; const P = local.get(nd.id) || C.replay(insOf(nd)); const r = C.finalsAt(P, pack(nd), stop); tried += r.tried; sims += r.sims; finCand += r.candidates; closest = Math.min(closest, r.closest); for (const x of r.res) addRes(x); await tick(); } return; }
+    if (!pool) { for (const nd of batch) { if (stop()) break; const P = local.get(nd.id) || C.replay(insOf(nd)); const r = C.finalsAt(P, pack(nd), stop); nearNote(nd, r.closest); tried += r.tried; sims += r.sims; finCand += r.candidates; closest = Math.min(closest, r.closest); for (const x of r.res) addRes(x); await tick(); } return; }
     const jobs = []; const byW = new Map(); for (const nd of batch) { const w = nd.owner ?? -1; if (!byW.has(w)) byW.set(w, []); byW.get(w).push(nd); }
     for (const [w, list] of byW) for (let i = 0; i < list.length; i += 4) { const msg = { type: 'finals', nodes: list.slice(i, i + 4).map(pack) };
       jobs.push((w >= 0 ? pool.runOn(w, msg) : pool.run(msg)).then(r => { tried += r.tried; sims += r.sims; finCand += r.candidates; closest = Math.min(closest, r.closest); for (const x of r.res) addRes(x); })); }
@@ -376,7 +385,11 @@ async function chainSearch(o) {
   const railOff = (p) => { let b = Infinity; for (let i = 1; i < RAILP.length; i++) { const a = RAILP[i - 1], q = RAILP[i], dx = q[0] - a[0], dz = q[2] - a[2], L2 = dx * dx + dz * dz; let t = L2 ? ((p[0] - a[0]) * dx + (p[2] - a[2]) * dz) / L2 : 0; t = Math.max(0, Math.min(1, t)); b = Math.min(b, Math.hypot(p[0] - (a[0] + dx * t), p[2] - (a[2] + dz * t))); } return b; };
   // live view (Claude 2026-12-01): o.onLive({ expanded, closest, best, seen }) about every 0.6 s
   const liveSeen = []; let liveBest = null, lastLive = 0; const liveSend = (force) => { if (typeof o.onLive !== 'function' || (!force && Date.now() - lastLive < 600)) return; lastLive = Date.now();
-    o.onLive({ expanded: nodes.size, closest, best: liveBest ? pathOf(liveBest).map(q => [+q[0].toFixed(1), +q[1].toFixed(1), +q[2].toFixed(1)]) : [], seen: liveSeen.slice() }); };
+    if (liveBest && liveBest !== liveTraced) { liveTraced = liveBest; liveLine = liveTrace(insOf(liveBest)); }
+    o.onLive({ expanded: nodes.size, closest, best: liveBest ? liveLine : [], seen: liveSeen.slice() }); };
+  // the best line so far as Banjo really moves (every update, from the start), not just the spots where each move ends (Claude 2026-12-01)
+  let liveTraced = null, liveLine = []; const liveTrace = (ins) => { const P = BS.clone(C.P0raw || C.P0); const pts = [[+P.pos[0].toFixed(1), +P.pos[1].toFixed(1), +P.pos[2].toFixed(1)]]; for (const u of ins) { if (u.cam != null) P.cam = F(u.cam); P.step(u, u.frames || 2); pts.push([+P.pos[0].toFixed(1), +P.pos[1].toFixed(1), +P.pos[2].toFixed(1)]); }
+    if (pts.length > 900) { const k = Math.ceil(pts.length / 900); return pts.filter((_, i) => i % k === 0 || i === pts.length - 1); } return pts; };
   async function expandBatch(batch, d, fineIds) { const kids = new Array(batch.length);
     if (!pool) { for (let i = 0; i < batch.length && !stop(); i++) { const nd = batch[i]; const P = local.get(nd.id) || C.replay(insOf(nd)); const r = C.expand(P, nd.counts, true, nd.cam, fineIds.has(nd.id)); kids[i] = r.out; sims += r.sims; if (i % 4 === 0) await tick(); } }
     else { const jobs = []; const byW = new Map(); batch.forEach((nd, i) => { const w = nd.owner ?? -1; if (!byW.has(w)) byW.set(w, []); byW.get(w).push(i); });
@@ -441,7 +454,8 @@ async function chainSearch(o) {
   kreport();
   prog(1, `Done: ${seen.size.toLocaleString()} standing spots reached in ${round} round${round > 1 ? 's' : ''}, ${reachMode ? '' : `${tried.toLocaleString()} final moves played, `}${results.length} found${closest < 1e8 ? ` · closest ${closest.toExponential(1)} from the ${reachMode ? 'target' : 'spot'}` : ''}${exhausted ? ' · every reachable spot was searched' : ''} · ${((Date.now() - t0) / 1000).toFixed(0)} s${thr}${kstat.info ? ' · ' + kstat.info : ''}`);
   if (typeof o.onLive === 'function') liveSend(true);
-  return { results, closest, tried, spots: seen.size, sims, exhausted, known: kstat, traceOf: C.traceOf };
+  const near = NEAR.map(q => ({ miss: q.miss, ins: insOf(q.nd), steps: stepsOf(q.nd), path: pathOf(q.nd).map(p => Array.from(p)), pos: q.nd.pos.slice(), yaw: q.nd.yaw }));
+  return { near, results, closest, tried, spots: seen.size, sims, exhausted, known: kstat, traceOf: C.traceOf };
 }
 
 const api = { chainSearch, setup, makeChainPool, keyOf, CHAIN, CHAIN_UI, play };

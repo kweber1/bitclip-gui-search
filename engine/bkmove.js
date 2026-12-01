@@ -255,6 +255,20 @@ class Player {
   }
   wrapYaw() { if (this.yaw < 360.0) { if (this.yaw < 0.0) this.yaw = F(this.yaw + 360.0); } else this.yaw = F(this.yaw - 360.0); }
   // ---- one update
+  // the pad flags for where he stands now (the end of every update; also for a typed-in start, Claude 2026-12-01)
+  touchPads() {
+    { const TP = this.world.touch;
+      if (TP && TP.pads && TP.pads.length) { const px = Math.trunc(this.pos[0]), py = Math.trunc(this.pos[1]), pz = Math.trunc(this.pos[2]); let bs = -1e9, bf = -1e9;
+        for (const o of TP.pads) { const dx = px - o.pos[0], dz = pz - o.pos[2]; if (dx > 600 || dx < -600 || dz > 600 || dz < -600) continue; let b = -1e9;
+          for (let k = 0; k < 2; k++) { const rr = k ? 28 : 32, cy = py + (k ? 38 : 80); let m;
+            if (o.shape === 'cyl') m = Math.min(rr + o.bound - Math.hypot(dx, cy - o.pos[1], dz), o.hl + rr - Math.abs(cy - o.cy), rr + o.rad - Math.hypot(dx, dz));
+            else { const R = o.R || o.Rown; m = R + rr - Math.hypot(dx, cy - (o.pos[1] + R), dz); }
+            if (m > b) b = m; }
+          if (o.type === 'shock') { if (b > bs) bs = b; } else if (b > bf) bf = b; }
+        const e = !this.grounded ? 25 : Math.hypot(this.vel[0], this.vel[2]) < 5 ? 6 : 12;   /* measured against the game (PAL, 3 pads, 1,150 updates): standing it never differs, walking across the rim it differs by up to 4 units; in the air (jump poses) by much more, but nothing reads the flags there */
+        this.onPad = bs > 0 && this.abil.shock !== false; this.onFlyPad = bf > 0 && this.abil.fly !== false;
+        this.padEdge = Math.abs(bs) < e || Math.abs(bf) < e; this.padM = [bs, bf]; } }
+  }
   step(inp = {}, frames = 2) {
     if (inp.cam !== undefined) this.cam = F(inp.cam);
     if (inp.pad !== undefined) this.onPad = !!inp.pad;  // standing on a shock spring pad (BA_FLAG_2_ON_SPRING_PAD, set by the pad's marker)
@@ -321,17 +335,7 @@ class Player {
     // the animation is not simulated, so within `e` units of a pad's edge the answer is a best guess: padEdge marks that update, and pressing A on the update
     // after it sets padRisk (the jump may or may not be a pad jump in the game).
     if (this.padEdge && this.pressed('A')) this.padRisk = true;
-    { const TP = this.world.touch;
-      if (TP && TP.pads && TP.pads.length) { const px = Math.trunc(this.pos[0]), py = Math.trunc(this.pos[1]), pz = Math.trunc(this.pos[2]); let bs = -1e9, bf = -1e9;
-        for (const o of TP.pads) { const dx = px - o.pos[0], dz = pz - o.pos[2]; if (dx > 600 || dx < -600 || dz > 600 || dz < -600) continue; let b = -1e9;
-          for (let k = 0; k < 2; k++) { const rr = k ? 28 : 32, cy = py + (k ? 38 : 80); let m;
-            if (o.shape === 'cyl') m = Math.min(rr + o.bound - Math.hypot(dx, cy - o.pos[1], dz), o.hl + rr - Math.abs(cy - o.cy), rr + o.rad - Math.hypot(dx, dz));
-            else { const R = o.R || o.Rown; m = R + rr - Math.hypot(dx, cy - (o.pos[1] + R), dz); }
-            if (m > b) b = m; }
-          if (o.type === 'shock') { if (b > bs) bs = b; } else if (b > bf) bf = b; }
-        const e = !this.grounded ? 25 : Math.hypot(this.vel[0], this.vel[2]) < 5 ? 6 : 12;   /* measured against the game (PAL, 3 pads, 1,150 updates): standing it never differs, walking across the rim it differs by up to 4 units; in the air (jump poses) by much more, but nothing reads the flags there */
-        this.onPad = bs > 0 && this.abil.shock !== false; this.onFlyPad = bf > 0 && this.abil.fly !== false;
-        this.padEdge = Math.abs(bs) < e || Math.abs(bf) < e; this.padM = [bs, bf]; } }
+    this.touchPads();
     let tag = r.held ? 'HOLD' : r.hits > 0 ? 'PUSH' : this.grounded ? 'GROUND' : 'AIR';
     return { update: this.update, frames, dt: this.dt, state: this.state, stateName: SNAME[this.state] || ('0x' + this.state.toString(16)), target: tgt, pos: res.slice(), vel: this.vel.slice(),
       yaw: this.yaw, ideal: this.ideal, thv: this.thv, grounded: this.grounded ? 1 : 0, hits: r.hits, held: r.held, tag, floorY: fy, bits: r.result_bits };
