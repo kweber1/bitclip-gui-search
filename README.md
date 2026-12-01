@@ -39,6 +39,14 @@ In the **3D viewer**, the bar under the picture chooses what a click does:
 - **Watch it live** (next to Find a route): while the search runs, blue dots show where it has been and an orange line its best route so far.
 Route search has a **Place Banjo on the map** button that opens its room this way. On the 810 tab (NTSC), **Place Banjo on the map** opens the 810 room. The savestate list there shows every NTSC savestate on this PC that stands in the 810 room, and the search remembers the one you used. The 177 NTSC 810 bitclip spots are drawn in purple in that room.
 
+More on the page (2026-12-01):
+- **Get there** searches run in rounds. First a quick, greedy pass with 8 directions and with the room's moving enemies left out (many times faster). Then two passes with finer moves and the enemies, inside a band around the way found (150, then 70 units wide). The route with the fewest updates is kept. Moves include a full-height jump and a steered backflip, each to the landing. Shock and flight pads are taken from the room file when the start is typed in rather than read from a savestate.
+- The 3D viewer draws the static objects' collision (CCW's leaves, platforms), so you can click on them. Rooms without a door hold list show their clipping cracks from the Bit-Clip Lab census (up to 12,000 clips and 3,000 holds per room).
+- 810 tab (NTSC):
+  - **Pot A / Pot B / Pot C / Window ledge** fill in a start. B and C are console readouts to 3 decimals.
+  - **No savestate** uses the 810 room's built-in camera; you can type the camera's x, y, z and pitch.
+  - **Allow two moves** adds openings of twirl + punch or barge, twice, before the punch cancels, for starts far from the door.
+
 ## Needs
 - Node.js 20 or newer (the engine and the searches).
 - Python 3.9 or newer (the page server and the emulator runs).

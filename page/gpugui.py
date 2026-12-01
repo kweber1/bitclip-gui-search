@@ -274,7 +274,7 @@ def sheet810n(body):
     try: m = json.load(open(J(N810, run.rsplit('-b', 1)[0] + '-meta.json')))
     except Exception: raise ValueError('the search settings of this run are missing')
     cf = C._conf().get('NTSC') or {}; st = '%r %r %r' % (m['x'], m['z'], m['facing']) + (' %r' % m['y'] if m.get('y') is not None else '')
-    env = dict(os.environ, C810_START=st, C810_NOFP='1', C810_STATE=m.get('state') or cf.get('state810') or J(N810, 'c810-start.State'), C810_ROM=cf.get('rom') or '', LAGC='1' if m.get('lag', True) else '0')
+    env = dict(os.environ, C810_START=st, C810_NOFP='1', C810_STATE=m.get('state') or cf.get('state810') or J(N810, 'c810-start.State'), C810_ROM=cf.get('rom') or '', LAGC='1' if m.get('lag', True) else '0', C810_CAMVALS=' '.join(repr(float(v)) for v in (m.get('camvals') or [])))
     if m.get('cam') is not None: env['C810_CAMSET'] = repr(m['cam'])
     r = subprocess.run([NODE, 'routesim.js', pre, toks], cwd=N810, capture_output=True, text=True, timeout=300, env=env, creationflags=NOWIN if WIN else 0); rows = []
     for l in r.stdout.splitlines():
@@ -308,7 +308,7 @@ def replay810n(body):
     cf = C._conf().get('NTSC') or {}; st = '%r %r %r' % (m['x'], m['z'], m['facing']) + (' %r' % m['y'] if m.get('y') is not None else '')
     od = J(C.GUI, 'replay'); os.makedirs(od, exist_ok=True); of = J(od, '810n-' + hashlib.md5((run + '|' + pre + '|' + toks).encode()).hexdigest()[:16] + '.json')
     if not os.path.exists(of):
-        env = dict(os.environ, C810_START=st, C810_NOFP='1', C810_STATE=m.get('state') or cf.get('state810') or J(N810, 'c810-start.State'), C810_ROM=cf.get('rom') or '', LAGC='1' if m.get('lag', True) else '0', C810_TRACE=of)
+        env = dict(os.environ, C810_START=st, C810_NOFP='1', C810_STATE=m.get('state') or cf.get('state810') or J(N810, 'c810-start.State'), C810_ROM=cf.get('rom') or '', LAGC='1' if m.get('lag', True) else '0', C810_TRACE=of, C810_CAMVALS=' '.join(repr(float(v)) for v in (m.get('camvals') or [])))
         if m.get('cam') is not None: env['C810_CAMSET'] = repr(m['cam'])
         r = subprocess.run([NODE, 'routesim.js', pre, toks], cwd=N810, capture_output=True, text=True, timeout=300, env=env, creationflags=NOWIN if WIN else 0)
         if not os.path.exists(of): raise ValueError('could not replay the route: ' + (r.stderr or r.stdout)[-300:])
@@ -419,7 +419,7 @@ def read_state(body):
 def clips(q):
     """Clip data of one room for the Clips panel (cut down once by bkuni\\clips.js, kept in data\\clips-0xNN.json)."""
     mp = int(q.get('map', ['0'])[0]); ver = 'NTSC' if q.get('ver', ['PAL'])[0] == 'NTSC' else 'PAL'; f = J(BKUNI, 'data', 'clips-0x%02X%s.json' % (mp, '-ntsc' if ver == 'NTSC' else ''))
-    if not os.path.exists(f):
+    if not os.path.exists(f) or b'"v":2' not in open(f, 'rb').read(40):   # version 2 (2026-12-01): rooms without a holds list use the holdsA census
         r = subprocess.run([NODE, J(BKUNI, 'clips.js'), str(mp), ver], capture_output=True, text=True, timeout=600, cwd=BKUNI, creationflags=NOWIN if WIN else 0)
         if not os.path.exists(f): raise ValueError('no clip data for this room: ' + (r.stdout + r.stderr).strip()[-200:])
     return json.load(open(f, encoding='utf-8'))
@@ -483,7 +483,7 @@ def room_model(q):
 def roommap(q):
     """Top-down picture data of one room for the map (roommap.js, kept in data\\mapview-0xNN.json)."""
     mp = int(q.get('map', ['0'])[0]); ver = 'NTSC' if q.get('ver', ['PAL'])[0] == 'NTSC' else 'PAL'; f = J(BKUNI, 'data', 'mapview-0x%02X%s.json' % (mp, '-ntsc' if ver == 'NTSC' else ''))
-    if not os.path.exists(f):
+    if not os.path.exists(f) or b'"v":2' not in open(f, 'rb').read(40):   # version 2 (2026-12-01): static objects' collision included
         r = subprocess.run([NODE, J(BKUNI, 'roommap.js'), str(mp), ver], capture_output=True, text=True, timeout=600, cwd=BKUNI, creationflags=NOWIN if WIN else 0)
         if not os.path.exists(f): raise ValueError('no map for this room: ' + (r.stdout + r.stderr).strip()[-200:])
     return open(f, 'rb').read()
@@ -606,9 +606,9 @@ def check_spec(s):
     if s.get('type') == 'clip810n':
         opt = lambda k, f: None if s.get(k) in (None, '') else f(s[k])
         try: out = dict(type='clip810n', x=float(s['x']), z=float(s['z']), facing=float(s['facing']), bmin=int(s.get('bmin', 10)), bmax=int(s.get('bmax', 12)), y=opt('y', float), cam=opt('cam', float),
-                        maxTwirl=opt('maxTwirl', int), crouch=bool(s.get('crouch', True)), lag=bool(s.get('lag', True)), twirlLag=bool(s.get('twirlLag', False)), first=[f for f in (s['first'] if 'first' in s else ['punch_lag', 'punch_nolag', 'barge_lag', 'barge_nolag']) if f in FIRST810N], state=str(s.get('state') or '').strip().strip('"'))
+                        maxTwirl=opt('maxTwirl', int), crouch=bool(s.get('crouch', True)), lag=bool(s.get('lag', True)), twirlLag=bool(s.get('twirlLag', False)), first=[f for f in (s['first'] if 'first' in s else ['punch_lag', 'punch_nolag', 'barge_lag', 'barge_nolag']) if f in FIRST810N], state=str(s.get('state') or '').strip().strip('"'), two=bool(s.get('two')), camvals=[float(v) for v in (s.get('camvals') or [])][:5] or None)
         except Exception: raise ValueError('the start needs x, z and facing (numbers)')
-        if out['state'] and not os.path.isfile(out['state']): raise ValueError('savestate file not found: ' + out['state'])
+        if out['state'] and out['state'] != 'none' and not os.path.isfile(out['state']): raise ValueError('savestate file not found: ' + out['state'])
         if not (1 <= out['bmin'] <= out['bmax'] <= 15): raise ValueError('moves: 1 to 15, from <= to')
         return out
     if s.get('type') not in ('search', 'confirm', 'move'): raise ValueError('unknown job type')

@@ -207,10 +207,12 @@ def clip810n(job):
     W = J(C.BKUNI, 'ntsc810', 'scan'); RUN = J(C.BKUNI, 'ntsc810', 'run'); tag = 'gui' + job['id'].replace('-', '')
     st = '%r %r %r' % (job['x'], job['z'], job['facing']) + (' %r' % job['y'] if job.get('y') is not None else '')
     rom = (C._conf().get('NTSC') or {}).get('rom') or ''; state = job.get('state') or (C._conf().get('NTSC') or {}).get('state810') or state810_saved() or J(W, 'c810-start.State')
-    if not os.path.isfile(rom): raise RuntimeError('your NTSC 1.0 ROM is not set: run  python bksetup.py')
-    if not os.path.isfile(state): raise RuntimeError('this search needs an NTSC 1.0 savestate standing anywhere in the 810 note door room (it supplies the room\'s camera and objects). On the 810 tab pick one from "Savestates found on this PC" or type its path. Not found: ' + state)
-    try: open(J(C.GUI, 'state810.txt'), 'w').write(state)   # remembered for the next search
-    except OSError: pass
+    if job.get('state') == 'none': state = 'none'   # no savestate: the built-in 810 room camera (ntsc810/scan/camsim.js), camera values typed in
+    if state != 'none' and not os.path.isfile(rom): raise RuntimeError('your NTSC 1.0 ROM is not set: run  python bksetup.py (or tick "No savestate")')
+    if state != 'none' and not os.path.isfile(state): raise RuntimeError('this search needs an NTSC 1.0 savestate standing anywhere in the 810 note door room (it supplies the room\'s camera and objects). On the 810 tab pick one from "Savestates found on this PC" or type its path. Not found: ' + state)
+    if state != 'none':
+        try: open(J(C.GUI, 'state810.txt'), 'w').write(state)   # remembered for the next search
+        except OSError: pass
     def sh(cmd, cwd, env=None, t=7200):
         r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, creationflags=NOWIN, env=dict(os.environ, **(env or {})), timeout=t)
         if r.returncode: raise RuntimeError('%s failed: %s' % (os.path.basename(str(cmd[1])), (r.stderr or r.stdout)[-400:]))
@@ -218,19 +220,32 @@ def clip810n(job):
     prog(0, 5, 'room file'); sh([NODE, J(C.BKUNI, 'getroom.js'), '0x93'], C.BKUNI)
     env = dict(C810_START=st, C810_NOFP='1', C810_STATE=state, C810_ROM=rom); prog(1, 5, 'camera at the start')
     if job.get('cam') is not None: env['C810_CAMSET'] = repr(job['cam'])
+    if job.get('camvals'): env['C810_CAMVALS'] = ' '.join(repr(float(v)) for v in job['camvals'])   # camera x y z [pitch yaw] (no savestate)
+    if job.get('two'): env['C810_TWO'] = '1'   # two moves (barge + barge) before the punch cancels: for starts far from the door
     if job.get('maxTwirl') is not None: env['MAXT'] = str(job['maxTwirl'])
     env['C810_ALLOWCT'] = '1' if job.get('crouch', True) else '0'
     env['LAGC'] = '1' if job.get('lag', True) else '0'
     env['TWL'] = '1' if job.get('twirlLag') else '0'   # also twirls made in lag (4.5 degrees an update)
     env['C810_FIRST'] = ','.join(job.get('first', ['punch_lag', 'punch_nolag', 'barge_lag', 'barge_nolag']))   # only the first moves asked for (moves810.js)
+    job['state'] = state   # the savestate (or 'none') actually used: the PDF sheet and the replay use the same
     json.dump(job, open(J(W, tag + '-meta.json'), 'w'))
     o = sh([NODE, 'startdoor.js', tag + '-door.txt'], W, env); m = re.search(r'cam yaw (\S+) (\d+)', o)
     if not m: raise RuntimeError('could not settle the camera at this start: ' + o[-300:])
-    env['C810_CAMBITS'] = m.group(2); log('start %s, camera %s %s' % (st, 'set to' if job.get('cam') is not None else 'settles at', m.group(1)))
+    env['C810_CAMBITS'] = m.group(2); log('start %s, camera %s %s%s' % (st, 'set to' if job.get('cam') is not None else 'settles at', m.group(1), ' (no savestate: the built-in 810 camera)' if state == 'none' else ''))
     prog(2, 5, 'first moves'); sh([NODE, 'firstmove.js', tag + '-starts0.txt', '30'], W, env)
     FM = job.get('first', ['punch_lag', 'punch_nolag', 'barge_lag', 'barge_nolag'])   # first moves allowed (firstmove.js names end with one of these)
     keep = [l for l in open(J(W, tag + '-starts0.txt')) if l.strip() and any(l.split()[5].endswith(f) for f in FM)]
-    open(J(W, tag + '-starts.txt'), 'w').write(''.join(keep)); sh([NODE, 'startscam.js', tag + '-starts.txt', tag + '-startscam.txt'], W, env) if keep else open(J(W, tag + '-startscam.txt'), 'w').close()
+    open(J(W, tag + '-starts.txt'), 'w').write(''.join(keep))
+    if keep:   # the exact camera of every start: one replay each, split over the CPU's cores (2026-12-01: two-move openings give thousands)
+        P = max(1, min(16, (os.cpu_count() or 4) - 1, (len(keep) + 49) // 50)); procs = []; log('%d starts: the exact camera for each, on %d processes' % (len(keep), P))
+        for k in range(P):
+            open(J(W, '%s-starts-p%d.txt' % (tag, k)), 'w').write(''.join(keep[k::P]))
+            procs.append(subprocess.Popen([NODE, 'startscam.js', '%s-starts-p%d.txt' % (tag, k), '%s-startscam-p%d.txt' % (tag, k)], cwd=W, env=dict(os.environ, **env), creationflags=NOWIN, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True))
+        errs = [p.communicate()[1] for p in procs]
+        if any(p.returncode for p in procs): raise RuntimeError('startscam.js failed: ' + ' '.join(e[-300:] for e in errs if e))
+        with open(J(W, tag + '-startscam.txt'), 'w') as o:
+            for k in range(P): o.write(open(J(W, '%s-startscam-p%d.txt' % (tag, k))).read())
+    else: open(J(W, tag + '-startscam.txt'), 'w').close()
     with open(J(W, tag + '-door.txt')) as f0: door = f0.read()
     if float(door.split()[4]) <= 30: open(J(W, tag + '-startscam.txt'), 'a').write(door)   # the start itself is a candidate only when it is already at the clip stretch (from far away the search explodes)
     n = sum(1 for l in open(J(W, tag + '-startscam.txt')) if l.strip()); log('%d starting points for the search (the start itself + first moves that end near the clip stretch)' % n)

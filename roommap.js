@@ -16,6 +16,9 @@ const BK = require(path.join(E, 'bkcol.js')); global.BK = BK; const RM = require
   const props = (r.props || []).filter(p => p.position).map(p => ({ name: String(p.name || '').replace(/^ASSET_\w+?_MODEL_|^ACTOR_\w+?_/, '').replace(/_/g, ' ').toLowerCase(), x: p.position[0], y: p.position[1], z: p.position[2] })).slice(0, 400);
   const holds = (r.holds || []).slice(0, 6000).map(x => [x.x, x.z, x.clip ? 1 : 0, x.y]);
   add3(r.opa, tris); add3(r.xlu, wtris); if (!tris.length && ver === 'NTSC') { const rp = RM.loadRoom(await RM.roomFile(map, 'PAL')); add3(rp.opa, tris); add3(rp.xlu, wtris); }
+  // static objects with collision (CCW's leaves, platforms, doors in their fresh-save pose): their triangles in room space, so the viewer draws them and a click can land on them (Claude 2026-12-01)
+  let nprop = 0; for (const a of r.props || []) { const cm = a.collision; if (!cm || !cm.vertices || !cm.collision || !a.position) continue; let M; try { M = BK.load_props([a])[0]; } catch (e) { continue; } if (!M) continue;
+    const V = cm.vertices.map(v => M.M.apply(v)); for (const t of cm.collision.triangles || []) { const a0 = V[t[0]], b0 = V[t[1]], c0 = V[t[2]]; if (a0 && b0 && c0) { tris.push(a0[0], a0[1], a0[2], b0[0], b0[1], b0[2], c0[0], c0[1], c0[2]); nprop++; } } }
   const pc = (r.pcancel || []).slice(0, 6000).map(x => [x[0], x[1], x[2]]);
-  const out = { map, version: ver, name: r.name, min: mn, max: mx, floors, water, props, doors: r.doors || [], holds, tris, wtris, pcancel: pc };
+  const out = { v: 2, propTris: nprop, map, version: ver, name: r.name, min: mn, max: mx, floors, water, props, doors: r.doors || [], holds, tris, wtris, pcancel: pc };
   const f = path.join(__dirname, 'data', 'mapview-0x' + h + (ver === 'NTSC' ? '-ntsc' : '') + '.json'); fs.writeFileSync(f, JSON.stringify(out)); console.log('map view: ' + f + ' (' + floors.length + ' floor triangles, ' + holds.length + ' hold / clip spots)'); })().catch(e => { console.log('failed: ' + e.message); process.exit(1); });
