@@ -214,6 +214,59 @@ def results810n(q):
             if r_['run'] == tag: r_['meta'] = meta
         runs.append(dict(tag=tag, n=n, total=len(L), when=mt, meta=meta))
     rows.sort(key=lambda r: (r['moves'], r['run'])); return dict(runs=sorted(runs, key=lambda r: -r['when']), total=len(rows), rows=rows[:400])
+def states810(q):
+    """NTSC savestates standing in the 810 room (map 0x93) on this PC, newest first, for the 810 tab's list. Looks next to the NTSC base savestate
+    (and two folders down), in BizHawk's N64 State folder, in ntsc810\\scan and in work. Results are cached by file time."""
+    cf = C._conf(); nt = cf.get('NTSC') or {}; rom = nt.get('rom') or ''
+    if not os.path.isfile(rom): return {'rom': False, 'states': [], 'note': 'your NTSC 1.0 ROM is not set: run  python bksetup.py'}
+    dirs = []
+    if nt.get('base_state'): dirs.append((os.path.dirname(nt['base_state']), 2))
+    if cf.get('bizhawk'): dirs.append((J(os.path.dirname(cf['bizhawk']), 'N64', 'State'), 1))
+    dirs += [(N810, 0), (C.WORK, 2), (J(BKUNI, 'state'), 1)]
+    files = set()
+    for d, depth in dirs:
+        if not os.path.isdir(d): continue
+        base = d.rstrip('\\/').count(os.sep)
+        for root, ds, fs in os.walk(d):
+            if root.count(os.sep) - base >= depth: ds[:] = []
+            for f in fs:
+                if f.lower().endswith('.state'): files.add(os.path.abspath(J(root, f)))
+    for extra in (nt.get('state810'), J(C.GUI, 'state810.txt')):
+        if extra and extra.endswith('.txt') and os.path.isfile(extra): extra = open(extra).read().strip()
+        if extra and os.path.isfile(extra): files.add(os.path.abspath(extra))
+    files = sorted(files, key=lambda f: -os.path.getmtime(f))[:150]
+    cache_f = J(C.GUI, 'states810-cache.json')
+    try: cache = json.load(open(cache_f))
+    except Exception: cache = {}
+    todo = [f for f in files if cache.get(f, {}).get('mt') != os.path.getmtime(f)]
+    if todo:
+        r = subprocess.run([NODE, J(BKUNI, 'page', 'states810.js'), rom, '0'], input=json.dumps(todo), capture_output=True, text=True, timeout=600, creationflags=NOWIN if WIN else 0)
+        try: got = {x['path']: x for x in json.loads(r.stdout.strip().splitlines()[-1])}
+        except Exception: got = {}
+        for f in todo: cache[f] = dict(got.get(f) or {}, mt=os.path.getmtime(f))
+        try: json.dump(cache, open(cache_f, 'w'))
+        except OSError: pass
+    out = [dict(cache[f], path=f) for f in files if cache.get(f, {}).get('map') == 0x93 and 'NTSC' in str(cache[f].get('version', ''))]
+    saved = ''
+    try: saved = open(J(C.GUI, 'state810.txt')).read().strip()
+    except OSError: pass
+    return {'rom': True, 'states': out, 'saved': saved if os.path.isfile(saved) else '', 'looked': len(files)}
+def pathlive(q):
+    """The running route search's latest snapshot (pathjob.js job.live): where it has been and its best line so far."""
+    i = q.get('id', [''])[0]
+    if not re.match(r'^[\w-]+$', i): raise ValueError('bad id')
+    f = J(UJOBS, i + '.live.json')
+    if not os.path.exists(f): return {'none': True}
+    try: return json.load(open(f, encoding='utf-8'))
+    except Exception: return {'none': True}
+def clips810n(q):
+    """The 177 NTSC 810 bitclip spots (lag punch cancel, A held, pause on update 20) from ntsc810\\scan\\clips-near.txt, for the 3D viewer."""
+    seen, out = set(), []
+    for l in open(J(N810, 'clips-near.txt')):
+        a = l.split()
+        if len(a) < 5 or a[0] != 'C' or (a[1], a[2]) in seen: continue
+        seen.add((a[1], a[2])); out.append([float(a[3]), float(a[4])])
+    return {'spots': out}
 def sheet810n(body):
     """Per-move positions of one NTSC 810 route for the PDF sheet: replays it with ntsc810\\scan\\routesim.js (same start, camera and lag setting as the search)."""
     run = str(body.get('run', '')); pre = str(body.get('pre', '')); toks = str(body.get('toks', ''))
@@ -523,6 +576,10 @@ def check_spec(s):
         for k in ('goldFeathers', 'eggs'):
             if s.get(k) not in (None, ''): out[k] = max(0, min(255, int(s[k])))   # items carried (wonderwing, Fire eggs)
         if s.get('nav'): out['nav'] = True   # long-distance navigator (walk and jump across the room) instead of the exact move chain
+        if s.get('live'): out['live'] = True   # write <job>.live.json while it runs (the 3D viewer shows the search as it goes)
+        R = s.get('rail') or {}
+        if R.get('pts'):   # guide rail: drawn points (the start and the target are added at its ends), Banjo stays within width of the line
+            out['rail'] = dict(pts=[[float(q[0]), float(q[1]), float(q[2])] for q in R['pts'][:200]], width=max(1.0, min(5000.0, float(R.get('width', 80)))))
         if s.get('reachFacing') not in (None, ''): out.update(reachFacing=float(s['reachFacing']), reachFacingTol=float(s.get('reachFacingTol', 1)))
         return out
     if s.get('type') == 'pathcheck':
@@ -670,6 +727,9 @@ class Hd(BaseHTTPRequestHandler):
             if u.path == '/api/results810': return self.send(200, results810(q))
             if u.path == '/api/resultsn': return self.send(200, resultsn(q))
             if u.path == '/api/results810n': return self.send(200, results810n(q))
+            if u.path == '/api/states810': return self.send(200, states810(q))
+            if u.path == '/api/clips810n': return self.send(200, clips810n(q))
+            if u.path == '/api/pathlive': return self.send(200, pathlive(q))
             if u.path == '/api/library': return self.send(200, lib_load())
             if u.path == '/api/rooms': return self.send(200, dict(rooms=rooms(), moves=PATH_MOVES))
             if u.path == '/api/pathresults': return self.send(200, path_results(q))

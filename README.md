@@ -32,6 +32,13 @@ Game-derived files kept here so the searches run without extra steps: `wss640/gp
 
 The page puts this behind buttons at `http://127.0.0.1:8640`. A PAL / NTSC switch sets the version for every tab. Tabs: **Route search** and **Clip spots** for any room, **My starts and targets** (your own saved places), and two built-in searches: the **640 water launch** (PAL; built-in spots or your own spot from a savestate) and the **810 door clip routes** (PAL and NTSC). The two search tabs need the GPU programs built once: `python wss640/wss.py fetch`, `python wss640/wss.py build pal`, and `research/pal810/s35/build-s37wm.cmd`.
 
+In the **3D viewer**, the bar under the picture chooses what a click does:
+- **Place Banjo (start)**: click the floor where Banjo stands. Hold the button and drag to point him; an arrow shows his facing. Clicks on walls drop to the floor below.
+- **Place the target**: click the floor or a clip spot.
+- **Draw a guide path**: click floor points along the way Banjo should go. The route search then keeps every update within the chosen distance of that line (the start and the target are joined on at its ends) and measures what is left along it.
+- **Watch it live** (next to Find a route): while the search runs, blue dots show where it has been and an orange line its best route so far.
+Route search has a **Place Banjo on the map** button that opens its room this way. On the 810 tab (NTSC), **Place Banjo on the map** opens the 810 room. The savestate list there shows every NTSC savestate on this PC that stands in the 810 room, and the search remembers the one you used. The 177 NTSC 810 bitclip spots are drawn in purple in that room.
+
 ## Needs
 - Node.js 20 or newer (the engine and the searches).
 - Python 3.9 or newer (the page server and the emulator runs).

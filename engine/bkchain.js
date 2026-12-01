@@ -351,6 +351,12 @@ async function chainSearch(o) {
   async function waitAll(jobs) { let fin = false; Promise.all(jobs).then(() => { fin = true; }, () => { fin = true; }); while (!fin) { if (stop()) { pool && pool.clear(); break; } await new Promise(r => setTimeout(r, 50)); } }
   // expand a batch of nodes of depth d; children go to pend[d+1] (and are tested with final moves right away when promising)
   const nearTol = o.nearTol ?? 1.5;
+  // guide rail (Claude 2026-12-01): o.rail = { pts, width }: states farther than width (flat) from the drawn line are dropped
+  const RAILP = o.rail && o.rail.pts && o.rail.pts.length >= 2 ? o.rail.pts.map(q => [+q[0], +q[1], +q[2]]) : null; const RAILW = RAILP ? Math.max(1, +o.rail.width || 80) : 0;
+  const railOff = (p) => { let b = Infinity; for (let i = 1; i < RAILP.length; i++) { const a = RAILP[i - 1], q = RAILP[i], dx = q[0] - a[0], dz = q[2] - a[2], L2 = dx * dx + dz * dz; let t = L2 ? ((p[0] - a[0]) * dx + (p[2] - a[2]) * dz) / L2 : 0; t = Math.max(0, Math.min(1, t)); b = Math.min(b, Math.hypot(p[0] - (a[0] + dx * t), p[2] - (a[2] + dz * t))); } return b; };
+  // live view (Claude 2026-12-01): o.onLive({ expanded, closest, best, seen }) about every 0.6 s
+  const liveSeen = []; let liveBest = null, lastLive = 0; const liveSend = (force) => { if (typeof o.onLive !== 'function' || (!force && Date.now() - lastLive < 600)) return; lastLive = Date.now();
+    o.onLive({ expanded: nodes.size, closest, best: liveBest ? pathOf(liveBest).map(q => [+q[0].toFixed(1), +q[1].toFixed(1), +q[2].toFixed(1)]) : [], seen: liveSeen.slice() }); };
   async function expandBatch(batch, d, fineIds) { const kids = new Array(batch.length);
     if (!pool) { for (let i = 0; i < batch.length && !stop(); i++) { const nd = batch[i]; const P = local.get(nd.id) || C.replay(insOf(nd)); const r = C.expand(P, nd.counts, true, nd.cam, fineIds.has(nd.id)); kids[i] = r.out; sims += r.sims; if (i % 4 === 0) await tick(); } }
     else { const jobs = []; const byW = new Map(); batch.forEach((nd, i) => { const w = nd.owner ?? -1; if (!byW.has(w)) byW.set(w, []); byW.get(w).push(i); });
@@ -363,13 +369,15 @@ async function chainSearch(o) {
       await waitAll(jobs); }
     const promising = [];
     for (let i = 0; i < batch.length; i++) { const nd = batch[i]; const ks = kids[i]; if (!ks) continue; nd.done = true;
-      for (const c of ks) { const v = variants[c.vi]; const dup = seen.get(c.key);
+      for (const c of ks) { const v = variants[c.vi]; const dup = seen.get(c.key); if (RAILP && railOff(c.pos) > RAILW) continue;
         // the same standing state reached another way: keep the first; if this way is the known route, the first one stands in for it
         if (dup) { if (known.length && nd.km && kmatch(c.desc || v.desc, d)) { dup.km = true; dup.kvia = true; } continue; }
         const id = c.id ?? nextId++; seen.set(c.key, null); const ch = { id, parent: nd, vi: c.vi, n: c.n, ins: c.ins, desc: c.desc, pos: c.pos, yaw: c.yaw, cam: c.cam, H: c.H, depth: d + 1, counts: Object.assign({}, nd.counts, { [v.k]: (nd.counts[v.k] || 0) + 1 }), owner: c.owner };
         seen.set(c.key, ch); if (known.length) ch.km = nd.km && kmatch(c.desc || v.desc, d);
         if (c.Q) remember(id, c.Q); nodes.set(id, ch); pend[d + 1].push(ch);
-        if (reachMode) reachCheck(ch); else if (ch.H <= nearTol) promising.push(ch); } }
+        if (reachMode) reachCheck(ch); else if (ch.H <= nearTol) promising.push(ch);
+        if (typeof o.onLive === 'function') { if (liveSeen.length >= 4000) { for (let q = 0; q < 2000; q++) liveSeen[q] = liveSeen[2 * q + 1]; liveSeen.length = 2000; } liveSeen.push([+c.pos[0].toFixed(1), +c.pos[1].toFixed(1), +c.pos[2].toFixed(1)]); if (!liveBest || ch.H < liveBest.H) liveBest = ch; } } }
+    liveSend(false);
     pend[d + 1].sorted = false;
     if (promising.length) await finalsFor(promising);  // a final move is tried before the state can be dropped
     return batch.length; }
@@ -412,6 +420,7 @@ async function chainSearch(o) {
   } finally { if (pool) pool.terminate(); }
   kreport();
   prog(1, `Done: ${seen.size.toLocaleString()} standing spots reached in ${round} round${round > 1 ? 's' : ''}, ${reachMode ? '' : `${tried.toLocaleString()} final moves played, `}${results.length} found${closest < 1e8 ? ` · closest ${closest.toExponential(1)} from the ${reachMode ? 'target' : 'spot'}` : ''}${exhausted ? ' · every reachable spot was searched' : ''} · ${((Date.now() - t0) / 1000).toFixed(0)} s${thr}${kstat.info ? ' · ' + kstat.info : ''}`);
+  if (typeof o.onLive === 'function') liveSend(true);
   return { results, closest, tried, spots: seen.size, sims, exhausted, known: kstat, traceOf: C.traceOf };
 }
 

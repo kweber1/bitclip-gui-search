@@ -155,7 +155,8 @@ def move(job):
     prog(1, 1, 'done'); log('MOVE TEST DONE')
 def clip810(job):
     """PAL 810 door: exact-model routes from a start to a clip crack (work/s35/s37wm.exe, meet-in-the-middle). Output work/s35/gui-<id>-hits.txt and -log.txt"""
-    W = C.S35; tag = 'gui-' + job['id']; mask = (int(job.get('mask', 63)) | 2) & 8191;   # bits 64-2048: lag versions of the moves exe = J(W, 's37wm.exe' if mask == 63 else 's37wm-m%d.exe' % mask)
+    W = C.S35; tag = 'gui-' + job['id']; mask = (int(job.get('mask', 63)) | 2) & 8191   # bits 64-2048: lag versions of the moves
+    exe = J(W, 's37wm.exe' if mask == 63 else 's37wm-m%d.exe' % mask)
     if mask != 63 and not os.path.exists(exe):   # a build of the search without the moves that were unticked (about a minute, once per choice)
         prog(0, job['dmax'] + 1, 'building the search for this choice of moves'); src = open(J(W, 'build-s37wm.cmd')).read()
         bat = J(W, 'build-s37wm-m%d.cmd' % mask); open(bat, 'w').write(src.replace('-DKWM=50', '-DKWM=50 -DMVMASK=%d' % mask).replace('s37wm.exe', 's37wm-m%d.exe' % mask).replace('build-s37wm.log', 'build-s37wm-m%d.log' % mask))
@@ -198,13 +199,18 @@ def searchn(job):
         if 'stop files' in l or 'already done' in l: n += 1; prog(min(n, len(G)), len(G), 'camera sets done: %d of %d' % (n, len(G)))
     if p.wait(): raise RuntimeError('wss.py failed (%d)' % p.returncode)
     prog(len(G), len(G), 'done'); log('NTSC SEARCH DONE. These are launches from the stop onward; the swim to the stop is not confirmed on NTSC.')
+def state810_saved():
+    try: p = open(J(C.GUI, 'state810.txt')).read().strip(); return p if os.path.isfile(p) else ''
+    except OSError: return ''
 def clip810n(job):
     """NTSC 810 door: routes from a start to one of the lag punch-cancel clip spots (ntsc810: route810d search + exact-camera replay). Output ntsc810\\scan\\camf-gui<id>-b<N>.txt"""
     W = J(C.BKUNI, 'ntsc810', 'scan'); RUN = J(C.BKUNI, 'ntsc810', 'run'); tag = 'gui' + job['id'].replace('-', '')
     st = '%r %r %r' % (job['x'], job['z'], job['facing']) + (' %r' % job['y'] if job.get('y') is not None else '')
-    rom = (C._conf().get('NTSC') or {}).get('rom') or ''; state = job.get('state') or (C._conf().get('NTSC') or {}).get('state810') or J(W, 'c810-start.State')
+    rom = (C._conf().get('NTSC') or {}).get('rom') or ''; state = job.get('state') or (C._conf().get('NTSC') or {}).get('state810') or state810_saved() or J(W, 'c810-start.State')
     if not os.path.isfile(rom): raise RuntimeError('your NTSC 1.0 ROM is not set: run  python bksetup.py')
-    if not os.path.isfile(state): raise RuntimeError('this search needs an NTSC 1.0 savestate standing anywhere in the 810 note door room (it supplies the room\'s camera and objects): ' + state)
+    if not os.path.isfile(state): raise RuntimeError('this search needs an NTSC 1.0 savestate standing anywhere in the 810 note door room (it supplies the room\'s camera and objects). On the 810 tab pick one from "Savestates found on this PC" or type its path. Not found: ' + state)
+    try: open(J(C.GUI, 'state810.txt'), 'w').write(state)   # remembered for the next search
+    except OSError: pass
     def sh(cmd, cwd, env=None, t=7200):
         r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, creationflags=NOWIN, env=dict(os.environ, **(env or {})), timeout=t)
         if r.returncode: raise RuntimeError('%s failed: %s' % (os.path.basename(str(cmd[1])), (r.stderr or r.stdout)[-400:]))
