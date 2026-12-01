@@ -41,6 +41,7 @@ Route search has a **Place Banjo on the map** button that opens its room this wa
 
 More on the page (2026-12-01):
 - **Get there** searches run in rounds. First a quick, greedy pass with 8 directions and with the room's moving enemies left out (many times faster). Then two passes with finer moves and the enemies, inside a band around the way found (150, then 70 units wide). The route with the fewest updates is kept. Moves include a full-height jump and a steered backflip, each to the landing. Shock and flight pads are taken from the room file when the start is typed in rather than read from a savestate.
+- **Spot filter and list** (button next to Clip spots): choose which spots are drawn (cracks that clip, cracks that only hold, punch-cancel spots, the 810 NTSC bitclips) by kind, height range or text in the seam / description. "List the spots in view" lists up to 300, nearest the middle of the picture first, and "Aim at it" makes one the target. In the picture the pointer shows the spot it is over; spots hidden behind a floor or wall are skipped.
 - The 3D viewer draws the static objects' collision (CCW's leaves, platforms), so you can click on them. Rooms without a door hold list show their clipping cracks from the Bit-Clip Lab census (up to 12,000 clips and 3,000 holds per room).
 - 810 tab (NTSC):
   - **Pot A / Pot B / Pot C / Window ledge** fill in a start. B and C are console readouts to 3 decimals.
