@@ -169,7 +169,11 @@ function setup(o) {
   const fo = { aHolds: simple ? [1, 3, 6, 10, 14] : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 16, 20], aHoldsShort: simple ? [2, 8] : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14],
     busterAt: simple ? [4, 7, 10] : [2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14], busterAtFlip: simple ? [14, 18, 22] : [12, 14, 16, 18, 20, 22, 24],
     aHoldsFlip: simple ? [3, 30] : [1, 2, 3, 4, 6, 8, 11, 14, 20, 30], cancelAt: simple ? [2, 5, 9] : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14] };
-  const finals = []; const FK = o.goal === 'reach' ? [] : o.final && o.final !== 'auto' ? [o.final] : Object.keys(BS.MOVES).filter(k => !o.moves || o.moves[k]);
+  const finals = []; // final moves whose names are not route-move names need the route moves they are made of (Claude 2026-12-01: jump + beak buster, the punch cancels,
+  // the trot moves and the skid were never tried as finals, because the page sends the route-move names)
+  const FNEED = { jumpBuster: ['jump', 'buster'], bflipBuster: ['bflip', 'buster'], punchCancel: ['cancel'], punchCancelBuster: ['cancel', 'buster'], trotJump: ['trotjump'], trotWalk: ['trot'], skid: ['walk'] };
+  const finalOK = (k) => !o.moves || (FNEED[k] ? FNEED[k].every(m => o.moves[m]) : !!o.moves[k]);
+  const FK = o.goal === 'reach' ? [] : o.final && o.final !== 'auto' ? [o.final] : Object.keys(BS.MOVES).filter(finalOK);
   for (const k of FK) { if (k === 'punch') { finals.push({ k, label: 'Punch', desc: 'punch', mk: (i) => ({ B: i === 0 }), n: 40, done: (P, r, i) => r.grounded && i > 4, stick: false }); continue; }
     const M = BS.MOVES[k]; if (!M) continue;
     for (const p of M.params(fo)) { const mk = M.input(p); const done = BS.doneOf(M, p);
@@ -206,16 +210,29 @@ function setup(o) {
     for (let i = 0; i < f.n; i++) { P.step(f.mk(i, c), 2); if (P.pos[1] <= 1.0) { const kx = Math.round(P.pos[0] * 4), kz = Math.round(P.pos[2] * 4); const kk = kx + ',' + kz; if (!seenC.has(kk)) { seenC.add(kk); f.contacts.push([P.pos[0], P.pos[2]]); } } } }
   // finals grouped by (stick, contacts) so the heuristic checks each distinct contact set once
   const cgroups = new Map(); for (const f of finals) { const key = (f.stick ? 'S' : 'F') + f.contacts.map(p => p[0].toFixed(2) + ',' + p[1].toFixed(2)).join(';'); let g = cgroups.get(key); if (!g) cgroups.set(key, g = { stick: f.stick, contacts: f.contacts, finals: [] }); g.finals.push(f); }
-  const CG = [...cgroups.values()];
+  const CG = [...cgroups.values()]; for (const g of CG) g.R = g.contacts.reduce((m, c) => Math.max(m, Math.hypot(c[0], c[1])), 0);   /* how far a contact can be from Banjo */
+  CG.sort((a, b) => a.R - b.R); const CGR = CG.reduce((m, g) => Math.max(m, g.R), 0);
   const rot = (cx, cz, yaw) => { const r = yaw * Math.PI / 180, cs = Math.cos(r), sn = Math.sin(r); return [cx * cs + cz * sn, -cx * sn + cz * cs]; };
   // the facings a final can be played with from (pos, yaw, camera): its own, and the 8 crouch-face facings
   const finalFacings = (P, camv) => { const ys = [P.yaw]; if (cfOn) for (let d = 0; d < 8; d++) { const y = CAM.cfyaw(F(camv), d); if (Math.abs(EXm.adiff(P.yaw, y)) >= 8) ys.push(y); } return ys; };
   const contactErr = (g, x, z, yaw) => { let best = 1e9; for (const [cx, cz] of g.contacts) { const [ox, oz] = rot(cx, cz, yaw); const e = sd(x + ox, z + oz); if (e < best) best = e; } return best; };
   // H: the smallest predicted miss of any final move from this standing state (0 = some final move's contact is on a spot)
   function H(P, camv) { if (reachMode) return sdR(P.pos); return Hxz(P.pos[0], P.pos[2], P.yaw, camv); }
-  function Hxz(x, z, yaw, camv) { if (reachMode) return Math.hypot(x - T.x, z - T.z); if (!finals.length) return sd(x, z);
-    const bear = (Math.atan2(T.x - x, T.z - z) * 180 / Math.PI + 360) % 360; const ys = finalFacings({ yaw }, camv); let best = 1e9;
-    for (const g of CG) { if (g.stick) { const e = contactErr(g, x, z, bear); if (e < best) best = e; } else for (const y of ys) { const e = contactErr(g, x, z, y); if (e < best) best = e; } if (best < 0.05) break; }
+  // spot targets (Claude 2026-12-01): with thousands of final contacts the per-contact loop made one estimate take ~10 ms. Instead the spots near Banjo
+  // are turned into his own frame and looked up in a grid of every contact (cell 0.5): the nearest contact to any spot, up to HCAP units.
+  const HCAP = 4; const SPT = SP && o.spotPts && o.spotPts.length ? o.spotPts.map(q => [q[0], q[q.length > 2 ? 2 : 1]]) : null;
+  const mkGrid = (stick) => { const g = new Map(); for (const G of CG) if (!!G.stick === stick) for (const [cx, cz] of G.contacts) { const k = Math.floor(cx * 2) + ',' + Math.floor(cz * 2); let a = g.get(k); if (!a) g.set(k, a = []); a.push(cx, cz); } return g; };
+  const GRID = SPT ? { s: mkGrid(true), f: mkGrid(false) } : null;
+  const gridNear = (grid, lx, lz, lim) => { let best = lim; const r = Math.ceil(lim * 2); const ix = Math.floor(lx * 2), iz = Math.floor(lz * 2);
+    for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) { const L = grid.get((ix + a) + ',' + (iz + b)); if (!L) continue; for (let i = 0; i < L.length; i += 2) { const d = Math.hypot(L[i] - lx, L[i + 1] - lz); if (d < best) best = d; } } return best; };
+  const HxzSpots = (x, z, yaw, camv) => { const bear = (Math.atan2(T.x - x, T.z - z) * 180 / Math.PI + 360) % 360; const ys = finalFacings({ yaw }, camv); let best = HCAP;
+    for (const sp of SPT) { const dx = sp[0] - x, dz = sp[1] - z; if (Math.abs(dx) > CGR + HCAP || Math.abs(dz) > CGR + HCAP) continue;
+      { const [lx, lz] = rot(dx, dz, -bear); best = Math.min(best, gridNear(GRID.s, lx, lz, best)); }
+      for (const y of ys) { const [lx, lz] = rot(dx, dz, -y); best = Math.min(best, gridNear(GRID.f, lx, lz, best)); if (best < 0.01) return best; } }
+    return best; };
+  function Hxz(x, z, yaw, camv) { if (reachMode) return Math.hypot(x - T.x, z - T.z); if (!finals.length) return sd(x, z); if (GRID) return HxzSpots(x, z, yaw, camv);
+    const bear = (Math.atan2(T.x - x, T.z - z) * 180 / Math.PI + 360) % 360; const ys = finalFacings({ yaw }, camv); let best = 1e9; const base = sd(x, z);
+    for (const g of CG) { if (base - g.R >= best) continue;   /* no contact of this final can come closer than that (Claude 2026-12-01: the seam / spot target made this the search's main cost) */ if (g.stick) { const e = contactErr(g, x, z, bear); if (e < best) best = e; } else for (const y of ys) { const e = contactErr(g, x, z, y); if (e < best) best = e; } if (best < 0.05) break; }
     return best; }
   // one move of look-ahead: every setup move played once on the flat floor from standing at the origin. A move with a stick
   // direction goes the same way whatever Banjo faces ('abs'); the others are turned with his facing ('rel') or with the
@@ -229,7 +246,7 @@ function setup(o) {
   function L(x, z, yaw, camv, counts) { let best = Hxz(x, z, yaw, camv);
     for (let vi = 0; vi < variants.length && best > 0.05; vi++) { const t = look[vi]; if (!t) continue; const v = variants[vi]; if (maxUse[v.k] != null && (counts && counts[v.k] || 0) >= maxUse[v.k]) continue;
       let px, pz, py; if (t.m === 'abs') { px = x + t.dx; pz = z + t.dz; py = t.yaw; } else { const fy = t.m === 'cf' ? CAM.cfyaw(F(camv), t.cf) : yaw; const [ox, oz] = rot(t.dx, t.dz, fy); px = x + ox; pz = z + oz; py = BM.mlNormalizeAngle(F(fy + t.dyaw)); }
-      const h = Hxz(px, pz, py, camv); if (h < best) best = h; }
+      if (!reachMode && finals.length && sd(px, pz) - CGR >= best) continue;   /* cannot beat the best so far (2026-12-01) */ const h = Hxz(px, pz, py, camv); if (h < best) best = h; }
     return best; }
   const P0raw = new BM.Player(world, { map: o.map, pos: o.start.pos, vel: o.start.vel || [0, 0, 0], yaw: o.start.yaw ?? 0, cam: follow ? cam0 : cam, version: o.version, grounded: !o.start.air, state: o.start.state ?? (o.start.air ? S.FALL : S.IDLE), gtimer: o.start.gtimer ?? null, abilities: o.start.abilities, feathers: o.start.feathers, wasWater: o.start.wasWater, trackerRaw: o.start.trackerRaw, inWater: o.start.inWater, onPad: o.start.onPad, onFlyPad: o.start.onFlyPad, yawIdeal: o.start.yawIdeal, anim: o.start.anim, idleSeq: o.start.idleSeq, health: o.start.health }); if (o.start.yawU != null && o.start.yawB) { P0raw.yawU = F(o.start.yawU); P0raw.yawB = [F(o.start.yawB[0]), F(o.start.yawB[1])]; }   /* the facing's hidden values, from the savestate (a state made by poking the facing has them different from a settled one) */ if (dynCam) attachCam(P0raw, o.camera);
   // from a savestate: the first update after loading reads the pad the game had already latched when the state was saved (o.start.pad0, normally nothing pressed);
@@ -238,10 +255,12 @@ function setup(o) {
   if (o.start.pad0) P0raw.step(o.start.pad0, 2);   // game timer parity (deep-water floor tracker) and learned moves, when the start came from a savestate
   // a start that is still moving (landing, sliding): first let Banjo come to rest with no input (those updates are part of the route)
   let settleIns = []; let P0 = P0raw;
-  if (o.start.air || (o.start.vel && (o.start.vel[0] || o.start.vel[2]))) {   /* sideways speed only: standing still the game keeps a downward speed of -1 */ const Q = BS.clone(P0raw); const n = play(Q, [], 200); if (n != null) { settleIns = Array.from({ length: n }, () => ({})); P0 = Q; } }
+  // o.prefixIns (Claude 2026-12-01): a way to get near the target found first (the navigator); the search starts where it ends, and every route starts with it
+  if (o.prefixIns && o.prefixIns.length) { const Q = BS.clone(P0raw); for (const u of o.prefixIns) { if (u.cam != null) Q.cam = F(u.cam); Q.step(u, u.frames || 2); } settleIns = o.prefixIns.slice(); P0 = Q; }
+  else if (o.start.air || (o.start.vel && (o.start.vel[0] || o.start.vel[2]))) {   /* sideways speed only: standing still the game keeps a downward speed of -1 */ const Q = BS.clone(P0raw); const n = play(Q, [], 200); if (n != null) { settleIns = Array.from({ length: n }, () => ({})); P0 = Q; } }
   // every update of a finished route, for the page's viewer: [x, y, z, facing, state, vertical speed, frames]. ins = the route's whole input list (allInputs).
   const traceOf = (ins) => { const P = BS.clone(P0raw); const T = [[P.pos[0], P.pos[1], P.pos[2], P.yaw, P.state, P.vel[1], 0]]; for (const u of ins) { if (u.cam != null) P.cam = F(u.cam); P.step(u, u.frames || 2); T.push([P.pos[0], P.pos[1], P.pos[2], P.yaw, P.state, P.vel[1], u.frames || 2].concat(P.world.actors ? [require('./actors/mapactors.js').snap(P.world.actors)] : [])); } return T; };
-  const replay = (ins) => { const P = BS.clone(P0); for (const u of ins) { if (u.cam != null) P.cam = F(u.cam); P.step(u, u.frames || 2); } return P; };
+  const replay = (ins) => { const P = BS.clone(P0raw); for (const u of ins) { if (u.cam != null) P.cam = F(u.cam); P.step(u, u.frames || 2); } return P; };
   // every move variant from standing state P (camera camv); fine = also the fine variants. children: {vi, n, key, pos, yaw, cam, H, ins?, desc?, Q?, rows?}
   function expand(P, counts, keep, camv, fine) { const out = []; let sims = 0; const uwP = DIVE_STATES.has(P.state); const cv = dynCam ? P.cam : F(camv ?? 0); const ctxC = (follow || dynCam) ? ctxFor(cv) : null;
     for (let vi = 0; vi < variants.length; vi++) { const v = variants[vi]; if (v.fine && !fine) continue; if (maxUse[v.k] != null && (counts[v.k] || 0) >= maxUse[v.k]) continue;
@@ -291,6 +310,7 @@ function setup(o) {
           moves: node.steps.length + 1, updates: allInputs.length, frames: allInputs.reduce((a, u) => a + (u.fp ? 86 + 2 * Math.abs(u.fp) : (u.frames || 2)), 0),  // a first-person twirl: C-Up, 50, 2|m| of stick, 4, C-Up, 30 frames
           score: (clip ? 1000 : 0) + holds * 10 - node.steps.length - Math.hypot(hp[0] - T.x, hp[2] - T.z) * 0.01 }); } }
     return { res, tried, sims, closest, candidates: FL.length }; }
+  if (process.env.CHAIN_DEBUG) console.log("chain setup: variants", variants.length, "finals", finals.length, "contact groups", CG.length, "contacts", CG.reduce((n, g) => n + g.contacts.length, 0));
   return { o, opt, cam, cam0, camOn, cfOn, follow, T, variants, finals, CG, sd, sdR, faceOK, reachMode, reachTol, P0, settleIns, replay, traceOf, expand, finalsAt, H, L };
 }
 
@@ -385,7 +405,7 @@ async function chainSearch(o) {
   // position, height, facing and camera (the best of each cell), so routes that must first move away survive
   function choose(d, W) { const P = pend[d];
     // ranked by the predicted miss one move later (a state that needs one more move is not judged by where it stands now)
-    if (d < D && !C.reachMode) for (const nd of P) if (nd.L == null) { nd.L = Math.min(nd.H, C.L(nd.pos[0], nd.pos[2], nd.yaw, nd.cam ?? C.cam0, nd.counts)); P.sorted = false; }
+    if (d < D && !C.reachMode) for (const nd of P) if (nd.L == null) { if (stop()) break; nd.L = Math.min(nd.H, C.L(nd.pos[0], nd.pos[2], nd.yaw, nd.cam ?? C.cam0, nd.counts)); P.sorted = false; }
     const rk = (nd) => nd.L ?? nd.H;
     if (!P.sorted) { P.sort((a, b) => rk(a) - rk(b) || a.H - b.H || (objective === 'time' ? a.n - b.n : 0)); P.sorted = true; }
     const free = P.filter(nd => !nd.expanded); if (!W || free.length <= W) return free;

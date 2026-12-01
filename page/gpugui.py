@@ -576,6 +576,8 @@ def check_spec(s):
         for k in ('goldFeathers', 'eggs'):
             if s.get(k) not in (None, ''): out[k] = max(0, min(255, int(s[k])))   # items carried (wonderwing, Fire eggs)
         if s.get('nav'): out['nav'] = True   # long-distance navigator (walk and jump across the room) instead of the exact move chain
+        if s.get('seamPts'):   # a clip target on a seam: every clipping crack of that seam counts (bkchain.js o.seamPts / o.spotPts)
+            pts = [[float(q[0]), float(q[1]), float(q[2])] for q in s['seamPts'][:2000]]; out['options'] = dict(seamPts=pts, spotPts=pts, spotTol=0.2)   # [x, y, z] (bksearch.js seamOf)
         if s.get('live'): out['live'] = True   # write <job>.live.json while it runs (the 3D viewer shows the search as it goes)
         R = s.get('rail') or {}
         if R.get('pts'):   # guide rail: drawn points (the start and the target are added at its ends), Banjo stays within width of the line
