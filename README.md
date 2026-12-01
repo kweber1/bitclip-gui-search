@@ -32,6 +32,13 @@ Game-derived files kept here so the searches run without extra steps: `wss640/gp
 
 The page puts this behind buttons at `http://127.0.0.1:8640`. A PAL / NTSC switch sets the version for every tab. Tabs: **Route search** and **Clip spots** for any room, **My starts and targets** (your own saved places), and two built-in searches: the **640 water launch** (PAL; built-in spots or your own spot from a savestate) and the **810 door clip routes** (PAL and NTSC). The two search tabs need the GPU programs built once: `python wss640/wss.py fetch`, `python wss640/wss.py build pal`, and `research/pal810/s35/build-s37wm.cmd`.
 
+Moving the **3D viewer**'s camera:
+- **Turn:** drag, or J / L to turn and I / K to tilt.
+- **Move:** right, middle or Shift + drag (the floor follows the pointer), or W A S D, with Q / E for down / up.
+- **Zoom:** the wheel or a pinch zooms toward what is under the pointer; + / − zoom too.
+- **Look at a spot:** double-click it.
+- **Views:** Top view (T), Whole room (H), and a Banjo button that goes back to him.
+
 In the **3D viewer**, the bar under the picture chooses what a click does:
 - **Place Banjo (start)**: click the floor where Banjo stands. Hold the button and drag to point him; an arrow shows his facing. Clicks on walls drop to the floor below.
 - **Place the target**: click the floor or a clip spot.
