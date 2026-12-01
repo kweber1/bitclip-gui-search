@@ -85,7 +85,38 @@ function inputFile(ins, tail = 120) { // per-update inputs -> the checker's inpu
   // at all, then twice more inside a band around the way it found (150, then 70 units wide) with finer moves, keeping the route with the fewest updates.
   // job.refine === false = one plain run. A drawn guide path stays in force in every round.
   const NAV = () => require(path.join(E, 'bknav.js')).navSearch;
-  let res; if (o.nav && job.refine !== false) { const T0 = Date.now(), total = o.seconds, left = () => total - (Date.now() - T0) / 1000;
+  let res;
+  // guide path in legs (Claude 2026-12-01): with a drawn guide path, "Get there" goes from one drawn point to the next, each leg a short search
+  // that starts where the last one stopped, instead of one search over the whole way (which spent its time near the start on long paths).
+  // A point it cannot reach is skipped (the next leg aims at the one after it).
+  if (o.nav && rail && job.legs !== false && job.rail.pts.length >= 2) { const T0 = Date.now(), total = o.seconds, left = () => total - (Date.now() - T0) / 1000;
+    const W = []; let lastW = start.pos; for (const q of job.rail.pts) { const p = [+q[0], +q[1], +q[2]]; if (Math.hypot(p[0] - lastW[0], p[2] - lastW[2]) < 250) continue; if (Math.hypot(p[0] - T.x, p[2] - T.z) < 250) continue; W.push(p); lastW = p; } W.push([T.x, T.y, T.z]);
+    log(`guide path in legs: ${W.length} leg${W.length === 1 ? '' : 's'} (drawn points at least 250 apart, then the target)`);
+    let pre = null, steps = [], path = [], ok = 0, k = 0, lastRes = null, at = start.pos.slice(), yawE = start.yaw, warn = false;
+    while (k < W.length && left() > 3) { const last = k === W.length - 1, w = W[k]; const legsLeft = W.length - k; const secs = Math.max(5, Math.min(left(), left() / legsLeft * 1.6));
+      const ri = rail.pts.findIndex(q => Math.hypot(q[0] - w[0], q[2] - w[2]) < 1 && Math.abs(q[1] - w[1]) < 1); const legRail = { pts: rail.pts.slice(0, ri > 0 ? ri + 1 : rail.pts.length), width: rail.width };
+      const nav = Object.assign({}, o.nav, { point: { x: w[0], y: w[1], z: w[2], tol: last ? (job.reachTol ?? 40) : Math.max(60, rail.width) }, rail: legRail, fieldAbove: 1200, fieldBelow: 1200, fly: o.nav.fly ?? !!(job.moves && job.moves.fly) });
+      const ACTL = world.actors; const runLeg = (nv, sc, withAct) => { if (ACTL && job.legActors !== true && !withAct) world.actors = null; try { return NAV()(Object.assign({}, o, { seconds: sc, prefixIns: pre || undefined, nav: nv }), CH, BS, BM); } finally { world.actors = ACTL; } };
+      let r = runLeg(nav, last ? secs * 0.5 : secs * 0.6), x = r.results[0], navUsed = nav;
+      if (!x && left() > 3) {   /* not along the drawn line: the same leg again without the guide path (the line may go a way he cannot, e.g. straight up a cliff) */
+        log(`leg ${k + 1}/${W.length}: not along the guide path (closest ${(+r.closest).toFixed(0)}); trying it without the path`); const nv = Object.assign({}, nav); delete nv.rail; const r2 = runLeg(nv, Math.max(3, Math.min(left(), last ? secs : secs * 0.6))); if (r2.results[0]) { r = r2; x = r2.results[0]; navUsed = nv; log(`leg ${k + 1}/${W.length}: found off the guide path`); } else if (r2.closest < r.closest) r = r2; }   /* legs run without the moving actors (many times faster); the whole route is played again with them at the end */
+      // checked with the moving actors (Claude 2026-12-01): the leg is played again with them; if an enemy changes it, the leg is searched again with them
+      if (x && ACTL && r.traceOf) { const same = (rr, xx) => { try { const tr = rr.traceOf(xx.allInputs); const e = tr[tr.length - 1]; return Math.hypot(e[0] - xx.holdAt[0], e[1] - xx.holdAt[1], e[2] - xx.holdAt[2]) < 1 ? null : tr; } catch (e) { return null; } };
+        const tr = same(r, x); if (tr) { let hurt = -1; for (let i = (pre || []).length; i < tr.length; i++) if (tr[i][4] === 0xE || tr[i][4] === 0x41) { hurt = i; break; }
+          const tolL = nav.point.tol; let kAt = -1; for (let i = (pre || []).length; i < tr.length && (hurt < 0 || i <= hurt); i++) { const q = tr[i]; if (Math.hypot(q[0] - w[0], q[2] - w[2]) <= tolL && Math.abs(q[1] - w[1]) < 60 && [1, 2, 3, 4, 0x1F, 0x20].includes(q[4])) { kAt = i; break; } }
+          if (kAt > 0) { const q = tr[kAt]; const n0 = (pre || []).length; const ch = []; let n = n0; for (const c of x.chain || []) { if (n >= kAt) break; const m = /× (\d+)$/.exec(c); const len = m ? +m[1] : 0; ch.push(m && n + len > kAt ? c.replace(/× \d+$/, '× ' + (kAt - n)) : c); n += len; } x = Object.assign({}, x, { chain: ch, moves: ch.length, allInputs: x.allInputs.slice(0, kAt), holdAt: [q[0], q[1], q[2]], updates: kAt, standYaw: q[3] }); log(`leg ${k + 1}/${W.length}: with the moving actors he still gets there (update ${kAt}); something reaches him later, the route stops there`); }
+          else {
+          log(`leg ${k + 1}/${W.length}: the moving actors change it${hurt >= 0 ? ' (an enemy hurts him at (' + tr[hurt].slice(0, 3).map(v => v.toFixed(0)).join(', ') + '))' : ''}; searching it again with them`);
+          const r3 = runLeg(navUsed, Math.max(3, Math.min(left(), secs)), true); if (r3.results[0] && !same(r3, r3.results[0])) { r = r3; x = r3.results[0]; log(`leg ${k + 1}/${W.length}: found with the moving actors`); } else { log(`leg ${k + 1}/${W.length}: not found with the moving actors either; kept without them (check it)`); warn = true; } } } }
+      if (x) { ok++; pre = x.allInputs; steps = steps.concat(x.chain || []); path = path.concat((x.path || []).map(q => Array.from(q))); at = x.holdAt; yawE = x.standYaw; lastRes = r;
+        log(`leg ${k + 1}/${W.length}${last ? ' (the target)' : ''}: ${x.moves} moves, ${x.updates} updates in all, now at (${x.holdAt.map(v => v.toFixed(0)).join(', ')})`); k++; continue; }
+      log(`leg ${k + 1}/${W.length}${last ? ' (the target)' : ''}: not reached in ${secs.toFixed(0)} s (closest ${(+r.closest).toFixed(0)})` + (last ? '' : ', skipping that point')); lastRes = lastRes || r; if (last) break; k++; }
+    const done = k >= W.length && lastRes && pre; const dEnd = Math.hypot(at[0] - T.x, at[2] - T.z);
+    if (pre && (done || ok)) { const reached = done && dEnd <= (job.reachTol ?? 40) + 1e-9; const big = { kind: 'reach', move: reached ? 'Reached the spot' : 'Closest it got', desc: reached ? `stands ${dEnd.toFixed(2)} from the target` + (warn ? ' (some legs were found without the moving actors; check them)' : '') : `got ${ok} of ${W.length} legs, stands ${dEnd.toFixed(1)} from the target (not there)`, chain: steps, allInputs: pre, holdAt: at, standYaw: yawE, fromCrack: dEnd, moves: steps.length, updates: pre.length, pathPts: path };
+      res = Object.assign({}, lastRes, { results: [big], closest: dEnd }); }
+    else res = lastRes || { results: [], closest: Infinity, spots: 0, tried: 0, exhausted: false };
+  }
+  else if (o.nav && job.refine !== false) { const T0 = Date.now(), total = o.seconds, left = () => total - (Date.now() - T0) / 1000;
     // rounds without moving actors run many times faster (no enemies to simulate); they only find the way. Every route kept comes from a round with them.
     const ACT = world.actors; const noAct = (f) => { world.actors = null; try { return f(); } finally { world.actors = ACT; } };
     const q = noAct(() => NAV()(Object.assign({}, o, { seconds: Math.max(5, Math.min(40, total * 0.3)), nav: Object.assign({}, o.nav, { dirs: 8, hold: 12, cell: 100, weight: 3 }) }), CH, BS, BM));
