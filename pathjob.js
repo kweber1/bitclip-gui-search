@@ -6,7 +6,7 @@
 // The search itself is the Bit-Clip Lab chain search (engine/bkchain.js). Lines "PROGRESS i/n text" are for the page.
 'use strict';
 // every update of a route for the viewer (first 8 routes): [x, y, z, facing, state, vertical speed, frames], rounded; state names come with the result
-function traceRows(traceOf, ins) { if (!traceOf || !ins) return null; try { return traceOf(ins).map(r => [+r[0].toFixed(3), +r[1].toFixed(3), +r[2].toFixed(3), +r[3].toFixed(2), r[4], +r[5].toFixed(1), r[6]].concat(r[7] ? [r[7]] : [])); } catch (e) { return null; } }
+function traceRows(traceOf, ins) { if (!traceOf || !ins) return null; try { return traceOf(ins).map(r => [+r[0].toFixed(3), +r[1].toFixed(3), +r[2].toFixed(3), +r[3].toFixed(2), r[4], +r[5].toFixed(1), r[6], r[7] || 0].concat(r[8] ? [[r[8][0], +(+r[8][1]).toFixed(4)]] : [])); } catch (e) { return null; } }
 // the route's positions for the page's map: at most 400 points, [x, z, y]
 function thinPath(P) { if (!P || !P.length) return null; const k = Math.max(1, Math.ceil(P.length / 400)); const o = []; for (let i = 0; i < P.length; i += k) o.push(P[i]); if ((P.length - 1) % k) o.push(P[P.length - 1]); return o.map(p => [+p[0].toFixed(1), +p[2].toFixed(1), +p[1].toFixed(1)]); }
 const FORM_IDLE = new Set([0x35, 0x48, 0x5E, 0x67, 0x85, 0x26, 0x1B]);   // termite, pumpkin, croc, walrus, bee, wading boots, wonderwing: standing idles (enums.h bs_e)

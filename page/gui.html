@@ -662,8 +662,11 @@ function bjPose(A, prog, from, ovr) { const d = BJ.d, bt = bjBT(A, prog);
 function bjSel(st) { const s = { 26: 1, 27: 1 }; for (const i of [18, 19, 20, 21, 22, 23, 24, 25, 34, 35, 36, 37, 38, 39, 40, 41]) s[i] = 1;
   if (KZUP.test(st)) for (const i of [1, 9, 12, 15]) s[i] = 1; if (KZFEET.test(st)) for (const i of [2, 10, 13, 16]) s[i] = 1; return s; }
 // draw Banjo at trace row i (state, seconds in that state)
-function bjDraw(vp, f, i) { const gl = V3.gl, d = BJ.d; if (!d) return false; bjInit(); const G = BJ.gl; const st = String(V3.names[f[4]] || 'IDLE'); const a = BJANIM[st] || BJANIM.IDLE; const A = d.anims[a[0]] || d.anims[0x6F]; if (!A) return false;
-  const sec = (V3.secs && V3.secs[i]) || 0; let p = sec / a[1]; p = a[2] ? p - Math.floor(p) : Math.min(p, a[3] || 0.9999); const M = bjPose(A, p);
+function bjDraw(vp, f, i) { const gl = V3.gl, d = BJ.d; if (!d) return false; bjInit(); const G = BJ.gl; const st = String(V3.names[f[4]] || 'IDLE'); const a = BJANIM[st] || BJANIM.IDLE; let A = d.anims[a[0]] || d.anims[0x6F]; if (!A) return false;
+  const sec = (V3.secs && V3.secs[i]) || 0; let p = sec / a[1]; p = a[2] ? p - Math.floor(p) : Math.min(p, a[3] || 0.9999);
+  // the engine's own animation and how far into it, when the route's trace has them (Claude 2026-12-01: shock pad charge 0x48 / jump 0x49, and every other move)
+  const ea = Array.isArray(f[8]) ? f[8] : null; if (ea && d.anims[ea[0]]) { A = d.anims[ea[0]]; p = Math.max(0, Math.min(0.9999, +ea[1] || 0)); }
+  const M = bjPose(A, p);
   const yaw = f[3] * Math.PI / 180, s = Math.sin(yaw), c = Math.cos(yaw), P = G.pos;
   d.verts.forEach((v, k) => { let x = v[0], y = v[1], z = v[2]; const m = v[9] >= 0 ? M[v[9]] : null; if (m) { const X = x * m[0] + y * m[4] + z * m[8] + m[12], Y = x * m[1] + y * m[5] + z * m[9] + m[13], Z = x * m[2] + y * m[6] + z * m[10] + m[14]; x = X; y = Y; z = Z; }
     P[3 * k] = f[0] + x * c + z * s; P[3 * k + 1] = f[1] + 2 + y; P[3 * k + 2] = f[2] - x * s + z * c; });
