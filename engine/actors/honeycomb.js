@@ -6,6 +6,7 @@
 const F = Math.fround;
 const { Subaddie } = typeof require !== 'undefined' ? require('./subaddie.js') : root; const FXM = typeof require !== 'undefined' ? require('../bkfx.js') : root.BKFX;
 class Honeycomb extends Subaddie {
+  get hurtsPlayer() { return false; }   // Claude 2026-12-01: harmless to touch (the default "hurts" made Banjo take damage from a Jinjo standing on a TTC shock pad)
   constructor(a, env) { super(a, env); this.name = a.id === 0x47 ? 'empty honeycomb' : 'honeycomb'; this.modelAsset = a.id === 0x50 ? 0x363 : 0;   /* ASSET_363_MODEL_HONEYCOMB (bundle_update's push) */ this.inited = false; this.spin = F(200); }
   fromGame(g) { super.fromGame(g); this.inited = true; if (g.lifetime === 200 || g.lifetime === -200) this.spin = F(g.lifetime); }   // lifetime_value holds the turn rate
   onTouchPlayer() { this.dead = true; this.collidable = false; } ow() { this.onTouchPlayer(); } die() { this.onTouchPlayer(); }

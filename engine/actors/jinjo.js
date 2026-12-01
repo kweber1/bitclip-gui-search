@@ -10,6 +10,7 @@ function yawTo(s, t) { const d = [F(t[0] - s[0]), 0, F(t[2] - s[2])]; const h = 
   let y = ACOS ? ACOS(F(d[0] / h)) : F(Math.acos(d[0] / h) * 180 / Math.PI); if (d[2] < 0) y = F(180 - y); if (d[0] < 0) y = F(360 - y); return y; }
 const s16 = v => ((Math.trunc(v) + 0x8000) & 0xFFFF) - 0x8000, u16 = v => Math.trunc(v) & 0xFFFF;
 class Jinjo extends Subaddie {
+  get hurtsPlayer() { return false; }   // Claude 2026-12-01: harmless to touch (the default "hurts" made Banjo take damage from a Jinjo standing on a TTC shock pad)
   constructor(a, env) { super(a, env); this.name = 'jinjo'; this.inited = false; }
   onTouchPlayer() { if (this.state < 5) { this.dead = true; this.collidable = false; } }                // __chJinjo_collected
   ow() { } die() { }

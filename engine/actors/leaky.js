@@ -5,6 +5,7 @@
 const F = Math.fround;
 const { Subaddie } = typeof require !== 'undefined' ? require('./subaddie.js') : root;
 class Leaky extends Subaddie {
+  get hurtsPlayer() { return false; }   // Claude 2026-12-01: harmless to touch (the default "hurts" made Banjo take damage from a Jinjo standing on a TTC shock pad)
   constructor(a, env) { super(a, env); this.name = 'leaky'; this.met = false; }
   ow() { } die() { }
   steps() { if (this.state === 1 && !this.met && this.nearActive(250) && !this.nearActive(160)) this.met = true;

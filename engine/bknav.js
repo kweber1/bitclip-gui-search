@@ -39,7 +39,11 @@ function makeField(world, G, goalR, o) { const g = o.fieldCell || 120, up = o.fi
           // a doorway can be narrower than the columns: the step is open if any of three parallel lanes (centre, 45 to either side) is clear at both heights
           const L = Math.hypot(x1 - x0, z1 - z0), px = -(z1 - z0) / L, pz = (x1 - x0) / L; blocked = true;
           for (const off of [0, 45, -45]) { let clear = true; for (const hh of [50, 100]) { const n = [0, 0, 0]; rays++; if (world.line([F(x0 + px * off), F(top + hh), F(z0 + pz * off)], [F(x1 + px * off), F(top + hh), F(z1 + pz * off)], n, 0x1E0000)) { clear = false; break; } } if (clear) { blocked = false; break; } }
-          if (blocked) continue; } const nd = d + w + (rise > 40 ? rise * 0.5 : 0); if (nd < a.d[j]) { a.d[j] = nd; push([nd, cx + dx, cz + dz, j]); } } } }
+          if (blocked) continue; } const nd = d + w + (rise > 40 ? rise * 0.5 : 0); if (nd < a.d[j]) { a.d[j] = nd; push([nd, cx + dx, cz + dz, j]); } } } 
+    // shock pads (Claude 2026-12-01): a shock jump (657 up) with a feathery flap after it reaches floors up to about 950 away sideways and 700 above
+    // the pad, not only the one straight above it: such a floor joins the pad's own floor, at the cost of the flat distance
+    for (const q of SHOCK) { const hd = Math.hypot((cx + 0.5) * g - q.pos[0], (cz + 0.5) * g - q.pos[2]), rise = yb - q.pos[1]; if (hd > (o.shockReach || 950) || rise < -100 || rise > (o.shockUp || 700)) continue;
+      const pcx = Math.floor(q.pos[0] / g), pcz = Math.floor(q.pos[2] / g), pc = col(pcx, pcz); for (let j = 0; j < pc.ys.length; j++) { if (Math.abs(pc.ys[j] - q.pos[1]) > 60) continue; const nd = d + hd + 80; if (nd < pc.d[j]) { pc.d[j] = nd; push([nd, pcx, pcz, j]); } } } }
   const at = (p) => { const c = cols.get(Math.floor(p[0] / g) + ',' + Math.floor(p[2] / g)); if (!c) return Infinity; let best = Infinity, by = -Infinity; for (let i = 0; i < c.ys.length; i++) { if (c.ys[i] <= p[1] + 60 && c.ys[i] > by && isFinite(c.d[i])) { by = c.ys[i]; best = c.d[i]; } } return best === Infinity ? Infinity : best + Math.max(0, (p[1] - by)) * 0.2; };
   // for a Banjo under water: the best floor / surface of his column, plus the height to get to it
   const atAny = (p) => { const c = cols.get(Math.floor(p[0] / g) + ',' + Math.floor(p[2] / g)); if (!c) return Infinity; let best = Infinity; for (let i = 0; i < c.ys.length; i++) if (isFinite(c.d[i])) best = Math.min(best, c.d[i] + Math.abs(p[1] - c.ys[i])); return best; };

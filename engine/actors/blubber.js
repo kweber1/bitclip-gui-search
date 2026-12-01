@@ -9,6 +9,7 @@
 const F = Math.fround;
 const { Subaddie } = typeof require !== 'undefined' ? require('./subaddie.js') : root;
 class Blubber extends Subaddie {
+  get hurtsPlayer() { return false; }   // Claude 2026-12-01: harmless to touch (the default "hurts" made Banjo take damage from a Jinjo standing on a TTC shock pad)
   constructor(a, env) { super(a, env); this.name = 'blubber'; this.vinit = false; this.met = false; this.talk = false; }
   ow() { } die() { }
   steps() { if (!this.nearActive(2500)) return;
