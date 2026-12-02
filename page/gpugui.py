@@ -583,6 +583,17 @@ def check_spec(s):
         if R.get('pts'):   # guide rail: drawn points (the start and the target are added at its ends), Banjo stays within width of the line
             out['rail'] = dict(pts=[[float(q[0]), float(q[1]), float(q[2])] for q in R['pts'][:200]], width=max(1.0, min(5000.0, float(R.get('width', 80)))))
         if s.get('reachFacing') not in (None, ''): out.update(reachFacing=float(s['reachFacing']), reachFacingTol=float(s.get('reachFacingTol', 1)))
+        if s.get('enemies') in ('around', 'kill', 'both'): out['enemies'] = s['enemies']   # an enemy in the way: go around it, kill it, or try both (pathjob.js)
+        if s.get('actorCheck') is False: out['actorCheck'] = False   # ignore the moving actors (routes are not played with them)
+        TH = []   # more goals after the first (pathjob.js job.then): searched one after another from where the last one ends
+        for g in (s.get('then') or [])[:4]:
+            try: tt = dict(x=float(g['target']['x']), z=float(g['target']['z']))
+            except (KeyError, TypeError, ValueError): raise ValueError('every further goal needs x and z')
+            if g['target'].get('y') not in (None, ''): tt['y'] = float(g['target']['y'])
+            e = dict(target=tt, goal=g.get('goal') if g.get('goal') in ('reach', 'clip', 'pass') else 'reach', reachTol=max(0.001, min(5000.0, float(g.get('reachTol') or (1 if g.get('goal') == 'clip' else 40)))))
+            if g.get('seconds'): e['seconds'] = max(10, min(86400, int(g['seconds'])))
+            TH.append(e)
+        if TH: out['then'] = TH
         return out
     if s.get('type') == 'pathcheck':
         pid = str(s.get('pathId', '')); n = int(s.get('route', 0)); rf = J(UJOBS, pid + '.result.json')
